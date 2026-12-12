@@ -2217,7 +2217,11 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
  window.encNew=async()=>{const t=T.trim(),o=O.split(/[\n,]/).map(x=>x.trim()).filter(Boolean);if(!t||o.length<2)return fail('Pon el nombre y al menos 2 opciones.');if(!L){await load();if(!L)return fail('Aún no carga, intenta de nuevo.')}if(await save([{id:'e'+Date.now(),t,o},...L])){T=O='';R();load()}};
  window.encDel=(id,b)=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toca otra vez para borrar';return}save(L.filter(p=>p.id!==id))};
  window.encEnd=id=>save(L.map(p=>p.id===id?{...p,off:!p.off}:p));
- window.encVote=async(id,i)=>{try{await FB.fm.updateDoc(FB.fm.doc(FB.db,'users',S.me.uid),{['enc.'+id]:i});S.enc={...S.enc,[id]:i};pop(id);load()}catch(e){console.error(e);fail('No se pudo votar.')}};
+ let pick=null,err='',sending=false;
+ window.encPick=i=>{pick=i;err='';pop()};
+ window.encVote=async id=>{if(pick===null||sending)return;sending=true;err='';pop();const i=pick;
+  try{await FB.fm.updateDoc(FB.fm.doc(FB.db,'users',S.me.uid),{['enc.'+id]:i});S.enc={...S.enc,[id]:i};cur=null;pick=null;sending=false;pop();try{achFail('¡Voto enviado! ✅')}catch(e){}load()}
+  catch(e){console.error(e);sending=false;err='No se pudo votar ('+(e.code||e.message)+')';pop()}};
  const card=(p,adm)=>{const n=N[p.id]||[],tot=n.reduce((a,b)=>a+(b||0),0),mine=(S.enc||{})[p.id],see=adm||mine!==undefined||p.off;
   return `<div class="card" style="padding:14px;margin:10px 0"><b>${esc(p.t)}</b>${p.off?' <span class="mu">· cerrada</span>':''}${p.o.map((o,i)=>`<button class="btn s" style="display:flex;justify-content:space-between;width:100%;margin-top:8px${mine===i?';outline:2px solid var(--ac)':''}" ${adm||p.off?'disabled':`onclick="encVote('${p.id}',${i})"`}><span>${esc(o)}</span><span>${see&&n[i]!=null?(tot?Math.round(n[i]*100/tot):0)+'% · '+n[i]:''}</span></button>`).join('')}${adm?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn s" onclick="encEnd('${p.id}')">${p.off?'Abrir':'Cerrar'}</button><button class="btn s" onclick="encDel('${p.id}',this)">Borrar</button></div>`:''}</div>`};
  const x=()=>'encx_'+S.me.uid,hidden=()=>{try{return JSON.parse(localStorage.getItem(x()))||[]}catch(e){return []}};
@@ -2226,9 +2230,10 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
  function pop(){let o=document.getElementById('encov');
   if(!S.me||!L||S.v==='vote'||S.v==='admin'||document.body.classList.contains('panel')||document.getElementById('msgov')){if(o)o.remove();return}
   let p=L.find(q=>q.id===cur&&!q.off);if(!p)p=L.find(q=>!q.off&&(S.enc||{})[q.id]===undefined&&!hidden().includes(q.id));
-  if(!p){cur=null;if(o)o.remove();return}cur=p.id;
+  if(!p){cur=null;if(o)o.remove();return}if(cur!==p.id){pick=null;err=''}cur=p.id;
   if(!o){o=document.createElement('div');o.id='encov';o.style.cssText='position:fixed;inset:0;z-index:99990;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.75);overflow:auto';document.body.appendChild(o)}
-  o.innerHTML=`<div style="width:100%;max-width:380px"><div style="text-align:right"><button class="btn s" style="width:auto" onclick="encHide()" aria-label="Cerrar">✕</button></div>${card(p)}</div>`}
+  const h=`<div class="card" style="width:100%;max-width:380px;box-sizing:border-box;padding:16px;background:var(--bg2,#fff)"><div style="text-align:right"><button class="btn s" style="width:auto" onclick="encHide()" aria-label="Cerrar">✕</button></div><b style="display:block;font-size:17px;margin:6px 0 10px">📊 ${esc(p.t)}</b>${p.o.map((v,i)=>`<button onclick="encPick(${i})" aria-pressed="${pick===i}" style="display:block;width:100%;margin:8px 0;padding:13px;border-radius:14px;font:800 15px inherit;cursor:pointer;border:2px solid ${pick===i?'#16a34a':'#9994'};background:${pick===i?'#16a34a':'transparent'};color:${pick===i?'#fff':'inherit'}">${pick===i?'✓ ':''}${esc(v)}</button>`).join('')}${err?`<div style="color:#dc2626;font-weight:800;margin:8px 0">${esc(err)}</div>`:''}<button class="btn" style="width:100%;margin-top:8px${pick===null?';opacity:.45':''}" ${pick===null||sending?'disabled':''} onclick="encVote('${p.id}')">${sending?'Enviando…':'Votar'}</button></div>`;
+  if(o._h!==h){o._h=h;o.innerHTML=h}}
  setInterval(()=>{if(S.me&&!L)load();else pop()},3000);setInterval(()=>{if(S.me&&!document.hidden)load()},120000);
  {const _g=go;go=function(v){if(v==='apuestas')return;const r=_g.apply(this,arguments);if(v==='admin')load();return r}}
  {const _n=navH;navH=function(){return _n.apply(this,arguments).replace(/<button[^>]*go\('apuestas'\)[\s\S]*?<\/button>/,'')}}
