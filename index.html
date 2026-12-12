@@ -2208,13 +2208,13 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
 (function(){
  let L=null,busy=false,T='',O='';const N={};
  const ref=()=>FB.fm.doc(FB.db,'config','encuestas'),fail=m=>{try{achFail(m)}catch(e){}};
- async function load(){if(busy||!window.FB||!FB.db||!S.me)return;busy=true;
+ async function load(){if(busy||typeof FB==='undefined'||!FB||!FB.db||!S.me)return;busy=true;
   try{const d=await FB.fm.getDoc(ref());L=d.exists()?JSON.parse(d.data().list):[];const u=await FB.fm.getDoc(FB.fm.doc(FB.db,'users',S.me.uid));S.enc=(u.data()||{}).enc||{};
    const f=FB.fm;await Promise.all(L.map(async p=>{N[p.id]=await Promise.all(p.o.map(async(_,i)=>{try{return (await f.getCountFromServer(f.query(f.collection(FB.db,'users'),f.where('enc.'+p.id,'==',i)))).data().count}catch(e){return null}}))}))}
   catch(e){console.error(e);L=L||[];fail('No se pudieron cargar las encuestas.')}busy=false;S.v==='admin'?R():pop()}
  async function save(l){try{await FB.fm.setDoc(ref(),{list:JSON.stringify(l),ts:Date.now(),by:S.me.uid});L=l;R();return true}catch(e){console.error(e);fail('No se pudo guardar.');return false}}
  window.encIn=(k,v)=>{k==='t'?T=v:O=v};
- window.encNew=async()=>{const t=T.trim(),o=O.split(/[\n,]/).map(x=>x.trim()).filter(Boolean);if(!t||o.length<2||!L)return fail('Pon el nombre y al menos 2 opciones.');if(await save([{id:'e'+Date.now(),t,o},...L])){T=O='';R();load()}};
+ window.encNew=async()=>{const t=T.trim(),o=O.split(/[\n,]/).map(x=>x.trim()).filter(Boolean);if(!t||o.length<2)return fail('Pon el nombre y al menos 2 opciones.');if(!L){await load();if(!L)return fail('Aún no carga, intenta de nuevo.')}if(await save([{id:'e'+Date.now(),t,o},...L])){T=O='';R();load()}};
  window.encDel=(id,b)=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toca otra vez para borrar';return}save(L.filter(p=>p.id!==id))};
  window.encEnd=id=>save(L.map(p=>p.id===id?{...p,off:!p.off}:p));
  window.encVote=async(id,i)=>{try{await FB.fm.updateDoc(FB.fm.doc(FB.db,'users',S.me.uid),{['enc.'+id]:i});S.enc={...S.enc,[id]:i};pop(id);load()}catch(e){console.error(e);fail('No se pudo votar.')}};
@@ -2239,7 +2239,7 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
   if(!me)return tp.innerHTML;
   seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',/'enc'/.test(b.getAttribute('onclick'))));
   if(!L)load();const kids=[...tp.content.children],i=kids.findIndex(k=>k===seg||k.contains(seg));
-  return kids.slice(0,i+1).map(k=>k.outerHTML).join('')+`<div class="card" style="padding:14px;margin:10px 0"><input class="alq" placeholder="Nombre de la encuesta" value="${esc(T)}" oninput="encIn('t',this.value)"><textarea class="alq" rows="3" placeholder="Opciones, una por línea" oninput="encIn('o',this.value)">${esc(O)}</textarea><button class="btn" style="width:100%" onclick="encNew()">Publicar</button></div>${(L||[]).map(p=>card(p,true)).join('')}`}}
+  return kids.slice(0,i+1).map(k=>k.outerHTML).join('')+`<div class="card" style="padding:14px;margin:10px 0"><input class="alq" placeholder="Nombre de la encuesta" value="${esc(T)}" oninput="encIn('t',this.value)"><textarea class="alq" style="box-sizing:border-box;width:100%" rows="3" placeholder="Opciones, una por línea" oninput="encIn('o',this.value)">${esc(O)}</textarea><button class="btn" style="width:100%" onclick="encNew()">Publicar</button></div>${(L||[]).map(p=>card(p,true)).join('')}`}}
 })();
 </script>
 <script>
