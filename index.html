@@ -2207,12 +2207,12 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
 /* ===== Encuestas (ocupan el lugar de Apuestas) ===== */
 (function(){
  let L=null,busy=false,T='',O='';const N={};
- const ref=()=>FB.fm.doc(FB.db,'config','encuestas'),fail=m=>{try{achFail(m)}catch(e){}};
+ const ref=()=>FB.fm.doc(FB.db,'config','economia'),fail=m=>{try{achFail(m)}catch(e){}};
  async function load(){if(busy||typeof FB==='undefined'||!FB||!FB.db||!S.me)return;busy=true;
-  try{const d=await FB.fm.getDoc(ref());L=d.exists()?JSON.parse(d.data().list):[];const u=await FB.fm.getDoc(FB.fm.doc(FB.db,'users',S.me.uid));S.enc=(u.data()||{}).enc||{};
+  try{const d=await FB.fm.getDoc(ref());L=d.exists()&&d.data().enc?JSON.parse(d.data().enc):[];const u=await FB.fm.getDoc(FB.fm.doc(FB.db,'users',S.me.uid));S.enc=(u.data()||{}).enc||{};
    const f=FB.fm;await Promise.all(L.map(async p=>{N[p.id]=await Promise.all(p.o.map(async(_,i)=>{try{return (await f.getCountFromServer(f.query(f.collection(FB.db,'users'),f.where('enc.'+p.id,'==',i)))).data().count}catch(e){return null}}))}))}
   catch(e){console.error(e);L=L||[];fail('No se pudieron cargar las encuestas.')}busy=false;S.v==='admin'?R():pop()}
- async function save(l){try{await FB.fm.setDoc(ref(),{list:JSON.stringify(l),ts:Date.now(),by:S.me.uid});L=l;R();return true}catch(e){console.error(e);fail('No se pudo guardar.');return false}}
+ async function save(l){try{await FB.fm.setDoc(ref(),{enc:JSON.stringify(l),by:S.me.uid},{merge:true});L=l;R();return true}catch(e){console.error(e);fail('No se pudo guardar ('+(e.code||e.message)+')');return false}}
  window.encIn=(k,v)=>{k==='t'?T=v:O=v};
  window.encNew=async()=>{const t=T.trim(),o=O.split(/[\n,]/).map(x=>x.trim()).filter(Boolean);if(!t||o.length<2)return fail('Pon el nombre y al menos 2 opciones.');if(!L){await load();if(!L)return fail('Aún no carga, intenta de nuevo.')}if(await save([{id:'e'+Date.now(),t,o},...L])){T=O='';R();load()}};
  window.encDel=(id,b)=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toca otra vez para borrar';return}save(L.filter(p=>p.id!==id))};
@@ -2250,7 +2250,8 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
  const PH={oct:'Octavos',cua:'Cuartos',sem:'Semis',fin:'Final'};
  const lines=(v,d)=>{const l=String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);return l.length?l:d};
  {const _b=batOf;batOf=function(e,p){const r=_b.apply(this,arguments);if(e&&e.i==='wc'&&e.wcf==='gf'&&r){const i=(e.b||[]).indexOf(p);r.gf={ph:i<8?'oct':i<12?'cua':i<14?'sem':'fin',s:lines(e.gfs,FS),f:lines(e.gff,FF),m:e.gfm||'sum'}}return r}}
- {const _s=start;start=function(b){if(b&&b.gf)return open(b);return _s.apply(this,arguments)}}
+ const find=b=>{for(const e of CAL){if(e.i!=='wc'||e.wcf!=='gf')continue;for(const p of e.b||[]){const r=batOf(e,p);if(r.a===b.a&&r.b===b.b&&r.j===b.j)return r}}return null};
+ {const _s=start;start=function(b){const g=b&&(b.gf?b:find(b));if(g)return open(g);return _s.apply(this,arguments)}}
  let M=null;
  const key=()=>(M.b.a+'_'+M.b.b+'_'+(M.b.y||'')+'_'+M.ph).replace(/[^\w]/g,'');
  async function open(b){if(!S.me){achFail('Inicia sesión para votar.');return}M={b,ph:b.gf.ph,log:[],sel:{},pts:[[],[]],rep:null};draw();load()}
