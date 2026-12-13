@@ -2259,7 +2259,7 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
  {const _s=start;start=function(b){const g=b&&(b.gf?b:find(b));if(g)return open(g);return _s.apply(this,arguments)}}
  let M=null;
  const key=()=>(M.b.a+'_'+M.b.b+'_'+(M.b.y||'')+'_'+M.ph).replace(/[^\w]/g,'');
- async function open(b){if(!S.me){achFail('Inicia sesión para votar.');return}M={b,ph:b.gf.ph,log:[],sel:{},pts:[[],[]],rep:null};draw();load()}
+ async function open(b){if(!S.me){achFail('Inicia sesión para votar.');return}if(!wcInfo(b.a)||!wcInfo(b.b)){achFail('Escribe el cruce con nombres de países, ej.: España vs México');return}M={b,ph:b.gf.ph,log:[],sel:{},pts:[[],[]],rep:null};draw();load()}
  async function load(){const k=key();try{const d=await FB.fm.getDoc(FB.fm.doc(FB.db,'users',S.me.uid));const v=((d.data()||{}).gf||{})[k];if(M&&key()===k&&v){const x=JSON.parse(v);Object.assign(M,{log:x.log,pts:x.pts,rep:x.rep});draw()}}catch(e){console.error(e)}}
  function state(){const A=wcInfo(M.b.a),B=wcInfo(M.b.b),C=[A,B],r=BASE[A.id]||[],t=BASE[B.id]||[],m=[r,t],s={C,m,out:[[],[]],sc:[0,0],win:null};
   if(M.ph==='oct'||M.ph==='cua'){M.log.forEach(([w,n])=>{s.out[1-w].push(n);s.sc[w]++});[0,1].forEach(i=>{if(s.sc[i]>=3)s.win=i})}
