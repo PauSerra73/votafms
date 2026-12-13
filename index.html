@@ -2350,6 +2350,24 @@ ${P} .pl-card .tot,${P} .pl-tot{color:#FDE047;text-shadow:0 0 12px #F59E0B}
 @keyframes plwRide{from{transform:translateX(100vw) translateY(0)}50%{transform:translateX(45vw) translateY(-4px)}to{transform:translateX(-40px)}}
 @keyframes plwSel{50%{box-shadow:0 0 16px #FDE047}}
 @media (prefers-reduced-motion:reduce){${P} *,${P} *::before,${P} *::after{animation:none!important}}`;document.head.appendChild(st);
+ /* jinete original animado, vista previa con números y estallido al votar */
+ const leg=(x,d)=>`<path class="l" style="animation-delay:${d}s;transform-origin:${x}px 40px" d="M${x} 38l-3 9 1 9"/>`;
+ const R1=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 60"><style>.l{animation:g .42s ease-in-out infinite alternate}@keyframes g{from{transform:rotate(32deg)}to{transform:rotate(-32deg)}}</style><g fill="none" stroke="#1c0a03" stroke-width="4.5" stroke-linecap="round">${leg(24,0)}${leg(31,-.21)}${leg(50,-.3)}${leg(56,-.1)}</g><g fill="#1c0a03" stroke="#FDE047" stroke-width=".8"><path d="M18 32q6-8 22-4l12 1 8-15 6-3 2 5 8 6-3 5-9-3-6 13q-8 7-26 3-12 0-14-8z"/><path d="M19 31Q6 30 2 42q9-5 18-3z"/><path d="M34 29l3-15h8l3 9 9 3-2 4-10-2-2 8h-7z"/><circle cx="41" cy="10" r="4.5"/><path d="M31 8q10 3 21-1l-6-2-1-4h-7l-1 5z"/></g></svg>`;
+ const U='url("data:image/svg+xml,'+encodeURIComponent(R1)+'")';
+ {const _p=plvHTML;plvHTML=function(d){if(!d||d.id!=='frontera')return _p.apply(this,arguments);return `<div class="plv"><div class="plvh"><span>${esc(d.n)}</span></div><div class="plww"><i class="c">🌵</i><i class="r"></i></div><div class="plvb plk5"><i>3</i><i>4</i><i class="hot">4</i><i>2</i><i>-</i></div><div class="plvt"><b></b><b></b></div></div>`}}
+ {const _f=shopVoteFx;shopVoteFx=function(v){const r=_f.apply(this,arguments);if(S.me&&S.me.pl==='frontera'&&shopOwns(ID)&&!document.documentElement.classList.contains('noanim')){
+   const w=document.createElement('div');w.className='plw-b';w.innerHTML='<b>🤠 ¡DUELO SELLADO!</b>'+[0,1,2].map(i=>`<i class="r" style="bottom:${8+i*9}%;animation-delay:${i*.22}s"></i>`).join('')+Array.from({length:36},(_,i)=>`<s style="left:${Math.random()*100}%;animation-delay:${Math.random()}s"></s>`).join('');document.body.appendChild(w);setTimeout(()=>w.remove(),2800)}return r}}
+ const s2=document.createElement('style');s2.textContent=`
+.plww{position:relative;height:38px;overflow:hidden;pointer-events:none}.plww i{font-style:normal;position:absolute;bottom:0}.plww .c{right:6px;font-size:16px}
+.plww .r{width:44px;height:33px;left:0;background:${U} center/contain no-repeat;animation:plwGo 3.2s linear infinite}
+${P} .pl-head::after{content:''!important;width:52px;height:39px;background:${U} center/contain no-repeat;filter:drop-shadow(0 0 3px #FDE047)!important}
+${P} .plvh::after{display:none}
+@keyframes plwGo{from{transform:translateX(-46px)}to{transform:translateX(150px)}}
+.plw-b{position:fixed;inset:0;z-index:100001;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 45%,#FDE68Acc,#EA580Ccc 30%,#3B0764e6 75%);animation:plwOut 2.8s forwards}
+.plw-b b{position:absolute;top:32%;width:100%;text-align:center;color:#fff;font:400 34px Anton,Impact,sans-serif;text-shadow:0 4px 0 #7C2D12,0 0 24px #FDE047;animation:plwPop .7s cubic-bezier(.2,1.8,.4,1) both}
+.plw-b .r{position:absolute;left:0;width:150px;height:112px;background:${U} center/contain no-repeat;transform:translateX(-160px);animation:plwRun 2.2s linear both}
+.plw-b s{position:absolute;bottom:-10px;width:6px;height:6px;border-radius:50%;background:#FDE047;box-shadow:0 0 10px #F97316;animation:plwUp 1.6s ease-out both}
+@keyframes plwRun{to{transform:translateX(110vw)}}@keyframes plwUp{to{transform:translateY(-90vh);opacity:0}}@keyframes plwPop{from{transform:scale(0) rotate(-15deg)}}@keyframes plwOut{0%{opacity:0}10%,82%{opacity:1}100%{opacity:0}}`;document.head.appendChild(s2);
  LIM_ITEMS.splice(LIM_ITEMS.length-1,0,{id:ID,n:'Planilla Frontera Salvaje (legendaria)',ic:'🏜️'});LIM_DEF[ID]={s:T0,e:E0};
  {const _l=limApplyAll;limApplyAll=function(){const e=limEff(ID);row.from=e.s;row.until=e.e;_l();try{_shopAll=null}catch(x){}}}
  {const _b=suitBanner;suitBanner=function(){let h='';const n=Date.now();if(n>=row.from&&n<row.until){const own=shopOwns(ID),d=Math.ceil((row.until-n)/864e5);h=`<button class="suitb" style="--f1:#F59E0B;--f2:#B91C1C;border-color:rgba(245,158,11,.65);background:linear-gradient(135deg,rgba(185,28,28,.24),rgba(245,158,11,.12))" onclick="shopOpen('${ID}')"><div class="suitm plm">${plMiniH('frontera')}</div><div class="suitt"><em>🔥 Legendaria · Limitado · ${own?'Ya es tuyo':d+(d===1?' día':' días')}</em><b>Frontera Salvaje</b><span>Planilla animada del Oeste</span></div><span class="suitp">${own?'✓':'<i class="coin"></i>'+(SHOP.find(x=>x.id===ID)||row).p}</span></button>`}return h+_b.apply(this,arguments)}}
