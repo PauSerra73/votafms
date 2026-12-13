@@ -596,7 +596,7 @@ const _xsMw=xmasSync;xmasSync=function(id){_xsMw(id);mwSync(id)};
 const NAME='Salón de la Historia',IC='🏛️';window.HX_NAME=NAME;window.HX_IC=IC;
 const H={rooms:[],room:null,add:false,inRoom:false,showMem:false,owner:null,members:{},season:null,lg:null,votes:[],loaded:'',loading:0,up:null,msg:'',err:'',det:false,detB:{}};
 try{let rs=JSON.parse(localStorage.getItem('vfms_hxrooms')||'null');if(!Array.isArray(rs))rs=[];const o=JSON.parse(localStorage.getItem('vfms_hxroom')||'null');if(o&&o.code&&!rs.some(x=>x&&x.code===o.code))rs.push(o);H.rooms=rs.filter(x=>x&&x.code);const c=localStorage.getItem('vfms_hxcur');H.room=H.rooms.find(x=>x.code===c)||H.rooms[0]||null}catch(e){}
-const saveRooms=()=>{try{localStorage.setItem('vfms_hxrooms',JSON.stringify(H.rooms));localStorage.removeItem('vfms_hxroom');if(H.room)localStorage.setItem('vfms_hxcur',H.room.code);else localStorage.removeItem('vfms_hxcur')}catch(e){}};
+const saveRooms=()=>{if(synced&&S.me)F().updateDoc(F().doc(D(),'users',S.me.uid),{hx:H.rooms.map(x=>({code:x.code,n:x.n}))}).catch(e=>console.error(e));try{localStorage.setItem('vfms_hxrooms',JSON.stringify(H.rooms));localStorage.removeItem('vfms_hxroom');if(H.room)localStorage.setItem('vfms_hxcur',H.room.code);else localStorage.removeItem('vfms_hxcur')}catch(e){}};
 const canHx=()=>!!(S.me&&(S.admin||S.hxOk));window.canHx=canHx;
 const F=()=>FB.fm,D=()=>FB.db,rref=c=>F().doc(D(),'hx_rooms',c);
 const gen=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)];return s};
@@ -713,7 +713,13 @@ function view(){const hero=`<div class="hxh"><h2>${IC} ${NAME}</h2></div>`;
  <div class="clg" style="--lc:${a1};--ac:${a1};--ac2:${a2}"><div class="clh"><b>${esc(l.n)} · ${H.season}</b><span>${Object.keys(bats).length} batallas · ${voters} ${voters===1?'votante':'votantes'}</span></div>${rows.length?tablaHTML(rows,l,{noTags:true}):`<div class="card mu" style="text-align:center">${H.loaded===k?'Aún no hay votaciones.':'Cargando…'}</div>`}</div>
  <div style="--ac:${a1};--ac2:${a2}">${upH()}</div>${bl?`<div class="sec"><span>Batallas de esta temporada</span></div><div class="card" style="padding:0">${bl}</div>`:''}${(()=>{if(iOwn&&H.det)setTimeout(()=>watch(k),0);else if(W)setTimeout(stopW,0);return iOwn?`<div style="--ac:${a1};--ac2:${a2}">${detH(bats)}</div>`:''})()}`}
 /* --- enganche con la página --- */
-window.hxOpen=()=>{if(!canHx())return;go('hx')};
+window.hxOpen=()=>{if(!canHx())return;go('hx');hxSync()};
+ /* salas iguales en todos los dispositivos: se buscan por membresía y se copian en la cuenta */
+ let synced=false;
+ async function hxSync(){if(!S.me)return;const uid=S.me.uid,uref=F().doc(D(),'users',uid);let list=null;
+  try{const q=await F().getDocs(F().query(F().collection(D(),'hx_rooms'),F().where('m.'+uid,'>=','')));list=q.docs.map(d=>({code:d.id,n:d.data().n||'Grupo'}))}
+  catch(e){console.error(e);try{const u=await F().getDoc(uref),m=new Map();[...((u.data()||{}).hx||[]),...H.rooms].forEach(x=>m.set(x.code,x));list=[...m.values()]}catch(x){console.error(x);return}}
+  H.rooms=list;const cur=H.room&&list.find(x=>x.code===H.room.code);if(!cur){H.inRoom=false;H.members={};H.loaded='';H.votes=[]}H.room=cur||list[0]||null;synced=true;saveRooms();R()}
 {const _hh=VIEW.home;VIEW.home=function(){const h=_hh();try{if(!canHx())return h;
  const card=`<button class="card libre" onclick="hxOpen()"><div class="row"><div class="lbi">${IC}</div><div style="flex:1;min-width:0"><b style="font-size:16px">${NAME}</b><div class="mu">Vota todas las batallas de la historia con tu grupo.</div></div></div></button>`;
  const i=h.indexOf("onclick=\"go('mle')\"");
