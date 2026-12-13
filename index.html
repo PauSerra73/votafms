@@ -2271,7 +2271,8 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
  window.gfPh=p=>{Object.assign(M,{ph:p,log:[],sel:{},pts:[[],[]],rep:null});draw();load()};
  window.gfSel=(j,n)=>{M.sel[j]=state().m[j][n];draw()};
  window.gfWin=w=>{if(M.ph==='oct'){const l=M.sel[1-w];if(!M.sel[0]||!M.sel[1])return achFail('Elige un MC de cada país.');M.log.push([w,l]);delete M.sel[1-w]}else M.log.push(w);draw()};
- window.gfOut=(j,n)=>{M.log.push([1-j,state().m[j][n]]);draw()};
+ window.gfW=w=>{M.sel.w=w;draw()};
+ window.gfOut=(j,n)=>{M.log.push([1-j,state().m[j][n]]);delete M.sel.w;draw()};
  window.gfUndo=()=>{M.log.pop();M.sel={};draw()};
  window.gfPt=(j,i,v)=>{const x=parseFloat(String(v).replace(',','.'));M.pts[j][i]=isNaN(x)?null:x;M.rep=null;draw()};
  window.gfRep=w=>{M.rep=w;draw()};
@@ -2280,8 +2281,10 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
   const s=state(),N=s.C.map(c=>esc(c.n||c.id)),el=M.ph==='oct'||M.ph==='cua';
   const btn=(t,f,on,dis)=>`<button class="btn s" style="flex:1;width:auto${on?';outline:2px solid var(--ac)':''}${dis?';opacity:.35':''}" ${dis?'disabled':`onclick="${f}"`}>${t}</button>`,row=h=>`<div style="display:flex;gap:8px;margin:8px 0">${h}</div>`;
   let h=row(btn('✕','gfX()'))+row(Object.keys(PH).map(p=>btn(PH[p],`gfPh('${p}')`,p===M.ph)).join(''))+`<h2 style="text-align:center">${N[0]} ${s.sc[0]} - ${s.sc[1]} ${N[1]}</h2>`;
-  if(el){[0,1].forEach(j=>h+=`<div class="mu">${N[j]}</div>`+row(s.m[j].map((n,k)=>{const dead=s.out[j].includes(n);return btn(esc(n),M.ph==='oct'?`gfSel(${j},${k})`:`gfOut(${j},${k})`,M.sel[j]===n&&!dead,dead||s.win!=null)}).join('')));
-   if(M.ph==='cua'&&s.win==null)h+='<div class="mu">Toca al MC eliminado</div>';
+  if(el){const q=M.ph==='cua',w=M.sel.w,left=j=>3-s.out[j].length;
+   if(s.win==null)h+=`<div style="text-align:center;font-weight:800">${q?'Ronda':'Batalla'} ${M.log.length+1} · ${q?left(0)+' vs '+left(1):'1 vs 1'} · 120 s</div>`;
+   [0,1].forEach(j=>h+=`<div class="mu">${N[j]}</div>`+row(s.m[j].map((n,k)=>{const dead=s.out[j].includes(n);return btn(esc(n),M.ph==='oct'?`gfSel(${j},${k})`:`gfOut(${j},${k})`,M.sel[j]===n&&!dead,dead||s.win!=null||(q&&w!==1-j))}).join('')));
+   if(q&&s.win==null)h+=row(btn('Gana '+N[0],'gfW(0)',w===0)+btn('Gana '+N[1],'gfW(1)',w===1))+`<div class="mu">${w==null?'Marca quién gana la ronda':'Toca al MC que '+N[w]+' elimina'}</div>`;
    if(M.ph==='oct'&&s.win==null)h+=row(btn('Gana '+esc(M.sel[0]||N[0]),'gfWin(0)')+btn('Gana '+esc(M.sel[1]||N[1]),'gfWin(1)'))}
   else if(M.ph==='sem'){M.b.gf.s.slice(0,Math.min(M.log.length+1,5)).forEach((t,i)=>{if(i<M.log.length||s.win==null)h+=`<div class="mu">${esc(t)}</div>`+row([0,1].map(j=>btn(N[j],`gfWin(${j})`,M.log[i]===j,i!==M.log.length)).join(''))})}
   else{M.b.gf.f.slice(0,3).forEach((t,i)=>h+=`<div class="mu">${esc(t)}</div>`+row([0,1].map(j=>`<input class="alq" type="number" step="0.5" inputmode="decimal" placeholder="${N[j]}" value="${M.pts[j][i]??''}" onchange="gfPt(${j},${i},this.value)">`).join('')));
