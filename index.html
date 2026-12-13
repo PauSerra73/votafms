@@ -2293,6 +2293,67 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
   return head+`<option value="gf"${on?' selected':''}>Formato Gran Final</option></select>`+(on?`<div class="mu">Cruces en orden: 8 de octavos, 4 de cuartos, 2 de semis y la final.</div>`+ta('gfs',FS,'Batallas de semis')+ta('gff',FF,'Duelos de la final')+`<select class="alq" onchange="ceSet(${i},'gfm',this.value)"><option value="sum">Final: suma de puntos</option><option value="2de3"${e.gfm==='2de3'?' selected':''}>Final: gana 2 de 3</option></select>`:'')})}}
 })();
 </script>
+<script>
+/* ===== Legendario limitado: Forajido del Ocaso (4000 monedas · 10 días) ===== */
+(function(){
+ const T0=Date.parse('2026-12-12T00:00:00-04:00'),E0=T0+10*864e5,SID='suit_ocaso',IDS=['oc_hat','oc_vest','oc_lazo','oc_cielo'];
+ SHOP_BASE.push({id:SID,k:'suit',n:'Forajido del Ocaso',d:'Legendario limitado (10 días): sombrero turquesa con estrella, chaleco crema, botas rojas, lazo luminoso y fuegos artificiales al atardecer.',p:4000,nw:1,from:T0,until:E0});
+ SUITS[SID]={ids:IDS,start:T0,end:E0,f1:'#F97316',f2:'#14B8A6'};
+ [['oc_hat','Sombrero Turquesa','🤠','head'],['oc_vest','Chaleco y Botas','🥾','neck'],['oc_lazo','Lazo Luminoso','➰','back'],['oc_cielo','Cielo del Ocaso','🎆','aura']].forEach(([id,n,ic,slot])=>OUTFITS.push({id,n,ic,slot,set:SID}));
+ const st=document.createElement('style');st.textContent=`
+@keyframes ocTip{0%,70%,100%{transform:none}78%{transform:translateY(-7px) rotate(-10deg)}88%{transform:translateY(1px) rotate(3deg)}}
+@keyframes ocSpin{50%{transform:scaleX(.25)}}@keyframes ocSway{50%{transform:rotate(12deg)}}
+@keyframes ocBoom{0%{transform:scale(.1);opacity:0}25%{opacity:1}80%,100%{transform:scale(1.25);opacity:0}}
+@keyframes ocGlow{50%{opacity:.45}}
+.oc-tip{transform-box:fill-box;transform-origin:50% 100%;animation:ocTip 3.6s ease-in-out infinite}
+.oc-sway{transform-box:view-box;transform-origin:96px 134px;animation:ocSway 1.4s ease-in-out infinite}
+.oc-spin{transform-box:fill-box;transform-origin:center;animation:ocSpin .7s linear infinite}
+.oc-boom{transform-box:fill-box;transform-origin:center;animation:ocBoom 2.4s ease-out infinite}
+.oc-glow{animation:ocGlow 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){[class^="oc-"]{animation:none}}`;document.head.appendChild(st);
+ STK_ART.oc_hat=`<g class="oc-tip"><path d="M46 62Q46 34 60 36Q70 44 80 36Q94 34 94 62Z" fill="#14B8A6" stroke="#115E59" stroke-width="2.5"/><path d="M47 54h46v8H47z" fill="#7C2D12"/><path d="M22 62Q34 74 70 70Q106 74 118 62Q108 56 94 62H46Q32 56 22 62Z" fill="#0D9488" stroke="#115E59" stroke-width="2.5" stroke-linejoin="round"/><path class="oc-glow" d="M70 48l3 6 7 1-5 4 1 7-6-3-6 3 1-7-5-4 7-1z" fill="#FDE047" stroke="#B45309"/></g>`;
+ STK_ART.oc_vest=`<path d="M49 122L62 120L70 138L78 120L91 122L93 160Q82 166 73 158L70 148L67 158Q58 166 47 160Z" fill="#FDF0CF" stroke="#A16207" stroke-width="2.2" stroke-linejoin="round"/><circle cx="60" cy="146" r="2.4" fill="#F59E0B"/><circle cx="80" cy="146" r="2.4" fill="#F59E0B"/><g fill="#DC2626" stroke="#7F1D1D" stroke-width="2" stroke-linejoin="round"><path d="M52 164h14v16H42q0-7 10-8z"/><path d="M74 164h14v8q10 1 10 8H74z"/></g>`;
+ STK_ART.oc_lazo=`<g class="oc-sway" fill="none" stroke-linecap="round"><path d="M96 134Q112 122 114 100" stroke="#FCD34D" stroke-width="3"/><g class="oc-spin"><ellipse cx="114" cy="84" rx="21" ry="15" stroke="#FDE047" stroke-width="8" opacity=".35"/><ellipse cx="114" cy="84" rx="21" ry="15" stroke="#FFFBEB" stroke-width="2.6"/></g></g>`;
+ const fw=(x,y,c,d)=>`<g class="oc-boom" style="animation-delay:${d}s" stroke="${c}" stroke-width="3" stroke-linecap="round"><path d="M${x} ${y-6}v-10M${x} ${y+6}v10M${x-6} ${y}h-10M${x+6} ${y}h10M${x-5} ${y-5}l-7-7M${x+5} ${y+5}l7 7M${x+5} ${y-5}l7-7M${x-5} ${y+5}l-7 7"/></g>`;
+ STK_ART.oc_cielo=`<g class="oc-glow"><circle cx="70" cy="100" r="66" fill="#F97316" opacity=".2"/><circle cx="70" cy="100" r="50" fill="#FACC15" opacity=".22"/></g><path d="M6 172l22-30h16l14 30zM92 172l14-42h18l12 42z" fill="#9A3412" opacity=".55"/>${fw(22,48,'#F43F5E',0)}${fw(120,36,'#14B8A6',.8)}${fw(16,110,'#FACC15',1.6)}`;
+ const _w=stkWear;stkWear=function(fit){const r=_w(fit),f=Array.isArray(fit)?fit:[];[['oc_hat','head'],['oc_vest','neck'],['oc_lazo','back'],['oc_cielo','aura']].forEach(([id,sl])=>{if(f.includes(id))r[sl]=(sl==='aura'||sl==='back')?STK_ART[id]+(r[sl]||''):(r[sl]||'')+STK_ART[id]});return r};
+ LIM_ITEMS.splice(LIM_ITEMS.length-1,0,{id:SID,n:'Traje Forajido del Ocaso (legendario)',ic:'🤠'});LIM_DEF[SID]={s:T0,e:E0};
+ const _la=limApplyAll;limApplyAll=function(){const e=limEff(SID);SUITS[SID].start=e.s;SUITS[SID].end=e.e;_la()};
+ const _sb=suitBanner;suitBanner=function(){let h='';const u=SUITS[SID];if(Date.now()>=u.start&&Date.now()<u.end){const d=Math.ceil((u.end-Date.now())/864e5);
+  h=`<div style="margin:12px 0;padding:14px;border-radius:22px;text-align:center;color:#fff;border:2px solid #FDE047;background:linear-gradient(#4C1D95,#C2410C 60%,#F59E0B);box-shadow:0 0 24px #F97316aa"><b style="font:400 26px Anton,Impact,sans-serif">FORAJIDO DEL OCASO</b><div style="font-weight:800">LEGENDARIO · ${d} ${d===1?'día':'días'}</div><div style="display:flex;justify-content:center">${stkSvg(30,true,IDS)}</div></div>`}return h+_sb.apply(this,arguments)};
+ try{_shopAll=null}catch(e){}try{limApplyAll();R()}catch(e){}
+})();
+</script>
+<script>
+/* ===== Planilla legendaria limitada: Frontera Salvaje (4000 monedas · 10 días) ===== */
+(function(){
+ const ID='pl_frontera',T0=Date.parse('2026-12-12T00:00:00-04:00'),E0=T0+10*864e5,P='.pld-frontera';
+ PL_D.push({id:'frontera',n:'Frontera Salvaje',c:['#F59E0B','#B91C1C'],r:12,m:20,hx:'#fff',h:'linear-gradient(180deg,#3B0764,#B91C1C 60%,#F59E0B)',fx:'plw-anim',limit:true});
+ const row={id:ID,k:'pack',n:'Frontera Salvaje',d:'Planilla legendaria limitada (10 días): atardecer del Oeste, jinete al galope, matorral rodando, brasas de fogata y marco de cuero con brillo dorado.',p:4000,nw:1,from:T0,until:E0,pl:'frontera'};
+ SHOP_BASE.push(row);(window.LIMX=window.LIMX||[]).push(ID);
+ {const _a=shopAll;shopAll=function(){const a=_a.apply(this,arguments);for(let i=a.length-1;i>=0;i--)if(a[i].id===ID&&a[i]!==row)a.splice(i,1);return a}}
+ const st=document.createElement('style');st.textContent=`
+${P} .pl-card,${P} .plv{position:relative;overflow:hidden;border:3px solid #92400E!important;background:radial-gradient(circle at 50% 16%,#FDE68A 0 26px,#F59E0B55 27px 60px,transparent 90px),linear-gradient(180deg,#2E1065,#9D174D 30%,#EA580C 52%,#431407 53%,#1C0A03)!important;animation:plwGlow 2.6s ease-in-out infinite}
+${P} .pl-card::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#FDBA74 0 2px,transparent 3px),radial-gradient(circle,#FDE047 0 1.5px,transparent 2.5px);background-size:90px 130px,60px 90px;animation:plwEmb 6s linear infinite;opacity:.55}
+${P} .pl-card::after{content:'🌾';position:absolute;left:-30px;bottom:4px;font-size:22px;pointer-events:none;animation:plwRoll 7s linear infinite}
+${P} .pl-head,${P} .plvh{position:relative;overflow:hidden;color:#fff;text-shadow:0 2px 0 #000;letter-spacing:.06em}
+${P} .pl-head::after,${P} .plvh::after{content:'🐎';position:absolute;bottom:0;left:0;font-size:24px;pointer-events:none;filter:brightness(0) drop-shadow(0 0 4px #FDE047);animation:plwRide 5s linear infinite}
+${P} .pl-card .cell{background:#2a1206cc;border:1.5px solid #D9770699;color:#FEF3C7}
+${P} .pl-card .cell.set{background:linear-gradient(#B45309,#7C2D12);color:#fff}
+${P} .pl-card .cell.sel{background:#FDE047;color:#3b1d00;animation:plwSel .8s ease-in-out infinite}
+${P} .pl-card .tot,${P} .pl-tot{color:#FDE047;text-shadow:0 0 12px #F59E0B}
+@keyframes plwGlow{50%{box-shadow:0 0 26px #F59E0BCC,inset 0 0 30px #F9731655}}
+@keyframes plwEmb{to{background-position:30px -260px,-20px -180px}}
+@keyframes plwRoll{to{transform:translateX(115vw) rotate(1440deg)}}
+@keyframes plwRide{from{transform:translateX(100vw) translateY(0)}50%{transform:translateX(45vw) translateY(-4px)}to{transform:translateX(-40px)}}
+@keyframes plwSel{50%{box-shadow:0 0 16px #FDE047}}
+@media (prefers-reduced-motion:reduce){${P} *,${P} *::before,${P} *::after{animation:none!important}}`;document.head.appendChild(st);
+ LIM_ITEMS.splice(LIM_ITEMS.length-1,0,{id:ID,n:'Planilla Frontera Salvaje (legendaria)',ic:'🏜️'});LIM_DEF[ID]={s:T0,e:E0};
+ {const _l=limApplyAll;limApplyAll=function(){const e=limEff(ID);row.from=e.s;row.until=e.e;_l();try{_shopAll=null}catch(x){}}}
+ {const _b=suitBanner;suitBanner=function(){let h='';const n=Date.now();if(n>=row.from&&n<row.until)h=`<button onclick="shopOpen('${ID}')" style="display:block;width:100%;margin:12px 0;padding:18px;border-radius:22px;cursor:pointer;color:#fff;font:inherit;border:2px solid #FDE047;background:linear-gradient(#2E1065,#B91C1C 60%,#F59E0B);box-shadow:0 0 24px #F59E0Baa"><b style="font:400 26px Anton,Impact,sans-serif">🏜️ FRONTERA SALVAJE</b><br><span style="font-weight:800">Planilla legendaria · ${Math.ceil((row.until-n)/864e5)} días</span></button>`;return h+_b.apply(this,arguments)}}
+ try{_shopAll=null;limApplyAll();R()}catch(e){}
+})();
+</script>
 </body></html>
 
 
