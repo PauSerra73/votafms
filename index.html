@@ -2320,7 +2320,7 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
  LIM_ITEMS.splice(LIM_ITEMS.length-1,0,{id:SID,n:'Traje Forajido del Ocaso (legendario)',ic:'🤠'});LIM_DEF[SID]={s:T0,e:E0};
  const _la=limApplyAll;limApplyAll=function(){const e=limEff(SID);SUITS[SID].start=e.s;SUITS[SID].end=e.e;_la()};
  const _sb=suitBanner;suitBanner=function(){let h='';const u=SUITS[SID];if(Date.now()>=u.start&&Date.now()<u.end){const d=Math.ceil((u.end-Date.now())/864e5);
-  h=`<div style="margin:12px 0;padding:14px;border-radius:22px;text-align:center;color:#fff;border:2px solid #FDE047;background:linear-gradient(#4C1D95,#C2410C 60%,#F59E0B);box-shadow:0 0 24px #F97316aa"><b style="font:400 26px Anton,Impact,sans-serif">FORAJIDO DEL OCASO</b><div style="font-weight:800">LEGENDARIO · ${d} ${d===1?'día':'días'}</div><div style="display:flex;justify-content:center">${stkSvg(30,true,IDS)}</div></div>`}return h+_sb.apply(this,arguments)};
+  const own=shopOwns(SID);h=`<button class="suitb" style="--f1:#F97316;--f2:#14B8A6;border-color:rgba(249,115,22,.65);background:linear-gradient(135deg,rgba(249,115,22,.24),rgba(20,184,166,.12))" onclick="shopOpen('${SID}')"><div class="suitm">${stkSvg(30,true,IDS)}</div><div class="suitt"><em>🔥 Legendario · Limitado · ${own?'Ya es tuyo':d+(d===1?' día':' días')}</em><b>Forajido del Ocaso</b><span>Traje completo para tu mascota</span></div><span class="suitp">${own?'✓':'<i class="coin"></i>4000'}</span></button>`}return h+_sb.apply(this,arguments)};
  try{_shopAll=null}catch(e){}try{limApplyAll();R()}catch(e){}
 })();
 </script>
@@ -2342,6 +2342,8 @@ ${P} .pl-card .cell{background:#2a1206cc;border:1.5px solid #D9770699;color:#FEF
 ${P} .pl-card .cell.set{background:linear-gradient(#B45309,#7C2D12);color:#fff}
 ${P} .pl-card .cell.sel{background:#FDE047;color:#3b1d00;animation:plwSel .8s ease-in-out infinite}
 ${P} .pl-card .tot,${P} .pl-tot{color:#FDE047;text-shadow:0 0 12px #F59E0B}
+.plm ${P} .plv{border-width:2px!important;background:radial-gradient(circle at 50% 30%,#FDE68A 0 6px,#F59E0B55 7px 14px,transparent 22px),linear-gradient(180deg,#2E1065,#9D174D 35%,#EA580C 60%,#431407 61%,#1C0A03)!important}
+.plm ${P} .plvh::after{font-size:12px}
 @keyframes plwGlow{50%{box-shadow:0 0 26px #F59E0BCC,inset 0 0 30px #F9731655}}
 @keyframes plwEmb{to{background-position:30px -260px,-20px -180px}}
 @keyframes plwRoll{to{transform:translateX(115vw) rotate(1440deg)}}
@@ -2350,7 +2352,7 @@ ${P} .pl-card .tot,${P} .pl-tot{color:#FDE047;text-shadow:0 0 12px #F59E0B}
 @media (prefers-reduced-motion:reduce){${P} *,${P} *::before,${P} *::after{animation:none!important}}`;document.head.appendChild(st);
  LIM_ITEMS.splice(LIM_ITEMS.length-1,0,{id:ID,n:'Planilla Frontera Salvaje (legendaria)',ic:'🏜️'});LIM_DEF[ID]={s:T0,e:E0};
  {const _l=limApplyAll;limApplyAll=function(){const e=limEff(ID);row.from=e.s;row.until=e.e;_l();try{_shopAll=null}catch(x){}}}
- {const _b=suitBanner;suitBanner=function(){let h='';const n=Date.now();if(n>=row.from&&n<row.until)h=`<button onclick="shopOpen('${ID}')" style="display:block;width:100%;margin:12px 0;padding:18px;border-radius:22px;cursor:pointer;color:#fff;font:inherit;border:2px solid #FDE047;background:linear-gradient(#2E1065,#B91C1C 60%,#F59E0B);box-shadow:0 0 24px #F59E0Baa"><b style="font:400 26px Anton,Impact,sans-serif">🏜️ FRONTERA SALVAJE</b><br><span style="font-weight:800">Planilla legendaria · ${Math.ceil((row.until-n)/864e5)} días</span></button>`;return h+_b.apply(this,arguments)}}
+ {const _b=suitBanner;suitBanner=function(){let h='';const n=Date.now();if(n>=row.from&&n<row.until){const own=shopOwns(ID),d=Math.ceil((row.until-n)/864e5);h=`<button class="suitb" style="--f1:#F59E0B;--f2:#B91C1C;border-color:rgba(245,158,11,.65);background:linear-gradient(135deg,rgba(185,28,28,.24),rgba(245,158,11,.12))" onclick="shopOpen('${ID}')"><div class="suitm plm">${plMiniH('frontera')}</div><div class="suitt"><em>🔥 Legendaria · Limitado · ${own?'Ya es tuyo':d+(d===1?' día':' días')}</em><b>Frontera Salvaje</b><span>Planilla animada del Oeste</span></div><span class="suitp">${own?'✓':'<i class="coin"></i>'+(SHOP.find(x=>x.id===ID)||row).p}</span></button>`}return h+_b.apply(this,arguments)}}
  try{_shopAll=null;limApplyAll();R()}catch(e){}
 })();
 </script>
