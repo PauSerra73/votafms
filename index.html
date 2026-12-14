@@ -2427,11 +2427,13 @@ ${P} .plvh::after{display:none}
   try{const d=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','economia'));PUB=d.exists()&&d.data().arena?JSON.parse(d.data().arena).c||{}:{};R()}catch(e){console.error(e);asked=false}}
  setInterval(pub,3000);
  {const _c=albCard;albCard=function(c){const h=_c.apply(this,arguments),x=c&&PUB&&PUB[c.id],o=arguments[2]||{};if(!x||o.locked||!(x.m||x.a))return h;
-  const b=(x.m?`<span class="arm">${x.m}</span>`:'')+(x.a?`<span class="ara">${esc(x.a)}</span>`:''),i=h.lastIndexOf('</div>');return h.slice(0,i)+b+h.slice(i)}}
+  const i=h.lastIndexOf('</div>',h.lastIndexOf('</div>')-1),j=h.lastIndexOf('</div>');
+  return h.slice(0,i)+(x.a?`<div class="arf"><span class="ara">${esc(x.a)}</span></div>`:'')+h.slice(i,j)+(x.m?`<span class="arm">${x.m}</span>`:'')+h.slice(j)}}
  const sa=document.createElement('style');sa.textContent=`.alk{position:relative}
-.arm{position:absolute;top:40px;left:4px;z-index:6;min-width:30px;padding:5px 6px;border-radius:12px;text-align:center;font:400 18px/1 Anton,Impact,sans-serif;color:#1a1200;background:linear-gradient(135deg,#FEF08A,#F59E0B);box-shadow:0 2px 8px #000a}
-.ara{position:absolute;top:42px;right:6px;z-index:6;max-width:62%;padding:4px 7px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;background:#111827ee;border:1px solid #FDE047}
-.algr .alk{width:100%!important}
+.arf{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;position:relative;z-index:6}
+.arm{position:absolute;top:5px;left:47%;transform:translateX(-50%);z-index:6;padding:2px 5px;border-radius:6px;box-shadow:0 1px 4px #0009;font:400 13px/1 Anton,Impact,sans-serif;color:#1a1200;background:linear-gradient(135deg,#FEF08A,#F59E0B)}
+.ara{min-width:0;padding:4px 7px;border-radius:99px;font-size:10px;line-height:1.2;font-weight:800;text-align:center;color:#fff;background:#111827cc;border:1px solid #FDE04799}
+.algr .alk{width:100%!important;height:auto!important;aspect-ratio:auto!important}.algr .alk{display:flex!important;flex-direction:column}.algr .alk .alk-in{height:auto!important;flex:1 0 auto;position:relative}.algr .alk .alk-ph{flex:none!important;height:auto!important;aspect-ratio:1/1!important}
 @media(max-width:520px){.algr{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 10px!important;margin-left:-8px;margin-right:-8px}.algr .alk-in{padding:5px!important}}`;document.head.appendChild(sa);
  const ref=()=>FB.fm.doc(FB.db,'config','economia'),BASE={com:60,rar:70,epi:80,leg:90},ATR=['Flow','Punchline','Respuesta','Ingenio','Doble tempo','Puesta en escena','Coherencia','Métricas'];
  const cards=()=>window.ALB||ALB,attr=v=>esc(v).replace(/"/g,'&quot;');
