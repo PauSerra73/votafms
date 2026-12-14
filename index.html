@@ -2383,6 +2383,41 @@ ${P} .plvh::after{display:none}
  try{_shopAll=null;limApplyAll();R()}catch(e){}
 })();
 </script>
+<script>
+/* ===== Historial de monedas ===== */
+(function(){
+ let LOG=null,busy=false,prev=null,why=[],open=false;
+ const names=a=>a.map(id=>{const it=SHOP.find(x=>x.id===id);return it?it.n:'artículo'}).join(', ');
+ const same=(a,b)=>JSON.stringify(a||0)===JSON.stringify(b||0);
+ function label(o,n){const nu=(n.own||[]).filter(x=>!(o.own||[]).includes(x));if(nu.length)return names(nu);
+  if(!same(o.pass,n.pass))return 'Pase';if(!same(o.duoInv,n.duoInv))return 'Invitación de Dúo';if(!same(o.boostLog,n.boostLog))return 'Boost';
+  if(!same(o.lk,n.lk))return 'Ruleta';if(!same(o.alb,n.alb))return (+n.bonus||0)>(+o.bonus||0)?'Venta de cartas':'Sobres o cartas';
+  if(!same(o.lg,n.lg))return 'Recompensa de nivel';if(!same(o.ms,n.ms))return 'Misión';return ''}
+ {const _s=shopSave;shopSave=async function(nx){const w=label(shopS(),nx||{});const ok=await _s.apply(this,arguments);if(ok){if(w)why.push(w);setTimeout(sync,800)}return ok}}
+ async function sync(){
+  if(busy||typeof FB==='undefined'||!FB||!FB.db||!S.me||!S.myVotes)return;
+  const votes=Math.round(coinsEarned()-(+shopS().bonus||0));
+  if(votes!==prev){prev=votes;return}
+  busy=true;const uid=S.me.uid,f=FB.fm,u=f.doc(FB.db,'users',uid),ap=f.doc(FB.db,'ap_users',uid);
+  try{const res=await f.runTransaction(FB.db,async tx=>{
+    let a={};try{const d=await tx.get(ap);a=d.data()||{}}catch(e){}
+    const d=(await tx.get(u)).data()||{},sh=d.shop||{},h=d.hc||{},o=h.s,n={v:votes,b:+sh.bonus||0,g:+sh.spent||0,a:(+a.net||0)-(+a.open||0),p:+((sh.lk||{}).pulls)||0};
+    const log=h.log||[];if(S.me.uid!==uid)return log;
+    if(o){const t=Date.now(),lb=why.join(', '),rl=n.p!==o.p?'Ruleta':'',add=(c,m)=>{if(c)log.unshift({t,c:Math.round(c),m})};
+     add(n.v-o.v,'Votos');add(n.a-o.a,'Apuestas');add(n.b-o.b,lb||rl||'Premio o regalo');add(o.g-n.g,lb||rl||(n.g>o.g?'Compra (otro dispositivo)':'Reembolso'))}
+    if(!o||JSON.stringify(o)!==JSON.stringify(n))tx.update(u,{hc:{s:n,log:log.slice(0,80)}});
+    return log.slice(0,80)});
+   why=[];const ch=JSON.stringify(res)!==JSON.stringify(LOG);LOG=res;if(ch)paint(true)}
+  catch(e){console.error(e)}busy=false}
+ window.hcTog=()=>{open=!open;paint(true)};
+ const fecha=t=>new Date(t).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ function paint(force){let box=document.getElementById('hcbox');if(S.v!=='tienda'||!S.me)return;
+  if(!box){const el=[...document.querySelectorAll('summary,b,span,div,button')].find(x=>x.textContent.includes('¿Cómo gano monedas?')&&x.textContent.trim().length<40);if(!el)return;
+   box=document.createElement('div');box.id='hcbox';(el.closest('details,.card')||el).insertAdjacentElement('afterend',box)}else if(!force)return;
+  box.innerHTML=`<div class="card" style="padding:14px;margin:10px 0"><div onclick="hcTog()" style="cursor:pointer;display:flex;justify-content:space-between;font-weight:800"><span>🧾 Historial de monedas</span><span>${open?'▴':'▾'}</span></div>${open?(LOG&&LOG.length?LOG.map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px dashed #9995;margin-top:8px"><div style="min-width:0"><b>${esc(x.m)}</b><div class="mu" style="font-size:12px">${fecha(x.t)}</div></div><b style="white-space:nowrap;color:${x.c>0?'#16a34a':'#dc2626'}">${x.c>0?'+':'−'}${Math.abs(x.c)} 🪙</b></div>`).join(''):'<div class="mu" style="margin-top:10px">Aún no hay movimientos.</div>'):''}</div>`}
+ setInterval(()=>paint(false),700);setInterval(()=>{if(!document.hidden)sync()},4000);
+})();
+</script>
 </body></html>
 
 
