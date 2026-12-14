@@ -2426,7 +2426,7 @@ ${P} .plvh::after{display:none}
  async function pub(){if(asked||typeof FB==='undefined'||!FB||!FB.db||!S.me)return;asked=true;
   try{const d=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','economia'));PUB=d.exists()&&d.data().arena?JSON.parse(d.data().arena).c||{}:{};R()}catch(e){console.error(e);asked=false}}
  setInterval(pub,3000);
- {const _c=albCard;albCard=function(c){const h=_c.apply(this,arguments),x=c&&PUB&&PUB[c.id],o=arguments[2]||{};if(!x||o.locked||!(x.m||x.a))return h;
+ {const _c=albCard;albCard=function(c){const h=_c.apply(this,arguments),o=arguments[2]||{};if(!c||!PUB||o.locked)return h;const y=PUB[c.id]||{},x={a:y.a,m:med(c.r,y.m)};
   const i=h.lastIndexOf('</div>',h.lastIndexOf('</div>')-1),j=h.lastIndexOf('</div>');
   return h.slice(0,i)+(x.a?`<div class="arf"><span class="ara">${esc(x.a)}</span></div>`:'')+h.slice(i,j)+(x.m?`<span class="arm">${x.m}</span>`:'')+h.slice(j)}}
  const sa=document.createElement('style');sa.textContent=`.alk{position:relative}
@@ -2436,11 +2436,12 @@ ${P} .plvh::after{display:none}
 .algr .alk{width:100%!important;height:auto!important;aspect-ratio:auto!important}.algr .alk{display:flex!important;flex-direction:column}.algr .alk .alk-in{height:auto!important;flex:1 0 auto;position:relative}.algr .alk .alk-ph{flex:none!important;height:auto!important;aspect-ratio:1/1!important}
 @media(max-width:520px){.algr{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 10px!important;margin-left:-8px;margin-right:-8px}.algr .alk-in{padding:5px!important}}`;document.head.appendChild(sa);
  const ref=()=>FB.fm.doc(FB.db,'config','economia'),BASE={com:60,rar:70,epi:80,leg:90},ATR=['Flow','Punchline','Respuesta','Ingenio','Doble tempo','Puesta en escena','Coherencia','Métricas'];
+ const med=(r,v)=>{const lo=BASE[r]??60;return Math.min(lo+9,Math.max(lo,Math.round(+v)||lo))};
  const cards=()=>window.ALB||ALB,attr=v=>esc(v).replace(/"/g,'&quot;');
- const get=c=>{const x=D.c[c.id]||{};return{m:x.m??BASE[c.r]??60,a:x.a||'',q:x.q??albFms(c)}};
+ const get=c=>{const x=D.c[c.id]||{};return{m:med(c.r,x.m),a:x.a||'',q:x.q??albFms(c)}};
  async function load(){if(busy||D||typeof FB==='undefined'||!FB||!FB.db)return;busy=true;
   try{const d=await FB.fm.getDoc(ref()),s=d.exists()&&d.data().arena?JSON.parse(d.data().arena):{};D={k:{cap:5,quim:5,min:5,...s.k},c:s.c||{}};PUB=s.c||{};R()}catch(e){console.error(e);try{achFail('No se pudo cargar Arena.')}catch(x){}}busy=false}
- window.arSet=(id,f,v)=>{const x=D.c[id]=D.c[id]||{};x[f]=f==='m'?Math.min(100,Math.max(1,Math.round(+v)||1)):v};
+ window.arSet=(id,f,v)=>{const x=D.c[id]=D.c[id]||{};x[f]=f==='m'?med((cards().find(c=>c.id===id)||{}).r,v):v;return x[f]};
  window.arK=(f,v)=>{D.k[f]=Math.min(f==='min'?45:30,Math.max(f==='min'?1:0,Math.round(+v)||0))};
  window.arRar=r=>{rar=r;R()};
  window.arQ=v=>{q=v.toLowerCase();document.querySelectorAll('[data-arn]').forEach(e=>e.style.display=e.dataset.arn.includes(q)?'':'none')};
@@ -2452,7 +2453,7 @@ ${P} .plvh::after{display:none}
 <div style="display:flex;gap:6px;flex-wrap:wrap">${rs.map(r=>`<button class="btn s" style="width:auto;flex:1${r===rar?';outline:2px solid var(--ac)':''}" onclick="arRar('${r}')">${ALB_RAR[r][0]} (${all.filter(c=>c.r===r).length})</button>`).join('')}</div>
 <input class="alq" style="box-sizing:border-box;width:100%" placeholder="Buscar carta" value="${attr(q)}" oninput="arQ(this.value)"><datalist id="aratr">${ATR.map(a=>`<option value="${a}">`).join('')}</datalist>
 ${all.filter(c=>c.r===rar).map(c=>{const x=get(c),n=c.n.toLowerCase(),i=`class="alq" style="box-sizing:border-box;width:100%;min-width:0;margin:0"`;
-   return `<div class="card" data-arn="${attr(n+' '+albFms(c).toLowerCase())}" style="padding:10px;margin:8px 0;display:${(n+' '+albFms(c).toLowerCase()).includes(q)?'flex':'none'};gap:10px;align-items:center"><div style="width:62px;flex:none">${albCard(c,1,{})}</div><div style="flex:1;min-width:0"><b>${esc(c.n)}</b><div class="mu" style="font-size:12px">${esc(albFms(c))}</div><div style="display:grid;grid-template-columns:72px 1fr;gap:6px;margin-top:6px"><input ${i} type="number" min="1" max="100" aria-label="Media" value="${x.m}" onchange="arSet('${c.id}','m',this.value)"><input ${i} list="aratr" placeholder="Atributo" value="${attr(x.a)}" onchange="arSet('${c.id}','a',this.value)"></div><input ${i} style="box-sizing:border-box;width:100%;margin-top:6px" placeholder="Química (grupo)" value="${attr(x.q)}" onchange="arSet('${c.id}','q',this.value)"></div></div>`}).join('')}
+   return `<div class="card" data-arn="${attr(n+' '+albFms(c).toLowerCase())}" style="padding:10px;margin:8px 0;display:${(n+' '+albFms(c).toLowerCase()).includes(q)?'flex':'none'};gap:10px;align-items:center"><div style="width:62px;flex:none">${albCard(c,1,{})}</div><div style="flex:1;min-width:0"><b>${esc(c.n)}</b><div class="mu" style="font-size:12px">${esc(albFms(c))}</div><div style="display:grid;grid-template-columns:72px 1fr;gap:6px;margin-top:6px"><input ${i} type="number" min="${BASE[c.r]??60}" max="${(BASE[c.r]??60)+9}" aria-label="Media" value="${x.m}" onchange="this.value=arSet('${c.id}','m',this.value)"><input ${i} list="aratr" placeholder="Atributo" value="${attr(x.a)}" onchange="arSet('${c.id}','a',this.value)"></div><input ${i} style="box-sizing:border-box;width:100%;margin-top:6px" placeholder="Química (grupo)" value="${attr(x.q)}" onchange="arSet('${c.id}','q',this.value)"></div></div>`}).join('')}
 <button class="btn" style="width:100%;position:sticky;bottom:90px" onclick="arSave(this)">Guardar Arena</button>`}
  {const _a=VIEW.admin;if(_a)VIEW.admin=function(){const w=S.admTab,me=w==='arena';if(!isAdmin())return _a.apply(this,arguments);
   if(me)S.admTab='cal';let h;try{h=_a.apply(this,arguments)}finally{S.admTab=w}
