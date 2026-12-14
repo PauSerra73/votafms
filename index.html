@@ -2429,7 +2429,17 @@ ${P} .plvh::after{display:none}
  {const _c=albCard;albCard=function(c){const h=_c.apply(this,arguments),o=arguments[2]||{};if(!c||!PUB||o.locked)return h;const y=PUB[c.id]||{},x={a:y.a,m:med(c.r,y.m)};
   const i=h.lastIndexOf('</div>',h.lastIndexOf('</div>')-1),j=h.lastIndexOf('</div>');
   return h.slice(0,i)+(x.a?`<div class="arf"><span class="ara">${esc(x.a)}</span></div>`:'')+h.slice(i,j)+(x.m?`<span class="arm">${x.m}</span>`:'')+h.slice(j)}}
+ /* orden por media (de más a menos) y casilla para verlas u ocultarlas */
+ {const _o=albCard;albCard=function(c){const h=_o.apply(this,arguments);return c?h.replace(/^\s*<(\w+)/,`<$1 data-med="${med(c.r,((PUB||{})[c.id]||{}).m)}"`):h}}
+ {const _g=albGrid;albGrid=function(){const tp=document.createElement('template');tp.innerHTML=_g.apply(this,arguments);
+  const val=e=>{const x=e.matches('[data-med]')?e:e.querySelector('[data-med]');return x?+x.dataset.med:0};
+  [...tp.content.children].map(e=>[e,val(e)]).sort((a,b)=>b[1]-a[1]).forEach(([e])=>tp.content.appendChild(e));return tp.innerHTML}}
+ const off=()=>{try{return localStorage.getItem('vfms_noarm')==='1'}catch(e){return false}};
+ document.documentElement.classList.toggle('noarm',off());
+ window.arShow=v=>{document.documentElement.classList.toggle('noarm',!v);try{localStorage.setItem('vfms_noarm',v?'0':'1')}catch(e){}};
+ {const _v=VIEW.album;if(_v)VIEW.album=function(){return _v.apply(this,arguments).replace('<div class="algr" id="algrid">',`<label style="display:flex;align-items:center;gap:10px;margin:8px 2px;font-weight:800"><input type="checkbox" style="width:20px;height:20px" ${document.documentElement.classList.contains('noarm')?'':'checked'} onchange="arShow(this.checked)">Ver media y característica</label>$&`)}}
  const sa=document.createElement('style');sa.textContent=`.alk{position:relative}
+.noarm .algr .arm,.noarm .algr .arf{display:none!important}
 .arf{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;position:relative;z-index:6}
 .arm{position:absolute;top:5px;left:47%;transform:translateX(-50%);z-index:6;padding:2px 5px;border-radius:6px;box-shadow:0 1px 4px #0009;font:400 13px/1 Anton,Impact,sans-serif;color:#1a1200;background:linear-gradient(135deg,#FEF08A,#F59E0B)}
 .ara{min-width:0;padding:4px 7px;border-radius:99px;font-size:10px;line-height:1.2;font-weight:800;text-align:center;color:#fff;background:#111827cc;border:1px solid #FDE04799}
