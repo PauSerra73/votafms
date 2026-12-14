@@ -13,7 +13,7 @@ const VER=6,$=id=>document.getElementById(id),fm=()=>FB.fm,me=()=>S.me&&S.me.uid
 const A=()=>S.ar||(S.ar={scr:'home',r:'',y:'',sel:null,msg:''});
 const cfg=()=>CFG||(CFG={pts:{...ATR},ar:ARS.map(a=>({n:a[0],f:a[1],w:a[2],l:a[3]})),bl:45,pk:60,wait:2,ghost:30});
 const st=c=>{const x=X.c[c.id]||{};return{m:Math.min((BASE[c.r]||60)+9,Math.max(BASE[c.r]||60,Math.round(+x.m)||BASE[c.r]||60)),a:x.a||''}};
-const cards=()=>window.ALB||ALB,byId=id=>cards().find(c=>c.id===id),own=()=>{let o={};try{o=albOwn()||{}}catch(e){}return cards().filter(c=>o[c.id]>0)};
+const cards=()=>window.ALB||ALB,byId=id=>cards().find(c=>c.id===id),own=()=>{let o={};try{o=albOwn()||{}}catch(e){}return cards().filter(c=>o[c.id]>0).sort((a,b)=>st(b).m-st(a).m||String(a.n).localeCompare(String(b.n)))};
 const cups=()=>+(S.me&&S.me.arc)||0,arIdx=c=>{let i=0;cfg().ar.forEach((a,k)=>{if(c>=a.f)i=k});return i};
 const lockN=id=>{const u=S.me||{};return(u.arl&&u.arl[id]!=null&&(+u.arn||0)-u.arl[id]<cfg().wait)};
 const nm=c=>String(c.n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
