@@ -156,10 +156,10 @@ html:not(.noanim) .vxarh:after{content:"";position:absolute;inset:-40%;backgroun
 .vxarm{grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.vxarb{flex-direction:column;align-items:flex-start;gap:2px;padding:12px;font-size:14px}.vxarb span{font-size:22px}.vxarb small{font-size:11px;line-height:1.25}
 .vxarm>.vxarb:nth-child(3){grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}.vxarm>div{grid-column:1/-1}
 .vxarq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vxarq button{border:0;border-radius:12px;padding:11px 4px;color:#fff;font:800 13px system-ui}
-.vxargr{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.vxslots{max-width:520px}.vxardn{margin-top:8px}
+.vxargr{grid-template-columns:repeat(3,minmax(0,1fr))}.vxargr .alk,.vxarc .alk{width:100%!important;height:auto!important;aspect-ratio:auto!important;display:flex!important;flex-direction:column}.vxargr .alk .alk-in,.vxarc .alk .alk-in{height:auto!important;flex:1 0 auto;position:relative;padding:5px!important}.vxargr .alk .alk-ph,.vxarc .alk .alk-ph{flex:none!important;height:auto!important;aspect-ratio:1/1!important}.vxslots{max-width:520px}.vxardn{margin-top:8px}
 @media(min-width:900px){.vxhome{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:start}
 .vxarm{grid-template-columns:repeat(3,1fr)}.vxarm>.vxarb:nth-child(3){grid-column:auto;flex-direction:column;align-items:flex-start;gap:2px}
-.vxargr{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.vxarbig h2{font-size:36px}.vxarfx{min-height:300px;max-width:760px;margin-left:auto;margin-right:auto}
+.vxargr{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.vxarbig h2{font-size:36px}.vxarfx{min-height:300px;max-width:760px;margin-left:auto;margin-right:auto}
 .vxtop,.vxwarn{max-width:760px;margin-left:auto;margin-right:auto}.vxroad>div{flex-basis:220px}.vxarw{padding-bottom:30px}}`;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 const R2=(x,y,w,h,f,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r||0}" fill="${f}"/>`,CI=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,PO=(p,f)=>`<polygon points="${p}" fill="${f}"/>`,rp=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
