@@ -1739,7 +1739,7 @@ function lbStart(){const B2=S.lb;const a=B2.a.trim(),b=B2.b.trim();
  B2.err='';S.lg=B2.lg;start({a,b,j:'Batalla libre',y,libre:true})}
 
 function myVoteOf(lg,x){const key=lg+'|'+x.a+'|'+x.b;return (S.myVotes||[]).find(v=>!v.free&&(v.temp||'2026')==='2026'&&v.key===key)||null}
-async function refreshMine(){if(!S.me)return;watchInbox();streakTick();try{S.myVotes=await cleanMine()}catch(e){}try{await refreshFriends()}catch(e){}try{await loadInbox()}catch(e){}try{R()}catch(e){console.error('refreshMine R',e)}try{await loadAch()}catch(e){console.error('loadAch',e)}}
+async function refreshMine(){if(!S.me)return;watchInbox();streakTick();streakJuliana();try{S.myVotes=await cleanMine()}catch(e){}try{await refreshFriends()}catch(e){}try{await loadInbox()}catch(e){}try{R()}catch(e){console.error('refreshMine R',e)}try{await loadAch()}catch(e){console.error('loadAch',e)}}
 /* ===== Votos guardados con un formato anterior: se adaptan al formato actual al editarlos ===== */
 const mRnm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\bmode\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const mKey=s=>{const k=mRnm(s);if(/^random/.test(k))return 'random';if(/^minutos/.test(k))return 'minutos';if(/^deluxe/.test(k))return 'deluxe';if(/^replica/.test(k))return 'replica';if(/^tematica/.test(k))return 'tematicas';return k};
@@ -2440,10 +2440,16 @@ function streakTick(){
  if(gap===null){n=1}
  else if(gap===1){n=st.n+1}
  else{S.stkLost=st.n>1?st.n:0;n=1}
- const nst={n,last:today,best:Math.max(st.best||0,n)};
+ const nst={n,last:today,best:Math.max(st.best||0,n),...(st.fx?{fx:1}:{})};
  S.me={...S.me,st:nst};R();
  try{B.updateUser(S.me.uid,{st:nst}).catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')streakTick()});
+/* Devolver a Juliana su racha de 42 días (una sola vez; no importa si es Juliana, juliana o JULIANA) */
+let _jul=0;
+function streakJuliana(){try{const m=S.me;if(_jul||!m||(m.st&&m.st.fx)||!/^\s*juliana\s*$/i.test(String(m.u||'')))return;_jul=1;
+const today=dkey(),st=m.st||{n:0,last:'',best:0},nst=(st.n||0)>=42?{...st,fx:1}:{n:42,last:today,best:Math.max(st.best||0,42),fx:1};
+S.me={...m,st:nst};S.stkLost=0;R();
+try{B.updateUser(m.uid,{st:nst}).then(()=>{try{console.info('Racha de 42 días devuelta a',m.uid);(window.drToast||window.toast)('🔥 ¡Te devolvimos tu racha de 42 días!')}catch(e){}}).catch(()=>{_jul=0;S.me={...S.me,st:st}})}catch(e){_jul=0}}catch(e){}}
 /* ===== Colores de la llama según los días de racha (cambia aquí los días y colores) ===== */
 const STK_T=[
  {min:0,n:'Llama naranja',f:['#FB923C','#FDE047'],s:.92},
