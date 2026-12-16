@@ -33,7 +33,7 @@ window.addEventListener('load',function(){setTimeout(show,7000);setTimeout(show,
 /* Ajustes de la app: sin animaciones/brillos, límite de FPS y accesibilidad (se guardan en este dispositivo) */
 (function(){
  var H=document.documentElement,D=document,KEY='vfms_cfg';
- var C={noAnim:false,perf:'mid',big:false,hc:false,font:false,focus:false,sound:true,vol:70,haptic:true,xmas:true,mvol:35};
+ var C={noAnim:false,perf:'mid',big:false,hc:false,font:false,focus:false,sound:true,vol:70,haptic:true,xmas:true,mvol:35,abgm:true};
  try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in C)if(k in o)C[k]=o[k]}catch(e){}
  if(!(o&&'perf' in o))C.perf=(o&&o.fps===30)?'lo':'mid';if(['hi','mid','lo'].indexOf(C.perf)<0)C.perf='mid';if(typeof C.vol!=='number'||C.vol<0||C.vol>100)C.vol=70;
  window.VCFG=C;
@@ -1176,7 +1176,7 @@ document.head.appendChild(st);
  var WWc=[50,43,48,50,50,43,48,50,43];
  var SONGS=[{n:JB,c:JBc,bpm:132,bar:4,lead:0},{n:WW,c:WWc,bpm:120,bar:3,lead:1},{n:JB,c:JBc,bpm:132,bar:4,lead:0}];
  var AC=null,G=null,timer=0,si=0,ni=0,t=0,bt=0,started=false,beatsInBar=0,barI=0;
- function vol(){return Math.pow((C.mvol==null?35:C.mvol)/100,2)*.5}
+ var duck=0;function vol(){return duck?0:Math.pow((C.mvol==null?35:C.mvol)/100,2)*.5}
  function on(){return C.xmas!==false}
  function ctx(){if(AC)return AC;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
   try{AC=new A();var cp=AC.createDynamicsCompressor();G=AC.createGain();G.gain.value=0;G.connect(cp);cp.connect(AC.destination)}catch(e){AC=null}return AC}
@@ -1225,7 +1225,7 @@ document.head.appendChild(st);
   if(!AC||!started)return;
   if(document.visibilityState==='hidden'){try{AC.suspend()}catch(e){}}
   else if(on()){try{AC.resume()}catch(e){}}});
- window.XMAS={start:start,sync:sync};
+ window.XMAS={start:start,sync:sync};window.xmasDuck=function(b){duck=b?1:0;try{sync()}catch(e){}};
 })();
 
 </script>
