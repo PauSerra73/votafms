@@ -105,17 +105,20 @@ const m={host:a.uid,guest:b.uid,seed:Math.floor(Math.random()*1e9),ar:iA,pk:{[a.
 const r=sim(m);return r.win===a.uid?[a,b]:[b,a]}
 async function botApply(uid,won){const f=fm(),ref=f.doc(FB.db,'users',uid);return f.runTransaction(FB.db,async tx=>{const d=await tx.get(ref);if(!d.exists())return;const u=d.data(),c=+u.arc||0,ar=cfg().ar[arIdx(c)];tx.update(ref,{arc:won?c+ar.w:Math.max(0,c-ar.l),arbot:(+u.arbot||0)+1})})}
 /* lee a todos los usuarios cada 6 h y pone 0 copas a los que no tienen, para que salgan en el Top */
-async function botLoad(){const f=fm(),q=await f.getDocs(f.collection(FB.db,'users'));botAll=q.docs.map(d=>({uid:d.id,...d.data()})).filter(x=>x.uid!==me());botQ=[];botAt=Date.now();
-for(const u of botAll){if(typeof u.arc==='number')continue;try{await f.updateDoc(f.doc(FB.db,'users',u.uid),{arc:0});u.arc=0}catch(e){console.error(e);break}}}
+const BOTST={t:0,m:'sin ejecutar',n:0,u:0,sk:0,e:''};const botEr=e=>String((e&&(e.code||e.message))||e||'error').slice(0,60);
+async function botLoad(){const f=fm(),q=await f.getDocs(f.collection(FB.db,'users'));botAll=q.docs.map(d=>({uid:d.id,...d.data()})).filter(x=>x.uid!==me());botQ=[];botAt=Date.now();BOTST.u=botAll.length;let bad=0;
+for(const u of botAll){if(typeof u.arc==='number')continue;try{await f.updateDoc(f.doc(FB.db,'users',u.uid),{arc:0});u.arc=0}catch(e){console.error(e);BOTST.e='no se puede escribir copas de otros usuarios: '+botEr(e);if(++bad>=3)break}}}
 /* cola barajada: todos pelean por turnos, contra alguien con copas parecidas */
 function botPair(){if(botQ.length<2)botQ=botAll.map(u=>[Math.random(),u]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);
 const a=botQ.shift();if(!a||!botQ.length)return null;let k=0;const gap=u=>Math.abs((+u.arc||0)-(+a.arc||0));botQ.forEach((u,i)=>{if(gap(u)<gap(botQ[k]))k=i});return[a,botQ.splice(k,1)[0]]}
-async function botTick(){if(botBusy||!window.FB||!FB.db||!S.me||typeof isAdmin!=='function'||!isAdmin()||M||!ld||!cards().length)return;botBusy=1;
-try{const f=fm();if(Date.now()-botAt>BOT.reload)await botLoad();
+async function botTick(){if(botBusy)return;const why=!window.FB||!FB.db||!S.me?'sin sesión':typeof isAdmin!=='function'||!isAdmin()?'tu cuenta no es admin':M?'estás en una pelea':!cards().length?'cartas sin cargar':'';if(why){BOTST.m=why;return}botBusy=1;BOTST.m='corriendo…';
+try{const f=fm();BOTST.e='';if(Date.now()-botAt>BOT.reload||!botAll.length)await botLoad();
 for(let n=0;n<BOT.pairs;n++){const p=botPair();if(!p)break;
 for(const u of p){const d=await f.getDoc(f.doc(FB.db,'users',u.uid));if(d.exists())Object.assign(u,d.data())}
-const x=botFight(p[0],p[1]);if(!x)continue;await botApply(x[0].uid,true);await botApply(x[1].uid,false)}
-}catch(e){console.error('bots',e)}botBusy=0}
+const x=botFight(p[0],p[1]);if(!x){BOTST.sk++;continue}await botApply(x[0].uid,true);await botApply(x[1].uid,false);BOTST.n++}
+BOTST.m='ok';BOTST.t=Date.now()}catch(e){console.error('bots',e);BOTST.e=botEr(e);BOTST.m='falló'}botBusy=0}
+window.arBotNow=async()=>{botAt=0;await botTick();R()};
+const botLine=()=>{try{if(typeof isAdmin!=='function'||!isAdmin())return'';const h=BOTST.t?new Date(BOTST.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—';return `<div class="vxwarn" style="margin:0 0 8px;display:flex;gap:8px;align-items:center;justify-content:space-between"><span>🤖 ${esc(BOTST.m)} · ${BOTST.u} usuarios · ${BOTST.n} peleas · sin mazo ${BOTST.sk} · ${h}${BOTST.e?'<br>⚠ '+esc(BOTST.e):''}</span><button class="btn s sm" style="width:auto;margin:0" onclick="arBotNow()">▶ Probar</button></div>`}catch(e){return''}};
 setInterval(botTick,BOT.every);setTimeout(botTick,20000);
 async function mkRoom(deck){const a=A();if(!S.me)return openAuth('create');if(!okDeck(deck||[],'free'))return(a.msg='Elige 10 cartas distintas para la sala.',R());stop();const code=mkCode();a.deck=deck;a.mode='amigo';a.code=code;
 try{await fm().setDoc(mref(code),{host:me(),hu:S.me.u,guest:'',gu:'',v:VER,mode:'amigo',seed:Math.floor(Math.random()*1e9),ar:arIdx(cups()),ars:{[me()]:arIdx(cups())},d:{},bl:{},pk:{},cp:{},ts:Date.now()});M={code};a.scr='room';listen(code);R()}catch(e){a.msg='No se pudo crear la sala.';R()}}
@@ -551,7 +554,7 @@ return `<div class="vxarw vxhome"><div class="vxhl">${record()}${resting()}${hd(
 /* ---- top de copas ---- */
 const T={list:[],un:null,top:null,fill:null,told:'',f:{n:'',max:8,when:'',gap:5},msg:''};
 window.arTop=async()=>{const a=A();a.scr='top';T.top=null;R();try{const f=fm(),q=await f.getDocs(f.query(f.collection(FB.db,'users'),f.orderBy('arc','desc'),f.limit(200)));T.top=q.docs.map(d=>({uid:d.id,...d.data()}));const mm=T.top.find(x=>x.uid===me());if(mm&&S.me)S.me.arc=+mm.arc||0}catch(e){console.error(e);T.top=[];a.msg='No se pudo cargar el top.'}R()};
-const topV=()=>{const l=T.top;return `<div class="vxarw">${volver}<div class="vxhist"><b>📊 Top de copas</b>${!l?'<p>Cargando…</p>':l.length?l.map((u,i)=>`<p class="${u.uid===me()?'w':''}"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} <b>@${esc(u.u||'?')}</b><br><small>${esc(cfg().ar[arIdx(+u.arc||0)].n)}</small></span><b>${+u.arc||0} 🏆</b></p>`).join(''):'<p>Todavía nadie tiene copas.</p>'}</div></div>`};
+const topV=()=>{const l=T.top;return `<div class="vxarw">${volver}${botLine()}<div class="vxhist"><b>📊 Top de copas</b>${!l?'<p>Cargando…</p>':l.length?l.map((u,i)=>`<p class="${u.uid===me()?'w':''}"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} <b>@${esc(u.u||'?')}</b><br><small>${esc(cfg().ar[arIdx(+u.arc||0)].n)}</small></span><b>${+u.arc||0} 🏆</b></p>`).join(''):'<p>Todavía nadie tiene copas.</p>'}</div></div>`};
 const volver=`<button class="btn s sm" style="width:auto;margin:0 0 10px" onclick="arGo('home')">← Volver</button>`;
 /* ---- torneos (arenaT). El sorteo sale del id del torneo: todos los clientes calculan el mismo ---- */
 const tref=id=>fm().doc(FB.db,'arenaT',id),hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
