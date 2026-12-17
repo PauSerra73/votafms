@@ -722,3 +722,18 @@ seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',/'arenam'/.tes
 const kids=[...tp.content.children],i=kids.findIndex(k=>k===seg||k.contains(seg));return kids.slice(0,i+1).map(k=>k.outerHTML).join('')+admT()+admH()}}
 setInterval(()=>{try{if(S.me&&FB&&FB.db){if(!ld)load();else if(cfgOk)migrate()}}catch(e){}},4000);
 })();
+
+/* Arena en PC: controles fijos a la izquierda, cartas a la derecha */
+{const s=document.createElement('style');s.textContent=`
+@media(min-width:1000px){
+#app:has(.vxarw){max-width:1320px!important}
+.vxarw:has(>.vxargr){display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);grid-template-rows:repeat(14,auto) 1fr;column-gap:24px;align-items:start;padding-bottom:0}
+.vxarw:has(>.vxargr)>*{grid-column:1;min-width:0;max-width:100%}
+.vxarw:has(>.vxargr)>button.btn{justify-self:start}
+.vxarw:has(>.vxargr)>.vxtop,.vxarw:has(>.vxargr)>.vxwarn{margin:0 0 10px;padding:16px;border-radius:18px;background:var(--bg2);border:1px solid var(--bd)}
+.vxarw>.vxargr{grid-column:2;grid-row:1/-1;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;align-content:start;max-height:calc(100vh - 150px);overflow-y:auto;padding:4px 10px 24px 4px;overscroll-behavior:contain}
+.vxargr button{transition:transform .15s}.vxargr button:hover{transform:translateY(-4px)}
+.vxslots{gap:8px}.vxm{cursor:pointer}
+.vxarfx{max-width:1040px;min-height:420px}
+.vxarvs{gap:48px;justify-content:center}.vxarc{max-width:230px}
+}`;document.head.appendChild(s)}
