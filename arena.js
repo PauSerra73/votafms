@@ -93,7 +93,7 @@ if(!g)try{const q=await f.getDocs(f.query(f.collection(FB.db,'arenaDecks'),f.lim
 if(!g){const cs=cards().filter(c=>!c.x),pick=(r,n)=>cs.filter(c=>c.r===r).sort(()=>Math.random()-.5).slice(0,n),seen=new Set(),d=RK.flatMap(r=>cs.filter(c=>c.r===r).sort(()=>Math.random()-.5).filter(c=>!seen.has(nm(c))&&seen.add(nm(c))).slice(0,DK(ai)[r])).map(c=>c.id);g={uid:'sombra',n:'Sombra',d}}
 A().ghostN=g.n;M={local:1,gb:g.bot?g.uid:'',code:'local',host:me(),hu:S.me.u,guest:'sombra:'+g.uid,gu:g.n,mode,seed:Math.floor(Math.random()*1e9),ar:ai,ars:{[me()]:ai,['sombra:'+g.uid]:ai},d:{[me()]:A().deck,['sombra:'+g.uid]:g.d},bl:{},pk:{},cp:{},ts:Date.now()};A().scr='botintro';R()}catch(e){console.error(e);A().scr='home';R()}}
 /* ===== Bots: cada usuario con cartas juega por sí solo (admin abierto) y puede ser rival fantasma ===== */
-const BOT={every:90000,pairs:2,reload:6*36e5};let botBusy=0,botAll=[],botQ=[],botAt=0;
+const BOT={every:60000,pairs:3,reload:6*36e5};let botBusy=0,botAll=[],botQ=[],botAt=0;
 function botDeckOf(u,ai){try{const al=(u.shop&&u.shop.alb)||{},pool=cards().filter(c=>!c.x&&+al[c.id]>0);
 if(Array.isArray(u.ard)&&u.ard.length===10&&okDeck(u.ard,ai))return u.ard;
 /* sin mazo guardado válido: mazo aleatorio nuevo con sus cartas; si no le alcanzan, con todo el catálogo */
@@ -117,7 +117,7 @@ for(let n=0;n<BOT.pairs;n++){const p=botPair();if(!p)break;
 for(const u of p){const d=await f.getDoc(f.doc(FB.db,'users',u.uid));if(d.exists())Object.assign(u,d.data())}
 const x=botFight(p[0],p[1]);if(!x){BOTST.sk++;continue}await botApply(x[0].uid,true);await botApply(x[1].uid,false);BOTST.n++}
 BOTST.m='ok';BOTST.t=Date.now()}catch(e){console.error('bots',e);BOTST.e=botEr(e);BOTST.m='falló'}botBusy=0}
-window.arBotNow=async()=>{botAt=0;await botTick();R()};
+window.arBotNow=async()=>{if(botBusy)return;const p=BOT.pairs;BOT.pairs=15;BOTST.m='corriendo…';R();try{await botTick()}finally{BOT.pairs=p}await arTop()};
 const botLine=()=>{try{if(typeof isAdmin!=='function'||!isAdmin())return'';const h=BOTST.t?new Date(BOTST.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—';return `<div class="vxwarn" style="margin:0 0 8px;display:flex;gap:8px;align-items:center;justify-content:space-between"><span>🤖 ${esc(BOTST.m)} · ${BOTST.u} usuarios · ${BOTST.n} peleas · sin mazo ${BOTST.sk} · ${h}${BOTST.e?'<br>⚠ '+esc(BOTST.e):''}</span><button class="btn s sm" style="width:auto;margin:0" onclick="arBotNow()">▶ Probar</button></div>`}catch(e){return''}};
 setInterval(botTick,BOT.every);setTimeout(botTick,20000);
 async function mkRoom(deck){const a=A();if(!S.me)return openAuth('create');if(!okDeck(deck||[],'free'))return(a.msg='Elige 10 cartas distintas para la sala.',R());stop();const code=mkCode();a.deck=deck;a.mode='amigo';a.code=code;
