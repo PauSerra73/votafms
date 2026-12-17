@@ -111,7 +111,7 @@ for(const u of botAll){if(typeof u.arc==='number')continue;try{await f.updateDoc
 /* cola barajada: todos pelean por turnos, contra alguien con copas parecidas */
 function botPair(){if(botQ.length<2)botQ=botAll.map(u=>[Math.random(),u]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);
 const a=botQ.shift();if(!a||!botQ.length)return null;let k=0;const gap=u=>Math.abs((+u.arc||0)-(+a.arc||0));botQ.forEach((u,i)=>{if(gap(u)<gap(botQ[k]))k=i});return[a,botQ.splice(k,1)[0]]}
-async function botTick(){if(botBusy)return;const why=!window.FB||!FB.db||!S.me?'sin sesión':typeof isAdmin!=='function'||!isAdmin()?'tu cuenta no es admin':M?'estás en una pelea':!cards().length?'cartas sin cargar':'';if(why){BOTST.m=why;return}botBusy=1;BOTST.m='corriendo…';
+async function botTick(){if(botBusy)return;const why=typeof FB==='undefined'||!FB||!FB.db||!FB.fm||!S.me?'sin sesión':typeof isAdmin!=='function'||!isAdmin()?'tu cuenta no es admin':M?'estás en una pelea':!cards().length?'cartas sin cargar':'';if(why){BOTST.m=why;return}botBusy=1;BOTST.m='corriendo…';
 try{const f=fm();BOTST.e='';if(Date.now()-botAt>BOT.reload||!botAll.length)await botLoad();
 for(let n=0;n<BOT.pairs;n++){const p=botPair();if(!p)break;
 for(const u of p){const d=await f.getDoc(f.doc(FB.db,'users',u.uid));if(d.exists())Object.assign(u,d.data())}
