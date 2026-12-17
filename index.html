@@ -684,7 +684,7 @@ function watch(k){if(!H.room)return;const key=H.room.code+'|'+k;if(W&&W.k===key)
 window.hxDet=()=>{H.det=!H.det;if(!H.det)stopW();R()};
 window.hxDetB=bk=>{H.detB[bk]=!H.detB[bk];R()};
 function detH(bats){const open=H.det;
- const head=`<button class="hxdt ${open?'on':''}" onclick="hxDet()"><span>🔎 Detalle de votos</span><small>solo tú, como creador</small><span>${open?'▴':'▾'}</span></button>`;
+ const head=`<button class="hxdt ${open?'on':''}" onclick="hxDet()"><span>🔎 Detalle de votos</span><small>de todos</small><span>${open?'▴':'▾'}</span></button>`;
  if(!open)return head;
  const es=Object.entries(bats);
  if(!es.length)return head+'<div class="card mu" style="text-align:center">Todavía nadie subió votos en esta temporada.</div>';
@@ -723,7 +723,7 @@ function view(){const hero=`<div class="hxh"><h2>${IC} ${NAME}</h2></div>`;
   return `<div class="hxb"><div><b>${esc(f.a)} vs ${esc(f.b)}</b><small>PTB medio ${fmt(Math.round(avg('ta')*10)/10)} – ${fmt(Math.round(avg('tb')*10)/10)} · ${g.length}/${mem.length||g.length} votaron: ${g.map(v=>esc(v.u)).join(', ')}</small></div>${mine?`<button onclick="hxDel('${esc(mine.id)}')" aria-label="Quitar mi voto">✕</button>`:''}</div>`}).join('');
  return roomHero+msg+memH+`<div class="hxs">${lgs.map(i=>{const q=L.find(x=>x.i===i);return `<button class="hxc ${i===H.lg?'on':''}" style="--ac:${accentOf(q)[0]};--ac2:${accentOf(q)[1]}" onclick="hxLg('${i}')">${esc(q.n)}</button>`}).join('')}</div><div class="hxs">${s.map(y=>`<button class="hxc ${y===H.season?'on':''}" style="--ac:${a1};--ac2:${a2}" onclick="hxSeason('${y}')">${hxSL(y)}</button>`).join('')}</div>
  <div class="clg" style="--lc:${a1};--ac:${a1};--ac2:${a2}"><div class="clh"><b>${esc(l.n)} · ${H.season}</b><span>${Object.keys(bats).length} batallas · ${voters} ${voters===1?'votante':'votantes'}</span></div>${rows.length?tablaHTML(rows,l,{noTags:true}):`<div class="card mu" style="text-align:center">${H.loaded===k?'Aún no hay votaciones.':'Cargando…'}</div>`}</div>
- <div style="--ac:${a1};--ac2:${a2}">${upH()}</div>${bl?`<div class="sec"><span>Batallas de esta temporada</span></div><div class="card" style="padding:0">${bl}</div>`:''}${(()=>{if(iOwn&&H.det)setTimeout(()=>watch(k),0);else if(W)setTimeout(stopW,0);return iOwn?`<div style="--ac:${a1};--ac2:${a2}">${detH(bats)}</div>`:''})()}`}
+ <div style="--ac:${a1};--ac2:${a2}">${upH()}</div>${bl?`<div class="sec"><span>Batallas de esta temporada</span></div><div class="card" style="padding:0">${bl}</div>`:''}${(()=>{if(H.det)setTimeout(()=>watch(k),0);else if(W)setTimeout(stopW,0);return `<div style="--ac:${a1};--ac2:${a2}">${detH(bats)}</div>`})()}`}
 /* --- enganche con la página --- */
 window.hxOpen=()=>{if(!canHx())return;go('hx');hxSync()};
  /* salas iguales en todos los dispositivos: se buscan por membresía y se copian en la cuenta */
@@ -2204,7 +2204,7 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
 </script>
 <script src="mejoras.js?v=4"></script>
 <script src="clanes.js?v=20261209"></script>
-<script src="arena.js?v=27"></script>
+<script src="arena.js?v=28"></script>
 <script>
 /* ===== World Cup: sustituciones SOLO en la Jornada 3 ===== */
 (function(){
