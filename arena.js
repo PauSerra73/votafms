@@ -167,11 +167,14 @@ const s=ac.createBufferSource();s.buffer=nb;const f=ac.createBiquadFilter();f.ty
 const kick=(a,g)=>osc(mus,150,a,.22,'sine',g,{to:42}),snare=(a,g)=>{nz(mus,a,.16,g,1900);osc(mus,200,a,.1,'triangle',g*.5,{to:120})},hat=(a,g)=>nz(mus,a,.04,g,7500,'highpass'),tom=(a,f,g)=>osc(mus,f,a,.3,'sine',g,{to:f*.5});
 /* 4 compases en La menor: Am · F · C · G. 16 pasos por compás; la intensidad (lv 0-2) va sumando capas y tempo */
 const ROOT=[45,41,48,43],MEL=[[69,0,0,0,72,0,0,0,76,0,0,0,72,0,74,0],[72,0,0,0,69,0,0,0,77,0,0,0,76,0,72,0],[76,0,0,0,79,0,0,0,76,0,0,0,72,0,67,0],[74,0,0,0,71,0,0,0,74,0,76,0,74,0,71,0]];
-const STY=i=>i<3?'bb':i<6?'trap':i<8?'dem':'epic',PR={bb:[45,41,48,43],trap:[38,34,41,36],dem:[45,43,41,43],epic:[40,36,43,38]},BP={bb:86,trap:140,dem:96,epic:104};let sy='bb';
+const STY=i=>i<3?'bb':i<6?'trap':i<8?'dem':'epic',PR={bb:[45,41,48,43],trap:[38,34,41,36],dem:[45,43,41,43],epic:[40,36,43,38],lofi:[45,41,48,43],synth:[45,41,48,43],rock:[40,36,43,38]},BP={bb:86,trap:140,dem:96,epic:104,lofi:74,synth:118,rock:110};let sy='bb';
 const pump=()=>{if(!on||!ac||ac.state!=='running')return;while(t<ac.currentTime+.5){const sp=60/(BP[sy]*(1+lv*.07))/4,s=st%16,b=Math.floor(st/16)%4,R=PR[sy][b],ch=b?[0,4,7]:[0,3,7],sh=PR[sy][0]-45;
 if(sy==='bb'){if(s===0||s===10||(lv>0&&s===7))kick(t,.55);if(s===4||s===12)snare(t,.3);if(s%2===0)hat(t,.09);if(lv>0&&s%4===3)hat(t+sp*.3,.05);if(s===0||s===10||(lv>0&&s===6))osc(mus,N(R),t,sp*3,'sawtooth',.17,{lp:600})}
 else if(sy==='trap'){if(s===0||s===10||(lv>0&&(s===7||s===14)))kick(t,.6);if(s===8)snare(t,.34);hat(t,s%2?.05:.08);if(lv>0&&s>=12)hat(t+sp*.5,.05);if(s===0||s===10||(lv>0&&s===6))osc(mus,N(R),t,sp*5,'sine',.55,{to:N(R)*.96})}
 else if(sy==='dem'){if(s%4===0)kick(t,.5);if(s===3||s===7||s===10||s===14)snare(t,.22);if(lv>0||s%2===0)hat(t,.07);if(s%8===0||s===6||s===14)osc(mus,N(s===6||s===14?R+7:R),t,sp*3,'sawtooth',.17,{lp:650})}
+else if(sy==='lofi'){if(s===0||s===10)kick(t,.4);if(s===4||s===12)snare(t,.14);if(s%2===0)hat(t+(s%4?sp*.2:0),.04);if(s===0||s===10)osc(mus,N(R),t,sp*4,'sine',.2);if(s===0||s===6||s===10)ch.forEach(c=>osc(mus,N(R+12+c),t,sp*3,'triangle',.06,{lp:1500}))}
+else if(sy==='synth'){if(s%4===0)kick(t,.5);if(s===4||s===12)snare(t,.25);if(s%4===2)hat(t,.1);if(s%2===0)osc(mus,N(R),t,sp*1.6,'sawtooth',.14,{lp:500+lv*400});osc(mus,N(R+24+ch[s%3]),t,sp*1.1,'square',.04,{lp:2600})}
+else if(sy==='rock'){if(s===0||s===6||s===8||(lv>0&&s===14))kick(t,.55);if(s===4||s===12)snare(t,.32);if(s%2===0)hat(t,.09);if(s%8===0||s===6){osc(mus,N(R+12),t,sp*3.5,'sawtooth',.11,{lp:1400});osc(mus,N(R+19),t,sp*3.5,'sawtooth',.09,{lp:1400});osc(mus,N(R),t,sp*3.5,'square',.08,{lp:900})}}
 else{if(s===0||s===8||(lv>0&&s===10))kick(t,.6);if(s===12)snare(t,.3);if(b===3&&s>=12)tom(t,s%2?110:150,.4);if(b===0&&s===0)tom(t,70,.6);if(s%4===0)osc(mus,N(R),t,sp*3.6,'sawtooth',.17,{lp:700});if(s===0||s===8){ch.forEach(c=>{osc(mus,N(R+24+c),t,sp*7.5,'sawtooth',.03,{lp:1800,a:.35});osc(mus,N(R+24+c)*1.005,t,sp*7.5,'triangle',.035,{a:.35});if(lv>0)osc(mus,N(R+36+c),t,sp*7.5,'triangle',.02,{a:.4})})}}
 if(sy!=='epic'&&s===0)ch.forEach(c=>osc(mus,N(R+12+c),t,sp*16,'sawtooth',.03,{lp:1200,a:.5}));
 const m=lv>0&&MEL[b][s];if(m){const mm=m+sh+(sy==='trap'?12:0);osc(mus,N(mm),t,sp*3.4,sy==='trap'?'triangle':'sawtooth',sy==='trap'?.14:.1,{lp:2800});if(sy!=='trap')osc(mus,N(mm)*1.006,t,sp*3.4,'square',.04,{lp:2200});if(lv>1)osc(mus,N(mm+12),t,sp*2.4,'triangle',.06)}
@@ -207,7 +210,7 @@ win:F(a=>{[[60,0],[64,.14],[67,.28],[72,.42]].forEach(([m,d])=>{osc(fx,N(m),a+d,
 lose:F(a=>{[69,65,62,57].forEach((m,i)=>osc(fx,N(m),a+i*.3,.7,'triangle',.16));[57,60,64].forEach(m=>osc(fx,N(m-12),a+1.3,1.8,'sawtooth',.08,{lp:600}))})};
 return{sfx,isOn:musOn,
 prime:()=>{const c=ctx();if(c&&c.state==='suspended')c.resume().catch(()=>{})},
-begin:i=>{live=1;lv=0;sy=STY(i|0);play()},say:(t,nr)=>{if(!fxOn()||!window.speechSynthesis)return;if(nr&&C().narr===false)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=nr?1.12:1.05;u.pitch=nr?1.05:.7;u.volume=Math.min(1,(C().vol==null?70:C().vol)/100);speechSynthesis.speak(u)}catch(e){}},
+begin:(i,pk)=>{live=1;lv=0;sy=(pk&&PR[pk])?pk:STY(i|0);play()},say:(t,nr)=>{if(!fxOn()||!window.speechSynthesis)return;if(nr&&C().narr===false)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=nr?1.12:1.05;u.pitch=nr?1.05:.7;u.volume=Math.min(1,(C().vol==null?70:C().vol)/100);speechSynthesis.speak(u)}catch(e){}},
 lvl:n=>{lv=n},
 end:w=>{live=0;halt();setTimeout(()=>{sfx[w?'win':'lose']();try{window.SFX&&(w?SFX.clap():SFX.boo())}catch(e){}},350)},
 stop:()=>{live=0;halt()},hush:s=>{ramp(0,.2);setTimeout(()=>{if(on)ramp(vm(),.6)},s*1000)}}})();
@@ -216,12 +219,12 @@ const bgmBtn=()=>`<div style="text-align:right;margin-bottom:4px"><button onclic
 const an=(e,k,o)=>{try{return e&&e.animate(k,{fill:'both',...o}).finished}catch(x){return Promise.resolve()}};
 const tag=c=>{const a=st(c).a;return a?`<div class="vxtag">${esc(a)} +${cfg().pts[a]||0}</div>`:''};
 async function fight(){const m=M;if(!m)return;try{await fightGo()}catch(e){console.error(e);if(M===m&&A().scr==='fight'){FN=null;try{finish(sim(m),m.host===me()).catch(x=>{console.error(x);stop();M=null;A().msg='La pelea terminó, pero hubo un error al mostrar el resultado.';A().scr='home';R()})}catch(x){console.error(x);stop();M=null;A().msg='Hubo un error en la pelea.';A().scr='home';R()}}}}
-async function fightGo(){const my=++fightRun,m=M;if(!m)return;fxClear();const r=sim(m),mi=m.host===me(),f=$('arf');if(!f)return;FN=f;let sa=0,sb=0,stk=0,dn=0;narr('¡Empieza la pelea! Que gane el mejor.');BG.begin((()=>{try{const v=arOf(me());return typeof v==='number'?v:myAr()}catch(e){return 0}})());
+async function fightGo(){const my=++fightRun,m=M;if(!m)return;fxClear();const r=sim(m),mi=m.host===me(),f=$('arf');if(!f)return;FN=f;let sa=0,sb=0,stk=0,dn=0;narr('¡Empieza la pelea! Que gane el mejor.');BG.begin((()=>{try{const v=arOf(me());return typeof v==='number'?v:myAr()}catch(e){return 0}})(),cosEq('mu'));
 for(let i=0;i<5;i++){if(my!==fightRun)return;const R_=r.rs[i],e=$('arf');if(!e)break;
 const pp=Math.round(mi?R_.p:100-R_.p),close=Math.abs(R_.p-50)<=10,SL=close?1.7:1;BG.lvl(i===4||sa===3||sb===3?2:(close||sa>=2||sb>=2||i>=3?1:0));
 e.innerHTML=`<div class="vxarrd">Ronda ${i+1} / 5 · <b>${mi?sa:sb}</b> - <b>${mi?sb:sa}</b></div><div class="vxarvs"><div class="vxarc${pwOn(R_.a,R_.ea,R_.b)}" id="arA">${albCard(R_.a.c,1,{})}<div class="vxarn">${esc(R_.a.c.n)}${R_.a.cap?' ©':''}</div>${tag(R_.a.c)}${pbadge(R_.a,R_.ea)}</div><div class="vxarx" id="arX">VS</div><div class="vxarc${pwOn(R_.b,R_.eb,R_.a)}" id="arB">${albCard(R_.b.c,1,{})}<div class="vxarn">${esc(R_.b.c.n)}${R_.b.cap?' ©':''}</div>${tag(R_.b.c)}${pbadge(R_.b,R_.eb)}</div></div><div id="arcs"></div>`;
-const A_=$('arA'),B_=$('arB'),X_=$('arX');
-BG.sfx.whoosh();BG.sfx.scratch();await Promise.all([an(A_,[{transform:'translateX(-120%) rotate(-12deg)',opacity:0},{transform:'none',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1.2)'}),an(B_,[{transform:'translateX(120%) rotate(12deg)',opacity:0},{transform:'none',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1.2)'})]);
+const A_=$('arA'),B_=$('arB'),X_=$('arX');cosFr(mi?A_:B_);
+BG.sfx.whoosh();BG.sfx.scratch();trailFx(mi?A_:B_);await Promise.all([an(A_,[{transform:'translateX(-120%) rotate(-12deg)',opacity:0},{transform:'none',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1.2)'}),an(B_,[{transform:'translateX(120%) rotate(12deg)',opacity:0},{transform:'none',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1.2)'})]);
 aura(A_,R_.a.c);aura(B_,R_.b.c);rarFx(A_,R_.a.c);rarFx(B_,R_.b.c);
 setTimeout(()=>{BG.sfx.drop();BG.hush(.4)},330);await an(X_,[{transform:'translateY(-170px) scale(3.2)',opacity:0},{transform:'translateY(0) scale(1)',opacity:1,offset:.6},{transform:'scale(1.5)',offset:.8},{transform:'scale(1)'}],{duration:560,easing:'ease-in'});
 impact(A_,B_);await sleep(320);if(my!==fightRun)return;
@@ -420,6 +423,18 @@ html:not(.noanim) .fa5:after{animation:faF 3.4s steps(1) infinite}
 @keyframes faB{0%{transform:scale(.85);opacity:.55}100%{transform:scale(1.15);opacity:.1}}
 @keyframes faS{from{transform:translateX(-30%)}to{transform:translateX(100%)}}
 @keyframes faF{0%,88%,100%{opacity:0}90%{opacity:1}93%{opacity:.1}96%{opacity:.8}98%{opacity:0}}
+
+/* ===== Marcos de carta ===== */
+.fr{position:relative}.fr:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;padding:4px;background:var(--fg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.fr-oro{--fg:linear-gradient(135deg,#fde047,#b45309,#fde047);box-shadow:0 0 14px #fbbf24aa}
+.fr-neo{--fg:linear-gradient(135deg,#22d3ee,#e879f9);box-shadow:0 0 14px #22d3eeaa}
+.fr-fue{--fg:linear-gradient(0deg,#ef4444,#f97316,#fde047);box-shadow:0 0 16px #f97316aa}
+.fr-hie{--fg:linear-gradient(135deg,#e0f2fe,#38bdf8,#bae6fd);box-shadow:0 0 14px #38bdf8aa}
+.fr-arc{--fg:linear-gradient(135deg,#f43f5e,#f59e0b,#22c55e,#3b82f6,#a855f7)}
+html:not(.noanim) .fr-fue{animation:frfl 1.2s ease-in-out infinite}
+html:not(.noanim) .fr-neo:after,html:not(.noanim) .fr-arc:after{animation:frhue 3s linear infinite}
+@keyframes frfl{50%{box-shadow:0 0 24px #fde047cc}}
+@keyframes frhue{to{filter:hue-rotate(360deg)}}
 html .vxarw .vxarc.pwhit{animation:pwhit .6s ease-out!important}`;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 const R2=(x,y,w,h,f,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r||0}" fill="${f}"/>`,CI=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,PO=(p,f)=>`<polygon points="${p}" fill="${f}"/>`,rp=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -637,8 +652,32 @@ window.arPwTo=cid=>{const a=A();if(!a.pu)return;a.pu.c=a.pu.c===cid?'':cid;R()};
 let pwBusy=0;
 window.arShop=()=>arGo('shop');
 window.arPwBuy=async id=>{const D=pwC(id);if(!S.me)return openAuth('create');if(pwBusy||!D||!D.on)return;if(pBal()<D.p)return pTt('No te alcanzan las monedas');pwBusy=1;let ok=false;try{const s=shopS(),inv={...(s.pw||{})};inv[id]=(+inv[id]||0)+1;ok=await shopSave({...s,spent:(+s.spent||0)+D.p,pw:inv},'No se pudo comprar el poder.')}catch(e){console.error(e)}pwBusy=0;if(ok)pTt('⚡ '+D.n+' comprado');R()};
-function shopV(){const bal=pBal(),inv=pwInv(),T=i=>i<2?'S':i<5?'A':i<9?'B':'C';
-return `<div class="vxarw"><button class="btn s sm" style="width:auto;margin:0 0 10px" onclick="arGo('home')">← Volver</button><div class="vxpwh"><h2>⚡ Tienda de Poderes</h2><div class="vxpwbal"><i class="coin"></i>${bal}</div><div class="mu">Se usa 1 poder por partida. Lo eliges en «Elige tu equipo», después del bloqueo, y se lo das a una de tus 5 cartas. Se gasta al usarlo.</div></div><div class="vxpwg">${PWD.map((d,i)=>{const D=pwC(d.id);if(!D.on)return '';const n=+inv[d.id]||0;return `<div class="vxpw" style="--c1:${d.g[0]};--c2:${d.g[1]}"><span class="vxpwr">#${i+1} · ${T(i)}</span><div class="vxpwi"><svg viewBox="0 0 64 64">${PWI[d.id]()}</svg></div><b class="vxpwn">${esc(D.n)}</b><p class="vxpwd">${esc(pwD(d.id))}</p><div class="vxpwf"><span class="vxpwp"><i class="coin"></i>${D.p}</span><button ${bal<D.p?'disabled':''} onclick="arPwBuy('${d.id}')">Comprar</button></div>${n?`<div class="vxpwo">Tienes ×${n}</div>`:''}</div>`}).join('')}</div></div>`}
+/* ===== Cosméticos y packs de música (se compran con monedas, se guardan en shop.cos) ===== */
+const COS={fr:[{id:'oro',n:'Marco Oro',p:400},{id:'neo',n:'Marco Neón',p:600},{id:'fue',n:'Marco Fuego',p:800},{id:'hie',n:'Marco Hielo',p:800},{id:'arc',n:'Marco Arcoíris',p:1500}],
+tr:[{id:'chi',n:'Chispas',e:['⚡','✨'],p:300},{id:'not',n:'Notas',e:['🎵','🎶'],p:300},{id:'lla',n:'Llamas',e:['🔥'],p:450},{id:'est',n:'Estrellas',e:['⭐','✨'],p:450},{id:'cor',n:'Corazones',e:['💖','💜'],p:600}],
+bn:[{id:'dom',n:'¡DOMINADO!',t:'¡DOMINADO!',g:['#ef4444','#7f1d1d'],p:350},{id:'rey',n:'Rey del micro',t:'👑 ¡REY DEL MICRO!',g:['#eab308','#a16207'],p:500},{id:'pie',n:'Sin piedad',t:'¡SIN PIEDAD!',g:['#a855f7','#4c1d95'],p:500},{id:'ley',n:'Leyenda viva',t:'⭐ ¡LEYENDA VIVA!',g:['#06b6d4','#164e63'],p:700}],
+mu:[{id:'lofi',n:'Lo-fi Chill',p:500},{id:'synth',n:'Synthwave',p:500},{id:'rock',n:'Rock Duro',p:600}]};
+const cosS=()=>{try{const c=shopS().cos;return c&&typeof c==='object'?c:{}}catch(e){return{}}};
+const cosEq=k=>{const c=cosS(),id=(c.eq||{})[k]||'';return id&&(c.own||{})[k+':'+id]?id:''};
+function cosFr(el){const id=cosEq('fr');if(el&&id)el.classList.add('fr','fr-'+id)}
+function trailFx(el){const D=COS.tr.find(x=>x.id===cosEq('tr'));if(!D||!el)return;let n=0;const iv=setInterval(()=>{try{const q=el.getBoundingClientRect(),d=document.createElement('div');d.textContent=D.e[n%D.e.length];d.style.cssText=`position:absolute;left:${q.left+q.width/2}px;top:${q.top+q.height/2}px;font-size:22px;opacity:0;pointer-events:none`;fxl().appendChild(d);an(d,[{transform:'translate(0,0) scale(.6)',opacity:1},{transform:`translate(${(Math.random()-.5)*70}px,${(Math.random()-.5)*70}px) scale(1.3)`,opacity:0}],{duration:700}).then(()=>d.remove())}catch(e){}if(++n>12)clearInterval(iv)},50)}
+function cosBn(){const D=COS.bn.find(x=>x.id===cosEq('bn'));if(D)setTimeout(()=>{try{fxBanner(D.t,D.g[0],D.g[1])}catch(e){}},450)}
+let cosBusy=0;
+async function cosSave(c,spent,msg){if(cosBusy)return;cosBusy=1;let ok=false;try{const s=shopS();ok=await shopSave({...s,spent:(+s.spent||0)+(spent||0),cos:c},msg)}catch(e){console.error(e)}cosBusy=0;return ok}
+window.arCosBuy=async(k,id)=>{if(!S.me)return openAuth('create');const D=COS[k].find(x=>x.id===id);if(!D||pBal()<D.p)return pTt('No te alcanzan las monedas');const c=cosS();if(await cosSave({own:{...(c.own||{}),[k+':'+id]:1},eq:{...(c.eq||{}),[k]:id}},D.p,'No se pudo comprar.'))pTt('🎨 '+D.n+' comprado');R()};
+window.arCosEq=async(k,id)=>{const c=cosS();await cosSave({own:{...(c.own||{})},eq:{...(c.eq||{}),[k]:id}},0,'No se pudo equipar.');R()};
+window.arShTab=t=>{A().st=t;R()};
+const shopTabs=()=>{const t=A().st||'pw';return `<div class="vxtabs">${[['pw','⚡ Poderes'],['cs','🎨 Estilo'],['mu','🎵 Música']].map(([k,n])=>`<button class="${k===t?'on':''}" onclick="arShTab('${k}')">${n}</button>`).join('')}</div>`};
+function cosV(){const bal=pBal(),C=cosS(),own=C.own||{},eq=C.eq||{},t=A().st;
+const card=(k,d,pv)=>{const has=own[k+':'+d.id],on=eq[k]===d.id&&has;return `<div class="vxpw" style="--c1:#334155;--c2:#0f172a"><div class="vxpwi" style="display:flex;align-items:center;justify-content:center">${pv}</div><b class="vxpwn">${esc(d.n)}</b><div class="vxpwf">${has?`<span class="vxpwp">${on?'✓':''}</span><button onclick="arCosEq('${k}','${on?'':d.id}')">${on?'Quitar':'Equipar'}</button>`:`<span class="vxpwp"><i class="coin"></i>${d.p}</span><button ${bal<d.p?'disabled':''} onclick="arCosBuy('${k}','${d.id}')">Comprar</button>`}</div></div>`};
+const sec=(h,l)=>`<h3 style="margin:14px 0 8px">${h}</h3><div class="vxpwg">${l}</div>`;
+let body='';
+if(t==='cs')body=sec('Marcos de carta',COS.fr.map(d=>card('fr',d,`<div class="fr fr-${d.id}" style="width:54px;height:72px;border-radius:10px;background:#1e293b"></div>`)).join(''))+sec('Estela de entrada',COS.tr.map(d=>card('tr',d,`<span style="font-size:34px">${d.e.join('')}</span>`)).join(''))+sec('Banner de victoria',COS.bn.map(d=>card('bn',d,`<span style="padding:6px 10px;border-radius:10px;background:linear-gradient(135deg,${d.g[0]},${d.g[1]});color:#fff;font:400 13px Anton,Impact,sans-serif;white-space:nowrap">${esc(d.t)}</span>`)).join(''));
+else{const none={id:'',n:'Por arena',p:0},cur=cosEq('mu');body=`<div class="vxpwg"><div class="vxpw" style="--c1:#334155;--c2:#0f172a"><div class="vxpwi" style="display:flex;align-items:center;justify-content:center"><span style="font-size:34px">🎵</span></div><b class="vxpwn">Por arena</b><div class="vxpwf"><span class="vxpwp">${cur?'':'✓'}</span><button ${cur?`onclick="arCosEq('mu','')"`:'disabled'}>${cur?'Usar':'En uso'}</button></div></div>${COS.mu.map(d=>card('mu',d,`<span style="font-size:34px">${{lofi:'🌙',synth:'🌆',rock:'🎸'}[d.id]}</span>`)).join('')}</div>`}
+return `<div class="vxarw"><button class="btn s sm" style="width:auto;margin:0 0 10px" onclick="arGo('home')">← Volver</button><div class="vxpwh"><h2>${t==='cs'?'🎨 Estilo':'🎵 Música'}</h2><div class="vxpwbal"><i class="coin"></i>${bal}</div></div>${shopTabs()}${body}</div>`}
+function shopV(){if((A().st||'pw')!=='pw')return cosV();return shopV0()}
+function shopV0(){const bal=pBal(),inv=pwInv(),T=i=>i<2?'S':i<5?'A':i<9?'B':'C';
+return `<div class="vxarw"><button class="btn s sm" style="width:auto;margin:0 0 10px" onclick="arGo('home')">← Volver</button><div class="vxpwh"><h2>⚡ Tienda de Poderes</h2><div class="vxpwbal"><i class="coin"></i>${bal}</div><div class="mu">Se usa 1 poder por partida. Lo eliges en «Elige tu equipo», después del bloqueo, y se lo das a una de tus 5 cartas. Se gasta al usarlo.</div></div>${shopTabs()}<div class="vxpwg">${PWD.map((d,i)=>{const D=pwC(d.id);if(!D.on)return '';const n=+inv[d.id]||0;return `<div class="vxpw" style="--c1:${d.g[0]};--c2:${d.g[1]}"><span class="vxpwr">#${i+1} · ${T(i)}</span><div class="vxpwi"><svg viewBox="0 0 64 64">${PWI[d.id]()}</svg></div><b class="vxpwn">${esc(D.n)}</b><p class="vxpwd">${esc(pwD(d.id))}</p><div class="vxpwf"><span class="vxpwp"><i class="coin"></i>${D.p}</span><button ${bal<D.p?'disabled':''} onclick="arPwBuy('${d.id}')">Comprar</button></div>${n?`<div class="vxpwo">Tienes ×${n}</div>`:''}</div>`}).join('')}</div></div>`}
 /* panel de administrador */
 window.arPwAd=(id,f,v)=>{const c=cfg();c.pw=c.pw||{};c.pw[id]={...(c.pw[id]||{}),[f]:f==='n'?v:+v}};
 function pwAdm(){return `<div class="card" style="padding:14px;margin:10px 0"><b>⚡ Poderes (tienda)</b><div class="mu" style="margin:4px 0 8px">Nombre · precio en monedas · valor del efecto · activo. Se guardan con el botón de abajo.</div>${PWD.map(d=>{const D=pwC(d.id);return `<div style="margin-top:10px"><div class="mu" style="font-size:11px">${esc(pwD(d.id))}</div><div style="display:grid;grid-template-columns:1fr 64px 52px 38px;gap:6px;margin-top:4px"><input class="alq" style="margin:0;min-width:0" value="${esc(D.n)}" onchange="arPwAd('${d.id}','n',this.value)"><input class="alq" style="margin:0;min-width:0" type="number" value="${D.p}" onchange="arPwAd('${d.id}','p',this.value)" aria-label="Precio"><input class="alq" style="margin:0;min-width:0" type="number" step="any" value="${D.v}" onchange="arPwAd('${d.id}','v',this.value)" aria-label="Valor"><input type="checkbox" ${D.on?'checked':''} onchange="arPwAd('${d.id}','on',this.checked?1:0)" aria-label="Activo" style="width:24px;height:24px;margin:auto"></div></div>`}).join('')}</div>`}
@@ -689,7 +728,7 @@ function confetti(n){const l=fxl(),C=['#fde047','#f43f5e','#22d3ee','#a3e635','#
 function coinRain(n){const l=fxl();for(let i=0;i<n;i++){const d=document.createElement('span');d.textContent='🪙';d.style.cssText=`position:absolute;left:${30+Math.random()*40}%;top:-30px;font-size:${20+Math.random()*10}px`;l.appendChild(d);an(d,[{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(${innerHeight*.55}px) rotate(${Math.random()*360}deg)`,opacity:1,offset:.6},{transform:`translateY(${innerHeight*.45}px) translateX(${innerWidth*.3}px) scale(.3)`,opacity:0}],{duration:1800,delay:i*70,easing:'ease-in'}).then(()=>d.remove())}}
 function resFx(){const a=A();if(a.scr!=='res'||!a.res)return;const r=a.res,h=document.querySelector('.vxarbig h2');
 if(h)an(h,[{transform:'scale(.3)',opacity:0},{transform:'scale(1.35)',opacity:1,offset:.5},{transform:'scale(1)'}],{duration:700,easing:'cubic-bezier(.2,.9,.3,1.3)'});
-if(r.won){vib([60,40,60,40,120]);confetti(80)}
+if(r.won){vib([60,40,60,40,120]);confetti(80);cosBn()}
 if(r.ranked)numTw('arcn',r.nc-r.d,r.nc,1100);
 if(r.cn&&r.cn.t>0){numTw('arcoin',0,r.cn.t,1000);coinRain(Math.min(24,6+Math.round(r.cn.t/10)));vib([20,30,20])}
 setTimeout(fxClear,5000)}
