@@ -4,7 +4,10 @@
    El progreso se guarda en el teléfono (localStorage). Solo se escribe en la nube al reclamar monedas. */
 (function(){
 const isA=()=>{try{return typeof isAdmin==='function'&&!!isAdmin()}catch(e){return false}};
-const AX=()=>window.ARX||{};
+const BASE_={com:60,rar:70,epi:80,leg:90};
+const fbk=()=>{const al=()=>{try{return window.ALB||ALB||[]}catch(e){return[]}};
+ return {own:()=>{let o={};try{o=albOwn()||{}}catch(e){}return al().filter(c=>o[c.id]>0)},byId:id=>al().find(c=>c.id===id),st:c=>({m:BASE_[c.r]||90,a:''}),nm:c=>String(c.n||''),BG:{sfx:{round(){}},say(){}}}};
+const AX=()=>{const a=window.ARX;return a&&a.own&&a.byId&&a.st&&a.BG?a:fbk()};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>(S.me&&S.me.uid)||'anon';
 const blank=()=>({card:'',done:{},pend:0,flags:{},items:[],pow:0,pro:0,ch:{},sm:0});
@@ -419,7 +422,7 @@ const who=w=>w==='yo'?cname():(SP[w]||SP.narr)[1];
 const dots=m=>`<div class="hqdt">${m.steps.map((_,i)=>`<i class="${i<HS().si?'d':i===HS().si?'c':''}"></i>`).join('')}</div>`;
 function vPick(){const l=legs();
  return `<div class="hqw"><div class="hqh"><h2>📖 Modo Historia</h2><p>Elige a tu protagonista. <b>Tiene que ser una carta legendaria</b>: su nombre aparecerá en toda la historia.</p><small class="hqpv">🔒 Vista previa solo para admin</small></div>`
- +(l.length?`<div class="hqg">${l.map(c=>`<div class="hqpc" onclick="hqPickCard('${c.id}')">${albCard(c,1,{})}<div class="hqpn">Elegir</div></div>`).join('')}</div>`:`<div class="hqh"><b>Aún no tienes ninguna carta legendaria.</b><p>Consigue una en los sobres o la tienda para desbloquear el modo historia.</p></div>`)+'</div>'}
+ +(l.length?`<div class="hqg">${l.map(c=>`<div class="hqpc" onclick="hqPickCard('${c.id}')">${albCard(c,1,{})}<div class="hqpn">Elegir</div></div>`).join('')}</div>`:`<div class="hqh"><b>Aún no tienes ninguna carta legendaria.</b><p>Consigue una en los sobres o la tienda para desbloquear el modo historia.</p><small class="hqpv">Cartas detectadas: ${(()=>{try{return (AX().own()||[]).length}catch(e){return 'error: '+esc(e.message)}})()} · ARX: ${window.ARX?'sí':'no'}</small></div>`)+'</div>'}
 function vPro(){const h=HS();return `<div class="hqw"><div class="hqs hqpr" style="--c1:#1e1b4b;--c2:#020617"><div class="hqpt">PRÓLOGO · ${h.pi+1}/${PRO.length}</div><p class="hqpro">${T(PRO[h.pi])}</p><button class="hqbtn" onclick="hqPro()">${h.pi+1<PRO.length?'Continuar ▶':'Comenzar la historia ▶'}</button></div></div>`}
 function vHome(){const D=lo(),c=card(),nx=nextId(),tot=ALL.length,al=allies(),ts=stars(),nm=MS[D.sm];
  let h=`<div class="hqw"><div class="hqh"><div class="hqtop"><div class="hqcw">${albCard(c,1,{})}</div><div class="hqin"><h2>📖 Modo Historia</h2><b>${esc(c.n)}</b><small>Poder ${pow()}${D.pow?` (+${D.pow} de historia)`:''}</small><div class="hqbar"><i style="width:${Math.round(nDone()/tot*100)}%"></i></div><small>${nDone()}/${tot} misiones · ★ ${ts}/90${nm?` · próximo premio a las ${nm[0]} ★ (+${nm[1]} 🪙)`:' · ¡todos los premios!'}</small></div></div>`
