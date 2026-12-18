@@ -4467,7 +4467,7 @@ function banCheck(uid,quiet){return B.getUser(uid).then(p=>{if(!S.me||S.me.uid!=
 function banRecheck(){if(!S.me)return;const m=document.getElementById('banmsg');if(m)m.textContent='Comprobando…';banCheck(S.me.uid).then(r=>{const m2=document.getElementById('banmsg');if(m2&&r===true)m2.textContent='Todavía estás baneado.'})}
 {const _sm=setMe;setMe=function(uid,prof){const b=prof&&prof.ban&&typeof prof.ban==='object'?prof.ban:null;if(b)S.pend=null;const r=_sm.apply(this,arguments);try{if(b)banShow(b,uid);else{BAN_LAST=Date.now();if(S.banned)banHide()}}catch(e){}return b?undefined:r}}
 /* Si le banean mientras tiene la página abierta: se comprueba al volver a la pestaña y cada 5 minutos */
-setInterval(()=>{if(document.visibilityState==='visible'&&S.me&&!S.banned)banCheck(S.me.uid,true)},300000);
+setInterval(()=>{if(document.visibilityState==='visible'&&S.me&&!S.banned)banCheck(S.me.uid,true)},900000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.me&&!S.banned&&Date.now()-BAN_LAST>60000)banCheck(S.me.uid,true)});
 
 /* --- Panel de administrador --- */
