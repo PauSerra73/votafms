@@ -11,7 +11,7 @@ const AX=()=>{const a=window.ARX;return a&&a.own&&a.byId&&a.st&&a.BG?a:fbk()};
 const COIN='<svg class="hqcoin" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#7c2d12"/><circle cx="16" cy="16" r="13" fill="#ea580c"/><circle cx="16" cy="16" r="10.6" fill="none" stroke="#fdba74" stroke-width="1.2" stroke-dasharray="2 1.6"/><path d="M16 7.3l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8L16 20.6l-5.3 2.8 1.1-5.8-4.3-4.1 5.9-.8z" fill="#fed7aa" stroke="#9a3412" stroke-width="1" stroke-linejoin="round"/><path d="M7 11a10 10 0 0 1 8-6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>(S.me&&S.me.uid)||'anon';
-const blank=()=>({card:'',done:{},pend:0,pgp:0,flags:{},items:[],pow:0,pro:0,ch:{},sm:0,gold:0,fr:0,day:{d:'',n:0},g0:0,sq:{},sqp:{},ends:{},st:{rw:0,rl:0,bc:0},diff:'n',dl:0,run:null,mem:{},rec:{}});
+const blank=()=>({card:'',done:{},pend:0,pgp:0,flags:{},items:[],pow:0,pro:0,ch:{},sm:0,gold:0,fr:0,day:{d:'',n:0},g0:0,sq:{},sqp:{},ends:{},st:{rw:0,rl:0,bc:0},diff:'n',dl:0,run:null,mem:{},rec:{},soc:{},gf:'',fav:{},sday:{d:'',n:0}});
 let H=null,Hk='',SL=0,busy=0;
 const skey=n=>'vfms_hist_'+uid()+(n>1?'_s'+n:'');
 const lo=()=>{const k=skey(SL)+'#'+SL;if(H&&Hk===k)return H;Hk=k;if(!SL){H=blank();return H}try{H={...blank(),...JSON.parse(localStorage.getItem(skey(SL))||'{}')}}catch(e){H=blank()}if(H.diff==='l')H.diff='d';if(H.pgp===undefined)H.pgp=Math.round((+H.pend||0)*((DF[H.diff]||DF.n).pr));if(!H.g0){H.g0=1;try{localStorage.setItem(skey(SL),JSON.stringify(H))}catch(e){}}return H};
@@ -22,7 +22,7 @@ const up=()=>{R();try{window.scrollTo(0,0)}catch(e){}setTimeout(()=>{try{post()}
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 
 /* ---------- personajes y rivales ---------- */
-const SP={narr:['🎙️','Narradora','#94a3b8'],kora:['👵','Mamá Kora','#f59e0b'],chispa:['⚡','Chispa','#22d3ee'],pelusa:['🧢','Pelusa','#f97316'],mudo:['🤐','El Mudo','#a78bfa'],cuchillo:['🔪','Tito Cuchillo','#ef4444'],valk:['🦅','Valkiria','#c084fc'],luna:['🌙','Luna','#60a5fa'],pixel:['🎧','DJ Pixel','#2dd4bf'],reina:['👑','La Reina del Neón','#ec4899'],cobra:['💼','El Cobrador','#a3a3a3'],hierro:['⚙️','Hierro','#94a3b8'],maestro:['🎤','Maestro Lírico','#fbbf24'],vacio:['🕳️','Don Vacío','#e2e8f0'],yo:['','','#38bdf8']};
+const SP={narr:['🎙️','Narradora','#94a3b8'],kora:['👵','Mamá Kora','#f59e0b'],chispa:['⚡','Chispa','#22d3ee'],pelusa:['🧢','Pelusa','#f97316'],mudo:['🤐','El Mudo','#a78bfa'],cuchillo:['🔪','Tito Cuchillo','#ef4444'],valk:['🦅','Valkiria','#c084fc'],luna:['🌙','Luna','#60a5fa'],pixel:['🎧','DJ Pixel','#2dd4bf'],reina:['👑','La Reina del Neón','#ec4899'],cobra:['💼','El Cobrador','#a3a3a3'],hierro:['⚙️','Hierro','#94a3b8'],maestro:['🎤','Maestro Lírico','#fbbf24'],vacio:['🕳️','Don Vacío','#e2e8f0'],yo:['','','#38bdf8'],ambar:['🌸','Ámbar','#fb7185'],nora:['📸','Nora','#34d399'],yara:['💃','Yara','#f472b6']};
 const RV={
  pelusa:{n:'Pelusa',e:'🧢',p:56,w:'Flow',s:'Punchline',c:'#f97316',a:'El de la esquina',t:'Ese micro es de mi hermano, {n}.'},
  mudo:{n:'El Mudo',e:'🤐',p:62,w:'Ingenio',s:'Doble tempo',c:'#a78bfa',a:'El que no habla',t:'(levanta un cartel) «Te reto, {n}.»'},
@@ -387,7 +387,138 @@ const CH=[
 
 const ALL=[];CH.forEach((c,ci)=>c.ms.forEach((m,i)=>{m.id=ALL.length+1;m.ch=ci;m.i=i;m.ready=1;ALL.push(m)}));
 ['calle','estudio','club','oscura','arena','central'].forEach((a,i)=>{if(CH[i])CH[i].amb=a});
-const M_=id=>id===999?FM:ALL[id-1];
+const M_=id=>id>=1001?SEC[id-1001]:id===999?FM:ALL[id-1];
+/* ---------- 15 FAVORES (misiones secundarias del modo libre): se desbloquean al terminar misiones de la historia ---------- */
+const sec=(n,need,npc,t,b,pay,steps)=>({id:1000+n,sec:1,need,npc,t,b,pay,steps,ready:1,ch:Math.floor((need-1)/5),i:0});
+const SEC=[
+ sec(1,2,'ambar','Flores para el barrio','Ámbar necesita manos para repartir ramos antes del amanecer.',250,[
+  sy('narr','Antes de que salga el sol, una chica con las manos manchadas de pintura te hace señas desde una esquina llena de flores.'),
+  sy('ambar','Soy Ámbar. Vendo flores de día y pinto muros de noche. Hoy tengo doce ramos que entregar y nadie que me ayude, {n}.'),
+  q('Tienes tres entregas: una panadería que abre temprano, una señora enferma y un club que no abre hasta la noche. ¿En qué orden las haces?',[['Panadería, señora y club al final',1],['Club primero: paga mejor',0,'El club estaba cerrado y los ramos se marchitaron al sol.'],['La señora al final, que no tiene prisa',0,'La señora esperaba su ramo desde temprano. Llegaste tarde.']],{tipo:'Decisión',tm:20}),
+  rm('Un vecino te pide que acompañes el ramo con una barra: «Flor que nace en la acera sin pedirle permiso al sol, florece igual y se atreve a ___»','brillar','callar','dormir',{tm:15}),
+  be('Cargas los ramos corriendo. ¡Sigue el paso sin que se caigan!',3,2,1.0),
+  sy('ambar','Nadie me había ayudado así. Quédate este ramo, {n}: es tuyo.'),
+  gv('Ramo de Ámbar','Un ramo pequeño y colorido. Huele a barrio, a pintura y a amanecer.')]),
+ sec(2,4,'kora','La sopa de los vecinos','Mamá Kora tiene una olla enorme y veinte vecinos esperando.',250,[
+  sy('narr','Mamá Kora tiene una olla del tamaño de un tambor y una fila de vecinos que da la vuelta a la manzana.'),
+  sy('kora','{n}, hoy no me alcanzan las manos. Ayúdame a repartir, que quien da de comer manda en este barrio.'),
+  q('Un vecino no tiene plato y otro se quiere colar por segunda vez. ¿Qué haces?',[['Le doy un plato al primero y le explico al otro que alcanza para todos',1],['Le quito el plato al que se coló sin decir nada',0,'Armaste una discusión en plena fila. Mamá Kora tuvo que intervenir.'],['Dejo que cada quien se arregle',0,'La fila se volvió un caos y se derramó la olla.']],{tipo:'Decisión',tm:20}),
+  be('Sirves plato tras plato. ¡No pierdas el ritmo!',4,3,0.95),
+  fd('👀 En el fondo de la olla brilla una moneda vieja.','Moneda de Mamá Kora',40),
+  sy('kora','Eso es dar de comer con respeto. Siéntate, que ahora te toca a ti.')]),
+ sec(3,5,'pelusa','El hermano de Pelusa','Pelusa quiere que enseñes a su hermano pequeño a rimar.',250,[
+  sy('narr','Pelusa te espera en la puerta con un niño de unos diez años agarrado a su gorra.'),
+  sy('pelusa','Este es mi hermano. Dice que quiere rimar como tú. Yo no sé enseñar, {n}. ¿Le echas una mano?'),
+  q('El niño te pide que le enseñes lo primero del rap. ¿Qué le dices?',[['Que escuche mucho, escriba sus barras y no tenga miedo a fallar',1],['Que copie las rimas de otros raperos',0,'El niño repitió frases ajenas y todos lo notaron. Copiar no es rimar.'],['Que espere a ser grande',0,'Se fue triste. Nadie nace sabiendo, y eso lo sabías.']],{tipo:'Decisión',tm:18}),
+  rm('El niño intenta su primera barra: «Mi hermano tiene gorra y yo tengo la voz, y cuando rimo vuelo, me siento ___»','veloz','lento','callado',{tm:15}),
+  sy('pelusa','Ahora te reto yo, {n}, solo por nostalgia. ¡Una ronda para que mi hermano aprenda mirando!'),
+  fi('pelusa',{hint:1}),
+  sy('pelusa','Gracias. Mi hermano no para de rimar en la cocina. Ya me tiene loco.')]),
+ sec(4,8,'chispa','Video sin audio','Chispa grabó la mejor toma de su vida... sin sonido.',275,[
+  sy('narr','Chispa corre por la calle sosteniendo su teléfono roto como si fuera un trofeo.'),
+  sy('chispa','¡{n}! Grabé la mejor toma de mi vida y me quedé sin audio. ¡Hay que repetirla!'),
+  IF('chispa','amigo',sy('chispa','Para eso están los amigos, ¿no?')),
+  IF('chispa','frio',sy('chispa','Aún me acuerdo de tu «no», {n}. Pero necesito ayuda y no tengo a nadie más.')),
+  q('Para repetir la toma necesitas silencio, buena luz y un buen fondo. ¿Dónde grabas?',[['En la azotea, de noche, con las luces de la ciudad',1],['En medio de la plaza, con todo el ruido',0,'El ruido arruinó la toma. Sin audio limpio no hay video.'],['En un sótano oscuro',0,'No se veía nada. La toma salió negra.']],{tipo:'Decisión',tm:18}),
+  be('Chispa cuenta: tres, dos, uno... ¡Sigue el compás del beat!',4,3,0.9),
+  rm('Chispa te da el cierre del video: «Gracias por ver, por seguir, por cantar, la ciudad tiene voz y no piensa ___»','callar','dormir','huir',{tm:14}),
+  sy('chispa','¡Récord de reproducciones! Te debo una grande, {n}.')]),
+ sec(5,9,'nora','Entrevista a medianoche','Nora tiene diez minutos de cinta y una pregunta para la leyenda.',275,[
+  sy('narr','Nora, la reportera del barrio, te intercepta a la salida de la Plaza con una grabadora en la mano.'),
+  sy('nora','Soy Nora. Tengo diez minutos de cinta y una pregunta que nadie le hace a la leyenda del momento, {n}.'),
+  q('Nora te pregunta por qué sigues rapeando si ya tienes fama. ¿Qué respondes?',[['Porque la palabra no se compra y quiero que la ciudad lo recuerde',1],['Por la fama y las monedas',0,'Tu entrevista dio la vuelta a la ciudad... como ejemplo de lo que no hay que ser.'],['No sé, mejor pregunta otra cosa',0,'Se perdió el hilo y Nora cortó la grabación.']],{tipo:'Entrevista',tm:18}),
+  q('Un enviado de Don Vacío te aborda: quiere que Nora borre la cinta. ¿Qué haces?',[['Lo dejo hablar y le digo que la cinta se queda',1],['Le doy la cinta para evitar problemas',0,'Entregaste la cinta. Nora no te lo perdonó.'],['Salgo corriendo con Nora',0,'Os siguieron y perdiste la cinta en el escape.']],{tipo:'Decisión'}),
+  be('El enviado huye por los pasillos. ¡Sigue el ritmo de la persecución!',4,3,0.9),
+  sy('nora','La entrevista sale mañana, y esta vez nadie me la borra. Gracias, {n}.'),
+  gv('Cinta de la entrevista','Nora te regala una copia. Nadie podrá decir que no dijiste lo que dijiste.')]),
+ sec(6,10,'mudo','Cartel en blanco','El Mudo quiere escribir su primera barra completa.',275,[
+  sy('narr','El Mudo te espera bajo una farola. Esta vez no levanta un cartel: te entrega una hoja en blanco.'),
+  IF('mudo','respeto',sy('mudo','(cartel) «Quiero escribir mi primera barra completa. No me sale. ¿Me ayudas?»')),
+  IF('mudo','rencor',sy('mudo','(cartel) «No olvido tu burla. Pero nadie más me ayuda con esto. ¿Me ayudas?»')),
+  q('El Mudo se bloquea en la primera línea. ¿Qué le sugieres?',[['Que escriba lo que siente, sin pensar en la rima',1],['Que copie la primera línea de una canción',0,'Copió una línea ajena y no le salió nada propio.'],['Que lo deje por hoy',0,'Guardó la hoja y no volvió a mencionarlo.']],{tipo:'Decisión',tm:18}),
+  rm('El Mudo escribe y tú terminas: «Callé tanto tiempo y ahora quiero hablar, y cada palabra la voy a ___»','gritar','dormir','esconder',{tm:14}),
+  be('El Mudo golpea la mesa a compás. ¡Respóndele con el mismo ritmo!',4,3,0.9),
+  sy('mudo','(cartel) «Mi primera barra. Gracias por no dejarme solo.»')]),
+ sec(7,12,'luna','Ensayo de madrugada','Luna no puede dormir y mañana se juega su futuro en los clubes.',300,[
+  sy('narr','Son las tres de la madrugada. Desde el escenario vacío del Eclipse se oye una voz ensayando.'),
+  sy('luna','No puedo dormir, {n}. Mañana canto frente a gente que decide mi futuro en los clubes. Ayúdame a ensayar.'),
+  IF('luna','leal',sy('luna','Sabía que vendrías. Tú siempre das la cara, {n}.')),
+  IF('luna','fria',sy('luna','No pensé que vendrías. Aún me pesa que aquel día no dieras la cara, pero te necesito.')),
+  q('Luna desafina en el estribillo. ¿Qué haces?',[['Le propongo bajar un tono y repetirlo hasta que se sienta cómoda',1],['Le digo que así está bien, aunque desafine',0,'No le ayudó. Al día siguiente el fallo se notó.'],['Le digo que cante otra canción',0,'Perdieron la noche cambiando de tema.']],{tipo:'Decisión',tm:18}),
+  rm('Luna improvisa: «Soy voz de madrugada, sombra que no se calla, y aunque me cierren puertas, yo gano esta ___»','batalla','canción','noche',{tm:15}),
+  be('Luna marca el compás con los pies. ¡Acompáñala!',5,4,0.85),
+  sy('luna','Con esto me siento lista. Gracias por quedarte, {n}.')]),
+ sec(8,14,'valk','Tregua en la azotea','Valkiria quiere saber si su derrota fue casualidad.',300,[
+  sy('narr','Una nota con un ave dibujada te cita en la azotea del Eclipse. Valkiria te espera con los brazos cruzados.'),
+  sy('valk','Sin público, sin cámaras, sin apuestas. Solo tú y yo, {n}. Quiero saber si la plaza fue casualidad.'),
+  IF('valk','respeto',sy('valk','Dijiste que tú y yo éramos parecidas. Hoy lo compruebo.')),
+  IF('valk','desprecio',sy('valk','Me llamaste mentirosa. Hoy cobro esa deuda, {n}.')),
+  q('Valkiria propone las reglas: sin trucos ni ventaja de escenario. ¿Aceptas?',[['Acepto: sin trucos y sin ventajas',1],['Pido ventaja por mi racha de victorias',0,'Valkiria se rió y bajó de la azotea. Perdiste la oportunidad.'],['Rechazo y me voy',0,'Perdiste la ocasión de ganarte su respeto.']],{tipo:'Decisión',tm:15}),
+  fi('valk',{hint:1}),
+  sy('valk','(sonríe de lado) No fue casualidad. Me gusta eso de ti, {n}.'),
+  gv('Pluma de Valkiria','Valkiria te deja una pluma pintada de su chaqueta. «Para que me recuerdes».')]),
+ sec(9,15,'ambar','Mural contra el vacío','Ámbar quiere pintar una pared entera con un mensaje.',325,[
+  sy('narr','Ámbar te lleva a una pared enorme del Barrio Bajo, tan gris que parece tragarse la luz.'),
+  sy('ambar','Quiero pintar aquí un mural que diga que la palabra no se compra. ¿Me ayudas, {n}?'),
+  q('La pared es enorme y solo tienen tres latas de pintura. ¿Qué haces?',[['Dibujar el boceto con carbón primero y dejar los detalles para el final',1],['Pintar a lo loco hasta que se acaben las latas',0,'Las latas se acabaron a la mitad y el mural quedó incompleto.'],['Pedirle a Pelusa que consiga más latas, sin preguntar cómo',0,'Eso no es arte ni es rap. Ámbar se enfadó.']],{tipo:'Decisión',tm:20}),
+  rm('Ámbar quiere una frase para el mural: «Pintamos de noche lo que el día no quiso ver, y la palabra no se compra: se pinta, se canta y se hace ___»','crecer','dormir','callar',{tm:15}),
+  be('Pintas al compás de un beat que suena en un altavoz. ¡Sigue el ritmo!',5,4,0.85),
+  fd('👀 Detrás del mural hay una lata de pintura dorada que nadie usó.','Lata de pintura dorada',50),
+  sy('ambar','Ahora toda la calle sabe lo que pensamos. Gracias, {n}.')]),
+ sec(10,17,'kora','Sopa para el crew roto','Mamá Kora quiere sentar a todo el crew a la misma mesa.',325,[
+  sy('narr','Tras las sospechas, el crew ya no se habla. Mamá Kora tiene una idea: una cena obligatoria.'),
+  sy('kora','Nadie se pelea con la barriga llena, {n}. Hoy cenamos todos juntos y vas a ayudarme a que nadie se levante de la mesa.'),
+  IF('kora','fiel',sy('kora','Tú me defendiste una vez, {n}. Hoy yo defiendo al crew entero.')),
+  q('En plena cena, Luna y Pelusa empiezan a discutir. ¿Qué haces?',[['Les pido que hablen de uno en uno y escuchen al otro',1],['Dejo que se peleen para que se desahoguen',0,'Se levantaron enojados y la cena terminó mal.'],['Tomo partido por uno',0,'Al otro lo perdiste esa noche.']],{tipo:'Decisión',tm:15}),
+  q('Mamá Kora te pide que cuentes algo que te dé fuerza. ¿Qué cuentas?',[['El día que empezaste sin nada y alguien te dio un plato de sopa',1],['Cuánto dinero has ganado',0,'La mesa se enfrió. No era el momento de presumir.'],['Nada, me da pena',0,'El silencio no ayudó a calentar la mesa.']],{tipo:'Decisión'}),
+  be('Sirves los platos a compás. ¡Que nadie se quede sin sopa!',4,3,0.9),
+  sy('kora','La familia se elige y se cuida, {n}. Hoy cenamos juntos, mañana peleamos juntos.')]),
+ sec(11,19,'nora','El expediente del contrato','Nora encontró una cláusula escondida en el contrato de Don Vacío.',350,[
+  sy('nora','Conseguí una copia del contrato que Don Vacío le ofrece a todos. Hay una cláusula escondida, pero necesito un segundo par de ojos, {n}.'),
+  q('La cláusula dice: «El artista cede su voz, su nombre y sus futuras rimas». ¿Qué significa en la práctica?',[['Que Don Vacío sería dueño de todo lo que digas, incluso lo que aún no escribiste',1],['Que solo cede lo que ya grabó',0,'Leíste mal: la cláusula incluía las rimas futuras.'],['Que no pasa nada, es una formalidad',0,'No era formalidad. Casi firmas a ciegas.']],{tipo:'Deducción',tm:20}),
+  fd('👀 En la última página hay una firma borrosa de un nombre conocido.','Página del contrato',40),
+  q('Nora quiere publicar el contrato. Si lo hace, Don Vacío se enterará. ¿Qué haces?',[['Publicarlo: la ciudad merece saber',1],['Guardarlo por miedo',0,'Nadie se enteró del engaño. Todo siguió igual.'],['Venderlo al mejor postor',0,'Eso es lo que hace Don Vacío. Perdiste tu esencia.']],{tipo:'Decisión'}),
+  rm('Nora te pide el titular en rima: «Se acabó la mentira, ya se supo la verdad, y no se compra la voz de toda una ___»','ciudad','mañana','moneda',{tm:14}),
+  sy('nora','Mañana sale en todos los canales. Lo hicimos juntos, {n}.')]),
+ sec(12,22,'yara','Coreografía clandestina','Yara actúa mañana frente a Don Vacío y necesita a alguien que marque el compás.',350,[
+  sy('narr','En un almacén cerca de la Arena, una chica ensaya pasos sin música. Cuando te ve, se detiene en seco.'),
+  sy('yara','Soy Yara. Bailo en las Siete Arenas, y mañana me toca actuar frente a Don Vacío. Necesito a alguien que marque el compás, {n}.'),
+  be('Marca el compás con las manos mientras Yara baila. ¡No te pierdas!',5,4,0.8),
+  q('Yara dice que se bloquea cuando la miran. ¿Qué le aconsejas?',[['Que baile mirando un punto fijo, como si estuviera sola',1],['Que baile con los ojos cerrados',0,'Se tropezó con una caja.'],['Que no mire a nadie y salga corriendo',0,'Se asustó aún más. Esa no era la solución.']],{tipo:'Decisión',tm:15}),
+  rm('Yara te reta a una barra para su coreografía: «Se mueven mis pies como el viento en la ciudad, y mi cuerpo es un himno de pura ___»','libertad','pared','ceniza',{tm:14}),
+  sy('yara','Mañana bailo sin miedo. Y cuando termine, quiero invitarte a algo, {n}.')]),
+ sec(13,24,'mudo','El primer verso del Mudo','El Mudo decide hablar, una sola vez, y quiere que lo escuches tú primero.',375,[
+  sy('narr','El Mudo te cita en el teatro vacío de la séptima arena. Hoy trae un micrófono, no un cartel.'),
+  sy('mudo','(cartel) «Hoy voy a hablar. Una sola vez. Quiero que lo escuches tú primero.»'),
+  IF('mudo','respeto',sy('mudo','(cartel) «Desde que me aplaudiste, no he dejado de escribir.»')),
+  IF('mudo','rencor',sy('mudo','(cartel) «No te perdoné del todo. Pero no quiero que nadie más me oiga primero.»')),
+  q('El Mudo se prepara para hablar por primera vez en años. ¿Qué haces?',[['Me siento en silencio y lo dejo tomarse su tiempo',1],['Le apuro para que empiece',0,'Se asustó y bajó el micrófono. No lo soltó en toda la noche.'],['Lo grabo con el teléfono',0,'Se sintió observado y guardó el micrófono.']],{tipo:'Decisión',tm:15}),
+  rm('El Mudo susurra: «Callé por miedo, callé por dolor, hoy rompo el silencio con rimas de ___»','honor','mañana','piedra',{tm:14}),
+  be('Su voz marca el compás. ¡Acompáñalo con el ritmo!',5,4,0.75),
+  sy('mudo','«Gracias.» (Es la primera palabra que le oyes decir en voz alta.)'),
+  gv('Cartel del Mudo','Te regala su primer cartel: «Gracias». Lo guardarás siempre.')]),
+ sec(14,27,'luna','Canción antes de la batalla','Luna escribió una canción para el Maestro y necesita terminar el último verso.',375,[
+  sy('luna','Mañana todo se decide. Escribí una canción para el Maestro, {n}. Pero necesito terminar el último verso contigo.'),
+  IF('luna','leal',sy('luna','Tú me sostuviste cuando nadie lo hizo. Quiero que esta canción también sea tuya.')),
+  IF('luna','fria',sy('luna','Sé que empezamos con distancia, {n}. Hoy quiero que eso cambie.')),
+  rm('«Cuando el cypher se encienda y se oiga su canción, la ciudad entera cantará con ___»','emoción','dinero','silencio',{tm:14}),
+  q('Luna duda si cantarla delante de todos. ¿Qué le dices?',[['Que la cante: su voz es lo que le dio sentido a todo esto',1],['Que se la guarde para ella',0,'Luna guardó la canción y no volvió a hablar de ella.'],['Que la cante solo si hay aplausos',0,'Luna se desanimó y no cantó.']],{tipo:'Decisión',tm:15}),
+  be('Luna y tú ensayan el estribillo. ¡Que no falle ni una entrada!',5,4,0.7),
+  q('Antes de dormir, Luna te pregunta si crees en ella. ¿Qué respondes?',[['«Siempre. Desde el Eclipse»',1],['«Eso depende de mañana»',0,'Luna no pegó ojo esa noche. Tú tampoco.'],['«No pienses en eso»',0,'Se calló y apagó la luz.']],{tipo:'Decisión'}),
+  sy('luna','Entonces mañana cantamos. Tú y yo, {n}.')]),
+ sec(15,30,'ambar','Epílogo: la ciudad canta','La última pared de la ciudad espera a que la pintéis juntos.',500,[
+  sy('narr','Una semana después del último cypher, la ciudad despierta pintada de colores. Ámbar te espera en lo alto de la Arena Central con una lata dorada.'),
+  sy('ambar','Falta una pared, {n}. La más grande, la que mira a toda la ciudad. ¿La pintamos juntos?'),
+  q('Ámbar te deja decidir qué dice la pared. ¿Qué escribes?',[['«La palabra no se compra»',1],['«Don Vacío cayó»',0,'No es mala frase, pero Ámbar quería algo que durara más que un nombre.'],['Nada: dejo la pared en blanco',0,'Ámbar se quedó mirando la pared vacía. Qué desperdicio.']],{tipo:'Decisión',tm:18}),
+  rm('Ámbar remata el mural con una barra: «Pintamos cada esquina con rimas de verdad, y el Cypher Eterno ya vive en la ___»','ciudad','fortuna','pared',{tm:14}),
+  IF('chispa','amigo',sy('chispa','(por altavoz) ¡Estoy transmitiendo en vivo, {n}! ¡Toda la ciudad lo ve!')),
+  IF('kora','fiel',sy('kora','(desde abajo) Ese mural merece una sopa doble, {n}.')),
+  IF('mudo','respeto',sy('mudo','(cartel) «Yo sostengo la lata, {n}.»')),
+  IF('pixel','perdon',sy('pixel','(por radio) Yo pongo el beat del mural, {n}. Es lo mínimo.')),
+  IF('pixel','expulsado',sy('narr','En la cabina del Eclipse sigue vacío el sitio de Pixel. Esa herida del crew aún no ha cerrado del todo.')),
+  be('La ciudad entera marca el compás desde abajo. ¡Cierra el mural a ritmo!',6,5,0.65),
+  sy('ambar','Ya no estamos solos, {n}. La ciudad tiene voz otra vez.'),
+  sy('narr','Esa noche, desde cada ventana, alguien rima. Tu historia ya no es solo tuya.')])];
 const PRO=['Hace años, la ciudad tenía un círculo de rap llamado el Cypher Eterno. Su regla era una sola: la palabra no se compra. Su fundador, el Maestro Lírico, lo cuidaba como a un templo.','Una noche, el Cypher se apagó. El Maestro desapareció y su micrófono dorado se perdió. Dicen que quien lo tenga puede hacer que todas las voces de la ciudad rimen a su orden.','Desde entonces manda Don Vacío, dueño de la Arena Central. Compra artistas, silencia a los que no se venden y convirtió las batallas en negocio.','Y ahora llegas tú: {n}, una carta legendaria que nadie vio venir. Sin crew, sin nombre y con un solo don: tu voz.'];
 const MS=[[15,100],[30,150],[45,200],[60,250],[75,300],[90,500]];
 const HINT=300,FRCAP=12,DAYCAP=12,BASEM=60;
@@ -449,7 +580,7 @@ const legs=()=>{try{return (AX().own()||[]).filter(c=>c.r==='leg')}catch(e){retu
 const AL=[['chispa','amigo','Chispa','⚡','Pista gratis en cada misión'],['mudo','respeto','El Mudo','🤐','+2 de poder'],['luna','leal','Luna','🌙','+2 de poder'],['kora','fiel','Mamá Kora','👵','+2 de poder'],['valk','perdon','Valkiria','🦅','+2 de poder'],['pixel','perdon','DJ Pixel','🎧','+2 de poder']];
 const allies=()=>AL.filter(a=>lo().flags[a[0]]===a[1]);
 const fmt1=n=>(Math.round(n*10)/10);
-const pow=()=>{const c=card();if(!c)return 0;const D=lo();return fmt1(BASEM+(+D.pow||0)+(+D.fr||0)+allies().filter(a=>a[0]!=='chispa').length*2+(HS().boost?10:0))};
+const pow=()=>{const c=card();if(!c)return 0;const D=lo();return fmt1(BASEM+(+D.pow||0)+(+D.fr||0)+allies().filter(a=>a[0]!=='chispa').length*2+(D.gf?2:0)+(HS().boost?10:0))};
 const done=id=>lo().done[id]||0;
 const open_=id=>{const m=M_(id);return !!m&&m.ready&&(id===1||!!done(id-1))};
 const nDone=()=>Object.keys(lo().done).length;
@@ -572,7 +703,7 @@ const badges=()=>{const h=HS();const b=[h.boost?'💪 +10':'',h.eye?'🔍 Ojo':'
 
 /* ---------- guardado de la misión en curso (sobrevive a cerrar la app) ---------- */
 const rkey=r=>Object.keys(RV).find(k=>RV[k]===r)||'';
-function snap(){const h=HS(),m=M_(h.mi);if(!SL||!m||m.free||h.scr!=='play')return;const D=lo(),f=h.fight;
+function snap(){const h=HS(),m=M_(h.mi);if(!SL||!m||m.free||m.sec||h.scr!=='play')return;const D=lo(),f=h.fight;
  D.run={mi:h.mi,si:h.si,lost:h.lost||0,found:h.found||0,coins:h.coins||0,hu:h.hu||0,boost:h.boost||0,shield:h.shield||0,eye:h.eye||0,cbEv:h.cbEv||0,pu:h.pu||0,rb:h.rb||0,fxs:h.fxs||0,hid:h.hid||[],opts:h.opts||null,t0:h.t0||0,bs:0,fight:f?{...f,r:rkey(f.r)}:null};sv()}
 window.hqResume=()=>{if(!isA())return;const D=lo(),r=D.run;if(!r||!M_(r.mi)){D.run=null;sv();return up()}
  const f=r.fight?{...r.fight,r:RV[r.fight.r]||null}:null;if(f&&!f.r){D.run=null;sv();return up()}
@@ -594,13 +725,13 @@ window.hqOpen=id=>{if(!isA()||!open_(id))return;const D=lo();
  SND.tap();const m=M_(id);Object.assign(HS(),{scr:'intro',mi:id,si:0,lost:0,found:0,coins:0,hu:0,boost:0,shield:(DX().hc&&m.boss)?1:0,eye:0,note:'',from:'home',twk:'',cbEv:0,pu:0,rx:null,rb:0,fxs:0,fight:null,res:null});up()};
 window.hqStart=()=>{SND.whoosh();HS().scr='play';HS().si=0;enter()};
 window.hqNext=()=>{SND.tap();nxt()};
-window.hqExit=()=>{const fr=!!M_(HS().mi).free;if(!confirm(fr?'¿Salir? Tendrás que empezar de nuevo.':'¿Salir? Tu avance se guarda y podrás continuar la misión desde el inicio.'))return;if(!fr)snap();clr();HS().rxHome=fr?null:pickRx('q');HS().scr=fr?'libre':'home';up()};
+window.hqExit=()=>{const m0=M_(HS().mi),sc0=!!m0.sec,fr=!!m0.free||sc0;if(!confirm(fr?'¿Salir? Tendrás que empezar de nuevo.':'¿Salir? Tu avance se guarda y podrás continuar la misión desde el inicio.'))return;if(!fr)snap();clr();if(sc0){HS().bt='f';HS().bn='';HS().bq=null}HS().rxHome=fr?null:pickRx('q');HS().scr=sc0?'barrio':fr?'libre':'home';up()};
 window.hqRetry=()=>{const h=HS(),m=M_(h.mi);if(m.free)return hqFree(m.k);SND.tap();const fx=h.fxs||0;Object.assign(h,{scr:'play',si:0,lost:0,found:0,coins:0,hu:0,note:'',twk:'',rb:0,fxs:0,cbEv:0,res:null});h.shield=Math.max(0,(h.shield||0)-fx);enter()};
-window.hqMap=()=>{clr();const m=M_(HS().mi);HS().boost=0;HS().shield=0;HS().eye=0;HS().scr=m&&m.free?'libre':'home';SND.tap();up()};
+window.hqMap=()=>{clr();const m=M_(HS().mi);HS().boost=0;HS().shield=0;HS().eye=0;HS().scr=m&&m.sec?'barrio':m&&m.free?'libre':'home';if(m&&m.sec){HS().bt='f';HS().bn='';HS().bq=null}SND.tap();up()};
 window.hqHome=()=>{HS().scr='home';SND.tap();up()};
 window.hqSnd=()=>{SND.toggle();SND.tap();R();setTimeout(post,20)};
-function fail(why){clr();const h=HS(),mm=M_(h.mi);if(mm&&!mm.free&&DX().hc)return hcDeath(why,mm);h.rx=mm&&!mm.free?pickRx('f'):null;if(mm&&!mm.free){lo().run=null;sv()}h.scr='fail';h.why=why;h.failSi=h.si;SND.lose();try{AX().BG.sfx.round(false)}catch(e){}up()}
-function win(){clr();const h=HS(),m=M_(h.mi),D=lo();if(m.free)return winFree(h,m,D);
+function fail(why){clr();const h=HS(),mm=M_(h.mi);if(mm&&!mm.free&&!mm.sec&&DX().hc)return hcDeath(why,mm);h.rx=mm&&!mm.free&&!mm.sec?pickRx('f'):null;if(mm&&!mm.free&&!mm.sec){lo().run=null;sv()}h.scr='fail';h.why=why;h.failSi=h.si;SND.lose();try{AX().BG.sfx.round(false)}catch(e){}up()}
+function win(){clr();const h=HS(),m=M_(h.mi),D=lo();if(m.free)return winFree(h,m,D);if(m.sec)return winSec(h,m,D);
  const first=!D.done[m.id],st=h.lost===0?3:h.lost===1?2:1,pg0=D.pgp||0;
  let c=Math.round(first?DX().gold:DX().gold*.2)+(h.coins||0);h.stars=st;h.first=first;
  D.done[m.id]=Math.max(D.done[m.id]||0,st);const s1=stars();h.ms=[];
@@ -625,12 +756,12 @@ window.hqGive=()=>{const s=stp();if(s&&s.k==='give'){const D=lo();if(!D.items.in
 /* ---------- pelea ---------- */
 function pick(r){const o=NA.filter(a=>a!==r.w);const set=shuf(o).slice(0,2);if(Math.random()<.8)set.push(r.w);else set.push(shuf(o.filter(a=>!set.includes(a)))[0]);return shuf(set)}
 const ef=f=>{const b=f.rb||0;if(!f.x&&!b)return f.r;return {...f.r,p:f.r.p+(f.x?6:0)+b,w:f.x?f.x.w:f.r.w,s:f.x?f.x.s:f.r.s}};
-const blk=a=>{const m0=M_(HS().mi);if(m0&&m0.free)return 0;const f=HS().fight,mm=lo().mem||{};let p=0;if(f&&f.la===a)p+=8;const tot=Object.values(mm).reduce((x,y)=>x+y,0),top=Object.keys(mm).sort((x,y)=>mm[y]-mm[x])[0];if(top===a&&mm[a]>=6&&mm[a]/tot>=.4)p+=8;return p};
+const blk=a=>{const m0=M_(HS().mi);if(m0&&(m0.free||m0.sec))return 0;const f=HS().fight,mm=lo().mem||{};let p=0;if(f&&f.la===a)p+=8;const tot=Object.values(mm).reduce((x,y)=>x+y,0),top=Object.keys(mm).sort((x,y)=>mm[y]-mm[x])[0];if(top===a&&mm[a]>=6&&mm[a]/tot>=.4)p+=8;return p};
 function odds(r,a){const c=card();let ab='';try{ab=AX().st(c).a}catch(e){}return Math.max(10,Math.min(90,Math.round(50+(pow()-rp(r))*1.6+Math.min(2,(HS().fight&&HS().fight.cb)||0)*8+(a===r.w?14:0)-(a===r.s?14:0)+(a===ab?6:0)-blk(a))))}
 const WL=['¡{a} le pega fuerte a {r}!','¡Qué barra de {a}! {r} no supo qué responder.','¡{a} la rompe! Ronda para {n}.','¡Directo al blanco con {a}!'],LL=['{r} contraataca con todo y se lleva la ronda.','Esa barra de {a} no alcanzó. ¡Cuidado, {n}!','{r} lo vio venir y te frena en seco.'];
 window.hqGo=()=>{const f=HS().fight;if(f){SND.whoosh();f.ph='pick';up()}};
 window.hqPick=i=>{const f=HS().fight,h=HS();if(!f||f.ph!=='pick')return;const a=f.opts[i],p=odds(ef(f),a),w=Math.random()*100<p;f.a=a;f.p=p;f.win=w;f.ph='res';f.sh=0;
- const D=lo(),fr=M_(h.mi).free;
+ const D=lo(),fr=M_(h.mi).free||M_(h.mi).sec;
  if(w){f.w++;f.cb=(f.cb>0&&f.la===a)?1:(f.cb||0)+1;f.la=a;f.mx=Math.max(f.mx||0,f.cb);if(f.cb>=2&&!fr)h.cbEv=(h.cbEv||0)+1;D.st.bc=Math.max(D.st.bc||0,f.cb);D.st.rw++;if(!fr){D.mem=D.mem||{};D.mem[a]=(D.mem[a]||0)+1}}
  else if(h.shield>0){h.shield--;f.sh=1}else{f.l++;f.lost++;h.lost=(h.lost||0)+1;f.cb=0;f.la='';D.st.rl++}
  let L=shuf(w?WL:LL)[0].split('{a}').join(a).split('{r}').join(f.r.n).split('{n}').join(cname());if(f.sh)L='¡El escudo te salvó! Esta ronda no cuenta.';f.line=L;
@@ -640,7 +771,7 @@ window.hqRound=()=>{const f=HS().fight;if(!f)return;if(f.w>=f.need)return nxt();
  f.opts=pick(ef(f));f.ph='pick';snap();up()};
 
 /* ---------- minijuego de ritmo ---------- */
-window.hqBeat=()=>{const s=stp();if(!s||s.k!=='b')return;{const D0=lo();if(D0.run){D0.run.bs=1;sv()}}const o=document.createElement('div');o.className='hqbo';
+window.hqBeat=()=>{const s=stp();if(!s||s.k!=='b')return;{const D0=lo();if(D0.run&&D0.run.mi===HS().mi){D0.run.bs=1;sv()}}const o=document.createElement('div');o.className='hqbo';
  o.innerHTML=`<div class="hqbb"><b>🎧 Ritmo</b><div id="hqbt" class="hqbt">Toca ¡Ahora! cuando la barra blanca esté en lo verde</div><div class="hqbk" style="--sp:${bsp(s)}s"><i class="z"></i><i class="c"></i></div><button id="hqbn" class="hqbtn">¡Ahora!</button><small id="hqbr">Ronda 1 / ${s.rd}</small></div>`;document.body.appendChild(o);
  {const c=o.querySelector('.c'),dur=Math.max(200,bsp(s)*1000);let ok=0;try{c.animate([{left:'0px'},{left:'calc(100% - 10px)'}],{duration:dur,iterations:Infinity,direction:'alternate',easing:'linear'});ok=1}catch(e){}
   if(!ok){const t0=performance.now(),tk=()=>{if(!o.isConnected)return;const p=((performance.now()-t0)/dur)%2,x=p<1?p:2-p;c.style.left='calc('+(x*100)+'% - '+(x*10)+'px)';requestAnimationFrame(tk)};tk()}}
@@ -651,7 +782,7 @@ window.hqBeat=()=>{const s=stp();if(!s||s.k!=='b')return;{const D0=lo();if(D0.ru
 
 /* ---------- reclamar monedas de la página (única escritura en la nube) ---------- */
 window.hqClaim=async()=>{const D=lo();const n=Math.floor(D.pgp||0);if(!n||busy||!S.me)return;busy=1;try{const sh=shopS();const ok=await shopSave({...sh,bonus:Math.max(0,+(sh.bonus)||0)+n},'No se pudieron guardar las monedas.');if(ok){D.pgp=Math.max(0,(D.pgp||0)-n);sv();SND.coin()}}catch(e){console.error(e)}busy=0;R()};
-const resetP=()=>{const D=lo();D.done={};D.flags={};D.items=[];D.pow=0;D.fr=0;D.g0=1;D.day={d:'',n:0};D.ch={};D.pro=0;D.sm=0;D.sq={};D.sqp={};D.ends={};D.st={rw:0,rl:0,bc:0};D.dl=0;D.run=null;D.mem={}};
+const resetP=()=>{const D=lo();D.done={};D.flags={};D.items=[];D.pow=0;D.fr=0;D.g0=1;D.day={d:'',n:0};D.ch={};D.pro=0;D.sm=0;D.sq={};D.sqp={};D.ends={};D.st={rw:0,rl:0,bc:0};D.dl=0;D.run=null;D.mem={};D.soc={};D.gf='';D.fav={};D.sday={d:'',n:0}};
 window.hqPickCard=id=>{const D=lo();D.card=id;D.pend=D.pend||0;resetP();sv();SND.tap();Object.assign(HS(),{scr:'pro',pi:0});up()};
 window.hqPro=()=>{const h=HS();SND.tap();h.pi=(h.pi||0)+1;if(h.pi>=PRO.length){lo().pro=1;sv();h.scr='home'}up()};
 window.hqChange=()=>{if(!confirm('Cambiar de protagonista borra todo tu progreso de la historia (media, monedas y misiones). ¿Seguro?'))return;const D=lo();D.card='';resetP();sv();HS().scr='home';up()};
@@ -665,7 +796,7 @@ function post(){try{
  hqForce(S.v==='historia');
  if(S.v!=='historia'){SND.amb('');clearInterval(twT);return}
  const h=HS(),inM=h.mi&&(h.scr==='intro'||h.scr==='play'||h.scr==='win'||h.scr==='fail'),m=inM?M_(h.mi):null;
- SND.amb(m?chOf(m).amb:'');
+ SND.amb(m?chOf(m).amb:h.scr==='barrio'?'calle':'');
  clearInterval(twT);const b=document.querySelector('.hqbub[data-tw]');if(!b)return;
  const full=b.getAttribute('data-tw')||'',key=h.mi+':'+h.si,av=document.querySelector('.hqs .hqav'),vf=+b.getAttribute('data-vx')||300;
  if(h.twk===key){b.textContent=full;return}
@@ -783,7 +914,7 @@ function vPick(){const l=legs();
  +(l.length?`<div class="hqg">${l.map(c=>`<div class="hqpc" onclick="hqPickCard('${c.id}')">${albCard(c,1,{})}<div class="hqpn">Elegir</div></div>`).join('')}</div>`:`<div class="hqh"><b>Aún no tienes ninguna carta legendaria.</b><p>Consigue una en los sobres o la tienda para desbloquear el modo historia.</p><small class="hqpv">Cartas detectadas: ${(()=>{try{return (AX().own()||[]).length}catch(e){return 'error: '+esc(e.message)}})()} · ARX: ${window.ARX?'sí':'no'}</small></div>`)+'</div>'}
 function vPro(){const h=HS();return `<div class="hqw"><div class="hqs hqpr" style="--c1:#1e1b4b;--c2:#020617">${sc('calle')}<div class="hqpt">PRÓLOGO · ${h.pi+1}/${PRO.length}</div><p class="hqpro">${T(PRO[h.pi])}</p><button class="hqbtn" onclick="hqPro()">${h.pi+1<PRO.length?'Continuar ▶':'Comenzar la historia ▶'}</button></div></div>`}
 function vHome(){const rxh=HS().rxHome;HS().rxHome=null;const D=lo(),c=card(),nx=nextId(),tot=ALL.length,al=allies(),ts=stars(),nm=MS[D.sm],al2=al.filter(a=>a[0]!=='chispa').length*2;
- let h=`<div class="hqw hqhome"><div class="hqL"><div class="hqh hqhero"><div class="hqtop"><div class="hqcw">${pCard(c)}</div><div class="hqin"><div class="hqtl"><h2>📖 Modo Historia</h2>${sndBtn()}</div><b class="hqnm">${esc(c.n)}</b><div class="hqmed"><span>${pow()}</span><small>MEDIA EN HISTORIA</small></div><small class="hqbd">base ${BASEM} · historia +${fmt1(D.pow)} · libre +${fmt1(D.fr)} · aliados +${al2}</small><div class="hqbar"><i style="width:${Math.round(nDone()/tot*100)}%"></i></div><small>${nDone()}/${tot} misiones · ★ ${ts}/90${nm?` · próximo premio a las ${nm[0]} ★ (+${nm[1]} ${COIN})`:' · ¡todos los premios!'}</small>${money(D.pend)}<small class="hqpgl">${PGC} ${mny(D.pgp)} de la página por reclamar</small></div></div>`
+ let h=`<div class="hqw hqhome"><div class="hqL"><div class="hqh hqhero"><div class="hqtop"><div class="hqcw">${pCard(c)}</div><div class="hqin"><div class="hqtl"><h2>📖 Modo Historia</h2>${sndBtn()}</div><b class="hqnm">${esc(c.n)}</b><div class="hqmed"><span>${pow()}</span><small>MEDIA EN HISTORIA</small></div><small class="hqbd">base ${BASEM} · historia +${fmt1(D.pow)} · libre +${fmt1(D.fr)} · aliados +${al2}${D.gf?' · pareja +2':''}</small><div class="hqbar"><i style="width:${Math.round(nDone()/tot*100)}%"></i></div><small>${nDone()}/${tot} misiones · ★ ${ts}/90${nm?` · próximo premio a las ${nm[0]} ★ (+${nm[1]} ${COIN})`:' · ¡todos los premios!'}</small>${money(D.pend)}<small class="hqpgl">${PGC} ${mny(D.pgp)} de la página por reclamar</small></div></div>`
  +(D.pgp>=1?`<button class="hqbtn gold" onclick="hqClaim()">💰 Reclamar ${mny(D.pgp)} monedas ${PGC} a la página</button>`:'')
  +(D.run&&M_(D.run.mi)?`<button class="hqbtn alt" onclick="hqResume()">⏸ Continuar misión en curso · ${esc(M_(D.run.mi).t)} (paso ${D.run.si+1}/${M_(D.run.mi).steps.length})</button>`:'')
  +(nx?`<button class="hqbtn" onclick="hqOpen(${nx})">▶ Seguir: Misión ${nx} · ${esc(M_(nx).t)}</button>`:'<div class="hqmu">🏆 ¡Terminaste la historia! Puedes repetir misiones para mejorar tus estrellas.</div>')
@@ -800,16 +931,17 @@ function vLibre(){const D=lo(),c=card(),t=today(),n=(D.day&&D.day.d===t)?D.day.n
  return `<div class="hqw"><div class="hqs hqlb" style="--c1:${FCH.c[0]};--c2:${FCH.c[1]}">${sc('estudio')}<div class="hqbr"><button onclick="hqHome()">←</button><div class="hqbt2"><small>${FCH.ic} ${esc(FCH.lugar)}</small><b>Modo libre</b></div>${money(D.pend)}${sndBtn()}</div>
  <div class="hqlh"><div class="hqcw s">${pCard(c,1)}</div><div class="hqin"><b class="hqnm">${esc(c.n)}</b><div class="hqmed"><span>${pow()}</span><small>MEDIA EN HISTORIA</small></div><small>Subida por entrenamiento: <b>+${fmt1(D.fr)}</b> / +${FRCAP}</small><div class="hqbar"><i style="width:${Math.round(D.fr/FRCAP*100)}%"></i></div><small>Premios de hoy: ${n}/${DAYCAP}</small></div></div>
  <div class="hqqt"><small>Entrena para llegar más fuerte a las peleas. Aquí no hay castigo: si fallas, solo repites. Cada entrenamiento completo da media y monedas (hasta el límite diario). Los 🎲 Retos extra no dan premios: son solo diversión y récord personal.</small></div>
+ <button class="hqbtn alt2" onclick="hqBarrio()">🏘️ El Barrio · NPCs, novia y 15 favores (${favN()}/15)</button>
  ${FGR.map(g=>`<div class="hqdh" style="margin:14px 0 6px">${g[1]}</div>`+'<div class="hqag">'+FREE.filter(a=>a.g===g[0]).map(a=>`<button class="hqact" onclick="hqFree('${a.k}')"><span class="ic">${a.ic}</span><span class="tx"><b>${a.n}</b><small>${a.d}</small></span><span class="pr">${a.nx?'🏆 '+(recOf(a.k)?recOf(a.k)+(NXU[a.k]||''):'sin récord'):'+'+a.pw+'–'+fmt1(a.pw*2)+' media<br>'+COIN+' '+(a.gp||100)+'–'+(a.gp||100)*2}</span></button>`).join('')+'</div>').join('')}
  </div></div>`}
-function vIntro(){const h=HS(),m=M_(h.mi),ch=chOf(m);return `<div class="hqw"><div class="hqs hqin2" style="--c1:${ch.c[0]};--c2:${ch.c[1]}">${sc(ch.amb)}<div class="hqpt">${ch.ic} CAPÍTULO ${m.ch+1} · ${esc(ch.n).toUpperCase()}</div><div class="hqbig">${m.boss?'👑 JEFE':'MISIÓN '+m.id}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqsub">${m.boss?'Misión final del capítulo':'Misión '+(m.i+1)+' de 5'} · Recompensa: ${mny(done(m.id)?Math.round(DX().gold*.2):DX().gold)} ${COIN} + ${PGC} ${paidHas(lo().diff,m.id)?'ya cobradas':mny(pgm(lo().diff))} · ${DX().ic} ${DX().n}</div><div class="hqsub">${esc(ch.b)}</div>${badges()}<details class="hqdet"><summary>🛒 Prepararme con power-ups</summary>${shopH('intro')}</details><button class="hqbtn" onclick="hqStart()">Comenzar ▶</button><button class="hqlk" onclick="hqMap()">← Volver</button></div></div>`}
+function vIntro(){const h=HS(),m=M_(h.mi),ch=chOf(m);if(m.sec)return vIntroS(m,ch);return `<div class="hqw"><div class="hqs hqin2" style="--c1:${ch.c[0]};--c2:${ch.c[1]}">${sc(ch.amb)}<div class="hqpt">${ch.ic} CAPÍTULO ${m.ch+1} · ${esc(ch.n).toUpperCase()}</div><div class="hqbig">${m.boss?'👑 JEFE':'MISIÓN '+m.id}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqsub">${m.boss?'Misión final del capítulo':'Misión '+(m.i+1)+' de 5'} · Recompensa: ${mny(done(m.id)?Math.round(DX().gold*.2):DX().gold)} ${COIN} + ${PGC} ${paidHas(lo().diff,m.id)?'ya cobradas':mny(pgm(lo().diff))} · ${DX().ic} ${DX().n}</div><div class="hqsub">${esc(ch.b)}</div>${badges()}<details class="hqdet"><summary>🛒 Prepararme con power-ups</summary>${shopH('intro')}</details><button class="hqbtn" onclick="hqStart()">Comenzar ▶</button><button class="hqlk" onclick="hqMap()">← Volver</button></div></div>`}
 function vQ(s,h){const free=lo().flags.chispa==='amigo'&&!h.hu,can=s.o.some(o=>!o.ok)&&s.o.length>2&&(free||lo().pend>=HINT)&&h.hid.length<s.o.length-2,el=h.t0?(Date.now()-h.t0)/1000:0;
  return (s.tm?`<div class="hqtm"><i style="animation-duration:${tmx(s)}s;animation-delay:-${el.toFixed(1)}s"></i></div>`:'')+`<div class="hqqt"><span class="hqtag">${esc(s.tipo||'Situación')}</span><p>${T(s.t)}</p></div>`
  +'<div class="hqopts">'+h.opts.filter(i=>!h.hid.includes(i)).map((i,k)=>`<button class="hqo" onclick="hqAns(${i})"><kbd class="hqk">${k+1}</kbd>${T(s.o[i].t)}</button>`).join('')+'</div>'
  +(s.o.some(o=>!o.ok)&&s.o.length>2?`<button class="hqhn" ${can?'':'disabled'} onclick="hqHint()">${free?'💡 Pista gratis (Chispa)':'💡 Pista (−'+HINT+' '+COIN+')'}</button>`:'')}
-function vPlay(){const h=HS(),m=M_(h.mi),ch=chOf(m),s=stp();if(!s){h.scr=m.free?'libre':'home';return m.free?vLibre():vHome()}let b='';
+function vPlay(){const h=HS(),m=M_(h.mi),ch=chOf(m),s=stp();if(!s){h.scr=m.sec?'barrio':m.free?'libre':'home';return m.sec?vBarrio():m.free?vLibre():vHome()}let b='';
  const nt=h.note;h.note='';
- const top=`<div class="hqbr"><button onclick="hqExit()">✕</button><div class="hqbt2"><small>${ch.ic} ${esc(ch.lugar)} · ${m.free?'Entrenamiento':'Misión '+m.id}</small><b>${esc(m.t)}</b></div>${money(lo().pend)}${sndBtn()}</div>${dots(m)}${badges()}${nt?`<div class="hqnote">${esc(nt)}</div>`:''}`;
+ const top=`<div class="hqbr"><button onclick="hqExit()">✕</button><div class="hqbt2"><small>${ch.ic} ${esc(ch.lugar)} · ${m.free?'Entrenamiento':m.sec?'Favor':'Misión '+m.id}</small><b>${esc(m.t)}</b></div>${money(lo().pend)}${sndBtn()}</div>${dots(m)}${badges()}${nt?`<div class="hqnote">${esc(nt)}</div>`:''}`;
  if(s.k==='say'){const col=(SP[s.w]||SP.narr)[2],pos=s.w==='yo'?'r':'l';b=`<div class="hqsay"><div class="hqwho ${pos}" style="color:${col}">${av(s.w)}<b>${esc(who(s.w))}</b></div><div class="hqbub${s.w==='narr'?' nar':''}" style="--bc:${col}" data-tw="${esc(plain(s.t))}" data-vx="${vx(s.w)}">${T(s.t)}</div></div><button class="hqbtn" onclick="hqNext()">Continuar ▶</button>`}
  else if(s.k==='q')b=vQ(s,h);
  else if(s.k==='b')b=`<div class="hqqt"><span class="hqtag">Minijuego</span><p>${T(s.t)}</p><small>Necesitas ${bneed(s)} de ${s.rd} aciertos.</small></div><button class="hqbtn" onclick="hqBeat()">🎧 Empezar</button>`;
@@ -828,17 +960,17 @@ function vFight(){const h=HS(),f=h.fight,r=ef(f),c=card();
  return b}
 function ending(){const al=allies(),g=al.length>=3,n=cname();
  return `<div class="hqqt hqend"><span class="hqtag">${g?'FINAL: REINAS CON TODA TU GENTE':'FINAL: REINAS SOLA'}</span><p>${g?`Cuando ${esc(n)} levanta el micrófono, no está sola: ${al.map(a=>a[3]+' '+esc(a[2])).join(', ')} suben con ella al escenario. La Arena Central canta en coro, y el Cypher Eterno vuelve a ser de todos. Esa noche entiendes por qué tu carta era legendaria: nunca fue por tu voz, sino por todas las voces que supo juntar.`:`${esc(n)} sube sola al trono. Don Vacío cae, el Maestro Lírico sale del sótano y la ciudad canta su nombre. Pero cuando las luces se apagan, el escenario está vacío. Ganaste, pero por el camino dejaste a demasiada gente atrás. ¿Y si la próxima vez no vas sola?`}</p><small>Aliados logrados: ${al.length}/6. Con 3 o más, el final es compartido. Repite misiones para cambiar tus decisiones (reiniciar borra todo).</small></div>`}
-function vWin(){const h=HS(),m=M_(h.mi),D=lo(),nx=m.id+1,okn=!m.free&&ALL[nx-1]&&open_(nx),ch=chOf(m);
+function vWin(){const h=HS(),m=M_(h.mi),D=lo(),nx=m.id+1,okn=!m.free&&ALL[nx-1]&&open_(nx),ch=chOf(m);if(m.sec)return vWinS(h,m,D);
  if(m.free)return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#0f766e;--c2:#042f2e">${sc('estudio')}<div class="cfw">${confetti()}</div><div class="hqpt">ENTRENAMIENTO COMPLETO</div><h1 class="hqttl">${esc(m.t)}</h1>${h.perfect?'<div class="hqsub gold">⭐ ¡Perfecto! Premio doble</div>':''}${h.capped?`<div class="hqqt"><small>Ya llegaste al límite de premios (hoy o de media por entrenamiento). Puedes seguir entrenando por diversión.</small></div>`:`<div class="hqgl">+${mny(h.gold)} ${COIN}</div><div class="hqsub gold">${PGC} +${mny(h.pgf)} monedas de la página · +${h.fgain} de media</div>`}<div class="hqsub">Media actual: <b>${pow()}</b></div><button class="hqbtn" onclick="hqFree('${m.k}')">↻ Otra vez</button><button class="hqlk" onclick="hqMap()">← Modo libre</button></div></div>`;
  return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#16a34a;--c2:#052e16">${sc(ch.amb)}<div class="cfw">${confetti()}</div><div class="hqpt">MISIÓN SUPERADA</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqstr">${[1,2,3].map(i=>`<span class="${i<=h.stars?'on':''}" style="animation-delay:${.3+i*.3}s">★</span>`).join('')}</div><div class="hqgl">+${mny(h.reward)} ${COIN}</div><div class="hqsub">monedas del modo historia (para power-ups)${h.first?'':' (misión repetida)'}</div><div class="hqsub gold">${h.pg>0?PGC+' +'+mny(h.pg)+' monedas de la página (por reclamar)':PGC+' Esta misión ya pagó en esta dificultad'}</div><div class="hqsub">${h.chEnd?' · +100 '+COIN+' cofre del capítulo':''}${h.first?` · Media +${h.mg}`:''}</div>${(h.sqs||[]).map(n=>`<div class="hqsub gold">🎯 Secundaria «${n}» completa +${SQR} ${COIN}</div>`).join('')}${rxH(h.rx)}${(h.ms||[]).map(x=>`<div class="hqsub gold">⭐ ¡Premio por ${x[0]} estrellas! +${x[1]} ${COIN}</div>`).join('')}${h.chEnd?`<div class="hqqt"><span class="hqtag">Capítulo ${m.ch+1} completo · ${ch.ic}</span><p><b>${esc(ch.n)}</b> terminó. Título ganado: <b>${esc(ch.ti)}</b>.</p><small>${esc(ch.sum())}</small></div>`:''}${m.id===ALL.length?ending():''}${D.pgp>=1?`<button class="hqbtn gold" onclick="hqClaim()">💰 Reclamar ${mny(D.pgp)} monedas ${PGC} a la página</button>`:''}${okn?`<button class="hqbtn" onclick="hqOpen(${nx})">Siguiente misión ▶</button>`:''}<button class="hqlk" onclick="hqMap()">← Mapa de misiones</button></div></div>`}
-function vFail(){const h=HS(),m=M_(h.mi),ch=chOf(m);return `<div class="hqw"><div class="hqs hqwn hqfl" style="--c1:#b91c1c;--c2:#2a0a0a">${sc(ch.amb)}<div class="hqpt">${m.free?'ENTRENAMIENTO FALLIDO':'MISIÓN FALLIDA'}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqqt"><p>${T(h.why||'')}</p></div>${rxH(h.rx)}${badges()}${shopH('fail')}<button class="hqbtn" onclick="hqRetry()">↻ Repetir ${m.free?'entrenamiento':'misión'}</button><button class="hqlk" onclick="hqMap()">← ${m.free?'Modo libre':'Mapa de misiones'}</button></div></div>`}
+function vFail(){const h=HS(),m=M_(h.mi),ch=chOf(m);return `<div class="hqw"><div class="hqs hqwn hqfl" style="--c1:#b91c1c;--c2:#2a0a0a">${sc(ch.amb)}<div class="hqpt">${m.free?'ENTRENAMIENTO FALLIDO':m.sec?'FAVOR FALLIDO':'MISIÓN FALLIDA'}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqqt"><p>${T(h.why||'')}</p></div>${rxH(h.rx)}${badges()}${shopH('fail')}<button class="hqbtn" onclick="hqRetry()">↻ Repetir ${m.free?'entrenamiento':m.sec?'favor':'misión'}</button><button class="hqlk" onclick="hqMap()">← ${m.free?'Modo libre':m.sec?'El Barrio':'Mapa de misiones'}</button></div></div>`}
 function view(){if(!isA())return `<div class="hqw"><div class="hqh"><b>Modo Historia</b><p>Todavía no está disponible.</p></div></div>`;const h=HS();if(!SL)return vSlots();lo();
  if(!lo().card||!card())return vPick();
  if(!lo().pro&&h.scr!=='pro')h.scr='pro';
  if(h.scr==='pro'){h.pi=h.pi||0;return vPro()}
  if(h.scr==='dead')return vDead();
  if(!lo().dl){if(nDone()>0){lo().dl=1;sv()}else return vDiff()}
- if(h.scr==='libre')return vLibre();
+ if(h.scr==='barrio')return vBarrio();if(h.scr==='libre')return vLibre();
  if(h.scr==='nx')return vNx();
  if(h.scr==='diario')return vDiario();
  if(h.scr==='intro')return vIntro();if(h.scr==='play')return vPlay();if(h.scr==='win')return vWin();if(h.scr==='fail')return vFail();
@@ -934,16 +1066,109 @@ function vNx(){const h=HS(),x=h.nx;if(!x){h.scr='libre';return vLibre()}const a=
 .nxp.p0{background:#ef4444}.nxp.p1{background:#3b82f6}.nxp.p2{background:#22c55e}.nxp.p3{background:#eab308}.nxp.on{opacity:1;transform:scale(1.06);box-shadow:0 0 28px #fff9}
 `;document.head.appendChild(st2)}
 
+/* ---------- EL BARRIO (modo libre): NPCs, novia, citas, regalos, paseo y los 15 favores ---------- */
+const SDAY=10,GIFTS=[['🌹','Rosa',150],['🎧','Auriculares',400],['🖌️','Set de pintura',700],['🎤','Micro grabado',900]];
+const NPC={
+ ambar:{n:'Ámbar',e:'🌸',c:'#fb7185',r:'Florista y grafitera',g:1,need:1,like:2,bio:'Vende flores de día y pinta muros de noche. Sueña con cubrir la ciudad de colores.',
+  tk:[['Pinto de noche porque en la oscuridad el color se nota más.','«Como las rimas: brillan más cuando todo está callado»','«Ah, qué bien»','«Suena a que no tienes permiso para pintar»'],['Mi abuela vendía flores en esta misma esquina. Aún guardo su cubeta.','«Debió ser muy especial. Cuéntame de ella»','«Qué bonito»','«¿Y no ganas más con otro trabajo?»'],['Un día quiero pintar la Arena Central entera. ¿Te parece una locura?','«Para nada: yo ayudo con la primera pared»','«Quizá»','«Un poco, sí»']],
+  y:'Contigo se me olvida hasta el cansancio.',x:'Mm… no esperaba eso de ti.',dc:'Llevo meses pensando en pedírtelo yo… Sí, quiero.'},
+ nora:{n:'Nora',e:'📸',c:'#34d399',r:'Reportera del barrio',g:1,need:5,like:1,bio:'Graba para el canal de Chispa y quiere contar las historias que nadie cuenta.',
+  tk:[['Siempre cargo la cámara, aunque no pase nada. ¿Tú qué cargas siempre?','«El micro. Y las ganas de contar algo»','«Las llaves, creo»','«Nada, me da pereza»'],['Mi editor dice que las historias del barrio no venden. Yo creo que sí.','«Yo soy una historia de barrio. Cuéntala»','«Seguro que tienes razón»','«Tu editor sabrá»'],['Si pudieras entrevistar a alguien, ¿a quién elegirías?','«Al Maestro Lírico, y tú harías las preguntas»','«A algún famoso»','«A nadie, odio las entrevistas»']],
+  y:'Me gusta cómo cuentas las cosas. Eso no se finge.',x:'Apunto eso en mi libreta… de cosas raras.',dc:'Apago la cámara para decirte esto: sí, quiero.'},
+ valk:{n:'Valkiria',e:'🦅',c:'#c084fc',r:'Rapera brillante',g:1,need:10,like:3,bio:'Orgullosa, rápida y odia perder. Rompió su contrato con Don Vacío.',
+  tk:[['No me gusta perder. Tú lo sabes mejor que nadie.','«Por eso me gustas: nunca te rindes»','«Ya lo noté»','«Pues tendrás que acostumbrarte»'],['Rompí un contrato con Don Vacío. Nadie sabe lo que me costó.','«Yo sí lo sé. Fue valiente»','«Hiciste bien»','«Seguro que no fue para tanto»'],['Si te pido una revancha amistosa, ¿aceptas?','«Cuando quieras. Y esta vez, sin trucos»','«Depende del día»','«No me interesa perder el tiempo»']],
+  y:'Tienes suerte de que yo no sonría con cualquiera.',x:'No me hagas arrepentirme de escucharte.',dc:'(sonríe de lado) Sí. Pero no esperes que te deje ganar.'},
+ luna:{n:'Luna',e:'🌙',c:'#60a5fa',r:'Cantante del Eclipse',g:1,need:12,like:0,bio:'Canta, rima y toca lo que haga falta. Se enfrenta a los clubes para no firmar con Don Vacío.',
+  tk:[['Canto de madrugada porque es cuando mi voz suena más sincera.','«Entonces quiero estar para escucharla»','«Debe sonar bien»','«Yo duermo de madrugada»'],['Tengo miedo de que los clubes me cierren las puertas por no firmar.','«Si te cierran una, abrimos otra juntos»','«Ya saldrá algo»','«Firma y ya»'],['Escribí una canción nueva. ¿Quieres ser quien la escuche primero?','«Sería un honor. Empieza»','«Si da tiempo»','«Mándala por mensaje»']],
+  y:'Nadie me había escuchado así. Gracias.',x:'Vaya… eso dolió un poquito.',dc:'Tu voz y la mía, juntas para siempre. Sí.'},
+ yara:{n:'Yara',e:'💃',c:'#f472b6',r:'Bailarina de las Arenas',g:1,need:21,like:1,bio:'Baila en el torneo clandestino. Tiene un escenario, pero también una cadena.',
+  tk:[['Bailo para que el miedo no me alcance. ¿Y tú, cómo lo espantas?','«Rimando. Y pensando que no estoy sola»','«No lo espanto, lo ignoro»','«Yo no tengo miedo de nada»'],['Las Arenas me dieron un escenario, pero también una cadena.','«Rompamos esa cadena a ritmo de beat»','«Qué difícil»','«Tú aceptaste el trato»'],['Nunca bailé con alguien que sepa rimar. ¿Lo intentamos?','«Marca tú el paso y yo pongo la rima»','«Soy torpe bailando»','«Paso, me da vergüenza»']],
+  y:'Contigo el compás sale solo.',x:'Se me cortó el paso, la verdad.',dc:'Sí. Bailemos esto también, juntos.'},
+ kora:{n:'Mamá Kora',e:'👵',c:'#f59e0b',r:'La madre del barrio',g:0,need:2,like:0,bio:'Da de comer a medio barrio y siempre tiene un consejo.',
+  tk:[['Hoy la sopa quedó mejor que nunca. Pruébala.','«Está espectacular. Repito»','«Está bien»','«Le falta sal»'],['En mi época se rimaba por el puro gusto, sin fama ni nada.','«Y así lo sigo haciendo yo»','«Otros tiempos»','«Hoy sin fama no se vive»'],['Come bien, duerme bien y no te metas con gente que no conoces.','«Sí, Mamá Kora. Gracias por cuidarme»','«Ya veremos»','«Sé cuidarme, no te preocupes»']],
+  y:'Así se habla en esta casa.',x:'Hmpf. Come algo y piénsalo mejor.'},
+ chispa:{n:'Chispa',e:'⚡',c:'#22d3ee',r:'Creador del canal',g:0,need:3,like:1,bio:'Graba todo lo que pasa en la ciudad con un teléfono de pantalla rota.',
+  tk:[['Tengo 12 mil seguidores nuevos desde el video de la plaza. ¡Doce mil!','«¡Brindemos! Eso es mérito tuyo»','«Qué bien»','«No me importan los seguidores»'],['Se me rompió la pantalla otra vez. Pero sigue grabando.','«Te ayudo a arreglarla. Tu canal lo vale»','«Compra uno nuevo»','«Eso te pasa por descuidado»'],['¿Qué tema quieres que cubra primero para el canal?','«Las historias de la gente del barrio»','«Lo que sea»','«Mejor no cubras nada»']],
+  y:'¡Eres la mejor, la mejor! ¡Lo voy a poner en el canal!',x:'Eso no lo grabo, que queda feo.'},
+ pelusa:{n:'Pelusa',e:'🧢',c:'#f97316',r:'El de la esquina',g:0,need:1,like:3,bio:'Antes te quitaba el micrófono; ahora es de los tuyos.',
+  tk:[['Mi hermano ya no me regaña por lo del micro. Dice que eres buena gente.','«Dile que cuando quiera practicamos juntos»','«Qué bien»','«Pues cuida mejor tus cosas»'],['Quiero ser rapero en serio, pero me da vergüenza escribir.','«Escribe la primera barra y yo te corrijo»','«Ya se te quitará»','«Entonces no lo intentes»'],['En el barrio dicen que ya nadie me para. ¿Será?','«Contigo en el crew, nadie»','«Quién sabe»','«Los que presumen caen»']],
+  y:'¡Eso, eso! Contigo sí se puede.',x:'Ey, no era para tanto…'},
+ mudo:{n:'El Mudo',e:'🤐',c:'#a78bfa',r:'El que no habla',g:0,need:4,like:2,bio:'Habla con carteles. Escribe más de lo que dice.',
+  tk:[['(cartel) «Escribí una barra anoche. Era mala.»','«Enséñamela. Las malas son el comienzo»','«Seguro que no tanto»','«Pues tírala»'],['(cartel) «Me gusta el silencio, pero a veces se hace largo.»','«Yo te acompaño en el silencio»','«Habla más»','«Rompe ese silencio ya»'],['(cartel) «¿Rapear sin voz cuenta?»','«Cuenta todo lo que se sienta»','«Algo así»','«No, necesita voz»']],
+  y:'(cartel) «Gracias.»',x:'(cartel) «Auch.»'}};
+const DATES=[
+ ['Comen en un puesto de la esquina y {p} te pregunta qué sueño no le has contado a nadie.','«Que mi voz cambie algo… y compartirlo contigo»','«Llegar lejos con el rap»','«No lo sé, nunca pienso en eso»'],
+ ['Caminan junto al río y {p} se queda mirando las luces de la ciudad.','«Le digo que esa vista es mejor con ella al lado»','«Hace frío, ¿no?»','«Saco el teléfono y reviso mis mensajes»'],
+ ['Una banda toca en la plaza y {p} te invita a bailar.','«Acepto, aunque pise más de una vez»','«Mejor miramos desde aquí»','«Bailar es de gente sin nada que hacer»'],
+ ['{p} te pregunta si de verdad crees en eso de que «la palabra no se compra».','«Con todo el corazón. Por eso sigo aquí»','«Eso dicen»','«Todo tiene su precio»'],
+ ['En la puerta de su casa, {p} duda antes de despedirse.','«Le digo que la pasé genial y que quiero repetirlo»','«Buenas noches, nos vemos»','«Me voy sin decir nada»']];
+const af=id=>(lo().soc||{})[id]||0;
+const aff=(id,n)=>{const D=lo();D.soc=D.soc||{};D.soc[id]=Math.max(0,Math.min(100,(D.soc[id]||0)+n));sv()};
+const capLeft=()=>{const D=lo(),t=today();if(!D.sday||D.sday.d!==t)D.sday={d:t,n:0};return SDAY-D.sday.n};
+const useAct=()=>{capLeft();lo().sday.n++;sv()};
+const npcOk=np=>done(np.need)>0;
+const favN=()=>Object.keys(lo().fav||{}).length;
+const stg=(np,a)=>(np.g?['Se conocen','Buenos amigos','Muy cercanos','Algo más que amigos','Inseparables']:['Conocidos','Colegas','Amigos','Familia elegida','Inseparables'])[Math.min(4,Math.floor(a/20))];
+function winSec(h,m,D){const first=!D.fav[m.id];let c=(first?m.pay:Math.round(m.pay*.2))+(h.coins||0);h.first=first;h.mg=0;h.pg=0;
+ if(first){D.fav[m.id]=1;D.pow=fmt1(D.pow+.3);h.mg=.3;aff(m.npc,15)}
+ earnS(c);h.reward=c;
+ if(first&&!paidHas('fav',m.id)){D.pgp=(D.pgp||0)+100;paidSet('fav',m.id);h.pg=100}
+ h.boost=0;h.shield=0;h.eye=0;h.rx=null;sv();h.scr='win';try{AX().BG.sfx.round(true)}catch(e){}SND.win();setTimeout(()=>SND.coin(),550);up()}
+function vWinS(h,m,D){const ch=chOf(m);return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#be185d;--c2:#500724">${sc(ch.amb)}<div class="cfw">${confetti()}</div><div class="hqpt">🤝 FAVOR CUMPLIDO</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqgl">+${mny(h.reward)} ${COIN}</div><div class="hqsub">monedas del modo historia (para power-ups)${h.first?'':' (favor repetido)'}</div>${h.pg>0?`<div class="hqsub gold">${PGC} +${mny(h.pg)} monedas de la página (por reclamar)</div>`:''}${h.first?`<div class="hqsub gold">❤️ +15 de cariño con ${esc(who(m.npc))} · Media +${h.mg}</div>`:'<div class="hqsub">Repetir un favor ya no sube cariño ni media.</div>'}${D.pgp>=1?`<button class="hqbtn gold" onclick="hqClaim()">💰 Reclamar ${mny(D.pgp)} monedas ${PGC} a la página</button>`:''}<button class="hqbtn" onclick="hqMap()">🏘️ Volver al barrio</button></div></div>`}
+function vIntroS(m,ch){const D=lo(),d=D.fav[m.id];return `<div class="hqw"><div class="hqs hqin2" style="--c1:${ch.c[0]};--c2:${ch.c[1]}">${sc(ch.amb)}<div class="hqpt">🤝 FAVOR · ${esc(who(m.npc)).toUpperCase()}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqsub">${esc(m.b)}</div><div class="hqsub">Recompensa: ${mny(d?Math.round(m.pay*.2):m.pay)} ${COIN}${d?'':' + '+PGC+' 100 de la página (una vez)'} · ${DX().ic} ${DX().n}</div>${badges()}<details class="hqdet"><summary>🛒 Prepararme con power-ups</summary>${shopH('intro')}</details><button class="hqbtn" onclick="hqStart()">Comenzar ▶</button><button class="hqlk" onclick="hqMap()">← Volver</button></div></div>`}
+window.hqBarrio=()=>{if(!isA())return;SND.tap();const h=HS();Object.assign(h,{scr:'barrio',bt:h.bt||'g',bn:'',bq:null,bmsg:''});up()};
+window.hqBt=t=>{const h=HS();h.bt=t;h.bn='';h.bq=null;h.bmsg='';SND.tap();up()};
+window.hqNpc=id=>{const h=HS();if(!NPC[id]||!npcOk(NPC[id]))return;h.bn=id;h.bq=null;h.bmsg='';SND.tap();up()};
+window.hqNpcBack=()=>{const h=HS();h.bn='';h.bq=null;h.bmsg='';SND.tap();up()};
+window.hqBqClose=()=>{HS().bq=null;SND.tap();up()};
+window.hqWalk=()=>{const h=HS(),ids=Object.keys(NPC).filter(k=>npcOk(NPC[k]));if(!ids.length)return;const id=ids[Math.floor(Math.random()*ids.length)];h.bn=id;h.bq=null;h.bmsg='🚶 Paseando por el barrio te cruzas con '+NPC[id].n+'.';SND.whoosh();up()};
+window.hqTalk=()=>{const h=HS(),np=NPC[h.bn];if(!np||capLeft()<=0)return;const tp=shuf(np.tk)[0];h.bmsg='';h.bq={k:'ask',d:0,t:tp[0],o:shuf([[tp[1],7],[tp[2],3],[tp[3],-3]])};SND.tap();up()};
+window.hqDate=()=>{const h=HS(),np=NPC[h.bn];if(!np||!np.g||af(h.bn)<25||capLeft()<=0)return;const d=shuf(DATES)[0];h.bmsg='';h.bq={k:'ask',d:1,t:d[0].split('{p}').join(np.n),o:shuf([[d[1],12],[d[2],5],[d[3],-2]])};SND.tap();up()};
+window.hqBq=i=>{const h=HS(),q0=h.bq,np=NPC[h.bn];if(!q0||q0.k!=='ask'||!np)return;const o=q0.o[i],g=q0.d?12:7,line=o[1]>=g?np.y:o[1]>0?'Mm… vale. Se agradece la sinceridad.':np.x;useAct();aff(h.bn,o[1]);h.bq={k:'res',d:q0.d,t:q0.t,pick:o[0],pts:o[1],line};if(o[1]>0)SND.ok();else SND.bad();up()};
+window.hqGift=i=>{const h=HS(),np=NPC[h.bn],D=lo(),g=GIFTS[i];if(!np||!g||D.pend<g[2]||capLeft()<=0)return;D.pend-=g[2];const lk=np.like===i;aff(h.bn,lk?14:5);useAct();h.bq=null;h.bmsg=g[0]+' Le regalas '+g[1]+' a '+np.n+'. '+(lk?'¡Le encantó! (+14 ❤️)':'Lo agradece. (+5 ❤️)');SND.coin();sv();up()};
+window.hqDecl=()=>{const h=HS(),np=NPC[h.bn],D=lo();if(!np||!np.g||af(h.bn)<70)return;if(D.gf){h.bmsg='Ya tienes pareja. Antes tendrías que terminar esa relación.';SND.bad();return up()}D.gf=h.bn;aff(h.bn,10);h.bq=null;h.bmsg='💘 '+np.n+': «'+np.dc+'» · Ahora es tu novia (+2 de media).';SND.win();sv();up()};
+window.hqBreak=()=>{const h=HS(),np=NPC[h.bn],D=lo();if(!np||D.gf!==h.bn)return;if(!confirm('¿Terminar tu relación con '+np.n+'? Perderás 35 de cariño y el +2 de media.'))return;D.gf='';aff(h.bn,-35);h.bq=null;h.bmsg='💔 Has terminado con '+np.n+'.';SND.bad();sv();up()};
+window.hqFav=id=>{if(!isA())return;const m=M_(id);if(!m||!m.sec||!done(m.need))return;SND.tap();Object.assign(HS(),{scr:'intro',mi:id,si:0,lost:0,found:0,coins:0,hu:0,boost:0,shield:0,eye:0,note:'',from:'barrio',twk:'',cbEv:0,pu:0,rx:null,rb:0,fxs:0,fight:null,res:null});up()};
+const aBtn=(ic,t,s,oc,dis,pr)=>`<button class="hqact" ${dis?'disabled':''} onclick="${oc}"><span class="ic">${ic}</span><span class="tx"><b>${t}</b><small>${s}</small></span>${pr?`<span class="pr">${pr}</span>`:''}</button>`;
+function vNpc(id){const D=lo(),h=HS(),np=NPC[id],a=af(id),left=capLeft(),isGf=D.gf===id,q0=h.bq;
+ let b=`<div class="hqlh"><div class="hqav" style="background:${np.c}33;border-color:${np.c};--g:${np.c}">${np.e}</div><div class="hqin"><b class="hqnm">${np.n}${isGf?' 💞':''}</b><small>${np.r}</small><small>${stg(np,a)} · ❤️ ${a}/100</small><div class="hqbar"><i style="width:${a}%"></i></div></div></div><div class="hqqt"><small>${np.bio}</small></div>${h.bmsg?`<div class="hqnote">${esc(h.bmsg)}</div>`:''}`;
+ if(q0&&q0.k==='ask')return b+`<div class="hqqt"><span class="hqtag">${q0.d?'Cita':'Charla'}</span><p>${esc(q0.t)}</p></div><div class="hqopts">${q0.o.map((o,i)=>`<button class="hqo" onclick="hqBq(${i})"><kbd class="hqk">${i+1}</kbd>${esc(o[0])}</button>`).join('')}</div>`;
+ if(q0&&q0.k==='res')return b+`<div class="hqqt"><span class="hqtag">${q0.d?'Cita':'Charla'}</span><p>${esc(q0.t)}</p><small>Tú: ${esc(q0.pick)}</small></div><div class="hqres ${q0.pts>0?'w':'l'}"><b>${q0.pts>0?'❤️ +'+q0.pts:'💔 '+q0.pts}</b><p>${np.e} ${esc(np.n)}: «${esc(q0.line)}»</p></div><button class="hqbtn" onclick="hqBqClose()">Seguir ▶</button>`;
+ b+=`<div class="hqag">`+aBtn('💬','Hablar','Conversación corta: responde bien para subir el cariño.','hqTalk()',left<=0);
+ if(np.g)b+=aBtn('☕','Salir juntos',a<25?'Necesitas ❤️ 25 para invitar.':'Una cita en el barrio. Hasta +12 de cariño.','hqDate()',left<=0||a<25);
+ b+='</div><div class="hqdh" style="margin:14px 0 6px">🎁 Regalar (monedas del modo historia)</div><div class="hqag">'+GIFTS.map((g,i)=>aBtn(g[0],g[1],np.like===i?'Su favorito: +14 ❤️':'+5 ❤️','hqGift('+i+')',left<=0||D.pend<g[2],COIN+' '+g[2])).join('')+'</div>';
+ if(np.g){b+='<div class="hqdh" style="margin:14px 0 6px">💞 Relación</div><div class="hqag">';
+  if(isGf)b+=aBtn('💔','Terminar la relación','Perderás 35 de cariño y el +2 de media.','hqBreak()',false);
+  else b+=aBtn('💘','Declararse',D.gf?'Ya tienes pareja.':a<70?'Necesitas ❤️ 70.':'Pídele que sea tu novia.','hqDecl()',!!D.gf||a<70);
+  b+='</div>'}
+ const fv=SEC.filter(m=>m.npc===id),fd=fv.filter(m=>D.fav[m.id]).length;
+ if(fv.length)b+=`<div class="hqqt"><small>🤝 Favores de ${esc(np.n)}: ${fd}/${fv.length} cumplidos. Los encuentras en la pestaña Favores.</small></div>`;
+ return b}
+function vBarrio(){const D=lo(),h=HS(),left=capLeft(),gf=D.gf&&NPC[D.gf];if(!h.bt)h.bt='g';
+ const hd=`<div class="hqbr"><button onclick="${h.bn?'hqNpcBack()':'hqLibre()'}">←</button><div class="hqbt2"><small>🏘️ Modo libre</small><b>El Barrio</b></div>${money(D.pend)}${sndBtn()}</div>`;
+ const st=`<div class="hqqt"><small>${gf?'💞 Pareja: <b>'+esc(gf.n)+'</b>':'💔 Sin pareja todavía'} · Acciones de hoy: <b>${left}/${SDAY}</b> · Favores: <b>${favN()}/15</b><br>Habla, regala y sal con la gente del barrio. Nuevos vecinos y los 15 favores se desbloquean al avanzar en la historia principal. Aquí no hay castigo.</small></div>`;
+ let b='';
+ if(h.bn)b=vNpc(h.bn);
+ else{b=`<div class="hqtabs"><button class="${h.bt==='g'?'on':''}" onclick="hqBt('g')">👥 Gente</button><button class="${h.bt==='f'?'on':''}" onclick="hqBt('f')">🤝 Favores (${favN()}/15)</button></div>`;
+  if(h.bt==='g'){const ids=Object.keys(NPC);
+   b+=`<button class="hqbtn alt" onclick="hqWalk()" ${ids.some(k=>npcOk(NPC[k]))?'':'disabled'}>🚶 Pasear por el barrio · encuentra a alguien</button><div class="hqag">`+ids.map(k=>{const np=NPC[k],ok=npcOk(np),a=af(k);return ok?`<button class="hqact" onclick="hqNpc('${k}')"><span class="ic">${np.e}</span><span class="tx"><b>${np.n}${D.gf===k?' 💞':''}</b><small>${np.r} · ${stg(np,a)}</small><i class="hqbar" style="display:block;height:5px"><i style="width:${a}%"></i></i></span><span class="pr">❤️ ${a}</span></button>`:`<div class="hqact" style="opacity:.5;cursor:default"><span class="ic">🔒</span><span class="tx"><b>Alguien por conocer</b><small>Se desbloquea al terminar la misión ${np.need}: ${esc(ALL[np.need-1].t)}</small></span></div>`}).join('')+'</div>'}
+  else b+='<div class="hqag">'+SEC.map(m=>{const op=done(m.need)>0,d=D.fav[m.id];return op?`<button class="hqact" onclick="hqFav(${m.id})"><span class="ic">${SP[m.npc][0]}</span><span class="tx"><b>${d?'✔ ':''}${esc(m.t)}</b><small>Con ${esc(SP[m.npc][1])} · ${esc(m.b)}</small></span><span class="pr">${d?'repetir<br>'+COIN+' '+Math.round(m.pay*.2):COIN+' '+mny(m.pay)}</span></button>`:`<div class="hqact" style="opacity:.5;cursor:default"><span class="ic">🔒</span><span class="tx"><b>Favor bloqueado</b><small>Termina la misión ${m.need}: ${esc(ALL[m.need-1].t)}</small></span></div>`}).join('')+'</div>'}
+ return `<div class="hqw"><div class="hqs" style="--c1:#9d174d;--c2:#1e1b4b">${sc('calle')}${hd}${st}${b}</div></div>`}
+{const st3=document.createElement('style');st3.textContent=`
+.hqtabs{display:flex;gap:8px}.hqtabs button{flex:1;border:0;border-radius:12px;padding:11px;background:#0005;color:#fff;font:800 13px system-ui;cursor:pointer}.hqtabs button.on{background:linear-gradient(135deg,#ec4899,#be185d);box-shadow:0 0 0 2px #fde047}
+.hqact:disabled{opacity:.45;cursor:default}.hqbtn:disabled{opacity:.5}
+`;document.head.appendChild(st3)}
+
 /* ---------- teclado (PC): 1-4 responden · Espacio/Enter continúan · Esc sale ---------- */
 document.addEventListener('keydown',e=>{try{
  if(S.v!=='historia'||!isA()||e.ctrlKey||e.metaKey||e.altKey)return;
  const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName||''))return;
  const h=HS(),k=e.key,bn=document.getElementById('hqbn');
  if(bn){if((k===' '||k==='Enter')&&!bn.disabled){e.preventDefault();bn.click()}return}
- if(k==='Escape'){if(h.scr==='play'){e.preventDefault();window.hqExit()}else if(h.scr==='intro'){window.hqMap()}else if(h.scr==='nx'){window.hqNxExit()}else if(h.scr==='libre'||h.scr==='diario'){window.hqHome()}return}
- if(h.scr!=='play'&&h.scr!=='intro'&&h.scr!=='win'&&h.scr!=='fail'&&h.scr!=='nx')return;
+ if(k==='Escape'){if(h.scr==='play'){e.preventDefault();window.hqExit()}else if(h.scr==='intro'){window.hqMap()}else if(h.scr==='nx'){window.hqNxExit()}else if(h.scr==='barrio'){if(h.bn||h.bq)window.hqNpcBack();else window.hqLibre()}else if(h.scr==='libre'||h.scr==='diario'){window.hqHome()}return}
+ if(h.scr!=='play'&&h.scr!=='intro'&&h.scr!=='win'&&h.scr!=='fail'&&h.scr!=='nx'&&h.scr!=='barrio')return;
  if(/^[1-4]$/.test(k)){const b=document.querySelectorAll('.hqw .hqopts .hqo')[+k-1];if(b){e.preventDefault();b.click()}return}
- if(k===' '||k==='Enter'){const bb=document.querySelector('.hqbub[data-tw]');if(bb&&bb.classList.contains('ty')&&bb.textContent.length<(bb.getAttribute('data-tw')||'').length){e.preventDefault();bb.click();return}
+ if(k===' '||k==='Enter'){if(h.scr==='barrio')return;const bb=document.querySelector('.hqbub[data-tw]');if(bb&&bb.classList.contains('ty')&&bb.textContent.length<(bb.getAttribute('data-tw')||'').length){e.preventDefault();bb.click();return}
   const b=document.querySelector('.hqw .hqs > .hqbtn:not(.gold):not(.alt):not([disabled])');if(b){e.preventDefault();b.click()}}
 }catch(er){}});
 

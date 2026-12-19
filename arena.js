@@ -492,7 +492,7 @@ html:not(.noanim) .rdcn svg{animation:rdfloat 2.2s ease-in-out infinite;filter:d
 .rdcardpv svg{width:58%;height:auto;opacity:.92}
 .rdmini{position:relative;width:32px;height:44px;border-radius:8px;display:block;background:radial-gradient(circle at 50% 26%,#52627a,#0f172a 72%)}
 .rdmini.fr:after{padding:3px!important}
-.rdxpv{zoom:.62}.rdxpv .rdbn.pv{margin:0}
+.rdxpv>*{zoom:.62;flex:none}.rdxpv .rdtrpv,.rdxpv .rdfxpv{zoom:.5}.rdxpv .rdbn.pv{width:150px;height:46px;font-size:17px;letter-spacing:1px}.rdxpv .rdbn.pv{margin:0}
 .rdxh{margin:16px 0 0;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#312e81,#1e1b4b);color:#fff;border:2px solid #818cf8}.rdxh small{display:block;opacity:.8;margin-top:2px}
 .rdxc .vxpwr{background:#0009;color:#fff}
 /* marcos de carta */
@@ -567,7 +567,16 @@ html:not(.noanim) .rdfxpv .tf{animation:rdfall 2.4s linear infinite var(--dl)}
 @keyframes rdbst{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.5);opacity:0}}
 html:not(.noanim) .rdfxpv .bs{animation:rdbst 1.7s ease-out infinite var(--dl)}
 .rdxbz{zoom:.62;display:flex;align-items:center;justify-content:center;min-height:100px}
-html .vxarw .vxarc.pwhit{animation:pwhit .6s ease-out!important}`;
+html .vxarw .vxarc.pwhit{animation:pwhit .6s ease-out!important}
+/* ===== Tienda · Estilo: vistas previas que caben en la tarjeta (celular y PC) ===== */
+.vxpwi.cpv{width:100%;height:104px;margin:6px 0 0;padding:4px;box-sizing:border-box;border-radius:16px;overflow:hidden}
+.vxpwi.cpv>span{white-space:nowrap;line-height:1;font-size:30px!important}
+.vxpwi.cpv>span[style*="Anton"]{font-size:11px!important;padding:5px 8px!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.vxpwi.cpv .fr{flex:none}
+.vxpwf{flex-wrap:wrap}
+.vxpwn{overflow-wrap:anywhere}
+@media(min-width:700px){.vxpwg{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.vxpwi.cpv{height:124px}}
+`;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 const R2=(x,y,w,h,f,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r||0}" fill="${f}"/>`,CI=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,PO=(p,f)=>`<polygon points="${p}" fill="${f}"/>`,rp=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const PROP=[
@@ -918,11 +927,11 @@ window.arCosEq=async(k,id)=>{const c=cosS();const ok=await cosSave({own:{...(c.o
 window.arShTab=t=>{A().st=t;R()};
 const shopTabs=()=>{const t=A().st||'pw';return `<div class="vxtabs">${[['pw','⚡ Poderes'],['cs','🎨 Estilo'],['mu','🎵 Música']].map(([k,n])=>`<button class="${k===t?'on':''}" onclick="arShTab('${k}')">${n}</button>`).join('')}</div>`};
 function cosV(){const bal=pBal(),C=cosS(),own=C.own||{},eq=C.eq||{},t=A().st;
-const card=(k,d,pv)=>{const has=own[k+':'+d.id],on=eq[k]===d.id&&has;return `<div class="vxpw" style="--c1:#334155;--c2:#0f172a"><div class="vxpwi" style="display:flex;align-items:center;justify-content:center">${pv}</div><b class="vxpwn">${esc(d.n)}</b><div class="vxpwf">${has?`<span class="vxpwp">${on?'✓':''}</span><button onclick="arCosEq('${k}','${on?'':d.id}')">${on?'Quitar':'Equipar'}</button>`:`<span class="vxpwp"><i class="coin"></i>${d.p}</span><button ${bal<d.p?'disabled':''} onclick="arCosBuy('${k}','${d.id}')">Comprar</button>`}</div></div>`};
+const card=(k,d,pv)=>{const has=own[k+':'+d.id],on=eq[k]===d.id&&has;return `<div class="vxpw" style="--c1:#334155;--c2:#0f172a"><div class="vxpwi cpv" style="display:flex;align-items:center;justify-content:center">${pv}</div><b class="vxpwn">${esc(d.n)}</b><div class="vxpwf">${has?`<span class="vxpwp">${on?'✓':''}</span><button onclick="arCosEq('${k}','${on?'':d.id}')">${on?'Quitar':'Equipar'}</button>`:`<span class="vxpwp"><i class="coin"></i>${d.p}</span><button ${bal<d.p?'disabled':''} onclick="arCosBuy('${k}','${d.id}')">Comprar</button>`}</div></div>`};
 const sec=(h,l)=>`<h3 style="margin:14px 0 8px">${h}</h3><div class="vxpwg">${l}</div>`;
 let body='';
 if(t==='cs')body=sec('Marcos de carta',COS.fr.filter(d=>!d.x).map(d=>card('fr',d,`<div class="fr fr-${d.id}" style="width:54px;height:72px;border-radius:10px;background:#1e293b"></div>`)).join(''))+sec('Estela de entrada',COS.tr.filter(d=>!d.x).map(d=>card('tr',d,`<span style="font-size:34px">${d.e.join('')}</span>`)).join(''))+sec('Banner de victoria',COS.bn.filter(d=>!d.x).map(d=>card('bn',d,`<span style="padding:6px 10px;border-radius:10px;background:linear-gradient(135deg,${d.g[0]},${d.g[1]});color:#fff;font:400 13px Anton,Impact,sans-serif;white-space:nowrap">${esc(d.t)}</span>`)).join(''))+rdSec(own,eq);
-else{const none={id:'',n:'Por arena',p:0},cur=cosEq('mu');body=`<div class="vxpwg"><div class="vxpw" style="--c1:#334155;--c2:#0f172a"><div class="vxpwi" style="display:flex;align-items:center;justify-content:center"><span style="font-size:34px">🎵</span></div><b class="vxpwn">Por arena</b><div class="vxpwf"><span class="vxpwp">${cur?'':'✓'}</span><button ${cur?`onclick="arCosEq('mu','')"`:'disabled'}>${cur?'Usar':'En uso'}</button></div></div>${COS.mu.map(d=>card('mu',d,`<span style="font-size:34px">${{lofi:'🌙',synth:'🌆',rock:'🎸'}[d.id]}</span>`)).join('')}</div>`}
+else{const none={id:'',n:'Por arena',p:0},cur=cosEq('mu');body=`<div class="vxpwg"><div class="vxpw" style="--c1:#334155;--c2:#0f172a"><div class="vxpwi cpv" style="display:flex;align-items:center;justify-content:center"><span style="font-size:34px">🎵</span></div><b class="vxpwn">Por arena</b><div class="vxpwf"><span class="vxpwp">${cur?'':'✓'}</span><button ${cur?`onclick="arCosEq('mu','')"`:'disabled'}>${cur?'Usar':'En uso'}</button></div></div>${COS.mu.map(d=>card('mu',d,`<span style="font-size:34px">${{lofi:'🌙',synth:'🌆',rock:'🎸'}[d.id]}</span>`)).join('')}</div>`}
 return `<div class="vxarw"><button class="btn s sm" style="width:auto;margin:0 0 10px" onclick="arGo('home')">← Volver</button><div class="vxpwh"><h2>${t==='cs'?'🎨 Estilo':'🎵 Música'}</h2><div class="vxpwbal"><i class="coin"></i>${bal}</div></div>${shopTabs()}${body}</div>`}
 function shopV(){if((A().st||'pw')!=='pw')return cosV();return shopV0()}
 function shopV0(){const bal=pBal(),inv=pwInv(),T=i=>i<2?'S':i<5?'A':i<9?'B':'C';
@@ -1042,6 +1051,8 @@ if(!seg.querySelector("[onclick*=\"'arenam'\"]"))seg.insertAdjacentHTML('beforee
 seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',/'arenam'/.test(b.getAttribute('onclick'))));
 const kids=[...tp.content.children],i=kids.findIndex(k=>k===seg||k.contains(seg));return kids.slice(0,i+1).map(k=>k.outerHTML).join('')+admT()+admH()}}
 setInterval(()=>{try{if(S.me&&FB&&FB.db){if(!ld)load();else{if(cfgOk)migrate();seasonCheck()}}}catch(e){}},4000);
+/* para el Modo Historia (historia.js) */
+try{window.ARX={own,byId,st,nm,BG}}catch(e){}
 })();
 
 /* Arena en PC: controles fijos a la izquierda, cartas a la derecha */
