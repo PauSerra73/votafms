@@ -740,7 +740,7 @@ window.hqSnd=()=>{SND.toggle();SND.tap();R();setTimeout(post,20)};
 function fail(why){clr();const h=HS(),mm=M_(h.mi);if(mm&&!mm.free&&!mm.sec&&DX().hc)return hcDeath(why,mm);h.rx=mm&&!mm.free&&!mm.sec?pickRx('f'):null;if(mm&&!mm.free&&!mm.sec){lo().run=null;sv()}h.scr='fail';h.why=why;h.failSi=h.si;SND.lose();try{AX().BG.sfx.round(false)}catch(e){}up()}
 function win(){clr();const h=HS(),m=M_(h.mi),D=lo();if(m.free)return winFree(h,m,D);if(m.sec)return winSec(h,m,D);
  const first=!D.done[m.id],st=h.lost===0?3:h.lost===1?2:1,pg0=D.pgp||0;
- let c=Math.round(first?DX().gold:DX().gold*.1)+(h.coins||0);h.stars=st;h.first=first;
+ let c=Math.round(first?DX().gold:DX().gold*REP)+(h.coins||0);h.stars=st;h.first=first;
  D.done[m.id]=Math.max(D.done[m.id]||0,st);const s1=stars();h.ms=[];
  while(D.sm<MS.length&&s1>=MS[D.sm][0]){h.ms.push(MS[D.sm]);c+=MS[D.sm][1];D.sm++}
  earnS(c);if(!paidHas(D.diff,m.id)){D.pgp=(D.pgp||0)+pgm(D.diff);paidSet(D.diff,m.id)}h.reward=c;h.mg=first?(DX().hc?1:.6):0;if(first)D.pow=fmt1(D.pow+h.mg);D.run=null;
@@ -825,7 +825,17 @@ const earn=n=>{const D=lo();D.pend=(D.pend||0)+n;D.pgp=(D.pgp||0)+pgOf(n)};
 /* modo historia: las monedas de historia no generan monedas de página; la página paga solo por misión, UNA vez por dificultad y cuenta */
 const earnS=n=>{const D=lo();D.pend=(D.pend||0)+n};
 const PGM={f:150,n:200,d:250,h:250};
-const pgm=k=>PGM[k]||PGM.n;
+/* --- valores editables desde el panel de administrador (config/economia, campo «hi») --- */
+let REP=.1,FAV=.6,HQD=null;
+const hqDef=()=>HQD||(HQD={gold:{f:DF.f.gold,n:DF.n.gold,d:DF.d.gold,h:DF.h.gold},pg:{f:PGM.f,n:PGM.n,d:PGM.d,h:PGM.h},rep:10,fav:60,sq:SQR,call:CALL,pu:Object.fromEntries(PU.map(x=>[x.id,x.c]))});
+const hqNum=(v,d,mx)=>{const n=Math.round(+v);return v!==''&&v!=null&&isFinite(n)&&n>=0&&n<=mx?n:d};
+window.hqCfgApply=c=>{const d=hqDef();c=c&&typeof c==='object'?c:{};const g=c.gold||{},p=c.pg||{},u=c.pu||{};
+ ['f','n','d','h'].forEach(k=>{DF[k].gold=hqNum(g[k],d.gold[k],1e6);PGM[k]=hqNum(p[k],d.pg[k],1e6)});
+ REP=hqNum(c.rep,d.rep,100)/100;FAV=hqNum(c.fav,d.fav,300)/100;SQR=hqNum(c.sq,d.sq,1e6);CALL=hqNum(c.call,d.call,1e6);
+ PU.forEach(x=>{x.c=hqNum(u[x.id],d.pu[x.id],1e6)})};
+window.hqCfgGet=()=>{const d=hqDef();return {gold:{f:DF.f.gold,n:DF.n.gold,d:DF.d.gold,h:DF.h.gold},pg:{f:PGM.f,n:PGM.n,d:PGM.d,h:PGM.h},rep:Math.round(REP*100),fav:Math.round(FAV*100),sq:SQR,call:CALL,pu:Object.fromEntries(PU.map(x=>[x.id,x.c]))}};
+window.hqCfgNames=()=>PU.map(x=>[x.id,x.ic+' '+x.n]);
+const pgm=k=>PGM[k]!==undefined?PGM[k]:PGM.n;
 const pkey=()=>'vfms_hist_paid_'+uid();
 const paidGet=()=>{try{return JSON.parse(localStorage.getItem(pkey())||'{}')||{}}catch(e){return {}}};
 const paidHas=(k,id)=>!!(paidGet()[k]||{})[id];
@@ -863,7 +873,7 @@ window.hqRevive=()=>{HS().scr='home';SND.tap();up()};
 function vDead(){const h=HS(),x=h.dead||{};return `<div class="hqw"><div class="hqs hqwn hqfl" style="--c1:#450a0a;--c2:#000">${sc('oscura')}<div class="hqpt">💀 HARDCORE · HAS CAÍDO</div><h1 class="hqttl">${esc(x.t||'')}</h1><div class="hqqt"><p>${T(x.why||'')}</p></div><div class="hqsub">Llegaste a ${x.n||0} misiones y ${x.s||0} ★. Tu historia se borró.</div><div class="hqsub">🧩 Tus coleccionables de esta partida se conservan.</div><div class="hqsub">Tus monedas sin reclamar se conservan.</div><button class="hqbtn" onclick="hqRevive()">Empezar de nuevo ▶</button></div></div>`}
 
 /* ---------- misiones secundarias por capítulo ---------- */
-const SQR=600;
+let SQR=600;
 const SQK=[['perfect','Impecable',t=>`3 ★ en ${t} misiones`,[2,2,3,3,3,3]],['nopu','Sin ayudas',t=>`pasa ${t} misiones sin power-ups ni pistas pagadas`,[2,2,2,3,3,3]],['combo','Rey del combo',t=>`COMBO x2 en ${t} peleas`,[1,1,2,2,3,3]]];
 const sqTar=(ci,k)=>SQK.find(x=>x[0]===k)[3][ci];
 const sqProg=(ci,k)=>((lo().sq||{})[ci+':'+k]||[]).length;
@@ -933,7 +943,7 @@ const RIVK=Object.keys(RV);
 const TABS=[['bar','🎙️','Barras',BARS.map(x=>x[0])],['mur','🎨','Murales',MUR.map(x=>x[0])],['fot','📸','Fotos',PH.map(x=>x[0])],['rec','🎁','Recuerdos',REC.reduce((a,r)=>a.concat(r[1].map(x=>x[0])),[])],['riv','💎','Rivales',RIVK.map(k=>'r_'+k)]];
 const COLT=TABS.reduce((a,t)=>a+t[3].length,0);
 const CR={bar:[600,'Archivista del Maestro'],mur:[500,'Pincel del Barrio'],fot:[500,'Lente de Nora'],rec:[700,'Corazón del Barrio'],riv:[800,'Coleccionista de rivales']};
-const CALL=500;
+let CALL=500;
 const colN=t=>{const c=lo().col||{};return t?t[3].filter(i=>c[i]).length:TABS.reduce((a,x)=>a+x[3].filter(i=>c[i]).length,0)};
 const colAll=()=>!!(lo().colr&&lo().colr.all);
 function colSet(id,lv){const D=lo();D.col=D.col||{};const p=D.col[id]||0;if(p>=lv)return;D.col[id]=lv;(HS().cq=HS().cq||[]).push([id,lv,p?1:0])}
@@ -1307,7 +1317,7 @@ const useAct=()=>{capLeft();lo().sday.n++;sv()};
 const npcOk=np=>done(np.need)>0;
 const favN=()=>Object.keys(lo().fav||{}).length;
 const stg=(np,a)=>(np.g?['Se conocen','Buenos amigos','Muy cercanos','Algo más que amigos','Inseparables']:['Conocidos','Colegas','Amigos','Familia elegida','Inseparables'])[Math.min(4,Math.floor(a/20))];
-function winSec(h,m,D){const first=!D.fav[m.id];let c=(first?Math.round(m.pay*.6):Math.round(m.pay*.1))+(h.coins||0);h.first=first;h.mg=0;h.pg=0;
+function winSec(h,m,D){const first=!D.fav[m.id];let c=(first?Math.round(m.pay*FAV):Math.round(m.pay*REP))+(h.coins||0);h.first=first;h.mg=0;h.pg=0;
  if(first){D.fav[m.id]=1;D.pow=fmt1(D.pow+.3);h.mg=.3;aff(m.npc,15)}
  earnS(c);h.reward=c;
  if(first&&!paidHas('fav',m.id)){D.pgp=(D.pgp||0)+100;paidSet('fav',m.id);h.pg=100}
