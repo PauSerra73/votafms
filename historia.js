@@ -14,7 +14,7 @@ const uid=()=>(S.me&&S.me.uid)||'anon';
 const blank=()=>({card:'',done:{},pend:0,pgp:0,flags:{},items:[],pow:0,pro:0,ch:{},sm:0,gold:0,fr:0,day:{d:'',n:0},g0:0,sq:{},sqp:{},ends:{},st:{rw:0,rl:0,bc:0},diff:'n',dl:0,run:null,mem:{},rec:{},soc:{},gf:'',fav:{},sday:{d:'',n:0},col:{},colr:{}});
 let H=null,Hk='',SL=0,busy=0;
 const skey=n=>'vfms_hist_'+uid()+(n>1?'_s'+n:'');
-const lo=()=>{const k=skey(SL)+'#'+SL;if(H&&Hk===k)return H;Hk=k;if(!SL){H=blank();return H}try{H={...blank(),...JSON.parse(localStorage.getItem(skey(SL))||'{}')}}catch(e){H=blank()}if(H.diff==='l')H.diff='d';if(H.pgp===undefined)H.pgp=Math.round((+H.pend||0)*((DF[H.diff]||DF.n).pr));if(!H.g0){H.g0=1;try{localStorage.setItem(skey(SL),JSON.stringify(H))}catch(e){}}return H};
+const lo=()=>{const k=skey(SL)+'#'+SL;if(H&&Hk===k)return H;Hk=k;if(!SL){H=blank();return H}try{H={...blank(),...JSON.parse(localStorage.getItem(skey(SL))||'{}')}}catch(e){H=blank()}if(H.diff==='l')H.diff='d';if(H.pgp===undefined)H.pgp=Math.round((+H.pend||0)*((DF[H.diff]||DF.n).pr));if(!H.eco2){H.eco2=1;H.pgp=Math.round((+H.pgp||0)*.25);H.pend=Math.round((+H.pend||0)*.6);try{localStorage.setItem(skey(SL),JSON.stringify(H))}catch(e){}}if(!H.g0){H.g0=1;try{localStorage.setItem(skey(SL),JSON.stringify(H))}catch(e){}}return H};
 const sv=()=>{if(!SL)return;try{colScan()}catch(e){}try{localStorage.setItem(skey(SL),JSON.stringify(H))}catch(e){}};
 const peek=n=>{try{const d=JSON.parse(localStorage.getItem(skey(n))||'null');return d&&d.card?d:null}catch(e){return null}};
 const HS=()=>S.hs||(S.hs={scr:'home'});
@@ -740,7 +740,7 @@ window.hqSnd=()=>{SND.toggle();SND.tap();R();setTimeout(post,20)};
 function fail(why){clr();const h=HS(),mm=M_(h.mi);if(mm&&!mm.free&&!mm.sec&&DX().hc)return hcDeath(why,mm);h.rx=mm&&!mm.free&&!mm.sec?pickRx('f'):null;if(mm&&!mm.free&&!mm.sec){lo().run=null;sv()}h.scr='fail';h.why=why;h.failSi=h.si;SND.lose();try{AX().BG.sfx.round(false)}catch(e){}up()}
 function win(){clr();const h=HS(),m=M_(h.mi),D=lo();if(m.free)return winFree(h,m,D);if(m.sec)return winSec(h,m,D);
  const first=!D.done[m.id],st=h.lost===0?3:h.lost===1?2:1,pg0=D.pgp||0;
- let c=Math.round(first?DX().gold:DX().gold*.2)+(h.coins||0);h.stars=st;h.first=first;
+ let c=Math.round(first?DX().gold:DX().gold*.1)+(h.coins||0);h.stars=st;h.first=first;
  D.done[m.id]=Math.max(D.done[m.id]||0,st);const s1=stars();h.ms=[];
  while(D.sm<MS.length&&s1>=MS[D.sm][0]){h.ms.push(MS[D.sm]);c+=MS[D.sm][1];D.sm++}
  earnS(c);if(!paidHas(D.diff,m.id)){D.pgp=(D.pgp||0)+pgm(D.diff);paidSet(D.diff,m.id)}h.reward=c;h.mg=first?(DX().hc?1:.6):0;if(first)D.pow=fmt1(D.pow+h.mg);D.run=null;
@@ -814,17 +814,17 @@ function post(){try{
 
 /* ---------- dificultad (se elige una vez y queda fija) ---------- */
 const DF={
- f:{n:'Fácil',ic:'🌱',rv:-8,tm:1.4,bt:-1,sp:1.15,gold:1500,pr:.03,lv:[1,1,2],d:'Rivales más flojos, más tiempo y ritmo lento. Ideal para disfrutar la historia.'},
- n:{n:'Normal',ic:'⚔️',rv:0,tm:1,bt:0,sp:1,gold:2000,pr:.04,lv:[3,3,3],d:'Rivales, tiempos y ritmo normales. La experiencia pensada para jugar.'},
- d:{n:'Difícil',ic:'🔥',rv:18,tm:.7,bt:1,sp:.8,gold:2500,pr:.05,lv:[5,4,4],d:'Rivales mucho más fuertes, menos tiempo y ritmo rápido.'},
- h:{n:'Hardcore',ic:'💀',rv:18,tm:.7,bt:1,sp:.8,gold:2500,pr:.06,hc:1,lv:[5,4,4],d:'Igual que Difícil, pero si pierdes UNA misión se borra toda la historia. A cambio: +1.0 de media por misión y 🛡️ gratis en cada jefe.'}};
+ f:{n:'Fácil',ic:'🌱',rv:-8,tm:1.4,bt:-1,sp:1.15,gold:900,pr:.03,lv:[1,1,2],d:'Rivales más flojos, más tiempo y ritmo lento. Ideal para disfrutar la historia.'},
+ n:{n:'Normal',ic:'⚔️',rv:0,tm:1,bt:0,sp:1,gold:1200,pr:.04,lv:[3,3,3],d:'Rivales, tiempos y ritmo normales. La experiencia pensada para jugar.'},
+ d:{n:'Difícil',ic:'🔥',rv:18,tm:.7,bt:1,sp:.8,gold:1500,pr:.05,lv:[5,4,4],d:'Rivales mucho más fuertes, menos tiempo y ritmo rápido.'},
+ h:{n:'Hardcore',ic:'💀',rv:18,tm:.7,bt:1,sp:.8,gold:1500,pr:.06,hc:1,lv:[5,4,4],d:'Igual que Difícil, pero si pierdes UNA misión se borra toda la historia. A cambio: +1.0 de media por misión y 🛡️ gratis en cada jefe.'}};
 const DX=()=>DF[lo().diff]||DF.n;
 /* monedas de historia (D.pend: se gastan en power-ups) y monedas de la página (D.pgp: se reclaman a la cuenta) */
 const pgOf=n=>Math.round((n||0)*(DX().pr||.04));
 const earn=n=>{const D=lo();D.pend=(D.pend||0)+n;D.pgp=(D.pgp||0)+pgOf(n)};
 /* modo historia: las monedas de historia no generan monedas de página; la página paga solo por misión, UNA vez por dificultad y cuenta */
 const earnS=n=>{const D=lo();D.pend=(D.pend||0)+n};
-const PGM={f:600,n:800,d:1000,h:1000};
+const PGM={f:150,n:200,d:250,h:250};
 const pgm=k=>PGM[k]||PGM.n;
 const pkey=()=>'vfms_hist_paid_'+uid();
 const paidGet=()=>{try{return JSON.parse(localStorage.getItem(pkey())||'{}')||{}}catch(e){return {}}};
@@ -863,7 +863,7 @@ window.hqRevive=()=>{HS().scr='home';SND.tap();up()};
 function vDead(){const h=HS(),x=h.dead||{};return `<div class="hqw"><div class="hqs hqwn hqfl" style="--c1:#450a0a;--c2:#000">${sc('oscura')}<div class="hqpt">💀 HARDCORE · HAS CAÍDO</div><h1 class="hqttl">${esc(x.t||'')}</h1><div class="hqqt"><p>${T(x.why||'')}</p></div><div class="hqsub">Llegaste a ${x.n||0} misiones y ${x.s||0} ★. Tu historia se borró.</div><div class="hqsub">🧩 Tus coleccionables de esta partida se conservan.</div><div class="hqsub">Tus monedas sin reclamar se conservan.</div><button class="hqbtn" onclick="hqRevive()">Empezar de nuevo ▶</button></div></div>`}
 
 /* ---------- misiones secundarias por capítulo ---------- */
-const SQR=1000;
+const SQR=600;
 const SQK=[['perfect','Impecable',t=>`3 ★ en ${t} misiones`,[2,2,3,3,3,3]],['nopu','Sin ayudas',t=>`pasa ${t} misiones sin power-ups ni pistas pagadas`,[2,2,2,3,3,3]],['combo','Rey del combo',t=>`COMBO x2 en ${t} peleas`,[1,1,2,2,3,3]]];
 const sqTar=(ci,k)=>SQK.find(x=>x[0]===k)[3][ci];
 const sqProg=(ci,k)=>((lo().sq||{})[ci+':'+k]||[]).length;
@@ -933,7 +933,7 @@ const RIVK=Object.keys(RV);
 const TABS=[['bar','🎙️','Barras',BARS.map(x=>x[0])],['mur','🎨','Murales',MUR.map(x=>x[0])],['fot','📸','Fotos',PH.map(x=>x[0])],['rec','🎁','Recuerdos',REC.reduce((a,r)=>a.concat(r[1].map(x=>x[0])),[])],['riv','💎','Rivales',RIVK.map(k=>'r_'+k)]];
 const COLT=TABS.reduce((a,t)=>a+t[3].length,0);
 const CR={bar:[600,'Archivista del Maestro'],mur:[500,'Pincel del Barrio'],fot:[500,'Lente de Nora'],rec:[700,'Corazón del Barrio'],riv:[800,'Coleccionista de rivales']};
-const CALL=1500;
+const CALL=500;
 const colN=t=>{const c=lo().col||{};return t?t[3].filter(i=>c[i]).length:TABS.reduce((a,x)=>a+x[3].filter(i=>c[i]).length,0)};
 const colAll=()=>!!(lo().colr&&lo().colr.all);
 function colSet(id,lv){const D=lo();D.col=D.col||{};const p=D.col[id]||0;if(p>=lv)return;D.col[id]=lv;(HS().cq=HS().cq||[]).push([id,lv,p?1:0])}
@@ -1307,7 +1307,7 @@ const useAct=()=>{capLeft();lo().sday.n++;sv()};
 const npcOk=np=>done(np.need)>0;
 const favN=()=>Object.keys(lo().fav||{}).length;
 const stg=(np,a)=>(np.g?['Se conocen','Buenos amigos','Muy cercanos','Algo más que amigos','Inseparables']:['Conocidos','Colegas','Amigos','Familia elegida','Inseparables'])[Math.min(4,Math.floor(a/20))];
-function winSec(h,m,D){const first=!D.fav[m.id];let c=(first?m.pay:Math.round(m.pay*.2))+(h.coins||0);h.first=first;h.mg=0;h.pg=0;
+function winSec(h,m,D){const first=!D.fav[m.id];let c=(first?Math.round(m.pay*.6):Math.round(m.pay*.1))+(h.coins||0);h.first=first;h.mg=0;h.pg=0;
  if(first){D.fav[m.id]=1;D.pow=fmt1(D.pow+.3);h.mg=.3;aff(m.npc,15)}
  earnS(c);h.reward=c;
  if(first&&!paidHas('fav',m.id)){D.pgp=(D.pgp||0)+100;paidSet('fav',m.id);h.pg=100}
