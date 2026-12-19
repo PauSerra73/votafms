@@ -729,10 +729,11 @@ window.hqOpen=id=>{if(!isA()||!open_(id))return;const D=lo();
  if(D.run&&D.run.mi===id)return hqResume();
  if(D.run){if(DX().hc){alert('Hardcore: tienes una misión a medias. Debes terminarla antes de abrir otra.');return}if(!confirm('Tienes otra misión a medias. Si abres esta, pierdes ese avance. ¿Seguro?'))return;D.run=null;sv()}
  SND.tap();const m=M_(id);Object.assign(HS(),{scr:'intro',mi:id,si:0,lost:0,found:0,coins:0,hu:0,boost:0,shield:(DX().hc&&m.boss)?1:0,eye:0,note:'',from:'home',twk:'',cbEv:0,pu:0,rx:null,rb:0,fxs:0,fight:null,res:null});up()};
-window.hqStart=()=>{HS().cw=[];SND.whoosh();HS().scr='play';HS().si=0;enter()};
+const sk0=()=>{const h=HS(),m=M_(h.mi);if(!m||!m.steps)return;while(h.si<m.steps.length){const s=m.steps[h.si];if(s&&s.k==='say'&&s.w==='narr'&&!s.fx&&!s.if&&!s.ifnot)h.si++;else break}};
+window.hqStart=()=>{HS().cw=[];SND.whoosh();HS().scr='play';HS().si=0;sk0();enter()};
 window.hqNext=()=>{SND.tap();nxt()};
 window.hqExit=()=>{const m0=M_(HS().mi),sc0=!!m0.sec,fr=!!m0.free||sc0;if(!confirm(fr?'¿Salir? Tendrás que empezar de nuevo.':'¿Salir? Tu avance se guarda y podrás continuar la misión desde el inicio.'))return;if(!fr)snap();clr();if(sc0){HS().bt='f';HS().bn='';HS().bq=null}HS().rxHome=fr?null:pickRx('q');HS().scr=sc0?'barrio':fr?'libre':'home';up()};
-window.hqRetry=()=>{const h=HS(),m=M_(h.mi);if(m.free)return hqFree(m.k);SND.tap();const fx=h.fxs||0;Object.assign(h,{scr:'play',si:0,lost:0,found:0,coins:0,hu:0,note:'',twk:'',rb:0,fxs:0,cbEv:0,res:null});h.shield=Math.max(0,(h.shield||0)-fx);enter()};
+window.hqRetry=()=>{const h=HS(),m=M_(h.mi);if(m.free)return hqFree(m.k);SND.tap();const fx=h.fxs||0;Object.assign(h,{scr:'play',si:0,lost:0,found:0,coins:0,hu:0,note:'',twk:'',rb:0,fxs:0,cbEv:0,res:null});h.shield=Math.max(0,(h.shield||0)-fx);sk0();enter()};
 window.hqMap=()=>{clr();const m=M_(HS().mi);HS().boost=0;HS().shield=0;HS().eye=0;HS().scr=m&&m.sec?'barrio':m&&m.free?'libre':'home';if(m&&m.sec){HS().bt='f';HS().bn='';HS().bq=null}SND.tap();up()};
 window.hqHome=()=>{HS().scr='home';SND.tap();up()};
 window.hqSnd=()=>{SND.toggle();SND.tap();R();setTimeout(post,20)};
