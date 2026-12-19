@@ -11,7 +11,7 @@ const AX=()=>{const a=window.ARX;return a&&a.own&&a.byId&&a.st&&a.BG?a:fbk()};
 const COIN='<svg class="hqcoin" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#7c2d12"/><circle cx="16" cy="16" r="13" fill="#ea580c"/><circle cx="16" cy="16" r="10.6" fill="none" stroke="#fdba74" stroke-width="1.2" stroke-dasharray="2 1.6"/><path d="M16 7.3l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8L16 20.6l-5.3 2.8 1.1-5.8-4.3-4.1 5.9-.8z" fill="#fed7aa" stroke="#9a3412" stroke-width="1" stroke-linejoin="round"/><path d="M7 11a10 10 0 0 1 8-6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>(S.me&&S.me.uid)||'anon';
-const blank=()=>({card:'',done:{},pend:0,pgp:0,flags:{},items:[],pow:0,pro:0,ch:{},sm:0,gold:0,fr:0,day:{d:'',n:0},g0:0,sq:{},sqp:{},ends:{},st:{rw:0,rl:0,bc:0},diff:'n',dl:0,run:null,mem:{}});
+const blank=()=>({card:'',done:{},pend:0,pgp:0,flags:{},items:[],pow:0,pro:0,ch:{},sm:0,gold:0,fr:0,day:{d:'',n:0},g0:0,sq:{},sqp:{},ends:{},st:{rw:0,rl:0,bc:0},diff:'n',dl:0,run:null,mem:{},rec:{}});
 let H=null,Hk='',SL=0,busy=0;
 const skey=n=>'vfms_hist_'+uid()+(n>1?'_s'+n:'');
 const lo=()=>{const k=skey(SL)+'#'+SL;if(H&&Hk===k)return H;Hk=k;if(!SL){H=blank();return H}try{H={...blank(),...JSON.parse(localStorage.getItem(skey(SL))||'{}')}}catch(e){H=blank()}if(H.diff==='l')H.diff='d';if(H.pgp===undefined)H.pgp=Math.round((+H.pend||0)*((DF[H.diff]||DF.n).pr));if(!H.g0){H.g0=1;try{localStorage.setItem(skey(SL),JSON.stringify(H))}catch(e){}}return H};
@@ -437,6 +437,7 @@ const SND=(()=>{let C=null,M=null,NB=null,BN=null,on=1,cur='',A=null,T=[];
   blip:f=>tone(f||300,0,.03,'square',.02),
   voice:f=>{tone(f,0,.2,'sawtooth',.05,f*.8);tone(f*1.5,.12,.16,'sawtooth',.03,f)},
   tick:()=>tone(900,0,.04,'square',.05),
+  pad:i=>tone([196,262,330,440][i]||262,0,.22,'square',.09),
   combo:()=>{[660,880,1175,1568].forEach((f,i)=>tone(f,i*.06,.2,'square',.07));nz(0,.3,2500,1,.1,'bandpass',6000)}}})();
 
 /* ---------- ayudas ---------- */
@@ -470,8 +471,15 @@ const FREE=[
  {k:'ritmo2',g:'r',ic:'🥁',n:'Maratón de ritmo',d:'8 toques a un compás más rápido. Necesitas 6.',pw:.15,gp:150},
  {k:'rapido',g:'r',ic:'⚡',n:'Relámpago',d:'8 preguntas, solo 7 segundos cada una. Necesitas 5.',pw:.15,mx:3,gp:150},
  {k:'spar',g:'c',ic:'⚔️',n:'Sparring',d:'Pelea de práctica contra un rival de tu nivel.',pw:.2},
- {k:'torneo',g:'c',ic:'🏆',n:'Mini torneo',d:'3 rivales seguidos, del más flojo al más fuerte. Si caes, se acaba.',pw:.3,gp:250}];
-const FGR=[['l','✍️ Letras'],['r','⚡ Reflejos'],['c','⚔️ Combate']];
+ {k:'torneo',g:'c',ic:'🏆',n:'Mini torneo',d:'3 rivales seguidos, del más flojo al más fuerte. Si caes, se acaba.',pw:.3,gp:250},
+ {k:'orden',g:'x',nx:1,ic:'🧩',n:'Ordena la barra',d:'Te dan las palabras desordenadas: toca en orden y arma el verso. 5 barras.'},
+ {k:'silabas',g:'x',nx:1,ic:'🔢',n:'Cuenta sílabas',d:'Entrena la métrica: ¿cuántas sílabas tiene cada palabra? 8 preguntas.'},
+ {k:'memoria',g:'x',nx:1,ic:'🥁',n:'Memoria de beat',d:'Repite una secuencia de ritmo que crece en cada ronda. ¿Hasta dónde llegas?'},
+ {k:'oculta',g:'x',nx:1,ic:'🔤',n:'Palabra oculta',d:'Adivina un término del rap con pistas. Menos pistas, más puntos.'},
+ {k:'detective',g:'x',nx:1,ic:'🕵️‍♂️',n:'Detective',d:'Resuelve casos cortos usando las pistas. 5 casos.'},
+ {k:'quien',g:'x',nx:1,ic:'🗣️',n:'Quién lo dijo',d:'Adivina qué personaje de la historia dijo cada frase (con los que ya conociste).'},
+ {k:'tema',g:'x',nx:1,ic:'⏱️',n:'Tema libre con reloj',d:'Te dan un tema y 3 palabras: rimas tú mismo contra el tiempo, sin nota.'}];
+const FGR=[['l','✍️ Letras'],['r','⚡ Reflejos'],['c','⚔️ Combate'],['x','🎲 Retos extra · solo diversión y récord']];
 const RIMAS=[
  ['«Yo llevo el flow en la sangre y el ritmo en el corazón, no hay quien me frene cuando suelto mi ___»','canción','camino','dinero'],
  ['«Subo al escenario con fuego en la mirada, no hay micrófono que aguante mi ___»','llamarada','motor','estrella'],
@@ -520,7 +528,7 @@ const CULT=[
  ['¿Qué es el puente de una canción?','Una sección distinta que une dos partes','El título','El último beat']];
 const FM={id:999,t:'Entrenamiento',ch:0,i:0,pay:0,free:1,ready:1,k:'rimas',steps:[]};
 window.hqLibre=()=>{if(!isA())return;SND.tap();HS().scr='libre';up()};
-window.hqFree=k=>{if(!isA())return;const a=FREE.find(x=>x.k===k);if(!a)return;FM.k=k;FM.t=a.n;
+window.hqFree=k=>{if(!isA())return;const a=FREE.find(x=>x.k===k);if(!a)return;if(a.nx)return nxStart(k);FM.k=k;FM.t=a.n;
  const QI=x=>q(x[0],[[x[1],1],[x[2],0],[x[3],0]],{tipo:'Ingenio',tm:16});
  if(k==='rimas')FM.steps=shuf(RIMAS).slice(0,5).map(x=>rm(x[0],x[1],x[2],x[3],{tm:16}));
  else if(k==='ingenio')FM.steps=shuf(INGENIO).slice(0,5).map(QI);
@@ -597,9 +605,9 @@ function win(){clr();const h=HS(),m=M_(h.mi),D=lo();if(m.free)return winFree(h,m
  let c=Math.round(first?DX().gold:DX().gold*.2)+(h.coins||0);h.stars=st;h.first=first;
  D.done[m.id]=Math.max(D.done[m.id]||0,st);const s1=stars();h.ms=[];
  while(D.sm<MS.length&&s1>=MS[D.sm][0]){h.ms.push(MS[D.sm]);c+=MS[D.sm][1];D.sm++}
- earn(c);h.reward=c;h.mg=first?(DX().hc?1:.6):0;if(first)D.pow=fmt1(D.pow+h.mg);D.run=null;
+ earnS(c);if(!paidHas(D.diff,m.id)){D.pgp=(D.pgp||0)+pgm(D.diff);paidSet(D.diff,m.id)}h.reward=c;h.mg=first?(DX().hc?1:.6):0;if(first)D.pow=fmt1(D.pow+h.mg);D.run=null;
 
- h.chEnd=m.i===4&&!D.ch[m.ch];if(h.chEnd){D.ch[m.ch]=1;earn(100)}
+ h.chEnd=m.i===4&&!D.ch[m.ch];if(h.chEnd){D.ch[m.ch]=1;earnS(100)}
  const out=[];if(st===3)sqAdd(m.ch,'perfect',m.id,out);if(!h.pu)sqAdd(m.ch,'nopu',m.id,out);for(let i=0;i<(h.cbEv||0);i++)sqAdd(m.ch,'combo',m.id+':'+i,out);h.sqs=out;h.pg=(D.pgp||0)-pg0;
  if(m.id===ALL.length)D.ends[allies().length>=3?'coral':'solo']=1;
  h.rx=pickRx(st===3?'w3':'w1');
@@ -676,6 +684,14 @@ const DX=()=>DF[lo().diff]||DF.n;
 /* monedas de historia (D.pend: se gastan en power-ups) y monedas de la página (D.pgp: se reclaman a la cuenta) */
 const pgOf=n=>Math.round((n||0)*(DX().pr||.04));
 const earn=n=>{const D=lo();D.pend=(D.pend||0)+n;D.pgp=(D.pgp||0)+pgOf(n)};
+/* modo historia: las monedas de historia no generan monedas de página; la página paga solo por misión, UNA vez por dificultad y cuenta */
+const earnS=n=>{const D=lo();D.pend=(D.pend||0)+n};
+const PGM={f:600,n:800,d:1000,h:1000};
+const pgm=k=>PGM[k]||PGM.n;
+const pkey=()=>'vfms_hist_paid_'+uid();
+const paidGet=()=>{try{return JSON.parse(localStorage.getItem(pkey())||'{}')||{}}catch(e){return {}}};
+const paidHas=(k,id)=>!!(paidGet()[k]||{})[id];
+const paidSet=(k,id)=>{try{const p=paidGet();(p[k]=p[k]||{})[id]=1;localStorage.setItem(pkey(),JSON.stringify(p))}catch(e){}};
 const pgv=d=>d.pgp!==undefined?d.pgp:Math.round((d.pend||0)*(DF[d.diff]||DF.n).pr);
 const PGC='🪙';
 const dm=()=>DX().rv;
@@ -685,9 +701,9 @@ const tmx=s=>inFree()?s.tm:Math.max(6,Math.round(s.tm*DX().tm));
 const bneed=s=>inFree()?s.need:Math.max(1,Math.min(s.rd,s.need+DX().bt));
 const bsp=s=>inFree()?(s.sp||1):+((s.sp||1)*DX().sp).toFixed(2);
 window.hqDiffPick=k=>{const D=lo();if(D.dl||!DF[k])return;if(k==='h'&&!confirm('HARDCORE: si pierdes una sola misión, se borra toda tu historia y empiezas de cero. ¿Seguro?'))return;D.diff=k;D.dl=1;sv();SND.tap();HS().scr='home';up()};
-const dfLock=D=>{const x=DF[D.diff]||DF.n;return `<div class="hqdf1"><b>${x.ic} Dificultad: ${x.n}</b><small>🔒 Fija hasta que reinicies la historia · cada misión paga ${mny(x.gold)} ${COIN} + ${PGC} ${mny(Math.round(x.gold*x.pr))}${x.hc?' · una derrota borra todo':''}</small></div>`};
+const dfLock=D=>{const x=DF[D.diff]||DF.n;return `<div class="hqdf1"><b>${x.ic} Dificultad: ${x.n}</b><small>🔒 Fija hasta que reinicies la historia · cada misión paga ${mny(x.gold)} ${COIN} + ${PGC} ${mny(pgm(D.diff))} (una vez por dificultad)${x.hc?' · una derrota borra todo':''}</small></div>`};
 function vDiff(){const pips=n=>'<span class="hqpips">'+[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+'</span>';
-return `<div class="hqw"><div class="hqh hqdh2"><h2>🎚️ Elige tu dificultad</h2><p>Se elige <b>una sola vez</b>. Para cambiarla tendrás que reiniciar la historia.</p><p class="hqpgx">${COIN} <b>Monedas del modo historia</b>: se gastan en power-ups dentro del juego.<br>${PGC} <b>Monedas de la página</b>: se reclaman para tu cuenta. Cada dificultad paga distinto.</p></div><div class="hqdl">${Object.keys(DF).map(k=>{const x=DF[k];return `<button class="hqdc k${k}" onclick="hqDiffPick('${k}')"><span class="hqdi">${x.ic}</span><span class="hqdb"><b><span class="hqdn">${x.n}${x.hc?'<em>sin segunda oportunidad</em>':''}</span><span class="hqdp">${COIN}<span>${mny(x.gold)}<small> por misión</small></span></span></b><span class="hqdp pg">${PGC}<span>${mny(Math.round(x.gold*x.pr))}<small> a tu cuenta por misión</small></span></span><span class="hqds">${x.d}</span><span class="hqdm"><span><small>Rivales</small>${pips(x.lv[0])}</span><span><small>Presión</small>${pips(x.lv[1])}</span><span><small>Ritmo</small>${pips(x.lv[2])}</span></span></span></button>`}).join('')}</div></div>`}
+return `<div class="hqw"><div class="hqh hqdh2"><h2>🎚️ Elige tu dificultad</h2><p>Se elige <b>una sola vez</b>. Para cambiarla tendrás que reiniciar la historia.</p><p class="hqpgx">${COIN} <b>Monedas del modo historia</b>: se gastan en power-ups dentro del juego.<br>${PGC} <b>Monedas de la página</b>: se reclaman para tu cuenta. Cada dificultad paga distinto y solo una vez: cuando la superas, esa dificultad ya no vuelve a pagar.</p></div><div class="hqdl">${Object.keys(DF).map(k=>{const x=DF[k];return `<button class="hqdc k${k}" onclick="hqDiffPick('${k}')"><span class="hqdi">${x.ic}</span><span class="hqdb"><b><span class="hqdn">${x.n}${x.hc?'<em>sin segunda oportunidad</em>':''}</span><span class="hqdp">${COIN}<span>${mny(x.gold)}<small> por misión</small></span></span></b><span class="hqdp pg">${PGC}<span>${mny(pgm(k))}<small> a tu cuenta por misión · solo la 1.ª vez que superes esta dificultad</small></span></span><span class="hqds">${x.d}</span><span class="hqdm"><span><small>Rivales</small>${pips(x.lv[0])}</span><span><small>Presión</small>${pips(x.lv[1])}</span><span><small>Ritmo</small>${pips(x.lv[2])}</span></span></span></button>`}).join('')}</div></div>`}
 
 
 /* ---------- partidas guardadas (3 slots) ---------- */
@@ -713,7 +729,7 @@ const SQR=1000;
 const SQK=[['perfect','Impecable',t=>`3 ★ en ${t} misiones`,[2,2,3,3,3,3]],['nopu','Sin ayudas',t=>`pasa ${t} misiones sin power-ups ni pistas pagadas`,[2,2,2,3,3,3]],['combo','Rey del combo',t=>`COMBO x2 en ${t} peleas`,[1,1,2,2,3,3]]];
 const sqTar=(ci,k)=>SQK.find(x=>x[0]===k)[3][ci];
 const sqProg=(ci,k)=>((lo().sq||{})[ci+':'+k]||[]).length;
-function sqAdd(ci,k,tok,out){const D=lo(),key=ci+':'+k,a=D.sq[key]||(D.sq[key]=[]);if(!a.includes(tok))a.push(tok);if(a.length>=sqTar(ci,k)&&!D.sqp[key]){D.sqp[key]=1;earn(SQR);out.push(SQK.find(x=>x[0]===k)[1])}}
+function sqAdd(ci,k,tok,out){const D=lo(),key=ci+':'+k,a=D.sq[key]||(D.sq[key]=[]);if(!a.includes(tok))a.push(tok);if(a.length>=sqTar(ci,k)&&!D.sqp[key]){D.sqp[key]=1;earnS(SQR);out.push(SQK.find(x=>x[0]===k)[1])}}
 const sqH=ci=>`<div class="hqsq">${SQK.map(x=>{const t=sqTar(ci,x[0]),p=Math.min(sqProg(ci,x[0]),t),d=p>=t;return `<span class="${d?'ok':''}"><b>${d?'✔':'🎯'} ${x[1]}</b><small>${x[2](t)} · ${p}/${t}${d?'':' · +'+SQR+' '+COIN}</small></span>`}).join('')}</div>`;
 
 /* ---------- reacciones de personajes ---------- */
@@ -783,10 +799,10 @@ function vHome(){const rxh=HS().rxHome;HS().rxHome=null;const D=lo(),c=card(),nx
 function vLibre(){const D=lo(),c=card(),t=today(),n=(D.day&&D.day.d===t)?D.day.n:0;
  return `<div class="hqw"><div class="hqs hqlb" style="--c1:${FCH.c[0]};--c2:${FCH.c[1]}">${sc('estudio')}<div class="hqbr"><button onclick="hqHome()">←</button><div class="hqbt2"><small>${FCH.ic} ${esc(FCH.lugar)}</small><b>Modo libre</b></div>${money(D.pend)}${sndBtn()}</div>
  <div class="hqlh"><div class="hqcw s">${pCard(c,1)}</div><div class="hqin"><b class="hqnm">${esc(c.n)}</b><div class="hqmed"><span>${pow()}</span><small>MEDIA EN HISTORIA</small></div><small>Subida por entrenamiento: <b>+${fmt1(D.fr)}</b> / +${FRCAP}</small><div class="hqbar"><i style="width:${Math.round(D.fr/FRCAP*100)}%"></i></div><small>Premios de hoy: ${n}/${DAYCAP}</small></div></div>
- <div class="hqqt"><small>Entrena para llegar más fuerte a las peleas. Aquí no hay castigo: si fallas, solo repites. Cada entrenamiento completo da media y monedas (hasta el límite diario).</small></div>
- ${FGR.map(g=>`<div class="hqdh" style="margin:14px 0 6px">${g[1]}</div>`+'<div class="hqag">'+FREE.filter(a=>a.g===g[0]).map(a=>`<button class="hqact" onclick="hqFree('${a.k}')"><span class="ic">${a.ic}</span><span class="tx"><b>${a.n}</b><small>${a.d}</small></span><span class="pr">+${a.pw}–${fmt1(a.pw*2)} media<br>${COIN} ${a.gp||100}–${(a.gp||100)*2}</span></button>`).join('')+'</div>').join('')}
+ <div class="hqqt"><small>Entrena para llegar más fuerte a las peleas. Aquí no hay castigo: si fallas, solo repites. Cada entrenamiento completo da media y monedas (hasta el límite diario). Los 🎲 Retos extra no dan premios: son solo diversión y récord personal.</small></div>
+ ${FGR.map(g=>`<div class="hqdh" style="margin:14px 0 6px">${g[1]}</div>`+'<div class="hqag">'+FREE.filter(a=>a.g===g[0]).map(a=>`<button class="hqact" onclick="hqFree('${a.k}')"><span class="ic">${a.ic}</span><span class="tx"><b>${a.n}</b><small>${a.d}</small></span><span class="pr">${a.nx?'🏆 '+(recOf(a.k)?recOf(a.k)+(NXU[a.k]||''):'sin récord'):'+'+a.pw+'–'+fmt1(a.pw*2)+' media<br>'+COIN+' '+(a.gp||100)+'–'+(a.gp||100)*2}</span></button>`).join('')+'</div>').join('')}
  </div></div>`}
-function vIntro(){const h=HS(),m=M_(h.mi),ch=chOf(m);return `<div class="hqw"><div class="hqs hqin2" style="--c1:${ch.c[0]};--c2:${ch.c[1]}">${sc(ch.amb)}<div class="hqpt">${ch.ic} CAPÍTULO ${m.ch+1} · ${esc(ch.n).toUpperCase()}</div><div class="hqbig">${m.boss?'👑 JEFE':'MISIÓN '+m.id}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqsub">${m.boss?'Misión final del capítulo':'Misión '+(m.i+1)+' de 5'} · Recompensa: ${mny(done(m.id)?Math.round(DX().gold*.2):DX().gold)} ${COIN} + ${PGC} ${mny(pgOf(done(m.id)?Math.round(DX().gold*.2):DX().gold))} · ${DX().ic} ${DX().n}</div><div class="hqsub">${esc(ch.b)}</div>${badges()}<details class="hqdet"><summary>🛒 Prepararme con power-ups</summary>${shopH('intro')}</details><button class="hqbtn" onclick="hqStart()">Comenzar ▶</button><button class="hqlk" onclick="hqMap()">← Volver</button></div></div>`}
+function vIntro(){const h=HS(),m=M_(h.mi),ch=chOf(m);return `<div class="hqw"><div class="hqs hqin2" style="--c1:${ch.c[0]};--c2:${ch.c[1]}">${sc(ch.amb)}<div class="hqpt">${ch.ic} CAPÍTULO ${m.ch+1} · ${esc(ch.n).toUpperCase()}</div><div class="hqbig">${m.boss?'👑 JEFE':'MISIÓN '+m.id}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqsub">${m.boss?'Misión final del capítulo':'Misión '+(m.i+1)+' de 5'} · Recompensa: ${mny(done(m.id)?Math.round(DX().gold*.2):DX().gold)} ${COIN} + ${PGC} ${paidHas(lo().diff,m.id)?'ya cobradas':mny(pgm(lo().diff))} · ${DX().ic} ${DX().n}</div><div class="hqsub">${esc(ch.b)}</div>${badges()}<details class="hqdet"><summary>🛒 Prepararme con power-ups</summary>${shopH('intro')}</details><button class="hqbtn" onclick="hqStart()">Comenzar ▶</button><button class="hqlk" onclick="hqMap()">← Volver</button></div></div>`}
 function vQ(s,h){const free=lo().flags.chispa==='amigo'&&!h.hu,can=s.o.some(o=>!o.ok)&&s.o.length>2&&(free||lo().pend>=HINT)&&h.hid.length<s.o.length-2,el=h.t0?(Date.now()-h.t0)/1000:0;
  return (s.tm?`<div class="hqtm"><i style="animation-duration:${tmx(s)}s;animation-delay:-${el.toFixed(1)}s"></i></div>`:'')+`<div class="hqqt"><span class="hqtag">${esc(s.tipo||'Situación')}</span><p>${T(s.t)}</p></div>`
  +'<div class="hqopts">'+h.opts.filter(i=>!h.hid.includes(i)).map((i,k)=>`<button class="hqo" onclick="hqAns(${i})"><kbd class="hqk">${k+1}</kbd>${T(s.o[i].t)}</button>`).join('')+'</div>'
@@ -814,7 +830,7 @@ function ending(){const al=allies(),g=al.length>=3,n=cname();
  return `<div class="hqqt hqend"><span class="hqtag">${g?'FINAL: REINAS CON TODA TU GENTE':'FINAL: REINAS SOLA'}</span><p>${g?`Cuando ${esc(n)} levanta el micrófono, no está sola: ${al.map(a=>a[3]+' '+esc(a[2])).join(', ')} suben con ella al escenario. La Arena Central canta en coro, y el Cypher Eterno vuelve a ser de todos. Esa noche entiendes por qué tu carta era legendaria: nunca fue por tu voz, sino por todas las voces que supo juntar.`:`${esc(n)} sube sola al trono. Don Vacío cae, el Maestro Lírico sale del sótano y la ciudad canta su nombre. Pero cuando las luces se apagan, el escenario está vacío. Ganaste, pero por el camino dejaste a demasiada gente atrás. ¿Y si la próxima vez no vas sola?`}</p><small>Aliados logrados: ${al.length}/6. Con 3 o más, el final es compartido. Repite misiones para cambiar tus decisiones (reiniciar borra todo).</small></div>`}
 function vWin(){const h=HS(),m=M_(h.mi),D=lo(),nx=m.id+1,okn=!m.free&&ALL[nx-1]&&open_(nx),ch=chOf(m);
  if(m.free)return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#0f766e;--c2:#042f2e">${sc('estudio')}<div class="cfw">${confetti()}</div><div class="hqpt">ENTRENAMIENTO COMPLETO</div><h1 class="hqttl">${esc(m.t)}</h1>${h.perfect?'<div class="hqsub gold">⭐ ¡Perfecto! Premio doble</div>':''}${h.capped?`<div class="hqqt"><small>Ya llegaste al límite de premios (hoy o de media por entrenamiento). Puedes seguir entrenando por diversión.</small></div>`:`<div class="hqgl">+${mny(h.gold)} ${COIN}</div><div class="hqsub gold">${PGC} +${mny(h.pgf)} monedas de la página · +${h.fgain} de media</div>`}<div class="hqsub">Media actual: <b>${pow()}</b></div><button class="hqbtn" onclick="hqFree('${m.k}')">↻ Otra vez</button><button class="hqlk" onclick="hqMap()">← Modo libre</button></div></div>`;
- return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#16a34a;--c2:#052e16">${sc(ch.amb)}<div class="cfw">${confetti()}</div><div class="hqpt">MISIÓN SUPERADA</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqstr">${[1,2,3].map(i=>`<span class="${i<=h.stars?'on':''}" style="animation-delay:${.3+i*.3}s">★</span>`).join('')}</div><div class="hqgl">+${mny(h.reward)} ${COIN}</div><div class="hqsub">monedas del modo historia (para power-ups)${h.first?'':' (misión repetida)'}</div><div class="hqsub gold">${PGC} +${mny(h.pg)} monedas de la página (por reclamar)</div><div class="hqsub">${h.chEnd?' · +100 '+COIN+' cofre del capítulo':''}${h.first?` · Media +${h.mg}`:''}</div>${(h.sqs||[]).map(n=>`<div class="hqsub gold">🎯 Secundaria «${n}» completa +${SQR} ${COIN}</div>`).join('')}${rxH(h.rx)}${(h.ms||[]).map(x=>`<div class="hqsub gold">⭐ ¡Premio por ${x[0]} estrellas! +${x[1]} ${COIN}</div>`).join('')}${h.chEnd?`<div class="hqqt"><span class="hqtag">Capítulo ${m.ch+1} completo · ${ch.ic}</span><p><b>${esc(ch.n)}</b> terminó. Título ganado: <b>${esc(ch.ti)}</b>.</p><small>${esc(ch.sum())}</small></div>`:''}${m.id===ALL.length?ending():''}${D.pgp>=1?`<button class="hqbtn gold" onclick="hqClaim()">💰 Reclamar ${mny(D.pgp)} monedas ${PGC} a la página</button>`:''}${okn?`<button class="hqbtn" onclick="hqOpen(${nx})">Siguiente misión ▶</button>`:''}<button class="hqlk" onclick="hqMap()">← Mapa de misiones</button></div></div>`}
+ return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#16a34a;--c2:#052e16">${sc(ch.amb)}<div class="cfw">${confetti()}</div><div class="hqpt">MISIÓN SUPERADA</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqstr">${[1,2,3].map(i=>`<span class="${i<=h.stars?'on':''}" style="animation-delay:${.3+i*.3}s">★</span>`).join('')}</div><div class="hqgl">+${mny(h.reward)} ${COIN}</div><div class="hqsub">monedas del modo historia (para power-ups)${h.first?'':' (misión repetida)'}</div><div class="hqsub gold">${h.pg>0?PGC+' +'+mny(h.pg)+' monedas de la página (por reclamar)':PGC+' Esta misión ya pagó en esta dificultad'}</div><div class="hqsub">${h.chEnd?' · +100 '+COIN+' cofre del capítulo':''}${h.first?` · Media +${h.mg}`:''}</div>${(h.sqs||[]).map(n=>`<div class="hqsub gold">🎯 Secundaria «${n}» completa +${SQR} ${COIN}</div>`).join('')}${rxH(h.rx)}${(h.ms||[]).map(x=>`<div class="hqsub gold">⭐ ¡Premio por ${x[0]} estrellas! +${x[1]} ${COIN}</div>`).join('')}${h.chEnd?`<div class="hqqt"><span class="hqtag">Capítulo ${m.ch+1} completo · ${ch.ic}</span><p><b>${esc(ch.n)}</b> terminó. Título ganado: <b>${esc(ch.ti)}</b>.</p><small>${esc(ch.sum())}</small></div>`:''}${m.id===ALL.length?ending():''}${D.pgp>=1?`<button class="hqbtn gold" onclick="hqClaim()">💰 Reclamar ${mny(D.pgp)} monedas ${PGC} a la página</button>`:''}${okn?`<button class="hqbtn" onclick="hqOpen(${nx})">Siguiente misión ▶</button>`:''}<button class="hqlk" onclick="hqMap()">← Mapa de misiones</button></div></div>`}
 function vFail(){const h=HS(),m=M_(h.mi),ch=chOf(m);return `<div class="hqw"><div class="hqs hqwn hqfl" style="--c1:#b91c1c;--c2:#2a0a0a">${sc(ch.amb)}<div class="hqpt">${m.free?'ENTRENAMIENTO FALLIDO':'MISIÓN FALLIDA'}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqqt"><p>${T(h.why||'')}</p></div>${rxH(h.rx)}${badges()}${shopH('fail')}<button class="hqbtn" onclick="hqRetry()">↻ Repetir ${m.free?'entrenamiento':'misión'}</button><button class="hqlk" onclick="hqMap()">← ${m.free?'Modo libre':'Mapa de misiones'}</button></div></div>`}
 function view(){if(!isA())return `<div class="hqw"><div class="hqh"><b>Modo Historia</b><p>Todavía no está disponible.</p></div></div>`;const h=HS();if(!SL)return vSlots();lo();
  if(!lo().card||!card())return vPick();
@@ -823,6 +839,7 @@ function view(){if(!isA())return `<div class="hqw"><div class="hqh"><b>Modo Hist
  if(h.scr==='dead')return vDead();
  if(!lo().dl){if(nDone()>0){lo().dl=1;sv()}else return vDiff()}
  if(h.scr==='libre')return vLibre();
+ if(h.scr==='nx')return vNx();
  if(h.scr==='diario')return vDiario();
  if(h.scr==='intro')return vIntro();if(h.scr==='play')return vPlay();if(h.scr==='win')return vWin();if(h.scr==='fail')return vFail();
  return vHome()}
@@ -834,14 +851,97 @@ VIEW.historia=function(){try{const r=view();setTimeout(post,20);return r}catch(e
  return /onclick="go\('arena'\)"[^>]*>[\s\S]*?<\/button>/.test(h)?h.replace(/(<button[^>]*onclick="go\('arena'\)"[^>]*>[\s\S]*?<\/button>)/,'$1'+b):h+b}}
 {const _g=go;go=function(v){if(v==='historia'){if(!isA())return;S.hs={scr:'slots'};SL=0;H=null;hqForce(1)}else{clr();SND.amb('');hqForce(0)}return _g.apply(this,arguments)}}
 
+/* ---------- RETOS EXTRA del modo libre · sin premios, solo diversión y récord personal ---------- */
+const NXU={orden:' pts',silabas:'/8',memoria:' beats',oculta:'/15',detective:'/5',quien:'/8',tema:' barras'};
+const NXVERSOS=['Con el micrófono en la mano hago temblar el barrio','Mi flow cruza la ciudad como un rayo de noche','Sin miedo al escenario porque el ritmo me guía','Escribo cada barra con fuego en el corazón','La calle fue mi escuela y el beat mi maestro','Cuando suena la base nadie puede pararme','Rimo desde el alma y el público lo siente','Tiro la última barra y se cae el telón','No hay rival que me frene si el flow es de verdad','Mi voz es una chispa que prende el cypher entero'];
+const NXSIL=[['casa',2],['ritmo',2],['fuego',2],['barrio',2],['canción',2],['ciudad',2],['poeta',3],['cantante',3],['rapero',3],['batalla',3],['palabra',3],['leyenda',3],['corazón',3],['tempestad',3],['campeón',3],['micrófono',4],['escenario',4],['estribillo',4],['improvisar',4],['melodía',4],['universo',4],['revolución',4],['relámpago',4],['murciélago',4],['imaginación',5],['competencia',5]];
+const NXOCU=[
+ ['cypher',['Es un círculo de raperos.','Cada uno improvisa por turnos.','Suele armarse en la calle, rodeado de gente.']],
+ ['sample',['Es un trocito de otra canción.','Se recorta y se reutiliza en una base nueva.','En inglés significa «muestra».']],
+ ['freestyle',['No hay papel ni letra escrita.','Rimas lo que se te ocurre en el momento.','Es el arte de improvisar sobre un beat.']],
+ ['punchline',['Va al final de la barra.','Es la frase que remata y sorprende.','Si el público grita «¡ohhh!», fue una buena.']],
+ ['estribillo',['Es la parte que se repite.','El público la canta contigo.','Va entre un verso y otro.']],
+ ['beat',['Marca el pulso de la canción.','Es la base instrumental sobre la que rapeas.','Se mide en BPM.']],
+ ['flow',['No es lo que dices, sino cómo lo dices.','Es cómo encajas las palabras en el ritmo.','En inglés significa «fluir».']],
+ ['ad-lib',['Es una frase corta entre las barras.','«¡Yeah!» o «¡Skrrt!» son ejemplos.','Apoya a la voz principal.']],
+ ['métrica',['Cuenta las sílabas de cada verso.','Si te pasas o te quedas corto, el verso suena torcido.','Es la medida de las barras.']],
+ ['barra',['Un verso del rap se llama así.','Dieciséis de ellas forman una estrofa clásica.','Las escribes en tu libreta antes de rapearlas.']],
+ ['rima',['Ocurre cuando dos finales suenan parecido.','«Canción» y «razón» tienen una.','Sin ella, la barra no cierra.']],
+ ['micrófono',['Lo agarras con la mano para que te escuchen.','Sin él, el público no oye tu voz.','Mic, para abreviar.']]];
+const NXDET=[
+ {t:'El micrófono dorado desapareció del estudio entre las 9 y las 10 de la noche.',cl:['La puerta no estaba forzada: entraron con llave.','Solo Rulo y Dani tienen llave del estudio.','A esa hora Dani estaba en el escenario del club, con 200 testigos.'],s:['🧢 Rulo','🎧 Dani','👩‍🎤 Marga'],ok:0,fb:'Solo Rulo y Dani tenían llave, y Dani tiene coartada con 200 testigos. Fue Rulo.'},
+ {t:'Alguien copió la letra inédita de la libreta y la subió con otro nombre.',cl:['La copia se escribió con tinta azul.','Rulo solo escribe con lápiz.','Marga tiene el brazo enyesado desde el lunes y no puede escribir.'],s:['🧢 Rulo','🎧 Dani','👩‍🎤 Marga'],ok:1,fb:'Rulo usa lápiz y Marga no puede escribir con el brazo enyesado. Quedaba Dani.'},
+ {t:'Un beat inédito se filtró en internet a las 23:40.',cl:['Se subió desde la computadora del estudio, y hay que estar allí para usarla.','Rulo cerró el estudio y se fue a las 23:30.','Dani dormía en casa de su abuela, a 40 km.'],s:['🧢 Rulo','🎧 Dani','👩‍🎤 Marga'],ok:2,fb:'Rulo ya se había ido y Dani estaba lejos. Marga se quedó sola con la computadora.'},
+ {t:'Apareció una pintada roja en la pared del club durante la madrugada.',cl:['Se hizo con pintura en aerosol.','Marga es alérgica al aerosol y nunca lo toca.','Dani estuvo toda la noche grabando en el estudio y la cámara de seguridad lo muestra.'],s:['🧢 Rulo','🎧 Dani','👩‍🎤 Marga'],ok:0,fb:'Marga no toca el aerosol y Dani aparece en cámara toda la noche. Fue Rulo.'},
+ {t:'Alguien cortó el cable del sonido justo antes del concierto, entre las 5 y las 6 de la tarde.',cl:['El cable estaba cortado con tijeras, no roto.','Rulo y Marga estuvieron juntos en la prueba de sonido de 5 a 6, siempre a la vista del otro.','Dani llegó a las 5:15 «para ayudar», pero nadie lo vio hasta las 6.'],s:['🧢 Rulo','🎧 Dani','👩‍🎤 Marga'],ok:1,fb:'Rulo y Marga se vigilaban entre sí. Dani estuvo sin testigos durante casi una hora.'}];
+const NXTEM=[['La ciudad de noche',['luz','calle','sueño']],['Mi primer micrófono',['miedo','voz','barrio']],['Un día de lluvia',['cielo','tiempo','ritmo']],['El escenario',['fuego','público','alma']],['La esquina de siempre',['historia','amigo','pared']],['Cuando nadie creía en mí',['fe','camino','fuerza']],['El club lleno',['bajo','noche','ola']],['Una batalla épica',['rival','golpe','corona']],['El viaje',['ruta','sol','maleta']],['La familia',['casa','abrazo','raíz']],['Un día de victoria',['trofeo','brillo','gloria']],['El estudio de grabación',['cabina','cable','eco']]];
+const recOf=k=>((lo().rec||{})[k])||0;
+const nxClr=()=>{const x=HS().nx;if(x){(x.ts||[]).forEach(clearTimeout);x.ts=[];if(x.iv){clearInterval(x.iv);x.iv=0}}};
+const nxTm=(fn,ms)=>{const x=HS().nx;if(!x)return;const id=setTimeout(()=>{if(HS().nx===x&&HS().scr==='nx')fn()},ms);(x.ts=x.ts||[]).push(id)};
+function nxEnd(score,max){const h=HS(),x=h.nx,D=lo();nxClr();D.rec=D.rec||{};const old=D.rec[x.k]||0;x.fin=1;x.score=score;x.max=max;x.old=old;x.nr=score>old;if(x.nr){D.rec[x.k]=score;sv();SND.win()}else SND.ok();up()}
+window.hqNxExit=()=>{nxClr();const h=HS();h.nx=null;h.scr='libre';SND.tap();up()};
+const nxRnd=()=>Math.floor(Math.random()*4);
+function nxOrdInit(x){const w=x.v[x.i].split(' ');x.t=w;x.pl=[];x.pool=shuf(w.map((s,id)=>({w:s,id})));x.verr=0;x.done=0}
+function nxQuienQs(){const D=lo(),lines=[];ALL.filter(m=>D.done[m.id]).forEach(m=>(m.steps||[]).forEach(s=>{if(s.k==='say'&&SP[s.w]&&s.w!=='narr'&&s.w!=='yo'&&!s.if&&!s.ifnot){const t=plain(s.t);if(t.length>=28&&t.length<=130)lines.push([s.w,s.t])}}));
+ const ws=[...new Set(lines.map(l=>l[0]))];if(ws.length<4||lines.length<8)return null;
+ const nm=w=>SP[w][0]+' '+SP[w][1];
+ return shuf(lines).slice(0,8).map(l=>{const o=shuf([l[0],...shuf(ws.filter(w=>w!==l[0])).slice(0,3)]);return{tag:'¿Quién lo dijo?',t:'«'+T(l[1])+'»',o:o.map(nm),ok:o.indexOf(l[0]),fb:'Lo dijo '+nm(l[0])+'.'}})}
+window.nxStart=k=>{if(!isA())return;nxClr();const D=lo();let x={k,i:0,sc:0,ph:'q',pick:null,ts:[],fin:0};
+ if(k==='orden'){x.v=shuf(NXVERSOS).slice(0,5);x.err=0;nxOrdInit(x);x.max=500}
+ else if(k==='silabas'){x.qs=shuf(NXSIL).slice(0,8).map(([w,n])=>{const c=shuf([n-2,n-1,n+1,n+2].filter(v=>v>=1)).slice(0,2),o=shuf([n,...c]);return{tag:'Cuenta las sílabas',t:'¿Cuántas sílabas tiene <b>'+esc(w)+'</b>?',o:o.map(String),ok:o.indexOf(n),fb:esc(w)+' = '+n+' sílabas.'}});x.max=8}
+ else if(k==='oculta'){x.qs=shuf(NXOCU).slice(0,5).map(([w,cl],_,all)=>{const d=shuf(NXOCU.filter(z=>z[0]!==w)).slice(0,3).map(z=>z[0]),o=shuf([w,...d]);return{tag:'Palabra oculta',w,cl,ci:1,dis:[],o,ok:o.indexOf(w),t:w.replace(/[^- ]/g,'_').split('').join(' '),fb:'Era: '+w+'.'}});x.max=15}
+ else if(k==='detective'){x.qs=shuf(NXDET).slice(0,5).map(c=>{const o=shuf(c.s.map((s,i)=>[s,i===c.ok]));return{tag:'Caso',t:'<p>'+esc(c.t)+'</p><ul class="nxcl">'+c.cl.map(z=>'<li>🔎 '+esc(z)+'</li>').join('')+'</ul><b>¿Quién fue?</b>',o:o.map(z=>z[0]),ok:o.findIndex(z=>z[1]),fb:c.fb}});x.max=5}
+ else if(k==='quien'){const qs=nxQuienQs();if(!qs){SND.bad();alert('Completa algunas misiones de la historia para desbloquear este reto: usa frases de los personajes que ya conociste.');return}x.qs=qs;x.max=8}
+ else if(k==='memoria'){x.seq=[nxRnd()];x.in=0;x.ph='ready'}
+ else if(k==='tema'){const t=shuf(NXTEM)[0];x.th=t[0];x.wd=t[1];x.n=0;x.ph='ready'}
+ SND.tap();Object.assign(HS(),{scr:'nx',nx:x});up()};
+const nxFlash=i=>{const el=document.getElementById('nxp'+i);if(el){el.classList.add('on');setTimeout(()=>el.classList.remove('on'),300)}SND.pad(i)};
+const nxMsg=t=>{const e=document.getElementById('nxms');if(e)e.textContent=t};
+function nxShow(){const x=HS().nx;if(!x)return;x.in=0;x.ph='show';R();nxMsg('👀 Mira la secuencia…');x.seq.forEach((v,j)=>nxTm(()=>nxFlash(v),500+j*650));nxTm(()=>{x.ph='in';nxMsg('🎯 Tu turno: repite la secuencia')},500+x.seq.length*650)}
+window.nxMGo=()=>{if(HS().nx)nxShow()};
+window.nxM=i=>{const x=HS().nx;if(!x||x.k!=='memoria'||x.ph!=='in')return;nxFlash(i);
+ if(i!==x.seq[x.in]){x.ph='end';SND.bad();nxTm(()=>nxEnd(x.seq.length-1,0),500);return}
+ x.in++;if(x.in>=x.seq.length){x.ph='wait';nxMsg('✅ ¡Bien! Sigue más largo…');SND.ok();x.seq.push(nxRnd());nxTm(nxShow,1000)}};
+window.nxO=id=>{const x=HS().nx;if(!x||x.k!=='orden'||x.done)return;const c=x.pool.find(z=>z.id===id);if(!c)return;
+ if(c.w===x.t[x.pl.length]){x.pl.push(c.w);x.pool=x.pool.filter(z=>z.id!==id);SND.tap();if(!x.pool.length){x.gain=Math.max(20,100-20*x.verr);x.sc+=x.gain;x.done=1;SND.ok()}}
+ else{x.err++;x.verr++;SND.bad()}R()};
+window.nxONext=()=>{const x=HS().nx;if(!x)return;x.i++;if(x.i>=x.v.length)return nxEnd(x.sc,500);nxOrdInit(x);SND.tap();R()};
+window.nxA=i=>{const x=HS().nx;if(!x||!x.qs||x.ph==='fb')return;const q=x.qs[x.i];
+ if(x.k==='oculta'){if(i===q.ok){x.sc+=4-q.ci;x.pick=i;x.ph='fb';SND.ok()}else{q.dis.push(i);q.ci++;SND.bad();if(q.ci>3){x.pick=i;x.ph='fb'}}return R()}
+ x.pick=i;if(i===q.ok){x.sc+=1;SND.ok()}else SND.bad();x.ph='fb';R()};
+window.nxNext=()=>{const x=HS().nx;if(!x)return;x.i++;x.ph='q';x.pick=null;if(x.i>=x.qs.length)return nxEnd(x.sc,x.max);SND.tap();up()};
+window.nxTGo=()=>{const x=HS().nx;if(!x)return;x.ph='run';x.t0=Date.now();x.n=0;SND.tap();R();x.iv=setInterval(()=>{const y=HS().nx;if(y!==x||HS().scr!=='nx'){clearInterval(x.iv);return}const left=Math.max(0,45-(Date.now()-x.t0)/1000),e=document.getElementById('nxtm'),b=document.getElementById('nxtb');if(e)e.textContent=Math.ceil(left)+'s';if(b)b.style.width=(left/45*100)+'%';if(left<=0){clearInterval(x.iv);x.iv=0;nxEnd(x.n,0)}},200)};
+window.nxT1=()=>{const x=HS().nx;if(!x||x.ph!=='run')return;x.n++;SND.tap();const e=document.getElementById('nxn');if(e)e.textContent=x.n};
+window.nxTEnd=()=>{const x=HS().nx;if(x&&x.ph==='run')nxEnd(x.n,0)};
+function nxQview(x){const q=x.qs[x.i],fb=x.ph==='fb';let ex='';
+ if(x.k==='oculta')ex='<ul class="nxcl">'+q.cl.slice(0,fb?3:q.ci).map(z=>'<li>💡 '+esc(z)+'</li>').join('')+'</ul><small>Menos pistas usas, más puntos: '+(fb?'':'ahora vale '+(4-q.ci))+'</small>';
+ return `<div class="nxst">${x.i+1}/${x.qs.length} · ${x.sc} pts</div><div class="hqqt"><span class="hqtag">${esc(q.tag)}</span><p${x.k==='oculta'?' class="nxbig"':''}>${q.t}</p>${ex}</div><div class="hqopts">${q.o.map((o,i)=>{const bad=(q.dis||[]).includes(i);let c='hqo';if(fb){if(i===q.ok)c+=' nxok';else if(i===x.pick)c+=' nxno'}else if(bad)c+=' nxdis';return `<button class="${c}" ${fb||bad?'disabled':''} onclick="nxA(${i})"><kbd class="hqk">${i+1}</kbd>${esc(o)}</button>`}).join('')}</div>`+(fb?`<div class="hqnote">${x.pick===q.ok?'✅ ':'❌ '}${q.fb}</div><button class="hqbtn" onclick="nxNext()">${x.i+1>=x.qs.length?'Ver resultado ▶':'Siguiente ▶'}</button>`:'')}
+function nxBody(x){
+ if(x.fin)return `<div class="cfw">${x.nr?confetti():''}</div><div class="hqpt">RETO COMPLETO</div><h1 class="hqttl">${x.score}${NXU[x.k]||''}</h1>${x.nr?'<div class="hqsub gold">🏆 ¡NUEVO RÉCORD!</div>':`<div class="hqsub">🏆 Tu récord: <b>${recOf(x.k)}${NXU[x.k]||''}</b></div>`}${x.nr&&x.old?`<div class="hqsub">Antes: ${x.old}${NXU[x.k]||''}</div>`:''}<div class="hqqt"><small>Los retos extra no dan media ni monedas: son solo diversión y récord personal.</small></div><button class="hqbtn" onclick="nxStart('${x.k}')">↻ Otra vez</button><button class="hqlk" onclick="hqNxExit()">← Modo libre</button>`;
+ if(x.k==='orden')return `<div class="nxst">Verso ${x.i+1}/${x.v.length} · ${x.sc} pts · ${x.err} errores</div><div class="hqqt"><span class="hqtag">Toca las palabras en orden</span><p class="nxln">${x.pl.length?esc(x.pl.join(' ')):'…'}</p></div>`+(x.done?`<div class="hqnote">✅ ¡Barra armada! +${x.gain} pts</div><button class="hqbtn" onclick="nxONext()">${x.i+1>=x.v.length?'Ver resultado ▶':'Siguiente barra ▶'}</button>`:`<div class="nxch">${x.pool.map(c=>`<button class="nxc" onclick="nxO(${c.id})">${esc(c.w)}</button>`).join('')}</div><small class="nxhi">Cada error resta 20 puntos de esa barra (mínimo 20).</small>`);
+ if(x.qs)return nxQview(x);
+ if(x.k==='memoria'){const ready=x.ph==='ready';return `<div class="nxst">Secuencia de ${x.seq.length} · Récord ${recOf('memoria')}</div><div class="hqqt"><p id="nxms">${ready?'Mira qué pads se iluminan y repítelos en orden. Cada ronda suma un beat más.':'…'}</p></div><div class="nxpads">${[0,1,2,3].map(i=>`<button class="nxp p${i}" id="nxp${i}" onclick="nxM(${i})"></button>`).join('')}</div>`+(ready?'<button class="hqbtn" onclick="nxMGo()">▶ Empezar</button>':'')}
+ if(x.k==='tema'){const run=x.ph==='run';return `<div class="hqqt"><span class="hqtag">Tema libre</span><p class="nxbig">${esc(x.th)}</p><p>Palabras para rimar: ${x.wd.map(w=>'<b>'+esc(w)+'</b>').join(' · ')}</p><small>Rapea en voz alta (o en tu mente) y pulsa «+1 barra» cada vez que cierres una rima. Sin nota: solo cuentas tus barras contra el reloj. Récord: ${recOf('tema')}</small></div>`+(run?`<div class="hqtm"><i id="nxtb" style="width:100%;animation:none;transform:none"></i></div><div class="nxbig" id="nxtm">45s</div><button class="hqbtn" onclick="nxT1()">+1 barra · <span id="nxn">0</span></button><button class="hqlk" onclick="nxTEnd()">Terminar ya</button>`:'<button class="hqbtn" onclick="nxTGo()">⏱ Empezar 45 s</button>')}
+ return ''}
+function vNx(){const h=HS(),x=h.nx;if(!x){h.scr='libre';return vLibre()}const a=FREE.find(z=>z.k===x.k)||{n:'Reto'};
+ return `<div class="hqw"><div class="hqs" style="--c1:#0f766e;--c2:#042f2e">${sc('estudio')}<div class="hqbr"><button onclick="hqNxExit()">✕</button><div class="hqbt2"><small>🎲 Reto extra · sin premios</small><b>${esc(a.n)}</b></div>${sndBtn()}</div>${nxBody(x)}</div></div>`}
+{const st2=document.createElement('style');st2.textContent=`
+.nxst{text-align:center;font:800 13px system-ui;opacity:.85;margin:8px 0}.nxbig{font-size:24px;font-weight:900;text-align:center}.nxln{font-size:19px;font-weight:800;min-height:28px}
+.nxch{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.nxc{border:0;border-radius:12px;padding:12px 14px;font:800 15px system-ui;background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 1px #ffffff30;cursor:pointer}.nxc:hover{background:#ffffff33}
+.nxhi{display:block;text-align:center;opacity:.7;margin-top:6px}.nxcl{margin:8px 0;padding-left:4px;list-style:none;font-size:14px;line-height:1.5}.nxcl li{margin:4px 0}
+.hqo.nxok{background:#16a34a!important;box-shadow:inset 0 0 0 2px #86efac}.hqo.nxno{background:#b91c1c!important}.hqo.nxdis{opacity:.35}
+.nxpads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px auto;max-width:340px}.nxp{aspect-ratio:1;border:0;border-radius:20px;opacity:.55;cursor:pointer;transition:transform .08s,opacity .08s,box-shadow .08s}
+.nxp.p0{background:#ef4444}.nxp.p1{background:#3b82f6}.nxp.p2{background:#22c55e}.nxp.p3{background:#eab308}.nxp.on{opacity:1;transform:scale(1.06);box-shadow:0 0 28px #fff9}
+`;document.head.appendChild(st2)}
+
 /* ---------- teclado (PC): 1-4 responden · Espacio/Enter continúan · Esc sale ---------- */
 document.addEventListener('keydown',e=>{try{
  if(S.v!=='historia'||!isA()||e.ctrlKey||e.metaKey||e.altKey)return;
  const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName||''))return;
  const h=HS(),k=e.key,bn=document.getElementById('hqbn');
  if(bn){if((k===' '||k==='Enter')&&!bn.disabled){e.preventDefault();bn.click()}return}
- if(k==='Escape'){if(h.scr==='play'){e.preventDefault();window.hqExit()}else if(h.scr==='intro'){window.hqMap()}else if(h.scr==='libre'||h.scr==='diario'){window.hqHome()}return}
- if(h.scr!=='play'&&h.scr!=='intro'&&h.scr!=='win'&&h.scr!=='fail')return;
+ if(k==='Escape'){if(h.scr==='play'){e.preventDefault();window.hqExit()}else if(h.scr==='intro'){window.hqMap()}else if(h.scr==='nx'){window.hqNxExit()}else if(h.scr==='libre'||h.scr==='diario'){window.hqHome()}return}
+ if(h.scr!=='play'&&h.scr!=='intro'&&h.scr!=='win'&&h.scr!=='fail'&&h.scr!=='nx')return;
  if(/^[1-4]$/.test(k)){const b=document.querySelectorAll('.hqw .hqopts .hqo')[+k-1];if(b){e.preventDefault();b.click()}return}
  if(k===' '||k==='Enter'){const bb=document.querySelector('.hqbub[data-tw]');if(bb&&bb.classList.contains('ty')&&bb.textContent.length<(bb.getAttribute('data-tw')||'').length){e.preventDefault();bb.click();return}
   const b=document.querySelector('.hqw .hqs > .hqbtn:not(.gold):not(.alt):not([disabled])');if(b){e.preventDefault();b.click()}}
