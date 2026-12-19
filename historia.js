@@ -112,8 +112,8 @@ const CH=[
   fi('mudo',{hint:1}),
   sy('mudo','(levanta un cartel) «No fue suerte. Lo reconozco.»'),
   q('El Mudo perdió. ¿Cómo cierras la pelea?',[['Le aplaudo: fue un gran rival',1,'','mudo|respeto'],['Me burlo de él delante de todos',1,'','mudo|rencor']],{tipo:'Decisión'}),
-  IF('mudo','respeto',sy('narr','El Mudo asiente despacio. En esta ciudad hay alguien que te respeta, aunque no hable.')),
-  IF('mudo','rencor',sy('narr','El Mudo te mira sin parpadear. Vas a volver a verlo, y no será una charla amistosa.'))]},
+  IF('mudo','respeto',sy('yo','El Mudo asiente despacio. En esta ciudad hay alguien que me respeta, aunque no hable.')),
+  IF('mudo','rencor',sy('yo','El Mudo me mira sin parpadear. Voy a volver a verlo, y no será una charla amistosa.'))]},
  {t:'Rey del Callejón',boss:1,pay:120,steps:[
   sy('narr','Todo el Barrio Bajo se reúne en el Callejón Rojo. Tito Cuchillo, el rey de las esquinas, quiere conocer a la carta legendaria que sacudió su territorio.'),
   sy('cuchillo','{n}... mucho ruido para llevar tan poco aquí. Esto no es un juego, {n}: aquí se paga por hablar.'),
@@ -192,8 +192,8 @@ const CH=[
   sy('narr','En el Eclipse nada es gratis. Todo lo que ganaste esta noche tiene un precio.'),
   sy('pixel','Soy Pixel, el DJ de la casa. Me gusta ver a quien sube rápido. Pero la noche tiene reglas: aquí se pagan los favores.'),
   q('Alguien del club te ofrece pagar una deuda con un favor: llevar un sobre cerrado a Don Vacío. No sabes qué hay dentro. ¿Qué haces?',[['Lo llevo: una deuda menos',1,'','sobre|acepto'],['No lo llevo: no sé qué es',1,'','sobre|rechazo']],{tipo:'Decisión'}),
-  IF('sobre','acepto',sy('narr','Llevas el sobre. Cuando lo entregas, nadie te da las gracias. Pero alguien anota tu nombre en una libreta.')),
-  IF('sobre','rechazo',sy('narr','Dejas el sobre en la barra. Quien lo ofreció se aleja molesto. Tienes un enemigo menos amable... pero las manos limpias.')),
+  IF('sobre','acepto',sy('yo','Llevo el sobre. Cuando lo entrego, nadie me da las gracias. Pero alguien anota mi nombre en una libreta.')),
+  IF('sobre','rechazo',sy('yo','Dejo el sobre en la barra. Quien lo ofreció se aleja molesto. Tengo un enemigo menos amable... pero las manos limpias.')),
   q('Pelusa aparece borracho en la puerta: te debe un favor, pero tú ahora le debes uno a Mamá Kora. ¿A quién ayudas primero?',[['A Mamá Kora: quien da de comer va primero',1,'','kora|fiel'],['A Pelusa: así nos quitamos de enemigos',1,'','pelusa|aliado']],{tipo:'Decisión',tm:15}),
   q('Valkiria te desafía a una ronda relámpago. Para mantener tu fama, tienes que contestar rápido: la mejor respuesta a «¿quién eres?»',[['«Soy quien no vende su voz»',1],['«Soy la carta que nadie pidió»',0,'Es una respuesta a medias. No cierra la barra.'],['«Soy lo que tú quieras»',0,'Eso es venderte. El público lo notó.']],{tipo:'Relámpago',tm:8}),
   fd('👀 En la barra del Eclipse, bajo un posavasos, alguien dejó un verso con la misma letra que el casete.',null,10,'b6'),
@@ -272,7 +272,7 @@ const CH=[
   gv('Micrófono del Barrio','Pixel te devuelve el micrófono con el que empezaste.'),
   q('Pixel está de rodillas, sin micrófono. ¿Qué haces?',[['Lo perdono, pero que deje de trabajar para Don Vacío',1,'','pixel|perdon'],['Lo expulso del crew para siempre',1,'','pixel|expulsado']],{tipo:'Decisión'}),
   IF('pixel','perdon',sy('pixel','Juro que voy a compensarlo. Voy a hacerles ver a todos qué hay detrás de Don Vacío.')),
-  IF('pixel','expulsado',sy('narr','Pixel se marcha sin mirar atrás. El crew se queda en silencio. Algunas heridas tardan en curarse.')),
+  IF('pixel','expulsado',sy('yo','Pixel se marcha sin mirar atrás. El crew se queda en silencio. Algunas heridas tardan en curarse.')),
   sy('narr','El traidor ya no es un secreto. Y tu historia apenas empieza.')]}],
  sum:()=>'El traidor era Pixel, y tu crew casi se rompe. '+(lo().flags.pixel==='perdon'?'Lo perdonaste y ahora te debe una. ':'Lo expulsaste y el crew quedó marcado. ')+'Don Vacío ya sabe quién eres, y sigue tras el micrófono dorado.'},
 
@@ -288,8 +288,8 @@ const CH=[
   sy('narr','La ciudad despierta con rumores: el torneo clandestino existe, y está a punto de empezar.')]},
  {t:'Primera arena',pay:115,steps:[
   sy('narr','Una nave industrial abandonada. En el centro, un ring de acero, y sobre él, un hombre enorme con un micrófono en forma de martillo.'),
-  IF('prep','crew',sy('narr','Tus compañeros te corrigieron la guardia durante el entrenamiento. (🛡️ +1 escudo)',{fx:{sh:1}})),
-  IF('prep','sola',sy('narr','Entrenaste en solitario y en este ring nadie conoce tus barras. (rival −2)',{fx:{rb:-2}})),
+  IF('prep','crew',sy('yo','Mi crew me corrigió la guardia durante el entrenamiento. (🛡️ +1 escudo)',{fx:{sh:1}})),
+  IF('prep','sola',sy('yo','Entrené por mi cuenta, y en este ring nadie conoce mis barras. (rival −2)',{fx:{rb:-2}})),
   sy('hierro','Soy Hierro, el del micrófono martillo. Fui alumno del Maestro Lírico. Me enseñó que la palabra no se compra... y luego Don Vacío me quitó hasta el nombre.'),
   q('Hierro domina el Flow, pero sus Métricas son lentas. ¿Cómo lo enfrentas?',[['Ganar en Flow: es su mejor arma',0,'Ahí no tienes ventaja. Hierro lleva años perfeccionándolo.'],['Cortarlo con Métricas rápidas y precisas',1],['Quedarte en un solo ritmo',0,'Un ritmo repetido es un blanco fácil para su martillo.']],{tipo:'Estrategia',tm:16}),
   fi('hierro',{hint:1}),
@@ -380,15 +380,15 @@ const CH=[
   IF('pixel','perdon',sy('pixel','(en la cabina) Le descuadro el beat a Don Vacío. Esta vez, a tu favor. (rival −2)',{fx:{rb:-2}})),
   IF('valk','perdon',sy('valk','(a tu lado, con las alas pintadas) Aquí tienes quien te cubra. Dale con todo. (rival −2)',{fx:{rb:-2}})),
   IF('valk','orgullo',sy('valk','(desde el palco de Don Vacío) Te avisé que no me esperaras, {n}. (rival +4)',{fx:{rb:4}})),
-  IF('cinta','guardada',sy('narr','Sacas la cinta del Maestro y la pones en los altavoces de la arena. Don Vacío escucha la voz de su antiguo maestro. (rival −2)',{fx:{rb:-2}})),
-  IF('cinta','difundida',sy('narr','La ciudad ya escuchó la cinta del Maestro, y el público corea: «La palabra no se compra». (🛡️ +1 escudo)',{fx:{sh:1}})),
+  IF('cinta','guardada',sy('yo','Saco la cinta del Maestro y la pongo en los altavoces de la arena. Don Vacío escucha la voz de su antiguo maestro. (rival −2)',{fx:{rb:-2}})),
+  IF('cinta','difundida',sy('yo','La ciudad ya escuchó la cinta del Maestro, y el público corea: «La palabra no se compra». (🛡️ +1 escudo)',{fx:{sh:1}})),
   q('Don Vacío domina la Respuesta, pero pierde el hilo cuando le contestan con Coherencia. ¿Qué haces?',[['Contestarle a su ritmo',0,'Tiene demasiada experiencia en eso.'],['Ordenar mis barras y mantener una sola línea',1],['Insultarlo para desconcentrarlo',0,'Don Vacío lo esperaba. Te devolvió el golpe.']],{tipo:'Estrategia',tm:16}),
   fi('vacio',{hint:1,bo:5}),
   sy('vacio','(lanza el micrófono dorado a tus pies) Con esto la ciudad rima a tu orden. Tómalo. Seremos socios.'),
   q('El micrófono dorado está a tus pies. Todos esperan. ¿Qué haces?',[['Lo tomo: con él puedo cambiar la ciudad',0,'La palabra no se compra, ni siquiera cuando es de oro. Don Vacío ganó.'],['Lo rompo: la palabra no se compra',1]],{tipo:'Decisión final',tm:20}),
-  sy('narr','El micrófono dorado se hace pedazos. En el sótano de la Arena Central, la cerradura de tu llave oxidada cede y una puerta se abre.'),
+  sy('yo','El micrófono dorado se hace pedazos. En el sótano de la Arena Central, la cerradura de mi llave oxidada cede y una puerta se abre.'),
   sy('maestro','{n}... tú me liberaste. La palabra no se compra. Y tu voz, desde el primer día, fue la única que no cobró.'),
-  sy('narr','Ahora el Cypher Eterno vuelve a encenderse. Y esa noche, la ciudad entera canta tu nombre.')]}],
+  sy('yo','Ahora el Cypher Eterno vuelve a encenderse. Y esa noche, la ciudad entera canta mi nombre.')]}],
  sum:()=>'Venciste a Don Vacío y el Cypher Eterno volvió a encenderse.'}];
 
 const ALL=[];CH.forEach((c,ci)=>c.ms.forEach((m,i)=>{m.id=ALL.length+1;m.ch=ci;m.i=i;m.ready=1;ALL.push(m)}));
@@ -521,10 +521,10 @@ const SEC=[
   IF('kora','fiel',sy('kora','(desde abajo) Ese mural merece una sopa doble, {n}.')),
   IF('mudo','respeto',sy('mudo','(cartel) «Yo sostengo la lata, {n}.»')),
   IF('pixel','perdon',sy('pixel','(por radio) Yo pongo el beat del mural, {n}. Es lo mínimo.')),
-  IF('pixel','expulsado',sy('narr','En la cabina del Eclipse sigue vacío el sitio de Pixel. Esa herida del crew aún no ha cerrado del todo.')),
+  IF('pixel','expulsado',sy('yo','En la cabina del Eclipse sigue vacío el sitio de Pixel. Esa herida del crew aún no ha cerrado del todo.')),
   be('La ciudad entera marca el compás desde abajo. ¡Cierra el mural a ritmo!',6,5,0.65),
   sy('ambar','Ya no estamos solos, {n}. La ciudad tiene voz otra vez.'),
-  sy('narr','Esa noche, desde cada ventana, alguien rima. Tu historia ya no es solo tuya.')])];
+  sy('yo','Esa noche, desde cada ventana, alguien rima. Mi historia ya no es solo mía.')])];
 const PRO=['Hace años, la ciudad tenía un círculo de rap llamado el Cypher Eterno. Su regla era una sola: la palabra no se compra. Su fundador, el Maestro Lírico, lo cuidaba como a un templo.','Una noche, el Cypher se apagó. El Maestro desapareció y su micrófono dorado se perdió. Dicen que quien lo tenga puede hacer que todas las voces de la ciudad rimen a su orden.','Desde entonces manda Don Vacío, dueño de la Arena Central. Compra artistas, silencia a los que no se venden y convirtió las batallas en negocio.','Y ahora llegas tú: {n}, una carta legendaria que nadie vio venir. Sin crew, sin nombre y con un solo don: tu voz.'];
 const MS=[[15,100],[30,150],[45,200],[60,250],[75,300],[90,500]];
 const HINT=300,FRCAP=12,DAYCAP=12,BASEM=60;
@@ -593,7 +593,7 @@ const nDone=()=>Object.keys(lo().done).length;
 const nextId=()=>{for(let i=1;i<=ALL.length;i++)if(!done(i))return i;return 0};
 const star=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const stars=()=>Object.values(lo().done).reduce((a,b)=>a+b,0);
-const speak=(t,nar)=>{try{if(nar&&AX().BG&&AX().BG.say)AX().BG.say(plain(t),1)}catch(e){}};
+const speak=(t,nar)=>{};
 const clr=()=>{const h=HS();if(h.tmr){clearTimeout(h.tmr);h.tmr=0}};
 const hs=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
 const vx=w=>w==='yo'?300:220+hs(String((SP[w]||SP.narr)[1]))%200;
@@ -672,11 +672,11 @@ window.hqFree=k=>{if(!isA())return;const a=FREE.find(x=>x.k===k);if(!a)return;if
  else if(k==='intruso')FM.steps=shuf(INTR).slice(0,5).map(x=>q('Dos de estas palabras riman entre sí y una no. ¿Cuál es la intrusa?',[[x[2],1,'',''],[x[0],0],[x[1],0]],{tipo:'Rima intrusa',tm:14}));
  else if(k==='cultura')FM.steps=shuf(CULT).slice(0,5).map(x=>q(x[0],[[x[1],1],[x[2],0],[x[3],0]],{tipo:'Cultura rap',tm:18}));
  else if(k==='rapido')FM.steps=shuf([...RIMAS.map(x=>rm(x[0],x[1],x[2],x[3],{tm:7})),...INGENIO.map(x=>q(x[0],[[x[1],1],[x[2],0],[x[3],0]],{tipo:'Relámpago',tm:7}))]).slice(0,8);
- else if(k==='ritmo')FM.steps=[sy('narr','Calentamiento de ritmo: toca ¡Ahora! cuando la barra blanca pase por lo verde.'),be('Mantén el compás.',6,4,.85)];
- else if(k==='ritmo2')FM.steps=[sy('narr','Maratón de ritmo: el compás va más rápido. Toca ¡Ahora! en lo verde: necesitas 6 de 8.'),be('No sueltes el compás.',8,6,.62)];
+ else if(k==='ritmo')FM.steps=[be('Calentamiento de ritmo: toca ¡Ahora! cuando la barra blanca pase por lo verde. Mantén el compás.',6,4,.85)];
+ else if(k==='ritmo2')FM.steps=[be('Maratón de ritmo: el compás va más rápido. Toca ¡Ahora! en lo verde: necesitas 6 de 8. No sueltes el compás.',8,6,.62)];
  else{const near=Object.keys(RV).map(r=>[r,Math.abs(rp(RV[r])-pow())]).sort((p,q2)=>p[1]-q2[1]);
-  if(k==='torneo'){const tres=shuf(near.slice(0,6)).slice(0,3).map(x=>x[0]).sort((u,v)=>rp(RV[u])-rp(RV[v]));FM.steps=[sy('narr','Mini torneo: tres rivales seguidos, cada uno más fuerte que el anterior. Si caes, se acaba. ¡Suerte!'),...tres.map(r=>fi(r))]}
-  else FM.steps=[sy('narr','Sparring: un rival de tu nivel quiere probarte. Sin presión: aquí se entrena.'),fi(shuf(near.slice(0,4))[0][0])]}
+  if(k==='torneo'){const tres=shuf(near.slice(0,6)).slice(0,3).map(x=>x[0]).sort((u,v)=>rp(RV[u])-rp(RV[v]));FM.steps=[...tres.map(r=>fi(r))]}
+  else FM.steps=[fi(shuf(near.slice(0,4))[0][0])]}
  SND.tap();Object.assign(HS(),{scr:'play',mi:999,si:0,lost:0,found:0,coins:0,hu:0,boost:0,shield:0,eye:0,note:'',from:'libre',twk:'',rb:0,fxs:0,res:null});enter()};
 function winFree(h,m,D){const a=FREE.find(x=>x.k===m.k)||FREE[0];
  if(a.mx!==undefined&&(h.lost||0)>a.mx)return fail('No llegaste a los aciertos necesarios. ¡Otra ronda de entrenamiento!');
@@ -717,7 +717,7 @@ window.hqResume=()=>{if(!isA())return;const D=lo(),r=D.run;if(!r||!M_(r.mi)){D.r
  if(r.bs)return fail('Abandonaste el minijuego a medias: cuenta como fallo.');enter()};
 
 /* ---------- flujo ---------- */
-const stp=()=>{const m=M_(HS().mi);while(HS().si<m.steps.length){const s=m.steps[HS().si];if(s.if&&lo().flags[s.if[0]]!==s.if[1]){HS().si++;continue}if(s.ifnot&&lo().flags[s.ifnot[0]]===s.ifnot[1]){HS().si++;continue}return s}return null};
+const stp=()=>{const m=M_(HS().mi);while(HS().si<m.steps.length){const s=m.steps[HS().si];if(s.k==='say'&&s.w==='narr'){HS().si++;continue}if(s.if&&lo().flags[s.if[0]]!==s.if[1]){HS().si++;continue}if(s.ifnot&&lo().flags[s.ifnot[0]]===s.ifnot[1]){HS().si++;continue}return s}return null};
 function enter(){const h=HS(),s=stp();clr();if(!s)return win();h.opts=null;h.fight=null;h.hid=[];const rs=h.res;h.res=null;
  if(s.k==='q'){h.opts=(rs&&rs.opts)||shuf(s.o.map((_,i)=>i).filter(i=>{const c=s.o[i].c;return !c||lo().flags[c[0]]===c[1]}));if(rs&&rs.hid)h.hid=rs.hid;if(s.tm){h.t0=(rs&&rs.t0)||Date.now();h.tmr=setTimeout(()=>{if(HS().scr==='play'&&stp()===s){if(M_(HS().mi).free){HS().lost=(HS().lost||0)+1;HS().note='⏱ Tiempo agotado.';SND.bad();nxt()}else fail('Se acabó el tiempo. Una buena respuesta no espera.')}},Math.max(0,tmx(s)*1000-(Date.now()-h.t0)))}}
  if(s.k==='f'){if(rs&&rs.fight)h.fight=rs.fight;else{h.fight={r:s.r,w:0,l:0,need:s.bo?3:2,ph:'intro',opts:pick(s.r),lost:0,rd:1,cb:0,la:'',mx:0,hint:!!s.hint||!!h.eye,rb:h.rb||0};h.rb=0}SND.voice(s.r.vox||200)}
@@ -772,7 +772,7 @@ window.hqPick=i=>{const f=HS().fight,h=HS();if(!f||f.ph!=='pick')return;const a=
  if(w){f.w++;f.cb=(f.cb>0&&f.la===a)?1:(f.cb||0)+1;f.la=a;f.mx=Math.max(f.mx||0,f.cb);if(f.cb>=2&&!fr)h.cbEv=(h.cbEv||0)+1;D.st.bc=Math.max(D.st.bc||0,f.cb);D.st.rw++;if(!fr){D.mem=D.mem||{};D.mem[a]=(D.mem[a]||0)+1}}
  else if(h.shield>0){h.shield--;f.sh=1}else{f.l++;f.lost++;h.lost=(h.lost||0)+1;f.cb=0;f.la='';D.st.rl++}
  let L=shuf(w?WL:LL)[0].split('{a}').join(a).split('{r}').join(f.r.n).split('{n}').join(cname());if(f.sh)L='¡El escudo te salvó! Esta ronda no cuenta.';f.line=L;
- f.q=String((w?f.r.hurt:f.r.hit)||'').split('{n}').join(cname());SND.hit(w||f.sh);if(w&&f.cb>=2)setTimeout(()=>SND.combo(),180);sv();snap();try{AX().BG.say(L,1,'hot')}catch(e){}up()};
+ f.q=String((w?f.r.hurt:f.r.hit)||'').split('{n}').join(cname());SND.hit(w||f.sh);if(w&&f.cb>=2)setTimeout(()=>SND.combo(),180);sv();snap();up()};
 window.hqRound=()=>{const f=HS().fight;if(!f)return;if(f.w>=f.need)return nxt();if(f.l>=f.need)return fail('Perdiste la pelea contra '+f.r.n+'. Prueba otras barras o compra un power-up.');SND.tap();f.rd++;
  if(f.r.boss&&!f.x&&f.rd>=3){const r=f.r,xs=NA.filter(a=>a!==r.w&&a!==r.s);f.x={w:xs[hs(r.n+'x')%xs.length],s:r.w};SND.voice((r.vox||200)*.7);setTimeout(()=>SND.combo(),200)}
  f.opts=pick(ef(f));f.ph='pick';snap();up()};
@@ -879,7 +879,7 @@ const RXL={
  valk:{w3:['No esperaba menos de ti, {n}. Impecable.','Así se rapea. Sin una grieta.'],w1:['Pasaste, pero te vi dudar, {n}.','Eso fue suerte. Demuéstrame que fue talento.'],f:['Si caes aquí, no llegas a la Arena Central, {n}.','Otra vez. Sin excusas.'],q:['¿Te vas? Los jefes no esperan, {n}.']},
  pixel:{w3:['Perfecto, {n}. Eso merece remix.','Cero fallos. Hasta yo me puse nervioso.'],w1:['Entró en el último compás, ¡pero entró!','Un poco desafinado, pero ganaste.'],f:['Se cortó el beat, {n}. Toca repetir la pista.','Fallaste el ritmo. Recalibra y otra vez.'],q:['Pausa en la pista… avísame cuando vuelvas.']},
  narr:{w3:['Sin un solo error. El barrio lo vio todo.'],w1:['Por los pelos, pero la historia sigue.'],f:['La derrota también enseña. Vuelve a intentarlo.'],q:['Saliste de la misión. La calle siempre espera.']}};
-const pickRx=kind=>{const al=allies().map(a=>a[0]).filter(k=>RXL[k]),pool=al.length?al:['narr'],w=pool[Math.floor(Math.random()*pool.length)],ls=(RXL[w]&&RXL[w][kind])||RXL.narr[kind];return {w,t:ls[Math.floor(Math.random()*ls.length)]}};
+const pickRx=kind=>{const al=allies().map(a=>a[0]).filter(k=>RXL[k]);if(!al.length)return null;const pool=al,w=pool[Math.floor(Math.random()*pool.length)],ls=(RXL[w]&&RXL[w][kind])||RXL.narr[kind];return {w,t:ls[Math.floor(Math.random()*ls.length)]}};
 const rxH=r=>r?`<div class="hqrx">${av(r.w)}<div><b>${esc(who(r.w))}</b><p>${esc(plain(r.t))}</p></div></div>`:'';
 
 /* ---------- coleccionables: cada partida (slot) tiene los suyos y NO se borran con Hardcore ---------- */
