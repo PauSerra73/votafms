@@ -11,10 +11,10 @@ const AX=()=>{const a=window.ARX;return a&&a.own&&a.byId&&a.st&&a.BG?a:fbk()};
 const COIN='<svg class="hqcoin" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#7c2d12"/><circle cx="16" cy="16" r="13" fill="#ea580c"/><circle cx="16" cy="16" r="10.6" fill="none" stroke="#fdba74" stroke-width="1.2" stroke-dasharray="2 1.6"/><path d="M16 7.3l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8L16 20.6l-5.3 2.8 1.1-5.8-4.3-4.1 5.9-.8z" fill="#fed7aa" stroke="#9a3412" stroke-width="1" stroke-linejoin="round"/><path d="M7 11a10 10 0 0 1 8-6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>(S.me&&S.me.uid)||'anon';
-const blank=()=>({card:'',done:{},pend:0,flags:{},items:[],pow:0,pro:0,ch:{},sm:0,gold:0,fr:0,day:{d:'',n:0},g0:0,sq:{},sqp:{},ends:{},st:{rw:0,rl:0,bc:0},diff:'n',dl:0,run:null,mem:{}});
+const blank=()=>({card:'',done:{},pend:0,pgp:0,flags:{},items:[],pow:0,pro:0,ch:{},sm:0,gold:0,fr:0,day:{d:'',n:0},g0:0,sq:{},sqp:{},ends:{},st:{rw:0,rl:0,bc:0},diff:'n',dl:0,run:null,mem:{}});
 let H=null,Hk='',SL=0,busy=0;
 const skey=n=>'vfms_hist_'+uid()+(n>1?'_s'+n:'');
-const lo=()=>{const k=skey(SL)+'#'+SL;if(H&&Hk===k)return H;Hk=k;if(!SL){H=blank();return H}try{H={...blank(),...JSON.parse(localStorage.getItem(skey(SL))||'{}')}}catch(e){H=blank()}if(H.diff==='l')H.diff='d';if(!H.g0){H.g0=1;try{localStorage.setItem(skey(SL),JSON.stringify(H))}catch(e){}}return H};
+const lo=()=>{const k=skey(SL)+'#'+SL;if(H&&Hk===k)return H;Hk=k;if(!SL){H=blank();return H}try{H={...blank(),...JSON.parse(localStorage.getItem(skey(SL))||'{}')}}catch(e){H=blank()}if(H.diff==='l')H.diff='d';if(H.pgp===undefined)H.pgp=Math.round((+H.pend||0)*((DF[H.diff]||DF.n).pr));if(!H.g0){H.g0=1;try{localStorage.setItem(skey(SL),JSON.stringify(H))}catch(e){}}return H};
 const sv=()=>{if(!SL)return;try{localStorage.setItem(skey(SL),JSON.stringify(H))}catch(e){}};
 const peek=n=>{try{const d=JSON.parse(localStorage.getItem(skey(n))||'null');return d&&d.card?d:null}catch(e){return null}};
 const HS=()=>S.hs||(S.hs={scr:'home'});
@@ -537,7 +537,7 @@ function winFree(h,m,D){const a=FREE.find(x=>x.k===m.k)||FREE[0];
  if(a.mx!==undefined&&(h.lost||0)>a.mx)return fail('No llegaste a los aciertos necesarios. ¡Otra ronda de entrenamiento!');
  const t=today();if(!D.day||D.day.d!==t)D.day={d:t,n:0};const can=D.day.n<DAYCAP&&D.fr<FRCAP,perfect=!(h.lost>0);
  h.fgain=0;h.gold=0;h.capped=!can;
- if(can){const g=Math.min(FRCAP-D.fr,fmt1(a.pw*(perfect?2:1)));D.fr=fmt1(D.fr+g);h.fgain=fmt1(g);h.gold=(a.gp||100)*(perfect?2:1);D.pend=(D.pend||0)+h.gold;D.day.n++}
+ if(can){const g=Math.min(FRCAP-D.fr,fmt1(a.pw*(perfect?2:1)));D.fr=fmt1(D.fr+g);h.fgain=fmt1(g);h.gold=(a.gp||100)*(perfect?2:1);earn(h.gold);h.pgf=pgOf(h.gold);D.day.n++}
  h.perfect=perfect;h.boost=0;h.shield=0;h.eye=0;sv();h.scr='win';SND.win();if(h.gold)setTimeout(()=>SND.coin(),500);up()}
 
 /* ---------- power-ups ---------- */
@@ -593,14 +593,14 @@ window.hqHome=()=>{HS().scr='home';SND.tap();up()};
 window.hqSnd=()=>{SND.toggle();SND.tap();R();setTimeout(post,20)};
 function fail(why){clr();const h=HS(),mm=M_(h.mi);if(mm&&!mm.free&&DX().hc)return hcDeath(why,mm);h.rx=mm&&!mm.free?pickRx('f'):null;if(mm&&!mm.free){lo().run=null;sv()}h.scr='fail';h.why=why;h.failSi=h.si;SND.lose();try{AX().BG.sfx.round(false)}catch(e){}up()}
 function win(){clr();const h=HS(),m=M_(h.mi),D=lo();if(m.free)return winFree(h,m,D);
- const first=!D.done[m.id],st=h.lost===0?3:h.lost===1?2:1;
+ const first=!D.done[m.id],st=h.lost===0?3:h.lost===1?2:1,pg0=D.pgp||0;
  let c=Math.round(first?DX().gold:DX().gold*.2)+(h.coins||0);h.stars=st;h.first=first;
  D.done[m.id]=Math.max(D.done[m.id]||0,st);const s1=stars();h.ms=[];
  while(D.sm<MS.length&&s1>=MS[D.sm][0]){h.ms.push(MS[D.sm]);c+=MS[D.sm][1];D.sm++}
- D.pend+=c;h.reward=c;h.mg=first?(DX().hc?1:.6):0;if(first)D.pow=fmt1(D.pow+h.mg);D.run=null;
+ earn(c);h.reward=c;h.mg=first?(DX().hc?1:.6):0;if(first)D.pow=fmt1(D.pow+h.mg);D.run=null;
 
- h.chEnd=m.i===4&&!D.ch[m.ch];if(h.chEnd){D.ch[m.ch]=1;D.pend+=100}
- const out=[];if(st===3)sqAdd(m.ch,'perfect',m.id,out);if(!h.pu)sqAdd(m.ch,'nopu',m.id,out);for(let i=0;i<(h.cbEv||0);i++)sqAdd(m.ch,'combo',m.id+':'+i,out);h.sqs=out;
+ h.chEnd=m.i===4&&!D.ch[m.ch];if(h.chEnd){D.ch[m.ch]=1;earn(100)}
+ const out=[];if(st===3)sqAdd(m.ch,'perfect',m.id,out);if(!h.pu)sqAdd(m.ch,'nopu',m.id,out);for(let i=0;i<(h.cbEv||0);i++)sqAdd(m.ch,'combo',m.id+':'+i,out);h.sqs=out;h.pg=(D.pgp||0)-pg0;
  if(m.id===ALL.length)D.ends[allies().length>=3?'coral':'solo']=1;
  h.rx=pickRx(st===3?'w3':'w1');
  h.boost=0;h.shield=0;h.eye=0;
@@ -642,7 +642,7 @@ window.hqBeat=()=>{const s=stp();if(!s||s.k!=='b')return;{const D0=lo();if(D0.ru
   Q('#hqbn').disabled=true;setTimeout(()=>{o.remove();if(hit>=bneed(s)){HS().lost=(HS().lost||0)+(s.rd-hit);nxt()}else fail('Perdiste el ritmo: '+hit+' de '+s.rd+' aciertos. Necesitabas '+bneed(s)+'.')},650)}};
 
 /* ---------- reclamar monedas de la página (única escritura en la nube) ---------- */
-window.hqClaim=async()=>{const D=lo();if(!D.pend||busy||!S.me)return;busy=1;try{const sh=shopS(),n=D.pend;const ok=await shopSave({...sh,bonus:Math.max(0,+(sh.bonus)||0)+n},'No se pudieron guardar las monedas.');if(ok){D.pend=Math.max(0,D.pend-n);sv();SND.coin()}}catch(e){console.error(e)}busy=0;R()};
+window.hqClaim=async()=>{const D=lo();const n=Math.floor(D.pgp||0);if(!n||busy||!S.me)return;busy=1;try{const sh=shopS();const ok=await shopSave({...sh,bonus:Math.max(0,+(sh.bonus)||0)+n},'No se pudieron guardar las monedas.');if(ok){D.pgp=Math.max(0,(D.pgp||0)-n);sv();SND.coin()}}catch(e){console.error(e)}busy=0;R()};
 const resetP=()=>{const D=lo();D.done={};D.flags={};D.items=[];D.pow=0;D.fr=0;D.g0=1;D.day={d:'',n:0};D.ch={};D.pro=0;D.sm=0;D.sq={};D.sqp={};D.ends={};D.st={rw:0,rl:0,bc:0};D.dl=0;D.run=null;D.mem={}};
 window.hqPickCard=id=>{const D=lo();D.card=id;D.pend=D.pend||0;resetP();sv();SND.tap();Object.assign(HS(),{scr:'pro',pi:0});up()};
 window.hqPro=()=>{const h=HS();SND.tap();h.pi=(h.pi||0)+1;if(h.pi>=PRO.length){lo().pro=1;sv();h.scr='home'}up()};
@@ -668,11 +668,16 @@ function post(){try{
 
 /* ---------- dificultad (se elige una vez y queda fija) ---------- */
 const DF={
- f:{n:'Fácil',ic:'🌱',rv:-8,tm:1.4,bt:-1,sp:1.15,gold:1500,lv:[1,1,2],d:'Rivales más flojos, más tiempo y ritmo lento. Ideal para disfrutar la historia.'},
- n:{n:'Normal',ic:'⚔️',rv:0,tm:1,bt:0,sp:1,gold:2000,lv:[3,3,3],d:'Rivales, tiempos y ritmo normales. La experiencia pensada para jugar.'},
- d:{n:'Difícil',ic:'🔥',rv:18,tm:.7,bt:1,sp:.8,gold:2500,lv:[5,4,4],d:'Rivales mucho más fuertes, menos tiempo y ritmo rápido.'},
- h:{n:'Hardcore',ic:'💀',rv:18,tm:.7,bt:1,sp:.8,gold:2500,hc:1,lv:[5,4,4],d:'Igual que Difícil, pero si pierdes UNA misión se borra toda la historia. A cambio: +1.0 de media por misión y 🛡️ gratis en cada jefe.'}};
+ f:{n:'Fácil',ic:'🌱',rv:-8,tm:1.4,bt:-1,sp:1.15,gold:1500,pr:.03,lv:[1,1,2],d:'Rivales más flojos, más tiempo y ritmo lento. Ideal para disfrutar la historia.'},
+ n:{n:'Normal',ic:'⚔️',rv:0,tm:1,bt:0,sp:1,gold:2000,pr:.04,lv:[3,3,3],d:'Rivales, tiempos y ritmo normales. La experiencia pensada para jugar.'},
+ d:{n:'Difícil',ic:'🔥',rv:18,tm:.7,bt:1,sp:.8,gold:2500,pr:.05,lv:[5,4,4],d:'Rivales mucho más fuertes, menos tiempo y ritmo rápido.'},
+ h:{n:'Hardcore',ic:'💀',rv:18,tm:.7,bt:1,sp:.8,gold:2500,pr:.06,hc:1,lv:[5,4,4],d:'Igual que Difícil, pero si pierdes UNA misión se borra toda la historia. A cambio: +1.0 de media por misión y 🛡️ gratis en cada jefe.'}};
 const DX=()=>DF[lo().diff]||DF.n;
+/* monedas de historia (D.pend: se gastan en power-ups) y monedas de la página (D.pgp: se reclaman a la cuenta) */
+const pgOf=n=>Math.round((n||0)*(DX().pr||.04));
+const earn=n=>{const D=lo();D.pend=(D.pend||0)+n;D.pgp=(D.pgp||0)+pgOf(n)};
+const pgv=d=>d.pgp!==undefined?d.pgp:Math.round((d.pend||0)*(DF[d.diff]||DF.n).pr);
+const PGC='🪙';
 const dm=()=>DX().rv;
 const rp=r=>r.p+dm();
 const inFree=()=>{const m=M_(HS().mi);return !!(m&&m.free)};
@@ -680,22 +685,22 @@ const tmx=s=>inFree()?s.tm:Math.max(6,Math.round(s.tm*DX().tm));
 const bneed=s=>inFree()?s.need:Math.max(1,Math.min(s.rd,s.need+DX().bt));
 const bsp=s=>inFree()?(s.sp||1):+((s.sp||1)*DX().sp).toFixed(2);
 window.hqDiffPick=k=>{const D=lo();if(D.dl||!DF[k])return;if(k==='h'&&!confirm('HARDCORE: si pierdes una sola misión, se borra toda tu historia y empiezas de cero. ¿Seguro?'))return;D.diff=k;D.dl=1;sv();SND.tap();HS().scr='home';up()};
-const dfLock=D=>{const x=DF[D.diff]||DF.n;return `<div class="hqdf1"><b>${x.ic} Dificultad: ${x.n}</b><small>🔒 Fija hasta que reinicies la historia · cada misión paga ${mny(x.gold)} ${COIN}${x.hc?' · una derrota borra todo':''}</small></div>`};
+const dfLock=D=>{const x=DF[D.diff]||DF.n;return `<div class="hqdf1"><b>${x.ic} Dificultad: ${x.n}</b><small>🔒 Fija hasta que reinicies la historia · cada misión paga ${mny(x.gold)} ${COIN} + ${PGC} ${mny(Math.round(x.gold*x.pr))}${x.hc?' · una derrota borra todo':''}</small></div>`};
 function vDiff(){const pips=n=>'<span class="hqpips">'+[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+'</span>';
-return `<div class="hqw"><div class="hqh hqdh2"><h2>🎚️ Elige tu dificultad</h2><p>Se elige <b>una sola vez</b>. Para cambiarla tendrás que reiniciar la historia.</p></div><div class="hqdl">${Object.keys(DF).map(k=>{const x=DF[k];return `<button class="hqdc k${k}" onclick="hqDiffPick('${k}')"><span class="hqdi">${x.ic}</span><span class="hqdb"><b><span class="hqdn">${x.n}${x.hc?'<em>sin segunda oportunidad</em>':''}</span><span class="hqdp">${COIN}<span>${mny(x.gold)}<small> por misión</small></span></span></b><span class="hqds">${x.d}</span><span class="hqdm"><span><small>Rivales</small>${pips(x.lv[0])}</span><span><small>Presión</small>${pips(x.lv[1])}</span><span><small>Ritmo</small>${pips(x.lv[2])}</span></span></span></button>`}).join('')}</div></div>`}
+return `<div class="hqw"><div class="hqh hqdh2"><h2>🎚️ Elige tu dificultad</h2><p>Se elige <b>una sola vez</b>. Para cambiarla tendrás que reiniciar la historia.</p><p class="hqpgx">${COIN} <b>Monedas del modo historia</b>: se gastan en power-ups dentro del juego.<br>${PGC} <b>Monedas de la página</b>: se reclaman para tu cuenta. Cada dificultad paga distinto.</p></div><div class="hqdl">${Object.keys(DF).map(k=>{const x=DF[k];return `<button class="hqdc k${k}" onclick="hqDiffPick('${k}')"><span class="hqdi">${x.ic}</span><span class="hqdb"><b><span class="hqdn">${x.n}${x.hc?'<em>sin segunda oportunidad</em>':''}</span><span class="hqdp">${COIN}<span>${mny(x.gold)}<small> por misión</small></span></span></b><span class="hqdp pg">${PGC}<span>${mny(Math.round(x.gold*x.pr))}<small> a tu cuenta por misión</small></span></span><span class="hqds">${x.d}</span><span class="hqdm"><span><small>Rivales</small>${pips(x.lv[0])}</span><span><small>Presión</small>${pips(x.lv[1])}</span><span><small>Ritmo</small>${pips(x.lv[2])}</span></span></span></button>`}).join('')}</div></div>`}
 
 
 /* ---------- partidas guardadas (3 slots) ---------- */
 window.hqSlots=()=>{if(!isA())return;clr();SL=0;H=null;S.hs={scr:'slots'};SND.tap();up()};
 window.hqSlot=n=>{if(!isA()||!(n>=1&&n<=3))return;SL=n;H=null;lo();S.hs={scr:'home'};SND.tap();up()};
-window.hqDelSlot=n=>{const d=peek(n);if(!d)return;if(!confirm('¿Borrar la Partida '+n+'? Se pierde la carta, la historia y '+(d.pend?mny(d.pend)+' monedas sin reclamar':'todo su progreso')+'. No se puede deshacer.'))return;try{localStorage.removeItem(skey(n))}catch(e){}H=null;SND.tap();up()};
+window.hqDelSlot=n=>{const d=peek(n);if(!d)return;if(!confirm('¿Borrar la Partida '+n+'? Se pierde la carta, la historia y '+(pgv(d)?mny(pgv(d))+' monedas de la página sin reclamar':'todo su progreso')+'. No se puede deshacer.'))return;try{localStorage.removeItem(skey(n))}catch(e){}H=null;SND.tap();up()};
 function vSlots(){
  return `<div class="hqw"><div class="hqh hqhero"><h2>📖 Modo Historia</h2><p>Elige una partida. Cada una guarda su propia carta, dificultad, decisiones, misiones y monedas.</p><small class="hqpv">🔒 Vista previa solo para admin · sin internet</small></div>`
  +[1,2,3].map(n=>{const d=peek(n);
   if(!d)return `<div class="hqsl empty" onclick="hqSlot(${n})"><div class="hqsn2">${n}</div><div class="hqsi"><b>Partida ${n}</b><small>Vacía · toca para empezar una historia nueva</small></div><span style="font-size:26px">＋</span></div>`;
   let c=null;try{c=AX().byId(d.card)}catch(e){}
   const x=d.dl?(DF[d.diff]||DF.n):null,nd=Object.keys(d.done||{}).length,st=Object.values(d.done||{}).reduce((a,b)=>a+b,0),ti=Object.keys(d.ch||{}).length;
-  return `<div class="hqsl"><div class="hqsa" style="background-image:url('${esc(c&&c.img||'')}')"></div><div class="hqsi"><b>Partida ${n} · ${esc(c?c.n:'Leyenda')}</b><small>${x?x.ic+' '+x.n:'🎚️ Dificultad sin elegir'} · ${nd}/${ALL.length} misiones · ★ ${st}/90</small><small>🏅 ${ti}/${CH.length} títulos · ${COIN} ${mny(d.pend||0)} sin reclamar${d.run&&M_(d.run.mi)?' · ⏸ misión en curso':''}</small></div><div class="hqsb"><button onclick="hqSlot(${n})">▶ Continuar</button><button class="del" onclick="hqDelSlot(${n})">🗑️ Borrar</button></div></div>`}).join('')
+  return `<div class="hqsl"><div class="hqsa" style="background-image:url('${esc(c&&c.img||'')}')"></div><div class="hqsi"><b>Partida ${n} · ${esc(c?c.n:'Leyenda')}</b><small>${x?x.ic+' '+x.n:'🎚️ Dificultad sin elegir'} · ${nd}/${ALL.length} misiones · ★ ${st}/90</small><small>🏅 ${ti}/${CH.length} títulos · ${PGC} ${mny(pgv(d))} sin reclamar${d.run&&M_(d.run.mi)?' · ⏸ misión en curso':''}</small></div><div class="hqsb"><button onclick="hqSlot(${n})">▶ Continuar</button><button class="del" onclick="hqDelSlot(${n})">🗑️ Borrar</button></div></div>`}).join('')
  +'</div>'}
 
 /* ---------- hardcore: una derrota borra la historia ---------- */
@@ -708,7 +713,7 @@ const SQR=1000;
 const SQK=[['perfect','Impecable',t=>`3 ★ en ${t} misiones`,[2,2,3,3,3,3]],['nopu','Sin ayudas',t=>`pasa ${t} misiones sin power-ups ni pistas pagadas`,[2,2,2,3,3,3]],['combo','Rey del combo',t=>`COMBO x2 en ${t} peleas`,[1,1,2,2,3,3]]];
 const sqTar=(ci,k)=>SQK.find(x=>x[0]===k)[3][ci];
 const sqProg=(ci,k)=>((lo().sq||{})[ci+':'+k]||[]).length;
-function sqAdd(ci,k,tok,out){const D=lo(),key=ci+':'+k,a=D.sq[key]||(D.sq[key]=[]);if(!a.includes(tok))a.push(tok);if(a.length>=sqTar(ci,k)&&!D.sqp[key]){D.sqp[key]=1;D.pend+=SQR;out.push(SQK.find(x=>x[0]===k)[1])}}
+function sqAdd(ci,k,tok,out){const D=lo(),key=ci+':'+k,a=D.sq[key]||(D.sq[key]=[]);if(!a.includes(tok))a.push(tok);if(a.length>=sqTar(ci,k)&&!D.sqp[key]){D.sqp[key]=1;earn(SQR);out.push(SQK.find(x=>x[0]===k)[1])}}
 const sqH=ci=>`<div class="hqsq">${SQK.map(x=>{const t=sqTar(ci,x[0]),p=Math.min(sqProg(ci,x[0]),t),d=p>=t;return `<span class="${d?'ok':''}"><b>${d?'✔':'🎯'} ${x[1]}</b><small>${x[2](t)} · ${p}/${t}${d?'':' · +'+SQR+' '+COIN}</small></span>`}).join('')}</div>`;
 
 /* ---------- reacciones de personajes ---------- */
@@ -762,8 +767,8 @@ function vPick(){const l=legs();
  +(l.length?`<div class="hqg">${l.map(c=>`<div class="hqpc" onclick="hqPickCard('${c.id}')">${albCard(c,1,{})}<div class="hqpn">Elegir</div></div>`).join('')}</div>`:`<div class="hqh"><b>Aún no tienes ninguna carta legendaria.</b><p>Consigue una en los sobres o la tienda para desbloquear el modo historia.</p><small class="hqpv">Cartas detectadas: ${(()=>{try{return (AX().own()||[]).length}catch(e){return 'error: '+esc(e.message)}})()} · ARX: ${window.ARX?'sí':'no'}</small></div>`)+'</div>'}
 function vPro(){const h=HS();return `<div class="hqw"><div class="hqs hqpr" style="--c1:#1e1b4b;--c2:#020617">${sc('calle')}<div class="hqpt">PRÓLOGO · ${h.pi+1}/${PRO.length}</div><p class="hqpro">${T(PRO[h.pi])}</p><button class="hqbtn" onclick="hqPro()">${h.pi+1<PRO.length?'Continuar ▶':'Comenzar la historia ▶'}</button></div></div>`}
 function vHome(){const rxh=HS().rxHome;HS().rxHome=null;const D=lo(),c=card(),nx=nextId(),tot=ALL.length,al=allies(),ts=stars(),nm=MS[D.sm],al2=al.filter(a=>a[0]!=='chispa').length*2;
- let h=`<div class="hqw"><div class="hqh hqhero"><div class="hqtop"><div class="hqcw">${pCard(c)}</div><div class="hqin"><div class="hqtl"><h2>📖 Modo Historia</h2>${sndBtn()}</div><b class="hqnm">${esc(c.n)}</b><div class="hqmed"><span>${pow()}</span><small>MEDIA EN HISTORIA</small></div><small class="hqbd">base ${BASEM} · historia +${fmt1(D.pow)} · libre +${fmt1(D.fr)} · aliados +${al2}</small><div class="hqbar"><i style="width:${Math.round(nDone()/tot*100)}%"></i></div><small>${nDone()}/${tot} misiones · ★ ${ts}/90${nm?` · próximo premio a las ${nm[0]} ★ (+${nm[1]} ${COIN})`:' · ¡todos los premios!'}</small>${money(D.pend)}</div></div>`
- +(D.pend?`<button class="hqbtn gold" onclick="hqClaim()">💰 Reclamar ${D.pend} monedas a la página</button>`:'')
+ let h=`<div class="hqw hqhome"><div class="hqL"><div class="hqh hqhero"><div class="hqtop"><div class="hqcw">${pCard(c)}</div><div class="hqin"><div class="hqtl"><h2>📖 Modo Historia</h2>${sndBtn()}</div><b class="hqnm">${esc(c.n)}</b><div class="hqmed"><span>${pow()}</span><small>MEDIA EN HISTORIA</small></div><small class="hqbd">base ${BASEM} · historia +${fmt1(D.pow)} · libre +${fmt1(D.fr)} · aliados +${al2}</small><div class="hqbar"><i style="width:${Math.round(nDone()/tot*100)}%"></i></div><small>${nDone()}/${tot} misiones · ★ ${ts}/90${nm?` · próximo premio a las ${nm[0]} ★ (+${nm[1]} ${COIN})`:' · ¡todos los premios!'}</small>${money(D.pend)}<small class="hqpgl">${PGC} ${mny(D.pgp)} de la página por reclamar</small></div></div>`
+ +(D.pgp>=1?`<button class="hqbtn gold" onclick="hqClaim()">💰 Reclamar ${mny(D.pgp)} monedas ${PGC} a la página</button>`:'')
  +(D.run&&M_(D.run.mi)?`<button class="hqbtn alt" onclick="hqResume()">⏸ Continuar misión en curso · ${esc(M_(D.run.mi).t)} (paso ${D.run.si+1}/${M_(D.run.mi).steps.length})</button>`:'')
  +(nx?`<button class="hqbtn" onclick="hqOpen(${nx})">▶ Seguir: Misión ${nx} · ${esc(M_(nx).t)}</button>`:'<div class="hqmu">🏆 ¡Terminaste la historia! Puedes repetir misiones para mejorar tus estrellas.</div>')
  +`<button class="hqbtn alt" onclick="hqLibre()">🏋️ Modo libre · entrenar y subir media</button>`
@@ -771,20 +776,20 @@ function vHome(){const rxh=HS().rxHome;HS().rxHome=null;const D=lo(),c=card(),nx
  +(D.items.length?`<div class="hqit">🎒 ${D.items.map(esc).join(' · ')}</div>`:'')
  +(al.length?`<div class="hqit">🤝 Contactos: ${al.map(a=>`${a[3]} ${esc(a[2])} (${esc(a[4])})`).join(' · ')}</div>`:'')
  +(Object.keys(D.ch).length?`<div class="hqit">🏅 Títulos: ${CH.filter((_,i)=>D.ch[i]).map(x=>esc(x.ti)).join(' · ')}</div>`:'')
- +`<small class="hqpv">🔒 Vista previa solo para admin · sin internet</small></div>`;
+ +`<small class="hqpv">🔒 Vista previa solo para admin · sin internet</small></div></div><div class="hqR">`;
  CH.forEach((ch,ci)=>{const okc=ch.ms.every(m=>done(m.id)),lk=!open_(ch.ms[0].id);h+=`<div class="hqch${lk?' lk':''}" style="--c1:${ch.c[0]};--c2:${ch.c[1]}"><div class="hqcn">${sc(ch.amb)}<span class="hqci">${ch.ic}</span><div class="hqct"><b>Capítulo ${ci+1} · ${esc(ch.n)}</b>${okc?' ✅':''}<small>${esc(ch.lugar)} · ${esc(ch.b)}</small></div></div>${sqH(ci)}<div class="hqml">`
   +ch.ms.map(m=>{const d=done(m.id),op=open_(m.id),cur=op&&!d;return `<button class="hqm${d?' ok':''}${cur?' cur':''}${m.boss?' boss':''}" ${op?`onclick="hqOpen(${m.id})"`:'disabled'}><span class="hqn">${m.boss?'👑':m.id}</span><span class="hqt"><b>${esc(m.t)}</b><small>${d?star(d):op?'Disponible':'🔒 Bloqueada'}</small></span><span class="hqr">${d?'✔':op?'▶':'🔒'}</span></button>`}).join('')+'</div></div>'});
- h+=`<button class="hqlk" onclick="hqSlots()">☰ Cambiar de partida</button><button class="hqlk" onclick="hqChange()">↺ Cambiar de protagonista / reiniciar esta partida</button></div>`;return h}
+ h+=`<button class="hqlk" onclick="hqSlots()">☰ Cambiar de partida</button><button class="hqlk" onclick="hqChange()">↺ Cambiar de protagonista / reiniciar esta partida</button></div></div>`;return h}
 function vLibre(){const D=lo(),c=card(),t=today(),n=(D.day&&D.day.d===t)?D.day.n:0;
  return `<div class="hqw"><div class="hqs hqlb" style="--c1:${FCH.c[0]};--c2:${FCH.c[1]}">${sc('estudio')}<div class="hqbr"><button onclick="hqHome()">←</button><div class="hqbt2"><small>${FCH.ic} ${esc(FCH.lugar)}</small><b>Modo libre</b></div>${money(D.pend)}${sndBtn()}</div>
  <div class="hqlh"><div class="hqcw s">${pCard(c,1)}</div><div class="hqin"><b class="hqnm">${esc(c.n)}</b><div class="hqmed"><span>${pow()}</span><small>MEDIA EN HISTORIA</small></div><small>Subida por entrenamiento: <b>+${fmt1(D.fr)}</b> / +${FRCAP}</small><div class="hqbar"><i style="width:${Math.round(D.fr/FRCAP*100)}%"></i></div><small>Premios de hoy: ${n}/${DAYCAP}</small></div></div>
  <div class="hqqt"><small>Entrena para llegar más fuerte a las peleas. Aquí no hay castigo: si fallas, solo repites. Cada entrenamiento completo da media y monedas (hasta el límite diario).</small></div>
- ${FGR.map(g=>`<div class="hqdh" style="margin:14px 0 6px">${g[1]}</div>`+FREE.filter(a=>a.g===g[0]).map(a=>`<button class="hqact" onclick="hqFree('${a.k}')"><span class="ic">${a.ic}</span><span class="tx"><b>${a.n}</b><small>${a.d}</small></span><span class="pr">+${a.pw}–${fmt1(a.pw*2)} media<br>${COIN} ${a.gp||100}–${(a.gp||100)*2}</span></button>`).join('')).join('')}
+ ${FGR.map(g=>`<div class="hqdh" style="margin:14px 0 6px">${g[1]}</div>`+'<div class="hqag">'+FREE.filter(a=>a.g===g[0]).map(a=>`<button class="hqact" onclick="hqFree('${a.k}')"><span class="ic">${a.ic}</span><span class="tx"><b>${a.n}</b><small>${a.d}</small></span><span class="pr">+${a.pw}–${fmt1(a.pw*2)} media<br>${COIN} ${a.gp||100}–${(a.gp||100)*2}</span></button>`).join('')+'</div>').join('')}
  </div></div>`}
-function vIntro(){const h=HS(),m=M_(h.mi),ch=chOf(m);return `<div class="hqw"><div class="hqs hqin2" style="--c1:${ch.c[0]};--c2:${ch.c[1]}">${sc(ch.amb)}<div class="hqpt">${ch.ic} CAPÍTULO ${m.ch+1} · ${esc(ch.n).toUpperCase()}</div><div class="hqbig">${m.boss?'👑 JEFE':'MISIÓN '+m.id}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqsub">${m.boss?'Misión final del capítulo':'Misión '+(m.i+1)+' de 5'} · Recompensa: ${mny(done(m.id)?Math.round(DX().gold*.2):DX().gold)} ${COIN} · ${DX().ic} ${DX().n}</div><div class="hqsub">${esc(ch.b)}</div>${badges()}<details class="hqdet"><summary>🛒 Prepararme con power-ups</summary>${shopH('intro')}</details><button class="hqbtn" onclick="hqStart()">Comenzar ▶</button><button class="hqlk" onclick="hqMap()">← Volver</button></div></div>`}
+function vIntro(){const h=HS(),m=M_(h.mi),ch=chOf(m);return `<div class="hqw"><div class="hqs hqin2" style="--c1:${ch.c[0]};--c2:${ch.c[1]}">${sc(ch.amb)}<div class="hqpt">${ch.ic} CAPÍTULO ${m.ch+1} · ${esc(ch.n).toUpperCase()}</div><div class="hqbig">${m.boss?'👑 JEFE':'MISIÓN '+m.id}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqsub">${m.boss?'Misión final del capítulo':'Misión '+(m.i+1)+' de 5'} · Recompensa: ${mny(done(m.id)?Math.round(DX().gold*.2):DX().gold)} ${COIN} + ${PGC} ${mny(pgOf(done(m.id)?Math.round(DX().gold*.2):DX().gold))} · ${DX().ic} ${DX().n}</div><div class="hqsub">${esc(ch.b)}</div>${badges()}<details class="hqdet"><summary>🛒 Prepararme con power-ups</summary>${shopH('intro')}</details><button class="hqbtn" onclick="hqStart()">Comenzar ▶</button><button class="hqlk" onclick="hqMap()">← Volver</button></div></div>`}
 function vQ(s,h){const free=lo().flags.chispa==='amigo'&&!h.hu,can=s.o.some(o=>!o.ok)&&s.o.length>2&&(free||lo().pend>=HINT)&&h.hid.length<s.o.length-2,el=h.t0?(Date.now()-h.t0)/1000:0;
  return (s.tm?`<div class="hqtm"><i style="animation-duration:${tmx(s)}s;animation-delay:-${el.toFixed(1)}s"></i></div>`:'')+`<div class="hqqt"><span class="hqtag">${esc(s.tipo||'Situación')}</span><p>${T(s.t)}</p></div>`
- +h.opts.filter(i=>!h.hid.includes(i)).map(i=>`<button class="hqo" onclick="hqAns(${i})">${T(s.o[i].t)}</button>`).join('')
+ +'<div class="hqopts">'+h.opts.filter(i=>!h.hid.includes(i)).map((i,k)=>`<button class="hqo" onclick="hqAns(${i})"><kbd class="hqk">${k+1}</kbd>${T(s.o[i].t)}</button>`).join('')+'</div>'
  +(s.o.some(o=>!o.ok)&&s.o.length>2?`<button class="hqhn" ${can?'':'disabled'} onclick="hqHint()">${free?'💡 Pista gratis (Chispa)':'💡 Pista (−'+HINT+' '+COIN+')'}</button>`:'')}
 function vPlay(){const h=HS(),m=M_(h.mi),ch=chOf(m),s=stp();if(!s){h.scr=m.free?'libre':'home';return m.free?vLibre():vHome()}let b='';
  const nt=h.note;h.note='';
@@ -802,14 +807,14 @@ function vFight(){const h=HS(),f=h.fight,r=ef(f),c=card();
  const pc=(f.need-f.l)/f.need*100,rc=(f.need-f.w)/f.need*100,res=f.ph==='res';
  let b=`<div class="hqarena"><div class="hqf1${res&&!f.win&&!f.sh?' hit':''}">${pCard(c,1)}<div class="hqhp"><i style="width:${pc}%"></i></div></div><div class="hqvs">VS</div><div class="hqf2${res&&f.win?' hit':''}">${rvCard(r,1)}<div class="hqhp r"><i style="width:${rc}%"></i></div></div></div><div class="hqrd">Ronda ${f.rd} · primero a ${f.need}${r.boss?' · 👑 JEFE':''}</div>${f.x?`<div class="hqph2">🔥 FASE 2 · ${esc(r.n)} cambió de estilo: ahora es fuerte en <b>${esc(r.s)}</b> y su punto débil es <b>${esc(r.w)}</b></div>`:''}`;
  if(f.hint&&!res)b+=`<div class="hqhin">✅ Débil: <b>${esc(r.w)}</b> &nbsp; ⚠️ Fuerte: <b>${esc(r.s)}</b></div>`;
- if(f.ph==='pick')b+=`<div class="hqqt"><p>Elige tu barra:</p></div>${f.opts.some(a=>blk(a))?'<div class="hqhin">🔒 El rival ya conoce algunas de tus barras: te cuesta más usarlas.</div>':''}`+(f.cb>0?`<div class="hqcb">🔥 COMBO x${f.cb} · +${Math.min(2,f.cb)*8}% a tu próxima barra${f.cb<2?' · usa una barra distinta para subirlo':''}</div>`:'')+f.opts.map((a,i)=>`<button class="hqo" onclick="hqPick(${i})">${esc(a)}${blk(a)?' <em class="hqbl">🔒 conocida</em>':''}${f.hint?` <em class="hqpc2">${odds(r,a)}%${a===r.w?' ✅':a===r.s?' ⚠️':''}</em>`:''}</button>`).join('')+badges()+`<details class="hqdet"><summary>🛒 Power-ups</summary>${shopH('fight')}</details>`;
+ if(f.ph==='pick')b+=`<div class="hqqt"><p>Elige tu barra:</p></div>${f.opts.some(a=>blk(a))?'<div class="hqhin">🔒 El rival ya conoce algunas de tus barras: te cuesta más usarlas.</div>':''}`+(f.cb>0?`<div class="hqcb">🔥 COMBO x${f.cb} · +${Math.min(2,f.cb)*8}% a tu próxima barra${f.cb<2?' · usa una barra distinta para subirlo':''}</div>`:'')+'<div class="hqopts">'+f.opts.map((a,i)=>`<button class="hqo" onclick="hqPick(${i})"><kbd class="hqk">${i+1}</kbd>${esc(a)}${blk(a)?' <em class="hqbl">🔒 conocida</em>':''}${f.hint?` <em class="hqpc2">${odds(r,a)}%${a===r.w?' ✅':a===r.s?' ⚠️':''}</em>`:''}</button>`).join('')+'</div>'+badges()+`<details class="hqdet"><summary>🛒 Power-ups</summary>${shopH('fight')}</details>`;
  else b+=`<div class="hqres ${f.win||f.sh?'w':'l'}"><b>${f.sh?'¡ESCUDO ACTIVADO!':f.win?'¡RONDA TUYA!':'RONDA PERDIDA'}</b><span>Usaste ${esc(f.a)} · ${f.p}% de ganar</span><p>${esc(f.line)}</p>${f.q?`<small class="hqrq">${r.e} ${esc(r.n)}: «${esc(f.q)}»</small>`:''}</div>${f.cb>=2&&f.win?`<div class="hqcb${f.w>=f.need?' fin':''}">${f.w>=f.need?'💥 ¡GOLPE FINAL! ':'🔥 '}COMBO x${f.cb}</div>`:''}<button class="hqbtn" onclick="hqRound()">${f.w>=f.need?'¡Ganaste la pelea! Continuar ▶':f.l>=f.need?'Ver resultado ▶':'Siguiente ronda ▶'}</button>`;
  return b}
 function ending(){const al=allies(),g=al.length>=3,n=cname();
  return `<div class="hqqt hqend"><span class="hqtag">${g?'FINAL: REINAS CON TODA TU GENTE':'FINAL: REINAS SOLA'}</span><p>${g?`Cuando ${esc(n)} levanta el micrófono, no está sola: ${al.map(a=>a[3]+' '+esc(a[2])).join(', ')} suben con ella al escenario. La Arena Central canta en coro, y el Cypher Eterno vuelve a ser de todos. Esa noche entiendes por qué tu carta era legendaria: nunca fue por tu voz, sino por todas las voces que supo juntar.`:`${esc(n)} sube sola al trono. Don Vacío cae, el Maestro Lírico sale del sótano y la ciudad canta su nombre. Pero cuando las luces se apagan, el escenario está vacío. Ganaste, pero por el camino dejaste a demasiada gente atrás. ¿Y si la próxima vez no vas sola?`}</p><small>Aliados logrados: ${al.length}/6. Con 3 o más, el final es compartido. Repite misiones para cambiar tus decisiones (reiniciar borra todo).</small></div>`}
 function vWin(){const h=HS(),m=M_(h.mi),D=lo(),nx=m.id+1,okn=!m.free&&ALL[nx-1]&&open_(nx),ch=chOf(m);
- if(m.free)return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#0f766e;--c2:#042f2e">${sc('estudio')}<div class="cfw">${confetti()}</div><div class="hqpt">ENTRENAMIENTO COMPLETO</div><h1 class="hqttl">${esc(m.t)}</h1>${h.perfect?'<div class="hqsub gold">⭐ ¡Perfecto! Premio doble</div>':''}${h.capped?`<div class="hqqt"><small>Ya llegaste al límite de premios (hoy o de media por entrenamiento). Puedes seguir entrenando por diversión.</small></div>`:`<div class="hqgl">+${mny(h.gold)} ${COIN}</div><div class="hqsub gold">+${h.fgain} de media en historia</div>`}<div class="hqsub">Media actual: <b>${pow()}</b></div><button class="hqbtn" onclick="hqFree('${m.k}')">↻ Otra vez</button><button class="hqlk" onclick="hqMap()">← Modo libre</button></div></div>`;
- return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#16a34a;--c2:#052e16">${sc(ch.amb)}<div class="cfw">${confetti()}</div><div class="hqpt">MISIÓN SUPERADA</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqstr">${[1,2,3].map(i=>`<span class="${i<=h.stars?'on':''}" style="animation-delay:${.3+i*.3}s">★</span>`).join('')}</div><div class="hqgl">+${mny(h.reward)} ${COIN}</div><div class="hqsub">monedas de la página${h.first?'':' (misión repetida)'}${h.chEnd?' · +100 '+COIN+' cofre del capítulo':''}${h.first?` · Media +${h.mg}`:''}</div>${(h.sqs||[]).map(n=>`<div class="hqsub gold">🎯 Secundaria «${n}» completa +${SQR} ${COIN}</div>`).join('')}${rxH(h.rx)}${(h.ms||[]).map(x=>`<div class="hqsub gold">⭐ ¡Premio por ${x[0]} estrellas! +${x[1]} ${COIN}</div>`).join('')}${h.chEnd?`<div class="hqqt"><span class="hqtag">Capítulo ${m.ch+1} completo · ${ch.ic}</span><p><b>${esc(ch.n)}</b> terminó. Título ganado: <b>${esc(ch.ti)}</b>.</p><small>${esc(ch.sum())}</small></div>`:''}${m.id===ALL.length?ending():''}${D.pend?`<button class="hqbtn gold" onclick="hqClaim()">💰 Reclamar ${D.pend} monedas a la página</button>`:''}${okn?`<button class="hqbtn" onclick="hqOpen(${nx})">Siguiente misión ▶</button>`:''}<button class="hqlk" onclick="hqMap()">← Mapa de misiones</button></div></div>`}
+ if(m.free)return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#0f766e;--c2:#042f2e">${sc('estudio')}<div class="cfw">${confetti()}</div><div class="hqpt">ENTRENAMIENTO COMPLETO</div><h1 class="hqttl">${esc(m.t)}</h1>${h.perfect?'<div class="hqsub gold">⭐ ¡Perfecto! Premio doble</div>':''}${h.capped?`<div class="hqqt"><small>Ya llegaste al límite de premios (hoy o de media por entrenamiento). Puedes seguir entrenando por diversión.</small></div>`:`<div class="hqgl">+${mny(h.gold)} ${COIN}</div><div class="hqsub gold">${PGC} +${mny(h.pgf)} monedas de la página · +${h.fgain} de media</div>`}<div class="hqsub">Media actual: <b>${pow()}</b></div><button class="hqbtn" onclick="hqFree('${m.k}')">↻ Otra vez</button><button class="hqlk" onclick="hqMap()">← Modo libre</button></div></div>`;
+ return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#16a34a;--c2:#052e16">${sc(ch.amb)}<div class="cfw">${confetti()}</div><div class="hqpt">MISIÓN SUPERADA</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqstr">${[1,2,3].map(i=>`<span class="${i<=h.stars?'on':''}" style="animation-delay:${.3+i*.3}s">★</span>`).join('')}</div><div class="hqgl">+${mny(h.reward)} ${COIN}</div><div class="hqsub">monedas del modo historia (para power-ups)${h.first?'':' (misión repetida)'}</div><div class="hqsub gold">${PGC} +${mny(h.pg)} monedas de la página (por reclamar)</div><div class="hqsub">${h.chEnd?' · +100 '+COIN+' cofre del capítulo':''}${h.first?` · Media +${h.mg}`:''}</div>${(h.sqs||[]).map(n=>`<div class="hqsub gold">🎯 Secundaria «${n}» completa +${SQR} ${COIN}</div>`).join('')}${rxH(h.rx)}${(h.ms||[]).map(x=>`<div class="hqsub gold">⭐ ¡Premio por ${x[0]} estrellas! +${x[1]} ${COIN}</div>`).join('')}${h.chEnd?`<div class="hqqt"><span class="hqtag">Capítulo ${m.ch+1} completo · ${ch.ic}</span><p><b>${esc(ch.n)}</b> terminó. Título ganado: <b>${esc(ch.ti)}</b>.</p><small>${esc(ch.sum())}</small></div>`:''}${m.id===ALL.length?ending():''}${D.pgp>=1?`<button class="hqbtn gold" onclick="hqClaim()">💰 Reclamar ${mny(D.pgp)} monedas ${PGC} a la página</button>`:''}${okn?`<button class="hqbtn" onclick="hqOpen(${nx})">Siguiente misión ▶</button>`:''}<button class="hqlk" onclick="hqMap()">← Mapa de misiones</button></div></div>`}
 function vFail(){const h=HS(),m=M_(h.mi),ch=chOf(m);return `<div class="hqw"><div class="hqs hqwn hqfl" style="--c1:#b91c1c;--c2:#2a0a0a">${sc(ch.amb)}<div class="hqpt">${m.free?'ENTRENAMIENTO FALLIDO':'MISIÓN FALLIDA'}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqqt"><p>${T(h.why||'')}</p></div>${rxH(h.rx)}${badges()}${shopH('fail')}<button class="hqbtn" onclick="hqRetry()">↻ Repetir ${m.free?'entrenamiento':'misión'}</button><button class="hqlk" onclick="hqMap()">← ${m.free?'Modo libre':'Mapa de misiones'}</button></div></div>`}
 function view(){if(!isA())return `<div class="hqw"><div class="hqh"><b>Modo Historia</b><p>Todavía no está disponible.</p></div></div>`;const h=HS();if(!SL)return vSlots();lo();
  if(!lo().card||!card())return vPick();
@@ -828,6 +833,19 @@ VIEW.historia=function(){try{const r=view();setTimeout(post,20);return r}catch(e
  const b=`<button class="${on?'on':''}" onclick="go('historia')" aria-label="Historia"${on?' aria-current="page"':''}><span class="ni" style="font-size:18px;line-height:20px">📖</span><span class="nl">Historia</span></button>`;
  return /onclick="go\('arena'\)"[^>]*>[\s\S]*?<\/button>/.test(h)?h.replace(/(<button[^>]*onclick="go\('arena'\)"[^>]*>[\s\S]*?<\/button>)/,'$1'+b):h+b}}
 {const _g=go;go=function(v){if(v==='historia'){if(!isA())return;S.hs={scr:'slots'};SL=0;H=null;hqForce(1)}else{clr();SND.amb('');hqForce(0)}return _g.apply(this,arguments)}}
+
+/* ---------- teclado (PC): 1-4 responden · Espacio/Enter continúan · Esc sale ---------- */
+document.addEventListener('keydown',e=>{try{
+ if(S.v!=='historia'||!isA()||e.ctrlKey||e.metaKey||e.altKey)return;
+ const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName||''))return;
+ const h=HS(),k=e.key,bn=document.getElementById('hqbn');
+ if(bn){if((k===' '||k==='Enter')&&!bn.disabled){e.preventDefault();bn.click()}return}
+ if(k==='Escape'){if(h.scr==='play'){e.preventDefault();window.hqExit()}else if(h.scr==='intro'){window.hqMap()}else if(h.scr==='libre'||h.scr==='diario'){window.hqHome()}return}
+ if(h.scr!=='play'&&h.scr!=='intro'&&h.scr!=='win'&&h.scr!=='fail')return;
+ if(/^[1-4]$/.test(k)){const b=document.querySelectorAll('.hqw .hqopts .hqo')[+k-1];if(b){e.preventDefault();b.click()}return}
+ if(k===' '||k==='Enter'){const bb=document.querySelector('.hqbub[data-tw]');if(bb&&bb.classList.contains('ty')&&bb.textContent.length<(bb.getAttribute('data-tw')||'').length){e.preventDefault();bb.click();return}
+  const b=document.querySelector('.hqw .hqs > .hqbtn:not(.gold):not(.alt):not([disabled])');if(b){e.preventDefault();b.click()}}
+}catch(er){}});
 
 /* ---------- estilos ---------- */
 const stl=document.createElement('style');stl.textContent=`
@@ -977,6 +995,41 @@ const stl=document.createElement('style');stl.textContent=`
 .hqdm{display:flex;gap:12px;flex-wrap:wrap;margin-top:2px}.hqdm>span{display:flex;flex-direction:column;gap:3px}.hqdm small{font:800 9px system-ui;letter-spacing:.8px;text-transform:uppercase;opacity:.7}
 .hqpips{display:flex;gap:3px}.hqpips i{width:13px;height:6px;border-radius:3px;background:#ffffff30}.hqpips i.on{background:var(--p);box-shadow:0 0 6px var(--p)}
 @keyframes hqhc{50%{box-shadow:0 8px 20px #0006,0 0 0 2px #ef4444,0 0 26px #ef4444aa}}
-@media(min-width:700px){.hqw{padding-top:24px}.hqbub{font-size:19px}.hqttl{font-size:52px}}`;
+.hqopts{display:flex;flex-direction:column;gap:10px}.hqag{display:flex;flex-direction:column;gap:12px}.hqk{display:none}
+.hqpgl{display:block;font:700 11px system-ui;color:#fde68a;margin-top:2px}.hqpgx{font-size:12px!important;line-height:1.6;background:#0004;border-radius:10px;padding:8px 10px}
+.hqdp.pg{align-self:flex-start;color:#fde68a;box-shadow:inset 0 0 0 1px #facc1555}
+@media(min-width:700px){.hqw{padding-top:24px}.hqbub{font-size:19px}.hqttl{font-size:52px}}
+@media(min-width:1000px){
+.hqw{max-width:1240px;padding:28px 32px 90px}
+.hqhome{display:grid;grid-template-columns:400px minmax(0,1fr);gap:22px;align-items:start}
+.hqL{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;scrollbar-width:none}.hqL::-webkit-scrollbar{display:none}
+.hqR .hqch{margin:0 0 16px}.hqR .hqml{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.hqR .hqsq{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hqcw{width:150px}.hqmed span{font-size:54px}
+.hqs{padding:28px 40px;min-height:78vh;gap:16px}
+.hqsay{display:grid;grid-template-columns:230px minmax(0,1fr);gap:34px;align-items:center}
+.hqsay .hqwho{flex-direction:column;justify-content:center;text-align:center;gap:10px}.hqsay .hqwho.r{order:2}
+.hqsay:has(.hqwho.r){grid-template-columns:minmax(0,1fr) 230px}
+.hqsay .hqav{width:190px;height:190px;font-size:96px;border-width:4px}.hqsay .hqwho b{font-size:20px}
+.hqsay .hqbub{min-height:170px;font-size:23px;padding:26px 30px;display:flex;align-items:center}
+.hqqt p{font-size:20px}.hqqt{padding:20px 24px}
+.hqopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.hqo{font-size:17px;padding:18px 20px;display:flex;align-items:center;gap:12px;min-height:76px}
+.hqk{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:26px;height:26px;border-radius:7px;background:#0007;font:900 12px system-ui;box-shadow:inset 0 0 0 1px #fff4}
+.hqarena{max-width:820px;width:100%;margin:0 auto;gap:34px}.hqf1,.hqf2{max-width:250px;width:100%;margin:0 auto}
+.hqrvi{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:8px 28px;align-items:center;text-align:left;padding:24px 28px}
+.hqrvi>*{grid-column:2}.hqrvi .hqrvt{margin:0}.hqrvi .hqrc{grid-column:1;grid-row:1/7;width:100%}.hqrvi .hqrvs{justify-content:flex-start}.hqrvi .hqst{margin:10px 0 0}
+.hqrvq{font-size:19px}
+.hqdl{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hqag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hqg{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.hqsl{max-width:860px;margin-left:auto;margin-right:auto}
+.hqbtn{max-width:520px;margin-left:auto;margin-right:auto}.hqhome .hqbtn{max-width:none}
+.hqttl{font-size:60px}.hqpro{font-size:24px;max-width:860px;margin-left:auto;margin-right:auto}
+.hqbar{height:10px}
+.hqbtn:hover,.hqo:hover,.hqpu:not(:disabled):hover,.hqact:hover,.hqdc:hover,.hqpc:hover,.hqm:not(:disabled):hover,.hqsl:hover,.hqhn:not(:disabled):hover,.hqsb button:hover{filter:brightness(1.14);transform:translateY(-2px)}
+.hqlk:hover{opacity:1}.hqbub:hover{box-shadow:inset 0 0 0 1px #ffffff40,inset 4px 0 0 var(--bc,#fff3)}
+}
+`;
 document.head.appendChild(stl);
 })();
