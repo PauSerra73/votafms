@@ -8,6 +8,7 @@ const BASE_={com:60,rar:70,epi:80,leg:90};
 const fbk=()=>{const al=()=>{try{return window.ALB||ALB||[]}catch(e){return[]}};
  return {own:()=>{let o={};try{o=albOwn()||{}}catch(e){}return al().filter(c=>o[c.id]>0)},byId:id=>al().find(c=>c.id===id),st:c=>({m:BASE_[c.r]||90,a:''}),nm:c=>String(c.n||''),BG:{sfx:{round(){}},say(){}}}};
 const AX=()=>{const a=window.ARX;return a&&a.own&&a.byId&&a.st&&a.BG?a:fbk()};
+const COIN='<svg class="hqcoin" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#7c2d12"/><circle cx="16" cy="16" r="13" fill="#ea580c"/><circle cx="16" cy="16" r="10.6" fill="none" stroke="#fdba74" stroke-width="1.2" stroke-dasharray="2 1.6"/><path d="M16 7.3l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8L16 20.6l-5.3 2.8 1.1-5.8-4.3-4.1 5.9-.8z" fill="#fed7aa" stroke="#9a3412" stroke-width="1" stroke-linejoin="round"/><path d="M7 11a10 10 0 0 1 8-6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>(S.me&&S.me.uid)||'anon';
 const blank=()=>({card:'',done:{},pend:0,flags:{},items:[],pow:0,pro:0,ch:{},sm:0,gold:0,fr:0,day:{d:'',n:0},g0:0,sq:{},sqp:{},ends:{},st:{rw:0,rl:0,bc:0},diff:'n',dl:0,run:null,mem:{}});
@@ -64,7 +65,7 @@ const NA=['Métricas','Respuesta','Ingenio','Punchline','Flow','Coherencia','Pue
 
 /* ---------- constructores de escenas ---------- */
 const sy=(w,t,o)=>({k:'say',w,t,...o});
-const q=(t,o,x)=>({k:'q',t,o:o.map(a=>({t:a[0],ok:!!a[1],why:a[2]||'',fl:a[3]})),...x});
+const q=(t,o,x)=>({k:'q',t,o:o.map(a=>({t:a[0],ok:!!a[1],why:a[2]||'',fl:a[3],c:a[4]})),...x});
 const rm=(t,ok,b1,b2,x)=>q(t,[[ok,1],[b1,0,'No rima. Una barra que no cierra pierde la ronda.'],[b2,0,'Suena bien, pero no rima con la barra.']],{tipo:'Freestyle',...x});
 const fi=(r,x)=>({k:'f',r:RV[r],...x});
 const be=(t,rd,need,sp)=>({k:'b',t,rd,need,sp});
@@ -84,6 +85,7 @@ const CH=[
   sy('pelusa','Tú lo pediste. ¡Que suene el beat!'),
   fi('pelusa',{hint:1}),
   sy('pelusa','Está bien, está bien... quédate el micro. Pero Cuchillo se va a enterar de ti, {n}.'),
+  gv('Micrófono del Barrio','Pelusa te deja el micrófono de su hermano. Desde hoy es tuyo.'),
   sy('narr','Primera noche, primera victoria. El barrio ya sabe tu nombre.')]},
  {t:'La esquina de Mamá Kora',pay:45,steps:[
   sy('narr','Con el estómago vacío, sigues el olor a sopa hasta una esquina donde una señora grita más fuerte que cualquier parlante.'),
@@ -149,7 +151,7 @@ const CH=[
  {t:'Valkiria',pay:75,steps:[
   sy('narr','Al día siguiente, en la Plaza de las Rimas, todos hablan de ti. Y en el escenario central te espera alguien con alas pintadas en la chaqueta.'),
   sy('valk','Soy Valkiria. Mi gente te estuvo siguiendo. Dicen que eres la carta legendaria que nadie vio venir, {n}. Demuéstralo aquí, delante de todos.'),
-  q('Si dices que no, el público te abuchea. Si aceptas, ella tiene la ventaja del escenario. ¿Qué haces?',[['Acepto, aunque sea su casa',1,'','valk|humillada'],['Acepto, pero pido que cambien el beat',1,'','valk|humillada']],{tipo:'Decisión'}),
+  q('Si dices que no, el público te abuchea. Si aceptas, ella tiene la ventaja del escenario. ¿Qué haces?',[['Acepto, aunque sea su casa',1],['Acepto, pero pido que cambien el beat',1]],{tipo:'Decisión'}),
   sy('narr','Valkiria no improvisa: ya conocía cada una de tus barras. Gana ronda tras ronda, y la plaza entera ríe cuando tu micrófono se apaga a mitad de verso.'),
   sy('valk','Eso fue todo, {n}. Un nombre grande para tan poco micrófono.'),
   IF('chispa','amigo',sy('chispa','(en voz baja) Tranquila, {n}, no grabé nada. Yo no hago eso con los míos.')),
@@ -196,10 +198,12 @@ const CH=[
  {t:'Armando el crew',pay:90,steps:[
   sy('narr','Amaneció. Ya no puedes seguir sola: necesitas un crew de verdad. En una mesa del fondo del Eclipse, las opciones te miran.'),
   sy('pixel','Yo me apunto, {n}. Pongo los beats, tú pones la leyenda. Con eso no hay quien nos pare.'),
-  q('Tu segundo integrante pondrá el estilo del crew. ¿A quién reclutas?',[['A Pelusa: ya no es enemigo y conoce el barrio',1,'','crew|pelusa'],['A Chispa: grabará todo lo que hagamos',1,'','crew|chispa'],['A Luna: su voz abre cualquier puerta',1,'','crew|luna']],{tipo:'Decisión'}),
+  q('Tu segundo integrante pondrá el estilo del crew. ¿A quién reclutas?',[['A Pelusa: ya no es enemigo y conoce el barrio',1,'','crew|pelusa'],['A Chispa: grabará todo lo que hagamos',1,'','crew|chispa',['chispa','amigo']],['A Chispa: sigue molesto contigo, pero nadie graba como él',1,'','crew|chispaf',['chispa','frio']],['A Luna: su voz abre cualquier puerta',1,'','crew|luna',['luna','leal']],['A Luna: guarda distancia contigo, pero su voz abre cualquier puerta',1,'','crew|lunaf',['luna','fria']]],{tipo:'Decisión'}),
   IF('crew','pelusa',sy('pelusa','¡Nadie me había ofrecido un lugar en un crew! Hasta me dan ganas de devolver el micro de mi hermano.')),
   IF('crew','chispa',sy('chispa','¡Voy a grabar la historia del crew que cambió la ciudad!')),
   IF('crew','luna',sy('luna','Tu voz y la mía, {n}. Con eso hacemos temblar el Eclipse.')),
+  IF('crew','chispaf',sy('chispa','Voy, {n}. Pero esto es trabajo, no perdón. Todavía me acuerdo de tu «no».')),
+  IF('crew','lunaf',sy('luna','Acepto. Pero que quede claro: una mesa compartida no borra la distancia.')),
   rm('Ensayo del crew: «Somos tres voces y suenan como una sola, ni el miedo nos frena ni el dinero nos ___»','controla','mueve','vence',{tm:14}),
   be('El crew ensaya la primera canción. ¡Que todos entren a tiempo!',5,4,0.85),
   sy('narr','El crew tiene nombre. Esa misma noche, la ciudad empieza a cantarlo. Y alguien, desde una mesa en penumbra, anota cada nombre en una lista.')]},
@@ -215,22 +219,22 @@ const CH=[
 
 {n:'La Traición',ic:'🗡️',lugar:'Calle oscura',ti:'Sin Miedo a la Traición',b:'Alguien de tu círculo trabaja para Don Vacío.',c:['#b91c1c','#450a0a'],ms:[
  {t:'Un micro menos',pay:95,steps:[
-  sy('narr','El crew celebra hasta el amanecer. Cuando despiertas, el micrófono que ganaste en el Barrio Bajo, el primero que fue tuyo, ya no está.'),
-  ls('Micrófono del Barrio','Alguien entró mientras dormían. Se llevó el micrófono, y con él, la primera prueba de que empezaste desde abajo.'),
+  sy('narr','El crew celebra hasta el amanecer en casa de Mamá Kora. Cuando despiertas, el micrófono que ganaste en el Barrio Bajo, el primero que fue tuyo, ya no está.'),
+  ls('Micrófono del Barrio','Alguien entró en casa de Mamá Kora mientras dormían. Se llevó el micrófono, y con él, la primera prueba de que empezaste desde abajo.'),
   sy('kora','Lo siento, {n}. Anoche escuché pasos en la escalera y pensé que eran del crew.'),
   IF('kora','fiel',sy('kora','Me defendiste cuando nadie lo hizo. Ahora yo te defiendo a ti: voy a hablar con todo el barrio. Alguien vio algo.')),
   q('Ves tres posibles caminos. ¿Qué haces primero?',[['Gritarle al crew que alguien me traicionó',0,'Rompiste la confianza del grupo sin pruebas. Ahora todos se miran con sospecha.'],['Hablar con el crew uno por uno, en calma',1],['Callarme y vigilar sola',0,'Sin el crew, no tienes ojos suficientes. El traidor aprovechó para escapar.']],{tipo:'Decisión',tm:18}),
   be('Persigues un rastro de pisadas por el callejón. ¡Sigue el ritmo de la carrera!',4,3,0.85),
   sy('narr','Al final del callejón, un papel clavado en la pared: «Uno menos, {n}. Quedan tus amigos.» Sin firma.')]},
  {t:'Sospechosos',pay:100,steps:[
-  sy('narr','Reúnes a los cuatro que estaban esa noche en el estudio. Todos juran inocencia. Pero alguien miente.'),
+  sy('narr','Reúnes a los cuatro que sabían dónde dormías esa noche. Todos juran inocencia. Pero alguien miente.'),
   sy('pelusa','Yo estaba con Mamá Kora, {n}. Pregúntale, pregúntale a quien quieras.'),
   sy('luna','Yo estaba en el escenario del Eclipse. Hay doscientas personas que me vieron.'),
   sy('chispa','Yo estaba grabando una transmisión. El video tiene la hora.'),
   sy('pixel','Yo... estaba solo en la cabina, {n}. Dormí ahí. Nadie me vio, es verdad. Pero nunca te haría eso.'),
   q('La puerta no fue forzada y el micrófono estaba sobre el amplificador, no dentro de una caja. ¿Qué te dice eso?',[['Que fue un desconocido muy hábil',0,'Un desconocido no habría sabido dónde estaba el micrófono.'],['Que alguien de dentro lo tomó con llave',1],['Que fue Pelusa por venganza',0,'Pelusa estaba con Mamá Kora. Acusaste a quien tenía coartada.']],{tipo:'Deducción',tm:20}),
   fd('👀 En el amplificador hay una huella de aceite de consola de mezclas.','Huella de aceite de consola',20),
-  q('Esa huella solo puede venir de alguien que trabaja con equipos de mezcla. ¿A quién miras?',[['A Pixel, pero sin acusarlo todavía',1,'','pixel|sospecha'],['A Luna, porque tiene los mismos equipos',0,'Luna no toca la consola. Falló tu deducción.']],{tipo:'Deducción'}),
+  q('Esa huella solo puede venir de alguien que trabaja con equipos de mezcla. ¿A quién miras?',[['A Pixel, pero sin acusarlo todavía',1],['A Luna, porque tiene los mismos equipos',0,'Luna no toca la consola. Falló tu deducción.']],{tipo:'Deducción'}),
   sy('narr','No tienes pruebas, solo una huella y una sospecha. Pero necesitas más antes de acusar a alguien de tu propio crew.')]},
  {t:'El regreso del Mudo',pay:105,steps:[
   sy('narr','Esa noche, en la entrada del Eclipse, una figura con capucha te espera. No habla. Pero levanta un cartel.'),
@@ -245,6 +249,8 @@ const CH=[
  {t:'Cara a cara',pay:110,steps:[
   sy('narr','En un estacionamiento vacío, un hombre de traje gris te espera apoyado en un auto negro. No lleva micrófono. Lleva un maletín.'),
   sy('cobra','Me llaman El Cobrador. Vengo de parte de Don Vacío. Tu fama le interesa, {n}.'),
+  IF('sobre','acepto',sy('cobra','Tú me llevaste el sobre desde el Eclipse. Quien cumple favores encaja en mi lista.')),
+  IF('sobre','rechazo',sy('cobra','Dejaste mi sobre en la barra del Eclipse. Nadie me hace eso dos veces.')),
   q('El Cobrador abre el maletín: contratos, monedas y un micrófono dorado falso. «Todo es tuyo si firmas». ¿Qué haces?',[['Firmo: nadie me va a ofrecer algo así otra vez',0,'La palabra no se compra. Firmaste y perdiste tu voz. La historia termina aquí.'],['Rompo el contrato delante de él',1],['Pido tiempo para pensarlo',0,'En el mundo de Don Vacío, pensar es aceptar.']],{tipo:'Decisión',tm:15}),
   sy('cobra','Entonces lo haremos a la manera difícil. Todo tiene precio, {n}.'),
   fi('cobra',{hint:1}),
@@ -258,6 +264,8 @@ const CH=[
   sy('pixel','Pero ya firmé, y hay una deuda que pagar. Si quieres que te perdone, gáname.'),
   fi('pixel',{hint:1,bo:5}),
   sy('pixel','Gané lo que quería: saber que sí eres de verdad. Lo hice por miedo. No por maldad.'),
+  sy('pixel','El micrófono lo robé yo, {n}. Lo iba a entregar al Cobrador, pero no pude. La nota de la pared la escribió Don Vacío, no yo.'),
+  gv('Micrófono del Barrio','Pixel te devuelve el micrófono con el que empezaste.'),
   q('Pixel está de rodillas, sin micrófono. ¿Qué haces?',[['Lo perdono, pero que deje de trabajar para Don Vacío',1,'','pixel|perdon'],['Lo expulso del crew para siempre',1,'','pixel|expulsado']],{tipo:'Decisión'}),
   IF('pixel','perdon',sy('pixel','Juro que voy a compensarlo. Voy a hacerles ver a todos qué hay detrás de Don Vacío.')),
   IF('pixel','expulsado',sy('narr','Pixel se marcha sin mirar atrás. El crew se queda en silencio. Algunas heridas tardan en curarse.')),
@@ -276,6 +284,8 @@ const CH=[
   sy('narr','La ciudad despierta con rumores: el torneo clandestino existe, y está a punto de empezar.')]},
  {t:'Primera arena',pay:115,steps:[
   sy('narr','Una nave industrial abandonada. En el centro, un ring de acero, y sobre él, un hombre enorme con un micrófono en forma de martillo.'),
+  IF('prep','crew',sy('narr','Tus compañeros te corrigieron la guardia durante el entrenamiento. (🛡️ +1 escudo)',{fx:{sh:1}})),
+  IF('prep','sola',sy('narr','Entrenaste en solitario y en este ring nadie conoce tus barras. (rival −2)',{fx:{rb:-2}})),
   sy('hierro','Soy Hierro. Fui alumno del Maestro Lírico. Me enseñó que la palabra no se compra... y luego Don Vacío me quitó hasta el nombre.'),
   q('Hierro domina el Flow, pero sus Métricas son lentas. ¿Cómo lo enfrentas?',[['Ganar en Flow: es su mejor arma',0,'Ahí no tienes ventaja. Hierro lleva años perfeccionándolo.'],['Cortarlo con Métricas rápidas y precisas',1],['Quedarte en un solo ritmo',0,'Un ritmo repetido es un blanco fácil para su martillo.']],{tipo:'Estrategia',tm:16}),
   fi('hierro',{hint:1}),
@@ -283,21 +293,22 @@ const CH=[
   fd('👀 En el micrófono de Hierro hay una inscripción: «Para el que no se vende».','Micrófono de Hierro (grabado)',25),
   sy('narr','Una arena menos. Seis para llegar a la verdad.')]},
  {t:'Sangre fría',pay:120,steps:[
-  sy('narr','Las arenas 3, 4 y 5 son un solo corredor. No hay tiempo de pensar: cada decisión se paga con segundos.'),
+  sy('narr','Las arenas 2, 3, 4 y 5 son un solo corredor. No hay tiempo de pensar: cada decisión se paga con segundos.'),
+  rm('Arena 2: el rival lanza «Hablas de fama, pero tu fama es de cuento, no pasas de ser un simple ___»','intento','dinero','camino',{tm:10}),
   q('Arena 3: tres puertas, tres rivales. Solo una está desprotegida. «La que más ruido hace es la más débil.» ¿Cuál eliges?',[['La que suena más fuerte',1],['La que está en silencio',0,'El silencio era una trampa. Te encerraron.'],['La del medio, por equilibrio',0,'No existía el equilibrio. Cayó una reja.']],{tipo:'Relámpago',tm:8}),
   rm('Arena 4: el rival lanza «Soy hielo en tu cuello, soy frío en tu pared, no hay quien me derrite ni quien me haga ___»','ceder','volar','dormir',{tm:9}),
   be('Arena 5: el compás se acelera. ¡Un fallo y quedas fuera!',5,4,0.62),
   sy('gelido','Soy Gélido. Lo que sientes aquí no es miedo, es frío. Ni una barra tuya me llega, {n}.'),
   fi('gelido',{hint:1}),
   sy('gelido','Tu rima... me recordó a alguien. Al Maestro.'),
-  sy('narr','Tres arenas en una sola noche. Tus manos siguen firmes. Lo que viene será peor.')]},
+  sy('narr','Cuatro arenas en una sola noche. Tus manos siguen firmes. Lo que viene será peor.')]},
  {t:'El pasado del Maestro',pay:125,steps:[
   sy('narr','En la arena 6 no hay rival. Solo una sala oscura con un proyector antiguo y una cinta con un solo nombre: «Maestro Lírico».'),
   sy('maestro','«Fundé el Cypher Eterno para que nadie vendiera su palabra. Don Vacío fue mi mejor alumno. Cuando le dije que no a su contrato, me encerró en el sótano de la Arena Central.»'),
   q('El video se detiene. Una voz te susurra: «Ahora sabes demasiado. Puedes irte o seguir.» ¿Qué haces?',[['Me voy: es demasiado peligroso',0,'Te rendiste a mitad de camino. La ciudad sigue sin voz.'],['Sigo: el Maestro necesita ayuda',1],['Rompo el proyector para que nadie lo vea',0,'Destruiste la única prueba que tenías.']],{tipo:'Decisión',tm:15}),
   fd('👀 Debajo del proyector hay una llave oxidada con un número: 7.','Llave oxidada «7»',30),
   IF('pixel','perdon',sy('pixel','(por radio) {n}, esa llave abre el sótano de la Arena Central. Don Vacío la guarda... y yo conozco el camino.')),
-  q('El video termina: «La palabra no se compra. Si alguien lo escucha, que busque el último cypher.» ¿Qué haces con la cinta?',[['La guardo: puede salvar al Maestro',1,'','cinta|guardada'],['La envío a Chispa para que la difunda',1,'','cinta|difundida']],{tipo:'Decisión'}),
+  q('El video termina: «La palabra no se compra. Si alguien lo escucha, que busque el último cypher.» ¿Qué haces con la cinta?',[['La guardo: puede salvar al Maestro',1,'','cinta|guardada'],['La difundo por toda la ciudad',1,'','cinta|difundida']],{tipo:'Decisión'}),
   be('El proyector se acelera. ¡Sigue el ritmo antes de que se apague!',5,4,0.7),
   sy('narr','El Maestro Lírico no desapareció. Lo encerraron. Y la séptima arena guarda el resto.')]},
  {t:'La sombra del Maestro',boss:1,pay:220,steps:[
@@ -320,12 +331,13 @@ const CH=[
   IF('luna','fria',sy('luna','No voy a estar mañana, {n}. Don Vacío me cerró el club, y tú nunca diste la cara por mí.')),
   IF('kora','fiel',sy('kora','Yo preparo la sopa. Y si alguien se mete contigo, lo saco a escobazos, {n}.')),
   IF('pixel','perdon',sy('pixel','Yo pongo los beats. Esta vez sin traiciones, {n}.')),
+  IF('crew','pelusa',sy('pelusa','Sigo en el crew, {n}. Hasta el final.')),
   q('Mamá Kora te pregunta cómo quieres dividir las tareas. ¿Qué haces?',[['Cada quien hace lo suyo, y yo me enfoco en Don Vacío',1],['Doy órdenes a todos, para controlar cada detalle',0,'Un crew no se maneja con órdenes. Se dividió y perdiste confianza.']],{tipo:'Decisión'}),
   be('Último ensayo del crew. ¡Que no falle nadie!',5,4,0.7),
   sy('narr','Mañana, el último cypher. Esta noche, la ciudad entera contiene el aliento.')]},
  {t:'Rivales que cambian de bando',pay:135,steps:[
   sy('narr','En el camino a la Arena Central, tus viejos rivales salen a tu paso. Algunos quieren detenerte. Otros quieren acompañarte.'),
-  IF('pelusa','aliado',sy('pelusa','Aunque no lo creas, {n}, yo te debo una. Voy contigo.')),
+  IF('pelusa','aliado',NOT('crew','pelusa',sy('pelusa','Aunque no lo creas, {n}, yo te debo una. Voy contigo.'))),
   sy('cuchillo','Hace tiempo que no nos vemos, {n}. Don Vacío me prometió lo que tú me quitaste: mi corona.'),
   q('Tito Cuchillo te bloquea el paso. Puedes retarlo o intentar convencerlo. ¿Qué haces?',[['Lo reto: no hay otra manera',1],['Intento convencerlo con palabras',0,'No quiso escuchar. Te empujó fuera del camino.']],{tipo:'Decisión',tm:14}),
   IF('pixel','expulsado',sy('pixel','(desde los altavoces de Don Vacío) Me dieron una cabina nueva, {n}. Hoy el beat es mío… y suena contra ti. (rival +5)',{fx:{rb:5}})),
@@ -362,6 +374,8 @@ const CH=[
   IF('pixel','perdon',sy('pixel','(en la cabina) Le descuadro el beat a Don Vacío. Esta vez, a tu favor. (rival −2)',{fx:{rb:-2}})),
   IF('valk','perdon',sy('valk','(a tu lado, con las alas pintadas) No estás sola. Dale con todo. (rival −2)',{fx:{rb:-2}})),
   IF('valk','orgullo',sy('valk','(desde el palco de Don Vacío) Te avisé que no me esperaras, {n}. (rival +4)',{fx:{rb:4}})),
+  IF('cinta','guardada',sy('narr','Sacas la cinta del Maestro y la pones en los altavoces de la arena. Don Vacío escucha la voz de su antiguo maestro. (rival −2)',{fx:{rb:-2}})),
+  IF('cinta','difundida',sy('narr','La ciudad ya escuchó la cinta del Maestro, y el público corea: «La palabra no se compra». (🛡️ +1 escudo)',{fx:{sh:1}})),
   q('Don Vacío domina la Respuesta, pero pierde el hilo cuando le contestan con Coherencia. ¿Qué haces?',[['Contestarle a su ritmo',0,'Tiene demasiada experiencia en eso.'],['Ordenar mis barras y mantener una sola línea',1],['Insultarlo para desconcentrarlo',0,'Don Vacío lo esperaba. Te devolvió el golpe.']],{tipo:'Estrategia',tm:16}),
   fi('vacio',{hint:1,bo:5}),
   sy('vacio','(lanza el micrófono dorado a tus pies) Con esto la ciudad rima a tu orden. Tómalo. Seremos socios.'),
@@ -543,8 +557,8 @@ window.hqBuy=id=>{const D=lo(),h=HS(),p=PU.find(x=>x.id===id),m=M_(h.mi);if(!p||
  else if(id==='pase'){sv();h.scr='play';h.lost=(h.lost||0)+1;h.si=(h.failSi||0)+1;return enter()}
  sv();snap();R();setTimeout(post,20)};
 const shopH=ctx=>{const D=lo(),h=HS(),m=M_(h.mi)||{},its=PU.filter(p=>p.w.split(',').includes(ctx)&&!(m.free&&(p.id==='vida'||p.id==='pase')));
- return `<div class="hqshop"><div class="hqsh"><b>🛒 Tienda de emergencia</b><span class="hqgold sm">🪙 ${mny(D.pend)}</span></div><div class="hqsg">${its.map(p=>{const act=(p.id==='boost'&&h.boost)||(p.id==='ojo'&&h.eye),no=D.pend<p.c||act;
-  return `<button class="hqpu${act?' act':''}" ${no?'disabled':''} onclick="hqBuy('${p.id}')"><span class="ic">${p.ic}</span><span class="tx"><b>${p.n}${p.id==='escudo'&&h.shield?' ×'+h.shield:''}</b><small>${p.d}</small></span><span class="pr">${act?'✔ activo':'🪙 '+mny(p.c)}</span></button>`}).join('')}</div></div>`};
+ return `<div class="hqshop"><div class="hqsh"><b>🛒 Tienda de emergencia</b><span class="hqgold sm">${COIN} ${mny(D.pend)}</span></div><div class="hqsg">${its.map(p=>{const act=(p.id==='boost'&&h.boost)||(p.id==='ojo'&&h.eye),no=D.pend<p.c||act;
+  return `<button class="hqpu${act?' act':''}" ${no?'disabled':''} onclick="hqBuy('${p.id}')"><span class="ic">${p.ic}</span><span class="tx"><b>${p.n}${p.id==='escudo'&&h.shield?' ×'+h.shield:''}</b><small>${p.d}</small></span><span class="pr">${act?'✔ activo':COIN+' '+mny(p.c)}</span></button>`}).join('')}</div></div>`};
 const badges=()=>{const h=HS();const b=[h.boost?'💪 +10':'',h.eye?'🔍 Ojo':'',h.shield?'🛡️ ×'+h.shield:''].filter(Boolean);return b.length?`<div class="hqbad">${b.map(x=>`<span>${x}</span>`).join('')}</div>`:''};
 
 
@@ -560,7 +574,7 @@ window.hqResume=()=>{if(!isA())return;const D=lo(),r=D.run;if(!r||!M_(r.mi)){D.r
 /* ---------- flujo ---------- */
 const stp=()=>{const m=M_(HS().mi);while(HS().si<m.steps.length){const s=m.steps[HS().si];if(s.if&&lo().flags[s.if[0]]!==s.if[1]){HS().si++;continue}if(s.ifnot&&lo().flags[s.ifnot[0]]===s.ifnot[1]){HS().si++;continue}return s}return null};
 function enter(){const h=HS(),s=stp();clr();if(!s)return win();h.opts=null;h.fight=null;h.hid=[];const rs=h.res;h.res=null;
- if(s.k==='q'){h.opts=(rs&&rs.opts)||shuf(s.o.map((_,i)=>i));if(rs&&rs.hid)h.hid=rs.hid;if(s.tm){h.t0=(rs&&rs.t0)||Date.now();h.tmr=setTimeout(()=>{if(HS().scr==='play'&&stp()===s){if(M_(HS().mi).free){HS().lost=(HS().lost||0)+1;HS().note='⏱ Tiempo agotado.';SND.bad();nxt()}else fail('Se acabó el tiempo. Una buena respuesta no espera.')}},Math.max(0,tmx(s)*1000-(Date.now()-h.t0)))}}
+ if(s.k==='q'){h.opts=(rs&&rs.opts)||shuf(s.o.map((_,i)=>i).filter(i=>{const c=s.o[i].c;return !c||lo().flags[c[0]]===c[1]}));if(rs&&rs.hid)h.hid=rs.hid;if(s.tm){h.t0=(rs&&rs.t0)||Date.now();h.tmr=setTimeout(()=>{if(HS().scr==='play'&&stp()===s){if(M_(HS().mi).free){HS().lost=(HS().lost||0)+1;HS().note='⏱ Tiempo agotado.';SND.bad();nxt()}else fail('Se acabó el tiempo. Una buena respuesta no espera.')}},Math.max(0,tmx(s)*1000-(Date.now()-h.t0)))}}
  if(s.k==='f'){if(rs&&rs.fight)h.fight=rs.fight;else{h.fight={r:s.r,w:0,l:0,need:s.bo?3:2,ph:'intro',opts:pick(s.r),lost:0,rd:1,cb:0,la:'',mx:0,hint:!!s.hint||!!h.eye,rb:h.rb||0};h.rb=0}SND.voice(s.r.vox||200)}
  if(s.k==='say'){speak(s.t,s.w==='narr');SND.tap();if(s.fx&&!rs){if(s.fx.sh){h.shield=(h.shield||0)+s.fx.sh;h.fxs=(h.fxs||0)+s.fx.sh}if(s.fx.rb)h.rb=(h.rb||0)+s.fx.rb}}
  if(s.k==='lose'){const D=lo();D.items=D.items.filter(x=>x!==s.item);sv();SND.bad()}
@@ -595,7 +609,7 @@ window.hqAns=i=>{const s=stp();if(!s||s.k!=='q')return;const o=s.o[i],h=HS();
  if(!o.ok){if(M_(h.mi).free){h.lost=(h.lost||0)+1;const g=s.o.find(x=>x.ok);h.note='❌ Era: '+plain(g?g.t:'');SND.bad();return nxt()}return fail(o.why||'Esa no era la respuesta correcta.')}
  if(M_(h.mi).free)h.note='';SND.ok();if(o.fl){const f=o.fl.split('|');lo().flags[f[0]]=f[1];sv()}nxt()};
 window.hqHint=()=>{const h=HS(),s=stp();if(!s||s.k!=='q')return;const free=lo().flags.chispa==='amigo'&&!h.hu,D=lo();
- if(!free&&D.pend<HINT)return;const bad=s.o.map((o,i)=>o.ok?-1:i).filter(i=>i>=0&&!h.hid.includes(i));if(!bad.length)return;
+ if(!free&&D.pend<HINT)return;const bad=s.o.map((o,i)=>o.ok?-1:i).filter(i=>i>=0&&!h.hid.includes(i)&&(h.opts||[]).includes(i));if(!bad.length)return;
  h.hid.push(shuf(bad)[0]);if(free)h.hu=1;else{D.pend-=HINT;h.pu=1;sv()}SND.tap();snap();up()};
 window.hqFind=y=>{const s=stp();if(!s||s.k!=='find')return;if(y){const D=lo();if(s.item&&!D.items.includes(s.item))D.items.push(s.item);HS().coins=(HS().coins||0)+(s.coins||0);HS().found=1;sv();SND.coin()}nxt()};
 window.hqGive=()=>{const s=stp();if(s&&s.k==='give'){const D=lo();if(!D.items.includes(s.item))D.items.push(s.item);sv();SND.coin()}nxt()};
@@ -620,6 +634,8 @@ window.hqRound=()=>{const f=HS().fight;if(!f)return;if(f.w>=f.need)return nxt();
 /* ---------- minijuego de ritmo ---------- */
 window.hqBeat=()=>{const s=stp();if(!s||s.k!=='b')return;{const D0=lo();if(D0.run){D0.run.bs=1;sv()}}const o=document.createElement('div');o.className='hqbo';
  o.innerHTML=`<div class="hqbb"><b>🎧 Ritmo</b><div id="hqbt" class="hqbt">Toca ¡Ahora! cuando la barra blanca esté en lo verde</div><div class="hqbk" style="--sp:${bsp(s)}s"><i class="z"></i><i class="c"></i></div><button id="hqbn" class="hqbtn">¡Ahora!</button><small id="hqbr">Ronda 1 / ${s.rd}</small></div>`;document.body.appendChild(o);
+ {const c=o.querySelector('.c'),dur=Math.max(200,bsp(s)*1000);let ok=0;try{c.animate([{left:'0px'},{left:'calc(100% - 10px)'}],{duration:dur,iterations:Infinity,direction:'alternate',easing:'linear'});ok=1}catch(e){}
+  if(!ok){const t0=performance.now(),tk=()=>{if(!o.isConnected)return;const p=((performance.now()-t0)/dur)%2,x=p<1?p:2-p;c.style.left='calc('+(x*100)+'% - '+(x*10)+'px)';requestAnimationFrame(tk)};tk()}}
  let r=0,hit=0;const Q=x=>o.querySelector(x);
  Q('#hqbn').onclick=()=>{const a=Q('.c').getBoundingClientRect(),z=Q('.z').getBoundingClientRect(),m=a.left+a.width/2,ok=m>=z.left&&m<=z.right;if(ok){hit++;SND.ok()}else SND.bad();r++;Q('#hqbt').textContent=ok?'¡En el beat! 🔥':'Fallaste 😅';
   if(r<s.rd){Q('#hqbr').textContent='Ronda '+(r+1)+' / '+s.rd;return}
@@ -633,8 +649,12 @@ window.hqPro=()=>{const h=HS();SND.tap();h.pi=(h.pi||0)+1;if(h.pi>=PRO.length){l
 window.hqChange=()=>{if(!confirm('Cambiar de protagonista borra todo tu progreso de la historia (media, monedas y misiones). ¿Seguro?'))return;const D=lo();D.card='';resetP();sv();HS().scr='home';up()};
 
 /* ---------- texto que se escribe solo + sonido ambiente ---------- */
+let hqNA=0;
+const hqForce=on=>{try{const c=document.documentElement.classList;if(on){if(c.contains('noanim')){c.remove('noanim');hqNA=1}}else if(hqNA){hqNA=0;if(window.VCFG&&window.VCFG.noAnim)c.add('noanim')}}catch(e){}};
+document.addEventListener('vcfg',()=>hqForce(S.v==='historia'));setInterval(()=>hqForce(S.v==='historia'),400);
 let twT=0;
 function post(){try{
+ hqForce(S.v==='historia');
  if(S.v!=='historia'){SND.amb('');clearInterval(twT);return}
  const h=HS(),inM=h.mi&&(h.scr==='intro'||h.scr==='play'||h.scr==='win'||h.scr==='fail'),m=inM?M_(h.mi):null;
  SND.amb(m?chOf(m).amb:'');
@@ -648,10 +668,10 @@ function post(){try{
 
 /* ---------- dificultad (se elige una vez y queda fija) ---------- */
 const DF={
- f:{n:'Fácil',ic:'🌱',rv:-8,tm:1.4,bt:-1,sp:1.15,gold:1500,d:'Rivales más flojos · más tiempo · ritmo lento'},
- n:{n:'Normal',ic:'⚔️',rv:0,tm:1,bt:0,sp:1,gold:2000,d:'Rivales, tiempos y ritmo normales'},
- d:{n:'Difícil',ic:'🔥',rv:18,tm:.7,bt:1,sp:.8,gold:2500,d:'Rivales mucho más fuertes · menos tiempo · ritmo rápido'},
- h:{n:'Hardcore',ic:'💀',rv:18,tm:.7,bt:1,sp:.8,gold:2500,hc:1,d:'Igual que Difícil, pero si pierdes UNA misión se borra toda la historia'}};
+ f:{n:'Fácil',ic:'🌱',rv:-8,tm:1.4,bt:-1,sp:1.15,gold:1500,lv:[1,1,2],d:'Rivales más flojos, más tiempo y ritmo lento. Ideal para disfrutar la historia.'},
+ n:{n:'Normal',ic:'⚔️',rv:0,tm:1,bt:0,sp:1,gold:2000,lv:[3,3,3],d:'Rivales, tiempos y ritmo normales. La experiencia pensada para jugar.'},
+ d:{n:'Difícil',ic:'🔥',rv:18,tm:.7,bt:1,sp:.8,gold:2500,lv:[5,4,4],d:'Rivales mucho más fuertes, menos tiempo y ritmo rápido.'},
+ h:{n:'Hardcore',ic:'💀',rv:18,tm:.7,bt:1,sp:.8,gold:2500,hc:1,lv:[5,4,4],d:'Igual que Difícil, pero si pierdes UNA misión se borra toda la historia. A cambio: +1.0 de media por misión y 🛡️ gratis en cada jefe.'}};
 const DX=()=>DF[lo().diff]||DF.n;
 const dm=()=>DX().rv;
 const rp=r=>r.p+dm();
@@ -660,8 +680,9 @@ const tmx=s=>inFree()?s.tm:Math.max(6,Math.round(s.tm*DX().tm));
 const bneed=s=>inFree()?s.need:Math.max(1,Math.min(s.rd,s.need+DX().bt));
 const bsp=s=>inFree()?(s.sp||1):+((s.sp||1)*DX().sp).toFixed(2);
 window.hqDiffPick=k=>{const D=lo();if(D.dl||!DF[k])return;if(k==='h'&&!confirm('HARDCORE: si pierdes una sola misión, se borra toda tu historia y empiezas de cero. ¿Seguro?'))return;D.diff=k;D.dl=1;sv();SND.tap();HS().scr='home';up()};
-const dfLock=D=>{const x=DF[D.diff]||DF.n;return `<div class="hqdf1"><b>${x.ic} Dificultad: ${x.n}</b><small>🔒 Fija hasta que reinicies la historia · cada misión paga ${mny(x.gold)} 🪙${x.hc?' · una derrota borra todo':''}</small></div>`};
-function vDiff(){return `<div class="hqw"><div class="hqh"><h2>🎚️ Elige tu dificultad</h2><p>Se elige <b>una sola vez</b> y no se puede cambiar durante la historia. Para cambiarla tendrás que reiniciar.</p></div><div class="hqdf" style="grid-template-columns:1fr 1fr">${Object.keys(DF).map(k=>{const x=DF[k];return `<button onclick="hqDiffPick('${k}')"><b>${x.ic} ${x.n}</b><small>🪙 ${mny(x.gold)} por misión</small><small>${x.d}</small></button>`}).join('')}</div></div>`}
+const dfLock=D=>{const x=DF[D.diff]||DF.n;return `<div class="hqdf1"><b>${x.ic} Dificultad: ${x.n}</b><small>🔒 Fija hasta que reinicies la historia · cada misión paga ${mny(x.gold)} ${COIN}${x.hc?' · una derrota borra todo':''}</small></div>`};
+function vDiff(){const pips=n=>'<span class="hqpips">'+[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+'</span>';
+return `<div class="hqw"><div class="hqh hqdh2"><h2>🎚️ Elige tu dificultad</h2><p>Se elige <b>una sola vez</b>. Para cambiarla tendrás que reiniciar la historia.</p></div><div class="hqdl">${Object.keys(DF).map(k=>{const x=DF[k];return `<button class="hqdc k${k}" onclick="hqDiffPick('${k}')"><span class="hqdi">${x.ic}</span><span class="hqdb"><b><span class="hqdn">${x.n}${x.hc?'<em>sin segunda oportunidad</em>':''}</span><span class="hqdp">${COIN}<span>${mny(x.gold)}<small> por misión</small></span></span></b><span class="hqds">${x.d}</span><span class="hqdm"><span><small>Rivales</small>${pips(x.lv[0])}</span><span><small>Presión</small>${pips(x.lv[1])}</span><span><small>Ritmo</small>${pips(x.lv[2])}</span></span></span></button>`}).join('')}</div></div>`}
 
 
 /* ---------- partidas guardadas (3 slots) ---------- */
@@ -674,7 +695,7 @@ function vSlots(){
   if(!d)return `<div class="hqsl empty" onclick="hqSlot(${n})"><div class="hqsn2">${n}</div><div class="hqsi"><b>Partida ${n}</b><small>Vacía · toca para empezar una historia nueva</small></div><span style="font-size:26px">＋</span></div>`;
   let c=null;try{c=AX().byId(d.card)}catch(e){}
   const x=d.dl?(DF[d.diff]||DF.n):null,nd=Object.keys(d.done||{}).length,st=Object.values(d.done||{}).reduce((a,b)=>a+b,0),ti=Object.keys(d.ch||{}).length;
-  return `<div class="hqsl"><div class="hqsa" style="background-image:url('${esc(c&&c.img||'')}')"></div><div class="hqsi"><b>Partida ${n} · ${esc(c?c.n:'Leyenda')}</b><small>${x?x.ic+' '+x.n:'🎚️ Dificultad sin elegir'} · ${nd}/${ALL.length} misiones · ★ ${st}/90</small><small>🏅 ${ti}/${CH.length} títulos · 🪙 ${mny(d.pend||0)} sin reclamar${d.run&&M_(d.run.mi)?' · ⏸ misión en curso':''}</small></div><div class="hqsb"><button onclick="hqSlot(${n})">▶ Continuar</button><button class="del" onclick="hqDelSlot(${n})">🗑️ Borrar</button></div></div>`}).join('')
+  return `<div class="hqsl"><div class="hqsa" style="background-image:url('${esc(c&&c.img||'')}')"></div><div class="hqsi"><b>Partida ${n} · ${esc(c?c.n:'Leyenda')}</b><small>${x?x.ic+' '+x.n:'🎚️ Dificultad sin elegir'} · ${nd}/${ALL.length} misiones · ★ ${st}/90</small><small>🏅 ${ti}/${CH.length} títulos · ${COIN} ${mny(d.pend||0)} sin reclamar${d.run&&M_(d.run.mi)?' · ⏸ misión en curso':''}</small></div><div class="hqsb"><button onclick="hqSlot(${n})">▶ Continuar</button><button class="del" onclick="hqDelSlot(${n})">🗑️ Borrar</button></div></div>`}).join('')
  +'</div>'}
 
 /* ---------- hardcore: una derrota borra la historia ---------- */
@@ -688,7 +709,7 @@ const SQK=[['perfect','Impecable',t=>`3 ★ en ${t} misiones`,[2,2,3,3,3,3]],['n
 const sqTar=(ci,k)=>SQK.find(x=>x[0]===k)[3][ci];
 const sqProg=(ci,k)=>((lo().sq||{})[ci+':'+k]||[]).length;
 function sqAdd(ci,k,tok,out){const D=lo(),key=ci+':'+k,a=D.sq[key]||(D.sq[key]=[]);if(!a.includes(tok))a.push(tok);if(a.length>=sqTar(ci,k)&&!D.sqp[key]){D.sqp[key]=1;D.pend+=SQR;out.push(SQK.find(x=>x[0]===k)[1])}}
-const sqH=ci=>`<div class="hqsq">${SQK.map(x=>{const t=sqTar(ci,x[0]),p=Math.min(sqProg(ci,x[0]),t),d=p>=t;return `<span class="${d?'ok':''}"><b>${d?'✔':'🎯'} ${x[1]}</b><small>${x[2](t)} · ${p}/${t}${d?'':' · +'+SQR+' 🪙'}</small></span>`}).join('')}</div>`;
+const sqH=ci=>`<div class="hqsq">${SQK.map(x=>{const t=sqTar(ci,x[0]),p=Math.min(sqProg(ci,x[0]),t),d=p>=t;return `<span class="${d?'ok':''}"><b>${d?'✔':'🎯'} ${x[1]}</b><small>${x[2](t)} · ${p}/${t}${d?'':' · +'+SQR+' '+COIN}</small></span>`}).join('')}</div>`;
 
 /* ---------- reacciones de personajes ---------- */
 const RXL={
@@ -725,7 +746,7 @@ const sc=k=>{let b='';
  return `<div class="hqsc hqsc-${k}" aria-hidden="true">${b}</div>`};
 
 /* ---------- componentes visuales ---------- */
-const money=n=>`<span class="hqgold sm">🪙 ${mny(n)}</span>`;
+const money=n=>`<span class="hqgold sm">${COIN} ${mny(n)}</span>`;
 const sndBtn=()=>`<button class="hqsn" onclick="hqSnd()" aria-label="Sonido">${SND.isOn()?'🔊':'🔇'}</button>`;
 const pCard=(c,sm)=>{const u=esc((c&&c.img)||''),D=lo(),n=Object.keys(D.ch||{}).length,ic=CH.map((x,i)=>D.ch&&D.ch[i]?x.ic:'').join('');return `<div class="hqpcard fr${n}${sm?' sm':''}"><div class="bg" style="background-image:url('${u}')"></div><div class="im" style="background-image:url('${u}')"></div><div class="tp"><span class="m">${pow()}</span><span class="rr">LEYENDA</span></div><div class="nm">${esc(c?c.n:'')}</div>${ic&&!sm?`<div class="ti">${ic}</div>`:''}</div>`};
 const rvCard=(r,sm)=>`<div class="hqrc fx-${r.fx||'bob'}${sm?' sm':''}${r.boss?' boss':''}" style="--a:${(r.sk||[r.c])[0]};--b:${(r.sk||[r.c,'#0f172a'])[1]}"><div class="tp"><span class="m">${rp(r)}</span><span class="rr">${r.boss?'👑 JEFE':'RIVAL'}</span></div><div class="em"><span class="e">${r.e}</span><i class="orb">${r.x||''}</i></div><div class="nm"><b>${esc(r.n)}</b><small>${esc(r.a)}</small></div></div>`;
@@ -741,7 +762,7 @@ function vPick(){const l=legs();
  +(l.length?`<div class="hqg">${l.map(c=>`<div class="hqpc" onclick="hqPickCard('${c.id}')">${albCard(c,1,{})}<div class="hqpn">Elegir</div></div>`).join('')}</div>`:`<div class="hqh"><b>Aún no tienes ninguna carta legendaria.</b><p>Consigue una en los sobres o la tienda para desbloquear el modo historia.</p><small class="hqpv">Cartas detectadas: ${(()=>{try{return (AX().own()||[]).length}catch(e){return 'error: '+esc(e.message)}})()} · ARX: ${window.ARX?'sí':'no'}</small></div>`)+'</div>'}
 function vPro(){const h=HS();return `<div class="hqw"><div class="hqs hqpr" style="--c1:#1e1b4b;--c2:#020617">${sc('calle')}<div class="hqpt">PRÓLOGO · ${h.pi+1}/${PRO.length}</div><p class="hqpro">${T(PRO[h.pi])}</p><button class="hqbtn" onclick="hqPro()">${h.pi+1<PRO.length?'Continuar ▶':'Comenzar la historia ▶'}</button></div></div>`}
 function vHome(){const rxh=HS().rxHome;HS().rxHome=null;const D=lo(),c=card(),nx=nextId(),tot=ALL.length,al=allies(),ts=stars(),nm=MS[D.sm],al2=al.filter(a=>a[0]!=='chispa').length*2;
- let h=`<div class="hqw"><div class="hqh hqhero"><div class="hqtop"><div class="hqcw">${pCard(c)}</div><div class="hqin"><div class="hqtl"><h2>📖 Modo Historia</h2>${sndBtn()}</div><b class="hqnm">${esc(c.n)}</b><div class="hqmed"><span>${pow()}</span><small>MEDIA EN HISTORIA</small></div><small class="hqbd">base ${BASEM} · historia +${fmt1(D.pow)} · libre +${fmt1(D.fr)} · aliados +${al2}</small><div class="hqbar"><i style="width:${Math.round(nDone()/tot*100)}%"></i></div><small>${nDone()}/${tot} misiones · ★ ${ts}/90${nm?` · próximo premio a las ${nm[0]} ★ (+${nm[1]} 🪙)`:' · ¡todos los premios!'}</small>${money(D.pend)}</div></div>`
+ let h=`<div class="hqw"><div class="hqh hqhero"><div class="hqtop"><div class="hqcw">${pCard(c)}</div><div class="hqin"><div class="hqtl"><h2>📖 Modo Historia</h2>${sndBtn()}</div><b class="hqnm">${esc(c.n)}</b><div class="hqmed"><span>${pow()}</span><small>MEDIA EN HISTORIA</small></div><small class="hqbd">base ${BASEM} · historia +${fmt1(D.pow)} · libre +${fmt1(D.fr)} · aliados +${al2}</small><div class="hqbar"><i style="width:${Math.round(nDone()/tot*100)}%"></i></div><small>${nDone()}/${tot} misiones · ★ ${ts}/90${nm?` · próximo premio a las ${nm[0]} ★ (+${nm[1]} ${COIN})`:' · ¡todos los premios!'}</small>${money(D.pend)}</div></div>`
  +(D.pend?`<button class="hqbtn gold" onclick="hqClaim()">💰 Reclamar ${D.pend} monedas a la página</button>`:'')
  +(D.run&&M_(D.run.mi)?`<button class="hqbtn alt" onclick="hqResume()">⏸ Continuar misión en curso · ${esc(M_(D.run.mi).t)} (paso ${D.run.si+1}/${M_(D.run.mi).steps.length})</button>`:'')
  +(nx?`<button class="hqbtn" onclick="hqOpen(${nx})">▶ Seguir: Misión ${nx} · ${esc(M_(nx).t)}</button>`:'<div class="hqmu">🏆 ¡Terminaste la historia! Puedes repetir misiones para mejorar tus estrellas.</div>')
@@ -758,13 +779,13 @@ function vLibre(){const D=lo(),c=card(),t=today(),n=(D.day&&D.day.d===t)?D.day.n
  return `<div class="hqw"><div class="hqs hqlb" style="--c1:${FCH.c[0]};--c2:${FCH.c[1]}">${sc('estudio')}<div class="hqbr"><button onclick="hqHome()">←</button><div class="hqbt2"><small>${FCH.ic} ${esc(FCH.lugar)}</small><b>Modo libre</b></div>${money(D.pend)}${sndBtn()}</div>
  <div class="hqlh"><div class="hqcw s">${pCard(c,1)}</div><div class="hqin"><b class="hqnm">${esc(c.n)}</b><div class="hqmed"><span>${pow()}</span><small>MEDIA EN HISTORIA</small></div><small>Subida por entrenamiento: <b>+${fmt1(D.fr)}</b> / +${FRCAP}</small><div class="hqbar"><i style="width:${Math.round(D.fr/FRCAP*100)}%"></i></div><small>Premios de hoy: ${n}/${DAYCAP}</small></div></div>
  <div class="hqqt"><small>Entrena para llegar más fuerte a las peleas. Aquí no hay castigo: si fallas, solo repites. Cada entrenamiento completo da media y monedas (hasta el límite diario).</small></div>
- ${FGR.map(g=>`<div class="hqdh" style="margin:14px 0 6px">${g[1]}</div>`+FREE.filter(a=>a.g===g[0]).map(a=>`<button class="hqact" onclick="hqFree('${a.k}')"><span class="ic">${a.ic}</span><span class="tx"><b>${a.n}</b><small>${a.d}</small></span><span class="pr">+${a.pw}–${fmt1(a.pw*2)} media<br>🪙 ${a.gp||100}–${(a.gp||100)*2}</span></button>`).join('')).join('')}
+ ${FGR.map(g=>`<div class="hqdh" style="margin:14px 0 6px">${g[1]}</div>`+FREE.filter(a=>a.g===g[0]).map(a=>`<button class="hqact" onclick="hqFree('${a.k}')"><span class="ic">${a.ic}</span><span class="tx"><b>${a.n}</b><small>${a.d}</small></span><span class="pr">+${a.pw}–${fmt1(a.pw*2)} media<br>${COIN} ${a.gp||100}–${(a.gp||100)*2}</span></button>`).join('')).join('')}
  </div></div>`}
-function vIntro(){const h=HS(),m=M_(h.mi),ch=chOf(m);return `<div class="hqw"><div class="hqs hqin2" style="--c1:${ch.c[0]};--c2:${ch.c[1]}">${sc(ch.amb)}<div class="hqpt">${ch.ic} CAPÍTULO ${m.ch+1} · ${esc(ch.n).toUpperCase()}</div><div class="hqbig">${m.boss?'👑 JEFE':'MISIÓN '+m.id}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqsub">${m.boss?'Misión final del capítulo':'Misión '+(m.i+1)+' de 5'} · Recompensa: ${mny(done(m.id)?Math.round(DX().gold*.2):DX().gold)} 🪙 · ${DX().ic} ${DX().n}</div><div class="hqsub">${esc(ch.b)}</div>${badges()}<details class="hqdet"><summary>🛒 Prepararme con power-ups</summary>${shopH('intro')}</details><button class="hqbtn" onclick="hqStart()">Comenzar ▶</button><button class="hqlk" onclick="hqMap()">← Volver</button></div></div>`}
+function vIntro(){const h=HS(),m=M_(h.mi),ch=chOf(m);return `<div class="hqw"><div class="hqs hqin2" style="--c1:${ch.c[0]};--c2:${ch.c[1]}">${sc(ch.amb)}<div class="hqpt">${ch.ic} CAPÍTULO ${m.ch+1} · ${esc(ch.n).toUpperCase()}</div><div class="hqbig">${m.boss?'👑 JEFE':'MISIÓN '+m.id}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqsub">${m.boss?'Misión final del capítulo':'Misión '+(m.i+1)+' de 5'} · Recompensa: ${mny(done(m.id)?Math.round(DX().gold*.2):DX().gold)} ${COIN} · ${DX().ic} ${DX().n}</div><div class="hqsub">${esc(ch.b)}</div>${badges()}<details class="hqdet"><summary>🛒 Prepararme con power-ups</summary>${shopH('intro')}</details><button class="hqbtn" onclick="hqStart()">Comenzar ▶</button><button class="hqlk" onclick="hqMap()">← Volver</button></div></div>`}
 function vQ(s,h){const free=lo().flags.chispa==='amigo'&&!h.hu,can=s.o.some(o=>!o.ok)&&s.o.length>2&&(free||lo().pend>=HINT)&&h.hid.length<s.o.length-2,el=h.t0?(Date.now()-h.t0)/1000:0;
  return (s.tm?`<div class="hqtm"><i style="animation-duration:${tmx(s)}s;animation-delay:-${el.toFixed(1)}s"></i></div>`:'')+`<div class="hqqt"><span class="hqtag">${esc(s.tipo||'Situación')}</span><p>${T(s.t)}</p></div>`
  +h.opts.filter(i=>!h.hid.includes(i)).map(i=>`<button class="hqo" onclick="hqAns(${i})">${T(s.o[i].t)}</button>`).join('')
- +(s.o.some(o=>!o.ok)&&s.o.length>2?`<button class="hqhn" ${can?'':'disabled'} onclick="hqHint()">${free?'💡 Pista gratis (Chispa)':'💡 Pista (−'+HINT+' 🪙)'}</button>`:'')}
+ +(s.o.some(o=>!o.ok)&&s.o.length>2?`<button class="hqhn" ${can?'':'disabled'} onclick="hqHint()">${free?'💡 Pista gratis (Chispa)':'💡 Pista (−'+HINT+' '+COIN+')'}</button>`:'')}
 function vPlay(){const h=HS(),m=M_(h.mi),ch=chOf(m),s=stp();if(!s){h.scr=m.free?'libre':'home';return m.free?vLibre():vHome()}let b='';
  const nt=h.note;h.note='';
  const top=`<div class="hqbr"><button onclick="hqExit()">✕</button><div class="hqbt2"><small>${ch.ic} ${esc(ch.lugar)} · ${m.free?'Entrenamiento':'Misión '+m.id}</small><b>${esc(m.t)}</b></div>${money(lo().pend)}${sndBtn()}</div>${dots(m)}${badges()}${nt?`<div class="hqnote">${esc(nt)}</div>`:''}`;
@@ -787,8 +808,8 @@ function vFight(){const h=HS(),f=h.fight,r=ef(f),c=card();
 function ending(){const al=allies(),g=al.length>=3,n=cname();
  return `<div class="hqqt hqend"><span class="hqtag">${g?'FINAL: REINAS CON TODA TU GENTE':'FINAL: REINAS SOLA'}</span><p>${g?`Cuando ${esc(n)} levanta el micrófono, no está sola: ${al.map(a=>a[3]+' '+esc(a[2])).join(', ')} suben con ella al escenario. La Arena Central canta en coro, y el Cypher Eterno vuelve a ser de todos. Esa noche entiendes por qué tu carta era legendaria: nunca fue por tu voz, sino por todas las voces que supo juntar.`:`${esc(n)} sube sola al trono. Don Vacío cae, el Maestro Lírico sale del sótano y la ciudad canta su nombre. Pero cuando las luces se apagan, el escenario está vacío. Ganaste, pero por el camino dejaste a demasiada gente atrás. ¿Y si la próxima vez no vas sola?`}</p><small>Aliados logrados: ${al.length}/6. Con 3 o más, el final es compartido. Repite misiones para cambiar tus decisiones (reiniciar borra todo).</small></div>`}
 function vWin(){const h=HS(),m=M_(h.mi),D=lo(),nx=m.id+1,okn=!m.free&&ALL[nx-1]&&open_(nx),ch=chOf(m);
- if(m.free)return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#0f766e;--c2:#042f2e">${sc('estudio')}<div class="cfw">${confetti()}</div><div class="hqpt">ENTRENAMIENTO COMPLETO</div><h1 class="hqttl">${esc(m.t)}</h1>${h.perfect?'<div class="hqsub gold">⭐ ¡Perfecto! Premio doble</div>':''}${h.capped?`<div class="hqqt"><small>Ya llegaste al límite de premios (hoy o de media por entrenamiento). Puedes seguir entrenando por diversión.</small></div>`:`<div class="hqgl">+${mny(h.gold)} 🪙</div><div class="hqsub gold">+${h.fgain} de media en historia</div>`}<div class="hqsub">Media actual: <b>${pow()}</b></div><button class="hqbtn" onclick="hqFree('${m.k}')">↻ Otra vez</button><button class="hqlk" onclick="hqMap()">← Modo libre</button></div></div>`;
- return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#16a34a;--c2:#052e16">${sc(ch.amb)}<div class="cfw">${confetti()}</div><div class="hqpt">MISIÓN SUPERADA</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqstr">${[1,2,3].map(i=>`<span class="${i<=h.stars?'on':''}" style="animation-delay:${.3+i*.3}s">★</span>`).join('')}</div><div class="hqgl">+${mny(h.reward)} 🪙</div><div class="hqsub">monedas de la página${h.first?'':' (misión repetida)'}${h.chEnd?' · +100 🪙 cofre del capítulo':''}${h.first?` · Media +${h.mg}`:''}</div>${(h.sqs||[]).map(n=>`<div class="hqsub gold">🎯 Secundaria «${n}» completa +${SQR} 🪙</div>`).join('')}${rxH(h.rx)}${(h.ms||[]).map(x=>`<div class="hqsub gold">⭐ ¡Premio por ${x[0]} estrellas! +${x[1]} 🪙</div>`).join('')}${h.chEnd?`<div class="hqqt"><span class="hqtag">Capítulo ${m.ch+1} completo · ${ch.ic}</span><p><b>${esc(ch.n)}</b> terminó. Título ganado: <b>${esc(ch.ti)}</b>.</p><small>${esc(ch.sum())}</small></div>`:''}${m.id===ALL.length?ending():''}${D.pend?`<button class="hqbtn gold" onclick="hqClaim()">💰 Reclamar ${D.pend} monedas a la página</button>`:''}${okn?`<button class="hqbtn" onclick="hqOpen(${nx})">Siguiente misión ▶</button>`:''}<button class="hqlk" onclick="hqMap()">← Mapa de misiones</button></div></div>`}
+ if(m.free)return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#0f766e;--c2:#042f2e">${sc('estudio')}<div class="cfw">${confetti()}</div><div class="hqpt">ENTRENAMIENTO COMPLETO</div><h1 class="hqttl">${esc(m.t)}</h1>${h.perfect?'<div class="hqsub gold">⭐ ¡Perfecto! Premio doble</div>':''}${h.capped?`<div class="hqqt"><small>Ya llegaste al límite de premios (hoy o de media por entrenamiento). Puedes seguir entrenando por diversión.</small></div>`:`<div class="hqgl">+${mny(h.gold)} ${COIN}</div><div class="hqsub gold">+${h.fgain} de media en historia</div>`}<div class="hqsub">Media actual: <b>${pow()}</b></div><button class="hqbtn" onclick="hqFree('${m.k}')">↻ Otra vez</button><button class="hqlk" onclick="hqMap()">← Modo libre</button></div></div>`;
+ return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#16a34a;--c2:#052e16">${sc(ch.amb)}<div class="cfw">${confetti()}</div><div class="hqpt">MISIÓN SUPERADA</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqstr">${[1,2,3].map(i=>`<span class="${i<=h.stars?'on':''}" style="animation-delay:${.3+i*.3}s">★</span>`).join('')}</div><div class="hqgl">+${mny(h.reward)} ${COIN}</div><div class="hqsub">monedas de la página${h.first?'':' (misión repetida)'}${h.chEnd?' · +100 '+COIN+' cofre del capítulo':''}${h.first?` · Media +${h.mg}`:''}</div>${(h.sqs||[]).map(n=>`<div class="hqsub gold">🎯 Secundaria «${n}» completa +${SQR} ${COIN}</div>`).join('')}${rxH(h.rx)}${(h.ms||[]).map(x=>`<div class="hqsub gold">⭐ ¡Premio por ${x[0]} estrellas! +${x[1]} ${COIN}</div>`).join('')}${h.chEnd?`<div class="hqqt"><span class="hqtag">Capítulo ${m.ch+1} completo · ${ch.ic}</span><p><b>${esc(ch.n)}</b> terminó. Título ganado: <b>${esc(ch.ti)}</b>.</p><small>${esc(ch.sum())}</small></div>`:''}${m.id===ALL.length?ending():''}${D.pend?`<button class="hqbtn gold" onclick="hqClaim()">💰 Reclamar ${D.pend} monedas a la página</button>`:''}${okn?`<button class="hqbtn" onclick="hqOpen(${nx})">Siguiente misión ▶</button>`:''}<button class="hqlk" onclick="hqMap()">← Mapa de misiones</button></div></div>`}
 function vFail(){const h=HS(),m=M_(h.mi),ch=chOf(m);return `<div class="hqw"><div class="hqs hqwn hqfl" style="--c1:#b91c1c;--c2:#2a0a0a">${sc(ch.amb)}<div class="hqpt">${m.free?'ENTRENAMIENTO FALLIDO':'MISIÓN FALLIDA'}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqqt"><p>${T(h.why||'')}</p></div>${rxH(h.rx)}${badges()}${shopH('fail')}<button class="hqbtn" onclick="hqRetry()">↻ Repetir ${m.free?'entrenamiento':'misión'}</button><button class="hqlk" onclick="hqMap()">← ${m.free?'Modo libre':'Mapa de misiones'}</button></div></div>`}
 function view(){if(!isA())return `<div class="hqw"><div class="hqh"><b>Modo Historia</b><p>Todavía no está disponible.</p></div></div>`;const h=HS();if(!SL)return vSlots();lo();
  if(!lo().card||!card())return vPick();
@@ -806,7 +827,7 @@ VIEW.historia=function(){try{const r=view();setTimeout(post,20);return r}catch(e
 {const _n=navH;navH=function(){let h=_n();if(!isA())return h;const on=S.v==='historia';if(on)h=h.replace(/ class="on"/g,' class=""').replace(/ aria-current="page"/g,'');
  const b=`<button class="${on?'on':''}" onclick="go('historia')" aria-label="Historia"${on?' aria-current="page"':''}><span class="ni" style="font-size:18px;line-height:20px">📖</span><span class="nl">Historia</span></button>`;
  return /onclick="go\('arena'\)"[^>]*>[\s\S]*?<\/button>/.test(h)?h.replace(/(<button[^>]*onclick="go\('arena'\)"[^>]*>[\s\S]*?<\/button>)/,'$1'+b):h+b}}
-{const _g=go;go=function(v){if(v==='historia'){if(!isA())return;S.hs={scr:'slots'};SL=0;H=null}else{clr();SND.amb('')}return _g.apply(this,arguments)}}
+{const _g=go;go=function(v){if(v==='historia'){if(!isA())return;S.hs={scr:'slots'};SL=0;H=null;hqForce(1)}else{clr();SND.amb('');hqForce(0)}return _g.apply(this,arguments)}}
 
 /* ---------- estilos ---------- */
 const stl=document.createElement('style');stl.textContent=`
@@ -819,7 +840,7 @@ const stl=document.createElement('style');stl.textContent=`
 .hqtl{display:flex;align-items:center;justify-content:space-between;gap:6px}.hqtl h2{font-size:18px!important;margin:0!important}
 .hqnm{font-size:17px}.hqmed{display:flex;align-items:baseline;gap:8px}.hqmed span{font:400 44px/1 Anton,Impact,system-ui;color:#fde047;text-shadow:0 3px 0 #0007}.hqmed small{font:800 10px system-ui;letter-spacing:1.5px;opacity:.8}
 .hqbd{opacity:.75;font-size:11px;line-height:1.4}
-.hqgold{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;margin-top:4px;background:#0006;border-radius:99px;padding:4px 12px;font:900 14px system-ui;color:#fde047;box-shadow:inset 0 0 0 1px #fde04755}.hqgold small{font-weight:600;opacity:.8;font-size:10px;color:#fff}.hqgold.sm{margin:0;padding:3px 9px;font-size:12px;white-space:nowrap}
+.hqgold{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;margin-top:4px;background:#0006;border-radius:99px;padding:4px 12px;font:900 14px system-ui;color:#fdba74;box-shadow:inset 0 0 0 1px #fb923c66}.hqgold small{font-weight:600;opacity:.8;font-size:10px;color:#fff}.hqgold.sm{margin:0;padding:3px 9px;font-size:12px;white-space:nowrap}
 .hqsn{border:0;border-radius:10px;background:#0005;color:#fff;width:34px;height:34px;font-size:16px;cursor:pointer;flex:none}
 .hqbar{height:8px;border-radius:99px;background:#0006;overflow:hidden;margin-top:4px}.hqbar i{display:block;height:100%;background:linear-gradient(90deg,#fde047,#f59e0b);border-radius:99px;transition:width .6s}
 .hqbtn{display:block;width:100%;border:0;border-radius:14px;padding:14px;margin:12px 0 0;background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;font:900 15px system-ui;box-shadow:0 6px 16px #0005;cursor:pointer;transition:transform .12s}.hqbtn:active{transform:scale(.97)}
@@ -868,7 +889,7 @@ const stl=document.createElement('style');stl.textContent=`
 .hqpr{justify-content:center}
 .hqin2,.hqwn{align-items:stretch;justify-content:center;text-align:center}.hqbig{font:900 18px system-ui;letter-spacing:4px;color:#fde047;animation:hqz .6s ease-out}.hqttl{margin:0;font:400 38px/1.05 Anton,Impact,system-ui;letter-spacing:1px;text-shadow:0 4px 0 #0007;animation:hqz .8s ease-out}.hqsub{opacity:.9;font-size:13px}.hqsub.gold{color:#fde047;font-weight:800;opacity:1}
 .hqstr{font-size:46px;letter-spacing:6px;color:#ffffff44}.hqstr span{display:inline-block;opacity:0;animation:hqstar .6s cubic-bezier(.2,1.6,.4,1) forwards}.hqstr span.on{color:#fde047;text-shadow:0 0 18px #fde047aa}.hqstr span:not(.on){opacity:.35;animation:none}
-.hqgl{font:400 40px Anton,Impact,system-ui;color:#fde047;text-shadow:0 3px 0 #0008,0 0 24px #f59e0b99;animation:hqz .7s .9s ease-out both}
+.hqgl{font:400 40px Anton,Impact,system-ui;color:#fdba74;text-shadow:0 3px 0 #0008,0 0 24px #ea580c99;animation:hqz .7s .9s ease-out both}
 .hqs>.cfw{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}.cf{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:hqcf 4s linear infinite}
 /* rival */
 .hqrvi{text-align:center;padding:16px 12px;border-radius:18px;background:radial-gradient(circle at 50% 25%,var(--rc),#0b1020 75%);box-shadow:inset 0 0 0 2px #fff3;animation:hqz .55s ease-out}
@@ -894,7 +915,7 @@ const stl=document.createElement('style');stl.textContent=`
 .hqpu .ic,.hqact .ic{font-size:26px;width:40px;height:40px;border-radius:12px;background:#0005;display:flex;align-items:center;justify-content:center;flex:none}.hqpu .tx,.hqact .tx{flex:1;min-width:0}.hqpu b,.hqact b{display:block;font-size:14px}.hqpu small,.hqact small{opacity:.8;font-size:11px}.hqpu .pr,.hqact .pr{font:900 12px system-ui;color:#fde047;white-space:nowrap}
 .hqlb{gap:12px}.hqlh{display:flex;gap:12px;align-items:center;background:#0005;border-radius:16px;padding:12px}.hqact{margin-top:0;animation:hqin .4s ease-out both}.hqact:active{transform:scale(.98)}
 .hqbo{position:fixed;inset:0;background:#000b;z-index:99;display:flex;align-items:center;justify-content:center}.hqbb{background:#1e1b4b;border-radius:18px;padding:18px;width:min(92vw,360px);text-align:center;color:#fff}
-.hqbt{margin-top:8px;font-size:14px}.hqbk{position:relative;height:26px;border-radius:13px;background:#334155;margin:14px 0;overflow:hidden}.hqbk .z{position:absolute;left:38%;width:24%;top:0;bottom:0;background:#22c55e88}.hqbk .c{position:absolute;top:2px;bottom:2px;width:10px;border-radius:5px;background:#fff;animation:hqm var(--sp,1s) linear infinite alternate}
+.hqbt{margin-top:8px;font-size:14px}.hqbk{position:relative;height:26px;border-radius:13px;background:#334155;margin:14px 0;overflow:hidden}.hqbk .z{position:absolute;left:38%;width:24%;top:0;bottom:0;background:#22c55e88}.hqbk .c{position:absolute;top:2px;bottom:2px;width:10px;border-radius:5px;background:#fff;left:0}
 /* escenas animadas */
 .hqsc{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.6}
 .hqsc svg.sk{position:absolute;left:0;right:0;bottom:0;width:100%;height:55%}.hqsc svg .w{animation:hqwin 3s ease-in-out infinite alternate}
@@ -934,6 +955,28 @@ const stl=document.createElement('style');stl.textContent=`
 .hqpcard .ti{padding:3px 4px;background:#000c;text-align:center;font-size:13px;letter-spacing:3px}
 .hqpcard.fr1{box-shadow:0 0 0 2px #4ade80,0 8px 22px #000a,0 0 24px #4ade8088}.hqpcard.fr2{box-shadow:0 0 0 2px #22d3ee,0 8px 22px #000a,0 0 24px #22d3ee88}.hqpcard.fr3{box-shadow:0 0 0 3px #a78bfa,0 8px 22px #000a,0 0 28px #a78bfaaa}.hqpcard.fr4{box-shadow:0 0 0 3px #f472b6,0 8px 22px #000a,0 0 28px #f472b6aa}.hqpcard.fr5{box-shadow:0 0 0 3px #fb923c,0 8px 22px #000a,0 0 30px #fb923ccc}.hqpcard.fr6{animation:hqrb 3s linear infinite}
 @keyframes hqrb{0%{box-shadow:0 0 0 3px #f87171,0 0 32px #f87171cc}20%{box-shadow:0 0 0 3px #fde047,0 0 32px #fde047cc}40%{box-shadow:0 0 0 3px #4ade80,0 0 32px #4ade80cc}60%{box-shadow:0 0 0 3px #22d3ee,0 0 32px #22d3eecc}80%{box-shadow:0 0 0 3px #a78bfa,0 0 32px #a78bfacc}100%{box-shadow:0 0 0 3px #f87171,0 0 32px #f87171cc}}
+
+/* moneda del modo historia */
+.hqcoin{width:1.2em;height:1.2em;vertical-align:-.22em;display:inline-block;flex:none;filter:drop-shadow(0 1px 1px #0009)}
+.hqgold .hqcoin,.hqgl .hqcoin,.hqdp .hqcoin{animation:hqcf 3.2s ease-in-out infinite}
+@keyframes hqcf{0%,70%,100%{transform:none}85%{transform:scaleX(.15)}}
+/* pantalla de dificultad */
+.hqdl{display:flex;flex-direction:column;gap:12px}
+.hqdc{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:20px;padding:14px;color:#fff;font-family:system-ui;cursor:pointer;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 8px 20px #0006,inset 0 0 0 1px #ffffff2e;transition:transform .15s;animation:hqin .5s both}
+.hqdc:nth-child(2){animation-delay:.08s}.hqdc:nth-child(3){animation-delay:.16s}.hqdc:nth-child(4){animation-delay:.24s}
+.hqdc:active{transform:scale(.97)}
+.hqdc::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff22 50%,transparent 60%);background-size:250% 100%;animation:hqsh 5s linear infinite;pointer-events:none}
+.hqdc.kf{--a:#15803d;--b:#052e16;--p:#86efac}.hqdc.kn{--a:#4f46e5;--b:#1e1b4b;--p:#a5b4fc}.hqdc.kd{--a:#ea580c;--b:#431407;--p:#fdba74}.hqdc.kh{--a:#b91c1c;--b:#0a0000;--p:#fca5a5;animation:hqin .5s .32s both,hqhc 2s 1s ease-in-out infinite}
+.hqdi{flex:none;width:56px;height:56px;border-radius:17px;background:#0005;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:inset 0 0 0 1px #ffffff33}
+.hqdb{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.hqdb>b{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hqdn{font-size:19px;font-weight:900;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.hqdn em{font:800 8.5px system-ui;font-style:normal;letter-spacing:1px;text-transform:uppercase;background:#fecaca;color:#450a0a;border-radius:6px;padding:2px 6px}
+.hqdp{display:inline-flex;align-items:center;gap:5px;background:#0006;border-radius:99px;padding:3px 10px 3px 7px;font:900 13px system-ui;color:#fdba74;box-shadow:inset 0 0 0 1px #fb923c55}.hqdp small{font-weight:600;font-size:9px;color:#fff;opacity:.75}
+.hqds{font-size:12px;opacity:.9;line-height:1.4}
+.hqdm{display:flex;gap:12px;flex-wrap:wrap;margin-top:2px}.hqdm>span{display:flex;flex-direction:column;gap:3px}.hqdm small{font:800 9px system-ui;letter-spacing:.8px;text-transform:uppercase;opacity:.7}
+.hqpips{display:flex;gap:3px}.hqpips i{width:13px;height:6px;border-radius:3px;background:#ffffff30}.hqpips i.on{background:var(--p);box-shadow:0 0 6px var(--p)}
+@keyframes hqhc{50%{box-shadow:0 8px 20px #0006,0 0 0 2px #ef4444,0 0 26px #ef4444aa}}
 @media(min-width:700px){.hqw{padding-top:24px}.hqbub{font-size:19px}.hqttl{font-size:52px}}`;
 document.head.appendChild(stl);
 })();
