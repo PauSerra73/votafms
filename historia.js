@@ -22,7 +22,7 @@ const up=()=>{R();try{window.scrollTo(0,0)}catch(e){}setTimeout(()=>{try{post()}
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 
 /* ---------- personajes y rivales ---------- */
-const SP={narr:['🎙️','Narradora','#94a3b8'],kora:['👵','Mamá Kora','#f59e0b'],chispa:['⚡','Chispa','#22d3ee'],pelusa:['🧢','Pelusa','#f97316'],mudo:['🤐','El Mudo','#a78bfa'],cuchillo:['🔪','Tito Cuchillo','#ef4444'],valk:['🦅','Valkiria','#c084fc'],luna:['🌙','Luna','#60a5fa'],pixel:['🎧','DJ Pixel','#2dd4bf'],reina:['👑','La Reina del Neón','#ec4899'],cobra:['💼','El Cobrador','#a3a3a3'],hierro:['⚙️','Hierro','#94a3b8'],maestro:['🎤','Maestro Lírico','#fbbf24'],vacio:['🕳️','Don Vacío','#e2e8f0'],yo:['','','#38bdf8'],ambar:['🌸','Ámbar','#fb7185'],nora:['📸','Nora','#34d399'],yara:['💃','Yara','#f472b6']};
+const SP={narr:['🎙️','Narradora','#94a3b8'],kora:['👵','Mamá Kora','#f59e0b'],chispa:['⚡','Chispa','#22d3ee'],pelusa:['🧢','Pelusa','#f97316'],mudo:['🤐','El Mudo','#a78bfa'],cuchillo:['🔪','Tito Cuchillo','#ef4444'],valk:['🦅','Valkiria','#c084fc'],luna:['🌙','Luna','#60a5fa'],pixel:['🎧','DJ Pixel','#2dd4bf'],reina:['👑','La Reina del Neón','#ec4899'],cobra:['💼','El Cobrador','#a3a3a3'],hierro:['⚙️','Hierro','#94a3b8'],maestro:['🎤','Maestro Lírico','#fbbf24'],vacio:['🕳️','Don Vacío','#e2e8f0'],yo:['','','#38bdf8'],ambar:['🌸','Ámbar','#fb7185'],nora:['📸','Nora','#34d399'],yara:['💃','Yara','#f472b6'],toro:['🐂','Toro','#f43f5e'],gelido:['🧊','Gélido','#38bdf8']};
 const RV={
  pelusa:{n:'Pelusa',e:'🧢',p:56,w:'Flow',s:'Punchline',c:'#f97316',a:'El de la esquina',t:'Ese micro es de mi hermano, {n}.'},
  mudo:{n:'El Mudo',e:'🤐',p:62,w:'Ingenio',s:'Doble tempo',c:'#a78bfa',a:'El que no habla',t:'(levanta un cartel) «Te reto, {n}.»'},
@@ -30,11 +30,11 @@ const RV={
  sombra:{n:'La Sombra de Eco',e:'🌫️',p:77,w:'Coherencia',s:'Puesta en escena',c:'#64748b',a:'Pasos en la oscuridad',t:'...'},
  valk:{n:'Valkiria',e:'🦅',p:84,w:'Doble tempo',s:'Respuesta',c:'#c084fc',a:'La rapera brillante',boss:1,t:'{n}, esta vez no te vas a esconder.'},
  toro:{n:'Toro',e:'🐂',p:84,w:'Ingenio',s:'Flow',c:'#f43f5e',a:'Portero del Eclipse',t:'Sin lista no pasas, {n}.'},
- reina:{n:'La Reina del Neón',e:'👑',p:94,w:'Puesta en escena',s:'Ingenio',c:'#ec4899',a:'Dueña de la noche',boss:1,t:'La noche es mía, {n}. Pídeme permiso.'},
- mudo2:{n:'El Mudo',e:'🤐',p:96,w:'Coherencia',s:'Doble tempo',c:'#8b5cf6',a:'Más fuerte que nunca',t:'{n}, esta vez no me vas a ganar.'},
+ reina:{n:'La Reina del Neón',e:'👑',p:94,w:'Ingenio',s:'Puesta en escena',c:'#ec4899',a:'Dueña de la noche',boss:1,t:'La noche es mía, {n}. Pídeme permiso.'},
+ mudo2:{n:'El Mudo',e:'🤐',p:96,w:'Doble tempo',s:'Coherencia',c:'#8b5cf6',a:'Más fuerte que nunca',t:'(cartel) «Esta vez no me vas a ganar, {n}.»'},
  cobra:{n:'El Cobrador',e:'💼',p:101,w:'Respuesta',s:'Métricas',c:'#a3a3a3',a:'La mano de Don Vacío',t:'Todo tiene precio, {n}. Hasta tu nombre.'},
  pixel:{n:'DJ Pixel',e:'🎧',p:103,w:'Métricas',s:'Puesta en escena',c:'#14b8a6',a:'El Traidor',boss:1,t:'Lo siento, {n}. De verdad.'},
- hierro:{n:'Hierro',e:'⚙️',p:103,w:'Flow',s:'Métricas',c:'#94a3b8',a:'Primera arena',t:'El Maestro me enseñó todo, {n}. Y me lo quitaron.'},
+ hierro:{n:'Hierro',e:'⚙️',p:103,w:'Métricas',s:'Flow',c:'#94a3b8',a:'Primera arena',t:'El Maestro me enseñó todo, {n}. Y me lo quitaron.'},
  gelido:{n:'Gélido',e:'🧊',p:107,w:'Ingenio',s:'Coherencia',c:'#38bdf8',a:'Sangre fría',t:'No siento nada, {n}. Ni tus barras.'},
  sombra2:{n:'La Sombra del Maestro',e:'🌑',p:111,w:'Respuesta',s:'Puesta en escena',c:'#475569',a:'Guardiana de la séptima arena',boss:1,t:'Aprendí del Maestro lo que tú nunca sabrás, {n}.'},
  cuchillo2:{n:'Tito Cuchillo',e:'🔪',p:109,w:'Doble tempo',s:'Punchline',c:'#dc2626',a:'La revancha',t:'Me debes una, {n}.'},
@@ -80,7 +80,7 @@ const CH=[
 {n:'Barrio Bajo',ic:'🏚️',lugar:'Calle',ti:'Voz del Barrio',b:'Sin crew, sin nombre y con un micrófono prestado.',c:['#475569','#1e293b'],ms:[
  {t:'Micrófono prestado',pay:40,steps:[
   sy('narr','Barrio Bajo. Aquí las luces de la ciudad no llegan, pero las rimas sí. {n}, una carta legendaria que nadie quiere mirar de frente, lleva tres noches durmiendo bajo un puente con un micrófono que no es suyo.'),
-  sy('pelusa','Ey, {n}. Ese micro es de mi hermano. ¿Lo devuelves o lo hablamos en rima?'),
+  sy('pelusa','Ey, {n}. Te vi dormir bajo el puente con ese micro. Es de mi hermano. ¿Lo devuelves o lo hablamos en rima?'),
   q('Pelusa y su gente te rodean. ¿Qué haces?',[['Devuelvo el micro y salgo corriendo',0,'En el barrio, quien corre el primer día corre toda la vida. Perdiste el respeto antes de empezar.'],['Acepto el reto: si gano, el micro es mío',1],['Les digo que me confundieron con otra persona',0,'Nadie te creyó. Una carta legendaria no pasa desapercibida.']]),
   sy('pelusa','Tú lo pediste. ¡Que suene el beat!'),
   fi('pelusa',{hint:1}),
@@ -94,7 +94,7 @@ const CH=[
   q('Un vecino se burla de la sopa de Mamá Kora delante de todos. ¿Qué haces?',[['Me río con él para caerle bien',0,'Reírte de quien te dio de comer rompe la primera regla.'],['Defiendo a Mamá Kora con una rima, sin faltarle el respeto a él',1,'','kora|fiel'],['Hago como que no oigo nada',0,'Quedarte callado también es una forma de traicionar.']]),
   q('Pelusa aparece y te reta otra vez, pero esta vez de espaldas, para humillarte. ¿Cómo respondes?',[['Me doy la vuelta y sigo comiendo',0,'Segunda regla: nunca le des la espalda a quien te reta.'],['Lo miro de frente y acepto el reto',1],['Le tiro la sopa encima',0,'Eso no es rap, es un desastre. Y Mamá Kora no te lo perdona.']]),
   fd('👀 Bajo la mesa hay un papel doblado con letras desordenadas.','Nota de Mamá Kora',15,'b1'),
-  sy('kora','Era de mi marido, que en paz descanse... guárdala, {n}. Duerme en el cuarto de atrás. En este barrio, la familia se elige.')]},
+  sy('kora','Esa letra es del Maestro Lírico, {n}. Le escribía versos a mi marido, que en paz descanse... guárdala. Duerme en el cuarto de atrás. En este barrio, la familia se elige.')]},
  {t:'Chispa y el teléfono roto',pay:50,steps:[
   sy('narr','Del otro lado de la pared, alguien graba rimas con un teléfono que tiene la pantalla rota.'),
   sy('chispa','¡Eh! ¿Tú eres {n}? ¡Soy Chispa! Grabo todo lo que pasa en el barrio. Necesito una barra tuya para mi canal.'),
@@ -116,7 +116,7 @@ const CH=[
   IF('mudo','rencor',sy('narr','El Mudo te mira sin parpadear. Vas a volver a verlo, y no será una charla amistosa.'))]},
  {t:'Rey del Callejón',boss:1,pay:120,steps:[
   sy('narr','Todo el Barrio Bajo se reúne en el Callejón Rojo. Tito Cuchillo, el rey de las esquinas, quiere conocer a la carta legendaria que sacudió su territorio.'),
-  sy('cuchillo','{n}... mucho ruido para ser nueva. Esto no es un juego, {n}: aquí se paga por hablar.'),
+  sy('cuchillo','{n}... mucho ruido para llevar tan poco aquí. Esto no es un juego, {n}: aquí se paga por hablar.'),
   IF('chispa','amigo',sy('chispa','¡Estoy grabando todo, {n}! ¡Toda la ciudad lo va a ver!')),
   sy('kora','Respira, {n}. Ya eres de este barrio.'),
   q('Cuchillo domina el Punchline, pero se desespera cuando le aceleran el ritmo. ¿Qué estrategia usas?',[['Responderle punchline contra punchline',0,'Es jugar en su terreno. Cuchillo lleva años ganando así.'],['Atacarlo con Flow y Doble tempo',1],['Quedarme callado esperando que se canse',0,'Contra un rey de esquina, el silencio es rendirse.']],{tipo:'Estrategia'}),
@@ -131,7 +131,7 @@ const CH=[
   IF('chispa','amigo',sy('chispa','¡Te seguí, {n}! Dije que te debía una. Si te atoras, te soplo la respuesta.')),
   IF('chispa','frio',sy('chispa','No vine a ayudarte, {n}. Vine a grabar. Ni se te ocurra pedirme nada.')),
   q('Una puerta tiene la chapa oxidada, otra un candado nuevo y la tercera está entreabierta con luz. El polvo cubre las dos de los lados. ¿Cuál abres?',[['La entreabierta: la luz invita',0,'Es una trampa: tiene polvo en el marco. Nadie la usa hace años.'],['La del candado nuevo: alguien entra por ahí',1],['La oxidada: nadie la vigila',0,'Está soldada por el óxido. Perdiste el tiempo y alguien te vio.']],{tipo:'Observación',tm:20}),
-  fd('👀 Detrás del candado hay una caja con una llave y un recorte de periódico.','Llave del Estudio Fantasma',20,'b3'),
+  fd('👀 Detrás del candado hay una caja con una llave.','Llave del Estudio Fantasma',20,'b3'),
   be('El panel de seguridad suena a compás. Sigue el ritmo para desactivarlo.',3,2,1.0),
   sy('narr','Dentro huele a cinta vieja y a polvo. En la pared, un afiche: «Cypher Eterno». Alguien arrancó la esquina donde aparecía el micrófono dorado del Maestro Lírico.')]},
  {t:'La cinta rota',pay:65,steps:[
@@ -158,7 +158,7 @@ const CH=[
   IF('chispa','amigo',sy('chispa','(en voz baja) Tranquila, {n}, no grabé nada. Yo no hago eso con los míos.')),
   IF('chispa','frio',sy('chispa','Lo tengo todo grabado, {n}. Y creo que va a gustarle a mucha gente.')),
   q('Humillada delante de todos, Valkiria se acerca y te dice algo en voz baja: «Don Vacío me ofreció un contrato. Lo rompí.» ¿Qué le respondes?',[['«Entonces tú y yo no somos tan distintas»',1,'','valk|respeto'],['«Mentirosa: todos se venden»',1,'','valk|desprecio']],{tipo:'Decisión'}),
-  sy('valk','Veremos si en verdad eres una leyenda. Ven a buscarme cuando estés lista.')]},
+  sy('valk','Veremos si en verdad eres una leyenda. Ven a buscarme cuando quieras la revancha.')]},
  {t:'Reto en vivo: Valkiria',boss:1,pay:150,steps:[
   sy('narr','Una semana después, la plaza se llena otra vez. Esta vez es transmisión en vivo: Chispa, Pelusa y media ciudad miran.'),
   sy('valk','Mismo escenario, {n}. Esta vez trae algo mejor que tu orgullo.'),
@@ -173,11 +173,11 @@ const CH=[
 {n:'Noche de Neón',ic:'🪩',lugar:'Club',ti:'Reina de la Noche',b:'Clubes, favores, deudas y un crew que armar.',c:['#db2777','#500724'],ms:[
  {t:'Lista de invitados',pay:75,steps:[
   sy('narr','La pista te lleva al Club Eclipse, el centro de la noche. Hay fila hasta la esquina y un portero del tamaño de una puerta.'),
-  sy('toro','Soy Toro. Sin nombre en la lista no entras, {n}.'),
+  sy('toro','Soy Toro, el portero del Eclipse. Sin nombre en la lista no entras, {n}.'),
   q('Tu nombre no está en la lista. Detrás de ti, Valkiria y su gente miran. ¿Cómo entras?',[['Me cuelo por la parte de atrás',0,'Toro lo vio venir. Te sacó del club delante de todos.'],['Le pido que me deje demostrar con una ronda quién soy',1],['Le ofrezco monedas para que me deje pasar',0,'En el Eclipse, quien compra la entrada compra la deuda. Perdiste respeto.']],{tipo:'Decisión'}),
   fi('toro',{hint:1}),
   sy('toro','No hay lista que valga contra eso. Pasa, {n}. Pero cuida tu espalda: la noche cobra caro.'),
-  sy('luna','(desde la barra) Ey, tú. La que acaba de tumbar a Toro. Si quieres sobrevivir esta noche, ven aquí.')]},
+  sy('luna','(desde la barra) Ey, tú. Acabas de tumbar a Toro. Si quieres sobrevivir esta noche, ven aquí.')]},
  {t:'El club Eclipse',pay:80,steps:[
   sy('narr','Dentro, el Eclipse es luces, humo y un escenario donde se baten los mejores. En un rincón, una chica de pelo azul discute con un hombre de traje.'),
   sy('luna','Soy Luna. Canto, rimo y toco lo que haga falta. Ese del traje quiere que firme con Don Vacío. Si no firmo, me cierran los clubes.'),
@@ -199,10 +199,10 @@ const CH=[
   fd('👀 En la barra del Eclipse, bajo un posavasos, alguien dejó un verso con la misma letra que el casete.',null,10,'b6'),
   sy('narr','Al salir, el aire de la noche te pesa. Todos quieren algo de ti, y tú aún no sabes quién eres en esta ciudad.')]},
  {t:'Armando el crew',pay:90,steps:[
-  sy('narr','Amaneció. Ya no puedes seguir sola: necesitas un crew de verdad. En una mesa del fondo del Eclipse, las opciones te miran.'),
-  sy('pixel','Yo me apunto, {n}. Pongo los beats, tú pones la leyenda. Con eso no hay quien nos pare.'),
+  sy('narr','Amaneció. Ya no puedes seguir sin respaldo: necesitas un crew de verdad. En una mesa del fondo del Eclipse, las opciones te miran.'),
+  sy('pixel','Ya amaneció, {n}, y un crew no se arma solo. Yo me apunto: pongo los beats, tú pones la leyenda. Con eso no hay quien nos pare.'),
   q('Tu segundo integrante pondrá el estilo del crew. ¿A quién reclutas?',[['A Pelusa: ya no es enemigo y conoce el barrio',1,'','crew|pelusa'],['A Chispa: grabará todo lo que hagamos',1,'','crew|chispa',['chispa','amigo']],['A Chispa: sigue molesto contigo, pero nadie graba como él',1,'','crew|chispaf',['chispa','frio']],['A Luna: su voz abre cualquier puerta',1,'','crew|luna',['luna','leal']],['A Luna: guarda distancia contigo, pero su voz abre cualquier puerta',1,'','crew|lunaf',['luna','fria']]],{tipo:'Decisión'}),
-  IF('crew','pelusa',sy('pelusa','¡Nadie me había ofrecido un lugar en un crew! Hasta me dan ganas de devolver el micro de mi hermano.')),
+  IF('crew','pelusa',sy('pelusa','¡Nadie me había ofrecido un lugar en un crew! Hasta se me quitaron las ganas de pelear por ese micro.')),
   IF('crew','chispa',sy('chispa','¡Voy a grabar la historia del crew que cambió la ciudad!')),
   IF('crew','luna',sy('luna','Tu voz y la mía, {n}. Con eso hacemos temblar el Eclipse.')),
   IF('crew','chispaf',sy('chispa','Voy, {n}. Pero esto es trabajo, no perdón. Todavía me acuerdo de tu «no».')),
@@ -216,7 +216,7 @@ const CH=[
   IF('luna','leal',sy('luna','¡Puedes con ella, {n}! ¡Todo el club está contigo!')),
   q('La Reina del Neón domina la Puesta en escena, pero se desconcentra cuando le contestan con Ingenio. ¿Qué haces?',[['Superarla en espectáculo: luces más fuertes',0,'En su club, su espectáculo siempre gana.'],['Dejarla hablar y contestarle con Ingenio',1],['Pedirle al DJ que baje el sonido',0,'Hacer trampa en su casa es perder dos veces.']],{tipo:'Estrategia',tm:16}),
   fi('reina',{hint:1,bo:5}),
-  sy('reina','(se quita la corona un segundo) Eres buena, {n}. Muy buena. Por eso te lo digo: en tu crew hay alguien que le canta a Don Vacío.'),
+  sy('reina','(se quita la corona un segundo) Tienes nivel, {n}. Mucho nivel. Por eso te lo digo: en tu crew hay alguien que le canta a Don Vacío.'),
   gv('Advertencia de La Reina','No sabes quién es. Pero a partir de ahora, cada sonrisa del crew parece tener doble sentido.')]}],
  sum:()=>'Entraste al Eclipse, hiciste crew y tumbaste a la Reina. '+(lo().flags.luna==='leal'?'Luna es tu amiga de verdad. ':'Luna quedó con distancia. ')+'Pero la Reina te avisó: alguien de tu círculo trabaja para Don Vacío.'},
 
@@ -226,7 +226,7 @@ const CH=[
   ls('Micrófono del Barrio','Alguien entró en casa de Mamá Kora mientras dormían. Se llevó el micrófono, y con él, la primera prueba de que empezaste desde abajo.'),
   sy('kora','Lo siento, {n}. Anoche escuché pasos en la escalera y pensé que eran del crew.'),
   IF('kora','fiel',sy('kora','Me defendiste cuando nadie lo hizo. Ahora yo te defiendo a ti: voy a hablar con todo el barrio. Alguien vio algo.')),
-  q('Ves tres posibles caminos. ¿Qué haces primero?',[['Gritarle al crew que alguien me traicionó',0,'Rompiste la confianza del grupo sin pruebas. Ahora todos se miran con sospecha.'],['Hablar con el crew uno por uno, en calma',1],['Callarme y vigilar sola',0,'Sin el crew, no tienes ojos suficientes. El traidor aprovechó para escapar.']],{tipo:'Decisión',tm:18}),
+  q('Ves tres posibles caminos. ¿Qué haces primero?',[['Gritarle al crew que alguien me traicionó',0,'Rompiste la confianza del grupo sin pruebas. Ahora todos se miran con sospecha.'],['Hablar con el crew uno por uno, en calma',1],['Callarme y vigilar por mi cuenta',0,'Sin el crew, no tienes ojos suficientes. El traidor aprovechó para escapar.']],{tipo:'Decisión',tm:18}),
   be('Persigues un rastro de pisadas por el callejón. ¡Sigue el ritmo de la carrera!',4,3,0.85),
   sy('narr','Al final del callejón, un papel clavado en la pared: «Uno menos, {n}. Quedan tus amigos.» Sin firma.')]},
  {t:'Sospechosos',pay:100,steps:[
@@ -243,10 +243,10 @@ const CH=[
   sy('narr','Esa noche, en la entrada del Eclipse, una figura con capucha te espera. No habla. Pero levanta un cartel.'),
   IF('mudo','rencor',sy('mudo','(cartel) «Te burlaste de mí, {n}. Entrené cada noche desde entonces.»')),
   IF('mudo','respeto',sy('mudo','(cartel) «Me trataste con respeto, {n}. Por eso te quiero ver con tu mejor nivel.»')),
-  IF('mudo','rencor',sy('mudo','{n}, esta vez no me vas a ganar.')),
-  q('El Mudo ahora domina la Coherencia, pero pierde el ritmo cuando le meten Doble tempo. ¿Qué haces?',[['Atacarlo con Coherencia: mejor que él',0,'Entrenó meses en eso. Te superó en cada barra.'],['Acelerar con Doble tempo y mantener tu línea',1],['Quedarte callada como él',0,'El silencio ya no te sirve contra alguien que habló por fin.']],{tipo:'Estrategia',tm:16}),
+  IF('mudo','rencor',sy('mudo','(cartel) «Esta vez no me vas a ganar, {n}.»')),
+  q('El Mudo ahora domina la Coherencia, pero pierde el ritmo cuando le meten Doble tempo. ¿Qué haces?',[['Atacarlo con Coherencia: mejor que él',0,'Entrenó meses en eso. Te superó en cada barra.'],['Acelerar con Doble tempo y mantener tu línea',1],['Quedarte en silencio como él',0,'El silencio ya no te sirve contra alguien que entrenó tanto para este duelo.']],{tipo:'Estrategia',tm:16}),
   fi('mudo2',{hint:1}),
-  IF('mudo','respeto',sy('mudo','(cartel) «Buen combate. Si necesitas ayuda, avísame. Sé quién fue el que entró al estudio.»')),
+  IF('mudo','respeto',sy('mudo','(cartel) «Buen combate. Si necesitas ayuda, avísame. Sé quién se llevó tu micrófono.»')),
   IF('mudo','rencor',sy('mudo','(cartel) «Ganaste otra vez. Pero no te debo nada. Lo que sé, me lo guardo.»')),
   sy('narr','Algo en el aire cambió. El Mudo no es el único que te vigilaba esta noche.')]},
  {t:'Cara a cara',pay:110,steps:[
@@ -262,7 +262,7 @@ const CH=[
   gv('Recorte de contrato con tinta fresca','En el suelo queda una hoja rota. Reconoces la firma: alguien de tu crew vendió su voz.')]},
  {t:'El Traidor',boss:1,pay:190,steps:[
   sy('narr','En la cabina del Eclipse, a oscuras, solo brilla la consola de mezclas. Frente a ella, DJ Pixel, de espaldas.'),
-  q('Tienes la huella de aceite, el contrato y la advertencia de La Reina. ¿Cómo lo confrontas?',[['Le grito delante de todos',0,'Se defendió con el público a su favor. Perdiste la ventaja.'],['Le muestro el contrato y espero a ver cómo reacciona',1],['Me voy y finjo que no sé nada',0,'Pixel supo que lo habías descubierto. Cerró la cabina con llave.']],{tipo:'Confrontación',tm:18}),
+  q('En la cabina del Eclipse, DJ Pixel te da la espalda. Tienes la huella de aceite, el contrato y la advertencia de La Reina. ¿Cómo lo confrontas?',[['Le grito delante de todos',0,'Se defendió con el público a su favor. Perdiste la ventaja.'],['Le muestro el contrato y espero a ver cómo reacciona',1],['Me voy y finjo que no sé nada',0,'Pixel supo que lo habías descubierto. Cerró la cabina con llave.']],{tipo:'Confrontación',tm:18}),
   sy('pixel','Lo siento, {n}. De verdad. Me dijeron que si no te entregaba, cerraban el club donde crecí.'),
   IF('luna','leal',sy('luna','(desde la puerta) No, Pixel... ¿cómo pudiste?')),
   sy('pixel','Pero ya firmé, y hay una deuda que pagar. Si quieres que te perdone, gáname.'),
@@ -279,8 +279,8 @@ const CH=[
 {n:'Las Siete Arenas',ic:'🏟️',lugar:'Arena',ti:'Campeón de las Arenas',b:'El torneo clandestino donde se esconde la verdad del Maestro.',c:['#d97706','#431407'],ms:[
  {t:'La invitación negra',pay:110,steps:[
   sy('narr','Una mañana, un sobre negro aparece bajo la puerta de Mamá Kora. Dentro, una sola tarjeta: «Las Siete Arenas. Invitación única. Los vencedores conocerán la verdad.»'),
-  sy('kora','No me gusta esto, {n}. Los sobres negros nunca traen cosas buenas. Pero tampoco puedes quedarte quieta.'),
-  q('Las reglas del torneo: siete arenas, siete jefes, y quien pierde queda eliminado. Debes elegir cómo prepararte.',[['Entrenar sola, para que nadie conozca mis barras',1,'','prep|sola'],['Entrenar con el crew, para que me ayuden a corregir',1,'','prep|crew']],{tipo:'Decisión'}),
+  sy('kora','No me gusta esto, {n}. Ese sobre negro que apareció bajo la puerta trae una invitación: «Las Siete Arenas. Invitación única. Los vencedores conocerán la verdad.» Los sobres negros nunca traen cosas buenas. Pero tampoco puedes quedarte de brazos cruzados.'),
+  q('Las reglas del torneo: siete arenas, siete jefes, y quien pierde queda eliminado. Debes elegir cómo prepararte.',[['Entrenar por mi cuenta, para que nadie conozca mis barras',1,'','prep|sola'],['Entrenar con el crew, para que me ayuden a corregir',1,'','prep|crew']],{tipo:'Decisión'}),
   IF('chispa','amigo',sy('chispa','Te grabé las rondas del Estudio. Ya vi cómo respiras antes de cada barra. Lo uso para entrenarte.')),
   IF('mudo','respeto',sy('mudo','(cartel) «Voy contigo. Sé de qué lado estás.»')),
   rm('Práctica: «Siete arenas, siete jefes, siete historias que contar, y yo sin miedo vengo a ___»','ganar','rendirme','huir'),
@@ -290,7 +290,7 @@ const CH=[
   sy('narr','Una nave industrial abandonada. En el centro, un ring de acero, y sobre él, un hombre enorme con un micrófono en forma de martillo.'),
   IF('prep','crew',sy('narr','Tus compañeros te corrigieron la guardia durante el entrenamiento. (🛡️ +1 escudo)',{fx:{sh:1}})),
   IF('prep','sola',sy('narr','Entrenaste en solitario y en este ring nadie conoce tus barras. (rival −2)',{fx:{rb:-2}})),
-  sy('hierro','Soy Hierro. Fui alumno del Maestro Lírico. Me enseñó que la palabra no se compra... y luego Don Vacío me quitó hasta el nombre.'),
+  sy('hierro','Soy Hierro, el del micrófono martillo. Fui alumno del Maestro Lírico. Me enseñó que la palabra no se compra... y luego Don Vacío me quitó hasta el nombre.'),
   q('Hierro domina el Flow, pero sus Métricas son lentas. ¿Cómo lo enfrentas?',[['Ganar en Flow: es su mejor arma',0,'Ahí no tienes ventaja. Hierro lleva años perfeccionándolo.'],['Cortarlo con Métricas rápidas y precisas',1],['Quedarte en un solo ritmo',0,'Un ritmo repetido es un blanco fácil para su martillo.']],{tipo:'Estrategia',tm:16}),
   fi('hierro',{hint:1}),
   sy('hierro','Perdí... pero no me siento derrotado. Te voy a contar algo: el Maestro no desapareció. Alguien lo escondió.'),
@@ -298,7 +298,7 @@ const CH=[
   sy('narr','Una arena menos. Seis para llegar a la verdad.')]},
  {t:'Sangre fría',pay:120,steps:[
   sy('narr','Las arenas 2, 3, 4 y 5 son un solo corredor. No hay tiempo de pensar: cada decisión se paga con segundos.'),
-  rm('Arena 2: el rival lanza «Hablas de fama, pero tu fama es de cuento, no pasas de ser un simple ___»','intento','dinero','camino',{tm:10}),
+  rm('Arenas 2 a 5: un solo corredor y cero tiempo para pensar. Arena 2: el rival lanza «Hablas de fama, pero tu fama es de cuento, no pasas de ser un simple ___»','intento','dinero','camino',{tm:10}),
   q('Arena 3: tres puertas, tres rivales. Solo una está desprotegida. «La que más ruido hace es la más débil.» ¿Cuál eliges?',[['La que suena más fuerte',1],['La que está en silencio',0,'El silencio era una trampa. Te encerraron.'],['La del medio, por equilibrio',0,'No existía el equilibrio. Cayó una reja.']],{tipo:'Relámpago',tm:8}),
   rm('Arena 4: el rival lanza «Soy hielo en tu cuello, soy frío en tu pared, no hay quien me derrite ni quien me haga ___»','ceder','volar','dormir',{tm:9}),
   be('Arena 5: el compás se acelera. ¡Un fallo y quedas fuera!',5,4,0.62),
@@ -308,22 +308,22 @@ const CH=[
   sy('narr','Cuatro arenas en una sola noche. Tus manos siguen firmes. Lo que viene será peor.')]},
  {t:'El pasado del Maestro',pay:125,steps:[
   sy('narr','En la arena 6 no hay rival. Solo una sala oscura con un proyector antiguo y una cinta con un solo nombre: «Maestro Lírico».'),
-  sy('maestro','«Fundé el Cypher Eterno para que nadie vendiera su palabra. Don Vacío fue mi mejor alumno. Cuando le dije que no a su contrato, me encerró en el sótano de la Arena Central.»'),
+  sy('maestro','(en la cinta del proyector) «Fundé el Cypher Eterno para que nadie vendiera su palabra. Don Vacío fue mi mejor alumno. Cuando le dije que no a su contrato, me encerró en el sótano de la Arena Central.»'),
   q('El video se detiene. Una voz te susurra: «Ahora sabes demasiado. Puedes irte o seguir.» ¿Qué haces?',[['Me voy: es demasiado peligroso',0,'Te rendiste a mitad de camino. La ciudad sigue sin voz.'],['Sigo: el Maestro necesita ayuda',1],['Rompo el proyector para que nadie lo vea',0,'Destruiste la única prueba que tenías.']],{tipo:'Decisión',tm:15}),
   fd('👀 Debajo del proyector hay una llave oxidada con un número: 7.','Llave oxidada «7»',30,'b10'),
-  IF('pixel','perdon',sy('pixel','(por radio) {n}, esa llave abre el sótano de la Arena Central. Don Vacío la guarda... y yo conozco el camino.')),
+  IF('pixel','perdon',sy('pixel','(por radio) {n}, esa llave abre el sótano de la Arena Central. Don Vacío cree que la perdió... y yo conozco el camino.')),
   q('El video termina: «La palabra no se compra. Si alguien lo escucha, que busque el último cypher.» ¿Qué haces con la cinta?',[['La guardo: puede salvar al Maestro',1,'','cinta|guardada'],['La difundo por toda la ciudad',1,'','cinta|difundida']],{tipo:'Decisión'}),
   be('El proyector se acelera. ¡Sigue el ritmo antes de que se apague!',5,4,0.7),
   sy('narr','El Maestro Lírico no desapareció. Lo encerraron. Y la séptima arena guarda el resto.')]},
  {t:'La sombra del Maestro',boss:1,pay:220,steps:[
   sy('narr','La séptima arena es un teatro vacío, con una sola luz en el escenario. De la penumbra sale una figura encapuchada con un micrófono idéntico al dorado.'),
-  sy('maestro','(en grabación) «Mi mejor alumna cuida esta arena. Se llama La Sombra. Fue la única que no se vendió... pero Don Vacío la convenció de que yo la había abandonado.»'),
+  sy('maestro','(en grabación) «Mi alumna más fiel cuida esta arena. Se llama La Sombra. Fue la única que no se vendió... pero Don Vacío la convenció de que yo la había abandonado.»'),
   sy('narr','La Sombra no es un monstruo: es una alumna herida, y quiere pelear con la última persona que cree en el Maestro.'),
   q('La Sombra domina la Puesta en escena, pero se desarma cuando le contestan con Respuesta directa. ¿Qué haces?',[['Superarla en show: luces y gestos',0,'En su arena, su espectáculo siempre gana.'],['Contestarle cada barra de frente, sin adornos',1],['Pedirle piedad antes de empezar',0,'No hay piedad en la séptima arena. Perdiste.']],{tipo:'Estrategia',tm:16}),
   fi('sombra2',{hint:1,bo:5}),
   sy('narr','La Sombra baja el micrófono. Detrás de la capucha, una voz entrecortada.'),
   sy('maestro','(La Sombra) «Yo pensaba que el Maestro me había dejado. Si tú crees en él, yo también.»'),
-  gv('Llave del sótano de la Arena Central','La Sombra te entrega la llave. Todo lo que queda es subir al trono y enfrentarte a Don Vacío.')]}],
+  gv('Plano del subsuelo','La Sombra te entrega un plano del subsuelo de la Arena Central. Con tu llave oxidada ya sabes dónde está el sótano. Solo queda subir al trono y enfrentarte a Don Vacío.')]}],
  sum:()=>'Pasaste las siete arenas y descubriste la verdad: el Maestro Lírico está encerrado en el sótano de la Arena Central. '+(lo().flags.cinta==='difundida'?'La ciudad ya escuchó su voz.':'Guardas su cinta como un secreto.')},
 
 {n:'El Último Cypher',ic:'🌆',lugar:'Arena Central',ti:'Leyenda del Último Cypher',b:'Todos los hilos se juntan en la Arena Central.',c:['#0ea5e9','#082f49'],ms:[
@@ -336,7 +336,7 @@ const CH=[
   IF('kora','fiel',sy('kora','Yo preparo la sopa. Y si alguien se mete contigo, lo saco a escobazos, {n}.')),
   IF('pixel','perdon',sy('pixel','Yo pongo los beats. Esta vez sin traiciones, {n}.')),
   IF('crew','pelusa',sy('pelusa','Sigo en el crew, {n}. Hasta el final.')),
-  q('Mamá Kora te pregunta cómo quieres dividir las tareas. ¿Qué haces?',[['Cada quien hace lo suyo, y yo me enfoco en Don Vacío',1],['Doy órdenes a todos, para controlar cada detalle',0,'Un crew no se maneja con órdenes. Se dividió y perdiste confianza.']],{tipo:'Decisión'}),
+  q('Es la víspera de la batalla final y la mesa de Mamá Kora está llena. Ella te pregunta cómo quieres dividir las tareas. ¿Qué haces?',[['Cada quien hace lo suyo, y yo me enfoco en Don Vacío',1],['Doy órdenes a todos, para controlar cada detalle',0,'Un crew no se maneja con órdenes. Se dividió y perdiste confianza.']],{tipo:'Decisión'}),
   be('Último ensayo del crew. ¡Que no falle nadie!',5,4,0.7),
   fd('👀 Bajo el mantel de Mamá Kora hay un papel doblado en cuatro. Otro verso, con la misma letra de siempre.',null,10,'b11'),
   sy('narr','Mañana, el último cypher. Esta noche, la ciudad entera contiene el aliento.')]},
@@ -357,7 +357,7 @@ const CH=[
   sy('valk','Don Vacío me ofreció la corona si te detenía. O puedo ayudarte y perder todo lo que tengo.'),
   q('Valkiria duda entre su orgullo y la ciudad. ¿Qué le dices?',[['«No te pido que me ayudes. Te pido que elijas lo que te haga sentir limpia»',1,'','valk|perdon'],['«Si te quedas con él, te vas a arrepentir toda la vida»',1,'','valk|orgullo']],{tipo:'Decisión'}),
   IF('valk','perdon',sy('valk','(baja el micrófono) Nadie me había hablado así. Voy contigo, {n}. Pero que quede claro: esta vez, no pierdas.')),
-  IF('valk','orgullo',sy('valk','No necesito tu sermón. Voy a pensarlo. Si entras sola, no me esperes.')),
+  IF('valk','orgullo',sy('valk','No necesito tu sermón. Voy a pensarlo. Si entras sin mí, no me esperes.')),
   rm('Antes de entrar, Valkiria te reta a una barra final: «Dos voces suben al trono sin pedir perdón, y lo que no se compra se llama ___»','corazón','dinero','ciudad',{tm:12}),
   be('Último duelo de práctica con Valkiria.',5,4,0.65),
   sy('narr','Valkiria eligió. Ahora solo falta Don Vacío.')]},
@@ -367,18 +367,18 @@ const CH=[
   be('Los guardias aceleran el compás. ¡Mantén el ritmo!',6,5,0.58),
   IF('chispa','frio',sy('chispa','(por el altavoz de Don Vacío) Perdón, {n}. Una vez me dijiste que no… y él pagó mejor. Los guardias ya vieron tu video. (rival +5)',{fx:{rb:5}})),
   fi('guardia',{hint:1}),
-  q('El último guardia te ofrece una salida: «Si te rindes, te dejo ir con todos tus amigos». ¿Qué haces?',[['Me rindo: así salvo a mis amigos',0,'La ciudad no necesita una salvadora que huye.'],['Rechazo: mis amigos y yo ganamos juntos',1]],{tipo:'Decisión',tm:10}),
+  q('El último guardia te ofrece una salida: «Si te rindes, te dejo ir con todos tus amigos». ¿Qué haces?',[['Me rindo: así salvo a mis amigos',0,'La ciudad no necesita a alguien que huye.'],['Rechazo: mis amigos y yo ganamos juntos',1]],{tipo:'Decisión',tm:10}),
   fd('👀 En uno de los escalones, entre las botas de los guardias, brilla un último trozo de cinta con un verso.',null,10,'b12'),
   sy('narr','El público ruge. Las luces se encienden. Allá arriba, en el trono más alto, alguien sonríe con una corona vacía.')]},
  {t:'El Último Cypher',boss:1,pay:400,steps:[
   sy('narr','La Arena Central. Miles de voces. En el centro, un trono, y en él, Don Vacío, con el micrófono dorado en las manos.'),
-  sy('vacio','Llegaste, {n}. Una carta legendaria con tanta fama y tan poca suerte. Todo el mundo se vende. Tú también.'),
+  sy('vacio','Llegaste, {n}, y ya tengo el micrófono dorado en las manos. Una carta legendaria con tanta fama y tan poca suerte. Todo el mundo se vende. Tú también.'),
   IF('chispa','amigo',sy('chispa','(por altavoz) ¡La ciudad entera te está viendo, {n}! Don Vacío pierde seguridad. (rival −2)',{fx:{rb:-2}})),
   IF('luna','leal',sy('luna','(desde el coro) ¡Yo te sostengo la voz, {n}! (🛡️ +1 escudo)',{fx:{sh:1}})),
-  IF('kora','fiel',sy('kora','(sube al escenario con un plato de sopa) Respira, hija. Nadie te toca mientras yo esté aquí. (🛡️ +1 escudo)',{fx:{sh:1}})),
+  IF('kora','fiel',sy('kora','(sube al escenario con un plato de sopa) Respira hondo, mi vida. Nadie te toca mientras yo esté aquí. (🛡️ +1 escudo)',{fx:{sh:1}})),
   IF('mudo','respeto',sy('mudo','(cartel) «Yo le corto el sonido cuando haga trampa.» (rival −2)',{fx:{rb:-2}})),
   IF('pixel','perdon',sy('pixel','(en la cabina) Le descuadro el beat a Don Vacío. Esta vez, a tu favor. (rival −2)',{fx:{rb:-2}})),
-  IF('valk','perdon',sy('valk','(a tu lado, con las alas pintadas) No estás sola. Dale con todo. (rival −2)',{fx:{rb:-2}})),
+  IF('valk','perdon',sy('valk','(a tu lado, con las alas pintadas) Aquí tienes quien te cubra. Dale con todo. (rival −2)',{fx:{rb:-2}})),
   IF('valk','orgullo',sy('valk','(desde el palco de Don Vacío) Te avisé que no me esperaras, {n}. (rival +4)',{fx:{rb:4}})),
   IF('cinta','guardada',sy('narr','Sacas la cinta del Maestro y la pones en los altavoces de la arena. Don Vacío escucha la voz de su antiguo maestro. (rival −2)',{fx:{rb:-2}})),
   IF('cinta','difundida',sy('narr','La ciudad ya escuchó la cinta del Maestro, y el público corea: «La palabra no se compra». (🛡️ +1 escudo)',{fx:{sh:1}})),
@@ -386,7 +386,7 @@ const CH=[
   fi('vacio',{hint:1,bo:5}),
   sy('vacio','(lanza el micrófono dorado a tus pies) Con esto la ciudad rima a tu orden. Tómalo. Seremos socios.'),
   q('El micrófono dorado está a tus pies. Todos esperan. ¿Qué haces?',[['Lo tomo: con él puedo cambiar la ciudad',0,'La palabra no se compra, ni siquiera cuando es de oro. Don Vacío ganó.'],['Lo rompo: la palabra no se compra',1]],{tipo:'Decisión final',tm:20}),
-  sy('narr','El micrófono dorado se hace pedazos. Y en el sótano de la Arena Central, una puerta se abre.'),
+  sy('narr','El micrófono dorado se hace pedazos. En el sótano de la Arena Central, la cerradura de tu llave oxidada cede y una puerta se abre.'),
   sy('maestro','{n}... tú me liberaste. La palabra no se compra. Y tu voz, desde el primer día, fue la única que no cobró.'),
   sy('narr','Ahora el Cypher Eterno vuelve a encenderse. Y esa noche, la ciudad entera canta tu nombre.')]}],
  sum:()=>'Venciste a Don Vacío y el Cypher Eterno volvió a encenderse.'}];
@@ -433,12 +433,12 @@ const SEC=[
   sy('narr','Nora, la reportera del barrio, te intercepta a la salida de la Plaza con una grabadora en la mano.'),
   sy('nora','Soy Nora. Tengo diez minutos de cinta y una pregunta que nadie le hace a la leyenda del momento, {n}.'),
   q('Nora te pregunta por qué sigues rapeando si ya tienes fama. ¿Qué respondes?',[['Porque la palabra no se compra y quiero que la ciudad lo recuerde',1],['Por la fama y las monedas',0,'Tu entrevista dio la vuelta a la ciudad... como ejemplo de lo que no hay que ser.'],['No sé, mejor pregunta otra cosa',0,'Se perdió el hilo y Nora cortó la grabación.']],{tipo:'Entrevista',tm:18}),
-  q('Un enviado de Don Vacío te aborda: quiere que Nora borre la cinta. ¿Qué haces?',[['Lo dejo hablar y le digo que la cinta se queda',1],['Le doy la cinta para evitar problemas',0,'Entregaste la cinta. Nora no te lo perdonó.'],['Salgo corriendo con Nora',0,'Os siguieron y perdiste la cinta en el escape.']],{tipo:'Decisión'}),
+  q('Un enviado de Don Vacío te aborda: quiere que Nora borre la cinta. ¿Qué haces?',[['Lo dejo hablar y le digo que la cinta se queda',1],['Le doy la cinta para evitar problemas',0,'Entregaste la cinta. Nora no te lo perdonó.'],['Salgo corriendo con Nora',0,'Los siguieron y perdiste la cinta en el escape.']],{tipo:'Decisión'}),
   be('El enviado huye por los pasillos. ¡Sigue el ritmo de la persecución!',4,3,0.9),
   sy('nora','La entrevista sale mañana, y esta vez nadie me la borra. Gracias, {n}.'),
   gv('Cinta de la entrevista','Nora te regala una copia. Nadie podrá decir que no dijiste lo que dijiste.')]),
  sec(6,10,'mudo','Cartel en blanco','El Mudo quiere escribir su primera barra completa.',275,[
-  sy('narr','El Mudo te espera bajo una farola. Esta vez no levanta un cartel: te entrega una hoja en blanco.'),
+  sy('narr','El Mudo te espera bajo una farola. Esta vez, además de su cartel, te entrega una hoja en blanco.'),
   IF('mudo','respeto',sy('mudo','(cartel) «Quiero escribir mi primera barra completa. No me sale. ¿Me ayudas?»')),
   IF('mudo','rencor',sy('mudo','(cartel) «No olvido tu burla. Pero nadie más me ayuda con esto. ¿Me ayudas?»')),
   q('El Mudo se bloquea en la primera línea. ¿Qué le sugieres?',[['Que escriba lo que siente, sin pensar en la rima',1],['Que copie la primera línea de una canción',0,'Copió una línea ajena y no le salió nada propio.'],['Que lo deje por hoy',0,'Guardó la hoja y no volvió a mencionarlo.']],{tipo:'Decisión',tm:18}),
@@ -493,8 +493,8 @@ const SEC=[
   q('Yara dice que se bloquea cuando la miran. ¿Qué le aconsejas?',[['Que baile mirando un punto fijo, como si estuviera sola',1],['Que baile con los ojos cerrados',0,'Se tropezó con una caja.'],['Que no mire a nadie y salga corriendo',0,'Se asustó aún más. Esa no era la solución.']],{tipo:'Decisión',tm:15}),
   rm('Yara te reta a una barra para su coreografía: «Se mueven mis pies como el viento en la ciudad, y mi cuerpo es un himno de pura ___»','libertad','pared','ceniza',{tm:14}),
   sy('yara','Mañana bailo sin miedo. Y cuando termine, quiero invitarte a algo, {n}.')]),
- sec(13,24,'mudo','El primer verso del Mudo','El Mudo decide hablar, una sola vez, y quiere que lo escuches tú primero.',375,[
-  sy('narr','El Mudo te cita en el teatro vacío de la séptima arena. Hoy trae un micrófono, no un cartel.'),
+ sec(13,25,'mudo','El primer verso del Mudo','El Mudo decide hablar, una sola vez, y quiere que lo escuches tú primero.',375,[
+  sy('narr','El Mudo te cita en el teatro vacío de la séptima arena. Hoy trae un micrófono en una mano y su cartel en la otra.'),
   sy('mudo','(cartel) «Hoy voy a hablar. Una sola vez. Quiero que lo escuches tú primero.»'),
   IF('mudo','respeto',sy('mudo','(cartel) «Desde que me aplaudiste, no he dejado de escribir.»')),
   IF('mudo','rencor',sy('mudo','(cartel) «No te perdoné del todo. Pero no quiero que nadie más me oiga primero.»')),
@@ -503,16 +503,16 @@ const SEC=[
   be('Su voz marca el compás. ¡Acompáñalo con el ritmo!',5,4,0.75),
   sy('mudo','«Gracias.» (Es la primera palabra que le oyes decir en voz alta.)'),
   gv('Cartel del Mudo','Te regala su primer cartel: «Gracias». Lo guardarás siempre.')]),
- sec(14,27,'luna','Canción antes de la batalla','Luna escribió una canción para el Maestro y necesita terminar el último verso.',375,[
+ sec(14,26,'luna','Canción antes de la batalla','Luna escribió una canción para el Maestro y necesita terminar el último verso.',375,[
   sy('luna','Mañana todo se decide. Escribí una canción para el Maestro, {n}. Pero necesito terminar el último verso contigo.'),
   IF('luna','leal',sy('luna','Tú me sostuviste cuando nadie lo hizo. Quiero que esta canción también sea tuya.')),
-  IF('luna','fria',sy('luna','Sé que empezamos con distancia, {n}. Hoy quiero que eso cambie.')),
+  IF('luna','fria',sy('luna','Te dije que mañana no estaría, {n}. Me equivoqué. Quiero cantar contigo, y que lo de la distancia cambie.')),
   rm('«Cuando el cypher se encienda y se oiga su canción, la ciudad entera cantará con ___»','emoción','dinero','silencio',{tm:14}),
   q('Luna duda si cantarla delante de todos. ¿Qué le dices?',[['Que la cante: su voz es lo que le dio sentido a todo esto',1],['Que se la guarde para ella',0,'Luna guardó la canción y no volvió a hablar de ella.'],['Que la cante solo si hay aplausos',0,'Luna se desanimó y no cantó.']],{tipo:'Decisión',tm:15}),
   be('Luna y tú ensayan el estribillo. ¡Que no falle ni una entrada!',5,4,0.7),
   q('Antes de dormir, Luna te pregunta si crees en ella. ¿Qué respondes?',[['«Siempre. Desde el Eclipse»',1],['«Eso depende de mañana»',0,'Luna no pegó ojo esa noche. Tú tampoco.'],['«No pienses en eso»',0,'Se calló y apagó la luz.']],{tipo:'Decisión'}),
   sy('luna','Entonces mañana cantamos. Tú y yo, {n}.')]),
- sec(15,30,'ambar','Epílogo: la ciudad canta','La última pared de la ciudad espera a que la pintéis juntos.',500,[
+ sec(15,30,'ambar','Epílogo: la ciudad canta','La última pared de la ciudad espera a que la pinten juntos.',500,[
   sy('narr','Una semana después del último cypher, la ciudad despierta pintada de colores. Ámbar te espera en lo alto de la Arena Central con una lata dorada.'),
   sy('ambar','Falta una pared, {n}. La más grande, la que mira a toda la ciudad. ¿La pintamos juntos?'),
   q('Ámbar te deja decidir qué dice la pared. ¿Qué escribes?',[['«La palabra no se compra»',1],['«Don Vacío cayó»',0,'No es mala frase, pero Ámbar quería algo que durara más que un nombre.'],['Nada: dejo la pared en blanco',0,'Ámbar se quedó mirando la pared vacía. Qué desperdicio.']],{tipo:'Decisión',tm:18}),
@@ -747,7 +747,7 @@ function win(){clr();const h=HS(),m=M_(h.mi),D=lo();if(m.free)return winFree(h,m
 
  h.chEnd=m.i===4&&!D.ch[m.ch];if(h.chEnd){D.ch[m.ch]=1;earnS(100)}
  const out=[];if(st===3)sqAdd(m.ch,'perfect',m.id,out);if(!h.pu)sqAdd(m.ch,'nopu',m.id,out);for(let i=0;i<(h.cbEv||0);i++)sqAdd(m.ch,'combo',m.id+':'+i,out);h.sqs=out;h.pg=(D.pgp||0)-pg0;
- if(m.id===ALL.length)D.ends[allies().length>=3?'coral':'solo']=1;
+ if(m.id===ALL.length)D.ends[allies().length>=4?'coral':'solo']=1;
  h.rx=pickRx(st===3?'w3':'w1');
  h.boost=0;h.shield=0;h.eye=0;
  sv();h.scr='win';try{AX().BG.sfx.round(true)}catch(e){}SND.win();setTimeout(()=>SND.coin(),550);up()}
@@ -902,7 +902,7 @@ const MUR=[
  ['u2','🍲','La olla de Mamá Kora','Vapor, cucharón y media cuadra haciendo fila.','f',.3],
  ['u3','⚡','Chispa en pantalla rota','Un teléfono agrietado que graba toda la ciudad.','f',.5],
  ['u4','🤐','El cartel del Mudo','Una sola palabra, en letras enormes.','f',.75],
- ['u5','🎤','El micro prestado','El micrófono del barrio, dorado, sobre el puente.','f',1],
+ ['u5','🎤','El micro prestado','El micrófono del barrio, gastado, sobre el puente.','f',1],
  ['u6','🌙','Luna sobre el río','Una voz que cruza el agua de noche.','a',10],
  ['u7','🦅','Alas de Valkiria','Un águila que no sabe perder.','a',25],
  ['u8','🪩','Noche de neón','El Eclipse, pintado con luces que no se apagan.','a',45],
@@ -910,7 +910,7 @@ const MUR=[
  ['u10','👑','La corona vacía','El trono de la Arena Central, esperando a alguien.','a',85]];
 const PH=[
  ['p1',1,'Tu primera victoria','Un micrófono prestado y el barrio mirando.'],
- ['p2',3,'La plaza','El video de Chispa corre por toda la ciudad.'],
+ ['p2',3,'Pantalla rota','El video de Chispa corre por toda la ciudad.'],
  ['p3',5,'Rey del Callejón','Tito Cuchillo, cara a cara.'],
  ['p4',7,'La cinta rota','El estudio guarda más de un secreto.'],
  ['p5',10,'Valkiria en vivo','Una ronda que nadie olvida.'],
@@ -1052,7 +1052,7 @@ function vDiario(){const D=lo(),c=card(),h=HS(),st=D.st||{},tb=h.dt||'his',col=D
  if(tb==='his'){
   const al=AL.map(a=>{const v=D.flags[a[0]],s=v===a[1]?'ok':v!==undefined?'no':'unk';return `<div class="hqdr ${s}"><span class="ic">${s==='unk'?'❔':a[3]}</span><div><b>${s==='unk'?'Aún no lo conoces':esc(a[2])}</b><small>${s==='ok'?'Aliado · '+esc(a[4]):s==='no'?'No conseguiste su apoyo':'Sigue la historia para descubrirlo'}</small></div></div>`}).join('');
   const ot=Object.keys(D.flags).filter(k=>!AL.some(a=>a[0]===k)).length,sqn=Object.keys(D.sqp||{}).length,sqt=CH.length*SQK.length;
-  const E=[['coral','🎤','Reinas con toda tu gente','Llega al final con 3 o más aliados'],['solo','👑','Reinas sola','Llega al final con menos de 3 aliados']].map(e=>`<div class="hqdr ${D.ends&&D.ends[e[0]]?'ok':'unk'}"><span class="ic">${D.ends&&D.ends[e[0]]?e[1]:'❔'}</span><div><b>${D.ends&&D.ends[e[0]]?e[2]:'Final sin descubrir'}</b><small>${D.ends&&D.ends[e[0]]?'Final visto':e[3]}</small></div></div>`).join('');
+  const E=[['coral','🎤','Reinas con toda tu gente','Llega al final con 4 o más aliados'],['solo','👑','Reinas en solitario','Llega al final con menos de 4 aliados']].map(e=>`<div class="hqdr ${D.ends&&D.ends[e[0]]?'ok':'unk'}"><span class="ic">${D.ends&&D.ends[e[0]]?e[1]:'❔'}</span><div><b>${D.ends&&D.ends[e[0]]?e[2]:'Final sin descubrir'}</b><small>${D.ends&&D.ends[e[0]]?'Final visto':e[3]}</small></div></div>`).join('');
   const ti=CH.map((x,i)=>`<div class="hqdr ${D.ch[i]?'ok':'unk'}"><span class="ic">${D.ch[i]?x.ic:'🔒'}</span><div><b>${D.ch[i]?esc(x.ti):'Título sin ganar'}</b><small>Capítulo ${i+1} · ${esc(x.n)}</small></div></div>`).join('');
   const tc=TABS.map(t=>{const d=D.colr&&D.colr[t[0]];return `<div class="hqdr ${d?'ok':'unk'}"><span class="ic">${d?t[1]:'🔒'}</span><div><b>${d?esc(CR[t[0]][1]):'Título de coleccionista'}</b><small>${d?'Colección de '+t[2].toLowerCase()+' completa':'Completa '+t[2].toLowerCase()+' ('+colN(t)+'/'+t[3].length+')'}</small></div></div>`}).join('')+`<div class="hqdr ${colAll()?'ok':'unk'}"><span class="ic">${colAll()?'🌟':'🔒'}</span><div><b>${colAll()?'Leyenda del Modo Historia':'Título final'}</b><small>${colAll()?'Todo coleccionado · +1 de media':'Completa las 5 colecciones: +1 de media y '+CALL+' monedas de la página'}</small></div></div>`;
   body=`<div class="hqdh">📊 Resumen</div><div class="hqst"><div><b>${nDone()}/${ALL.length}</b><small>Misiones</small></div><div><b>★ ${stars()}/90</b><small>Estrellas</small></div><div><b>${st.rw||0} / ${st.rl||0}</b><small>Rondas ganadas / perdidas</small></div><div><b>x${st.bc||0}</b><small>Mejor combo</small></div><div><b>${DX().ic} ${DX().n}</b><small>Dificultad</small></div><div><b>${sqn}/${sqt}</b><small>Secundarias</small></div><div><b>${Object.keys(D.flags).length}${ot?` (${ot} extra)`:''}</b><small>Decisiones guardadas</small></div><div><b>🧩 ${tot}/${COLT}</b><small>Coleccionables</small></div></div>
@@ -1129,7 +1129,7 @@ function vLibre(){const D=lo(),c=card(),t=today(),n=(D.day&&D.day.d===t)?D.day.n
  return `<div class="hqw"><div class="hqs hqlb" style="--c1:${FCH.c[0]};--c2:${FCH.c[1]}">${sc('estudio')}<div class="hqbr"><button onclick="hqHome()">←</button><div class="hqbt2"><small>${FCH.ic} ${esc(FCH.lugar)}</small><b>Modo libre</b></div>${money(D.pend)}${sndBtn()}</div>
  <div class="hqlh"><div class="hqcw s">${pCard(c,1)}</div><div class="hqin"><b class="hqnm">${esc(c.n)}</b><div class="hqmed"><span>${pow()}</span><small>MEDIA EN HISTORIA</small></div><small>Subida por entrenamiento: <b>+${fmt1(D.fr)}</b> / +${FRCAP}</small><div class="hqbar"><i style="width:${Math.round(D.fr/FRCAP*100)}%"></i></div><small>Premios de hoy: ${n}/${DAYCAP}</small></div></div>
  <div class="hqqt"><small>Entrena para llegar más fuerte a las peleas. Aquí no hay castigo: si fallas, solo repites. Cada entrenamiento completo da media y monedas (hasta el límite diario). Los 🎲 Retos extra no dan premios: son solo diversión y récord personal.</small></div>
- <button class="hqbtn alt2" onclick="hqBarrio()">🏘️ El Barrio · NPCs, novia y 15 favores (${favN()}/15)</button>
+ <button class="hqbtn alt2" onclick="hqBarrio()">🏘️ El Barrio · NPCs, pareja y 15 favores (${favN()}/15)</button>
  ${FGR.map(g=>`<div class="hqdh" style="margin:14px 0 6px">${g[1]}</div>`+'<div class="hqag">'+FREE.filter(a=>a.g===g[0]).map(a=>`<button class="hqact" onclick="hqFree('${a.k}')"><span class="ic">${a.ic}</span><span class="tx"><b>${a.n}</b><small>${a.d}</small></span><span class="pr">${a.nx?'🏆 '+(recOf(a.k)?recOf(a.k)+(NXU[a.k]||''):'sin récord'):'+'+a.pw+'–'+fmt1(a.pw*2)+' media<br>'+COIN+' '+(a.gp||100)+'–'+(a.gp||100)*2}</span></button>`).join('')+'</div>').join('')}
  </div></div>`}
 function vIntro(){const h=HS(),m=M_(h.mi),ch=chOf(m);if(m.sec)return vIntroS(m,ch);return `<div class="hqw"><div class="hqs hqin2" style="--c1:${ch.c[0]};--c2:${ch.c[1]}">${sc(ch.amb)}<div class="hqpt">${ch.ic} CAPÍTULO ${m.ch+1} · ${esc(ch.n).toUpperCase()}</div><div class="hqbig">${m.boss?'👑 JEFE':'MISIÓN '+m.id}</div><h1 class="hqttl">${esc(m.t)}</h1><div class="hqsub">${m.boss?'Misión final del capítulo':'Misión '+(m.i+1)+' de 5'} · Recompensa: ${mny(done(m.id)?Math.round(DX().gold*.2):DX().gold)} ${COIN} + ${PGC} ${paidHas(lo().diff,m.id)?'ya cobradas':mny(pgm(lo().diff))} · ${DX().ic} ${DX().n}</div><div class="hqsub">${esc(ch.b)}</div>${badges()}<details class="hqdet"><summary>🛒 Prepararme con power-ups</summary>${shopH('intro')}</details><button class="hqbtn" onclick="hqStart()">Comenzar ▶</button><button class="hqlk" onclick="hqMap()">← Volver</button></div></div>`}
@@ -1156,8 +1156,8 @@ function vFight(){const h=HS(),f=h.fight,r=ef(f),c=card();
  if(f.ph==='pick')b+=`<div class="hqqt"><p>Elige tu barra:</p></div>${f.opts.some(a=>blk(a))?'<div class="hqhin">🔒 El rival ya conoce algunas de tus barras: te cuesta más usarlas.</div>':''}`+(f.cb>0?`<div class="hqcb">🔥 COMBO x${f.cb} · +${Math.min(2,f.cb)*8}% a tu próxima barra${f.cb<2?' · usa una barra distinta para subirlo':''}</div>`:'')+'<div class="hqopts">'+f.opts.map((a,i)=>`<button class="hqo" onclick="hqPick(${i})"><kbd class="hqk">${i+1}</kbd>${esc(a)}${blk(a)?' <em class="hqbl">🔒 conocida</em>':''}${f.hint?` <em class="hqpc2">${odds(r,a)}%${a===r.w?' ✅':a===r.s?' ⚠️':''}</em>`:''}</button>`).join('')+'</div>'+badges()+`<details class="hqdet"><summary>🛒 Power-ups</summary>${shopH('fight')}</details>`;
  else b+=`<div class="hqres ${f.win||f.sh?'w':'l'}"><b>${f.sh?'¡ESCUDO ACTIVADO!':f.win?'¡RONDA TUYA!':'RONDA PERDIDA'}</b><span>Usaste ${esc(f.a)} · ${f.p}% de ganar</span><p>${esc(f.line)}</p>${f.q?`<small class="hqrq">${r.e} ${esc(r.n)}: «${esc(f.q)}»</small>`:''}</div>${f.cb>=2&&f.win?`<div class="hqcb${f.w>=f.need?' fin':''}">${f.w>=f.need?'💥 ¡GOLPE FINAL! ':'🔥 '}COMBO x${f.cb}</div>`:''}<button class="hqbtn" onclick="hqRound()">${f.w>=f.need?'¡Ganaste la pelea! Continuar ▶':f.l>=f.need?'Ver resultado ▶':'Siguiente ronda ▶'}</button>`;
  return b}
-function ending(){const al=allies(),g=al.length>=3,n=cname();
- return `<div class="hqqt hqend"><span class="hqtag">${g?'FINAL: REINAS CON TODA TU GENTE':'FINAL: REINAS SOLA'}</span><p>${g?`Cuando ${esc(n)} levanta el micrófono, no está sola: ${al.map(a=>a[3]+' '+esc(a[2])).join(', ')} suben con ella al escenario. La Arena Central canta en coro, y el Cypher Eterno vuelve a ser de todos. Esa noche entiendes por qué tu carta era legendaria: nunca fue por tu voz, sino por todas las voces que supo juntar.`:`${esc(n)} sube sola al trono. Don Vacío cae, el Maestro Lírico sale del sótano y la ciudad canta su nombre. Pero cuando las luces se apagan, el escenario está vacío. Ganaste, pero por el camino dejaste a demasiada gente atrás. ¿Y si la próxima vez no vas sola?`}</p><small>Aliados logrados: ${al.length}/6. Con 3 o más, el final es compartido. Repite misiones para cambiar tus decisiones (reiniciar borra todo).</small></div>`}
+function ending(){const al=allies(),g=al.length>=4,n=cname();
+ return `<div class="hqqt hqend"><span class="hqtag">${g?'FINAL: REINAS CON TODA TU GENTE':'FINAL: REINAS EN SOLITARIO'}</span><p>${g?`Cuando ${esc(n)} levanta el micrófono, la escena se llena: ${al.map(a=>a[3]+' '+esc(a[2])).join(', ')} suben a su lado al escenario. La Arena Central canta en coro, y el Cypher Eterno vuelve a ser de todos. Esa noche entiendes por qué tu carta era legendaria: nunca fue por tu voz, sino por todas las voces que supo juntar.`:`${esc(n)} sube al trono en solitario. Don Vacío cae, el Maestro Lírico sale del sótano y la ciudad canta su nombre. Pero cuando las luces se apagan, el escenario está vacío. Ganaste, pero por el camino dejaste a demasiada gente atrás. ¿Y si la próxima vez no vas a solas?`}</p><small>Aliados logrados: ${al.length}/6. Con 4 o más, el final es compartido. Repite misiones para cambiar tus decisiones (reiniciar borra todo).</small></div>`}
 function vWin(){const h=HS(),m=M_(h.mi),D=lo(),nx=m.id+1,okn=!m.free&&ALL[nx-1]&&open_(nx),ch=chOf(m);if(m.sec)return vWinS(h,m,D);
  if(m.free)return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#0f766e;--c2:#042f2e">${sc('estudio')}<div class="cfw">${confetti()}</div><div class="hqpt">ENTRENAMIENTO COMPLETO</div><h1 class="hqttl">${esc(m.t)}</h1>${h.perfect?'<div class="hqsub gold">⭐ ¡Perfecto! Premio doble</div>':''}${h.capped?`<div class="hqqt"><small>Ya llegaste al límite de premios (hoy o de media por entrenamiento). Puedes seguir entrenando por diversión.</small></div>`:`<div class="hqgl">+${mny(h.gold)} ${COIN}</div><div class="hqsub gold">${PGC} +${mny(h.pgf)} monedas de la página · +${h.fgain} de media</div>`}<div class="hqsub">Media actual: <b>${pow()}</b></div><button class="hqbtn" onclick="hqFree('${m.k}')">↻ Otra vez</button><button class="hqlk" onclick="hqMap()">← Modo libre</button></div></div>`;
  return `<div class="hqw"><div class="hqs hqwn win" style="--c1:#16a34a;--c2:#052e16">${sc(ch.amb)}<div class="cfw">${confetti()}</div><div class="hqpt">MISIÓN SUPERADA</div><h1 class="hqttl">${esc(m.t)}</h1>${colWin(h)}<div class="hqstr">${[1,2,3].map(i=>`<span class="${i<=h.stars?'on':''}" style="animation-delay:${.3+i*.3}s">★</span>`).join('')}</div><div class="hqgl">+${mny(h.reward)} ${COIN}</div><div class="hqsub">monedas del modo historia (para power-ups)${h.first?'':' (misión repetida)'}</div><div class="hqsub gold">${h.pg>0?PGC+' +'+mny(h.pg)+' monedas de la página (por reclamar)':PGC+' Esta misión ya pagó en esta dificultad'}</div><div class="hqsub">${h.chEnd?' · +100 '+COIN+' cofre del capítulo':''}${h.first?` · Media +${h.mg}`:''}</div>${(h.sqs||[]).map(n=>`<div class="hqsub gold">🎯 Secundaria «${n}» completa +${SQR} ${COIN}</div>`).join('')}${rxH(h.rx)}${(h.ms||[]).map(x=>`<div class="hqsub gold">⭐ ¡Premio por ${x[0]} estrellas! +${x[1]} ${COIN}</div>`).join('')}${h.chEnd?`<div class="hqqt"><span class="hqtag">Capítulo ${m.ch+1} completo · ${ch.ic}</span><p><b>${esc(ch.n)}</b> terminó. Título ganado: <b>${esc(ch.ti)}</b>.</p><small>${esc(ch.sum())}</small></div>`:''}${m.id===ALL.length?ending():''}${D.pgp>=1?`<button class="hqbtn gold" onclick="hqClaim()">💰 Reclamar ${mny(D.pgp)} monedas ${PGC} a la página</button>`:''}${okn?`<button class="hqbtn" onclick="hqOpen(${nx})">Siguiente misión ▶</button>`:''}<button class="hqlk" onclick="hqMap()">← Mapa de misiones</button></div></div>`}
@@ -1267,10 +1267,10 @@ function vNx(){const h=HS(),x=h.nx;if(!x){h.scr='libre';return vLibre()}const a=
 /* ---------- EL BARRIO (modo libre): NPCs, novia, citas, regalos, paseo y los 15 favores ---------- */
 const SDAY=10,GIFTS=[['🌹','Rosa',150],['🎧','Auriculares',400],['🖌️','Set de pintura',700],['🎤','Micro grabado',900]];
 const NPC={
- ambar:{n:'Ámbar',e:'🌸',c:'#fb7185',r:'Florista y grafitera',g:1,need:1,like:2,bio:'Vende flores de día y pinta muros de noche. Sueña con cubrir la ciudad de colores.',
+ ambar:{n:'Ámbar',e:'🌸',c:'#fb7185',r:'Florista y grafitera',g:1,need:2,like:2,bio:'Vende flores de día y pinta muros de noche. Sueña con cubrir la ciudad de colores.',
   tk:[['Pinto de noche porque en la oscuridad el color se nota más.','«Como las rimas: brillan más cuando todo está callado»','«Ah, qué bien»','«Suena a que no tienes permiso para pintar»'],['Mi abuela vendía flores en esta misma esquina. Aún guardo su cubeta.','«Debió ser muy especial. Cuéntame de ella»','«Qué bonito»','«¿Y no ganas más con otro trabajo?»'],['Un día quiero pintar la Arena Central entera. ¿Te parece una locura?','«Para nada: yo ayudo con la primera pared»','«Quizá»','«Un poco, sí»']],
   y:'Contigo se me olvida hasta el cansancio.',x:'Mm… no esperaba eso de ti.',dc:'Llevo meses pensando en pedírtelo yo… Sí, quiero.'},
- nora:{n:'Nora',e:'📸',c:'#34d399',r:'Reportera del barrio',g:1,need:5,like:1,bio:'Graba para el canal de Chispa y quiere contar las historias que nadie cuenta.',
+ nora:{n:'Nora',e:'📸',c:'#34d399',r:'Reportera del barrio',g:1,need:9,like:1,bio:'Graba para el canal de Chispa y quiere contar las historias que nadie cuenta.',
   tk:[['Siempre cargo la cámara, aunque no pase nada. ¿Tú qué cargas siempre?','«El micro. Y las ganas de contar algo»','«Las llaves, creo»','«Nada, me da pereza»'],['Mi editor dice que las historias del barrio no venden. Yo creo que sí.','«Yo soy una historia de barrio. Cuéntala»','«Seguro que tienes razón»','«Tu editor sabrá»'],['Si pudieras entrevistar a alguien, ¿a quién elegirías?','«Al Maestro Lírico, y tú harías las preguntas»','«A algún famoso»','«A nadie, odio las entrevistas»']],
   y:'Me gusta cómo cuentas las cosas. Eso no se finge.',x:'Apunto eso en mi libreta… de cosas raras.',dc:'Apago la cámara para decirte esto: sí, quiero.'},
  valk:{n:'Valkiria',e:'🦅',c:'#c084fc',r:'Rapera brillante',g:1,need:10,like:3,bio:'Orgullosa, rápida y odia perder. Rompió su contrato con Don Vacío.',
@@ -1279,17 +1279,17 @@ const NPC={
  luna:{n:'Luna',e:'🌙',c:'#60a5fa',r:'Cantante del Eclipse',g:1,need:12,like:0,bio:'Canta, rima y toca lo que haga falta. Se enfrenta a los clubes para no firmar con Don Vacío.',
   tk:[['Canto de madrugada porque es cuando mi voz suena más sincera.','«Entonces quiero estar para escucharla»','«Debe sonar bien»','«Yo duermo de madrugada»'],['Tengo miedo de que los clubes me cierren las puertas por no firmar.','«Si te cierran una, abrimos otra juntos»','«Ya saldrá algo»','«Firma y ya»'],['Escribí una canción nueva. ¿Quieres ser quien la escuche primero?','«Sería un honor. Empieza»','«Si da tiempo»','«Mándala por mensaje»']],
   y:'Nadie me había escuchado así. Gracias.',x:'Vaya… eso dolió un poquito.',dc:'Tu voz y la mía, juntas para siempre. Sí.'},
- yara:{n:'Yara',e:'💃',c:'#f472b6',r:'Bailarina de las Arenas',g:1,need:21,like:1,bio:'Baila en el torneo clandestino. Tiene un escenario, pero también una cadena.',
+ yara:{n:'Yara',e:'💃',c:'#f472b6',r:'Bailarina de las Arenas',g:1,need:22,like:1,bio:'Baila en el torneo clandestino. Tiene un escenario, pero también una cadena.',
   tk:[['Bailo para que el miedo no me alcance. ¿Y tú, cómo lo espantas?','«Rimando. Y pensando que no estoy sola»','«No lo espanto, lo ignoro»','«Yo no tengo miedo de nada»'],['Las Arenas me dieron un escenario, pero también una cadena.','«Rompamos esa cadena a ritmo de beat»','«Qué difícil»','«Tú aceptaste el trato»'],['Nunca bailé con alguien que sepa rimar. ¿Lo intentamos?','«Marca tú el paso y yo pongo la rima»','«Soy torpe bailando»','«Paso, me da vergüenza»']],
   y:'Contigo el compás sale solo.',x:'Se me cortó el paso, la verdad.',dc:'Sí. Bailemos esto también, juntos.'},
  kora:{n:'Mamá Kora',e:'👵',c:'#f59e0b',r:'La madre del barrio',g:0,need:2,like:0,bio:'Da de comer a medio barrio y siempre tiene un consejo.',
   tk:[['Hoy la sopa quedó mejor que nunca. Pruébala.','«Está espectacular. Repito»','«Está bien»','«Le falta sal»'],['En mi época se rimaba por el puro gusto, sin fama ni nada.','«Y así lo sigo haciendo yo»','«Otros tiempos»','«Hoy sin fama no se vive»'],['Come bien, duerme bien y no te metas con gente que no conoces.','«Sí, Mamá Kora. Gracias por cuidarme»','«Ya veremos»','«Sé cuidarme, no te preocupes»']],
   y:'Así se habla en esta casa.',x:'Hmpf. Come algo y piénsalo mejor.'},
  chispa:{n:'Chispa',e:'⚡',c:'#22d3ee',r:'Creador del canal',g:0,need:3,like:1,bio:'Graba todo lo que pasa en la ciudad con un teléfono de pantalla rota.',
-  tk:[['Tengo 12 mil seguidores nuevos desde el video de la plaza. ¡Doce mil!','«¡Brindemos! Eso es mérito tuyo»','«Qué bien»','«No me importan los seguidores»'],['Se me rompió la pantalla otra vez. Pero sigue grabando.','«Te ayudo a arreglarla. Tu canal lo vale»','«Compra uno nuevo»','«Eso te pasa por descuidado»'],['¿Qué tema quieres que cubra primero para el canal?','«Las historias de la gente del barrio»','«Lo que sea»','«Mejor no cubras nada»']],
+  tk:[['Tengo 12 mil seguidores nuevos desde que subí tus barras. ¡Doce mil!','«¡Brindemos! Eso es mérito tuyo»','«Qué bien»','«No me importan los seguidores»'],['Se me rompió la pantalla otra vez. Pero sigue grabando.','«Te ayudo a arreglarla. Tu canal lo vale»','«Compra uno nuevo»','«Eso te pasa por descuidado»'],['¿Qué tema quieres que cubra primero para el canal?','«Las historias de la gente del barrio»','«Lo que sea»','«Mejor no cubras nada»']],
   y:'¡Eres la mejor, la mejor! ¡Lo voy a poner en el canal!',x:'Eso no lo grabo, que queda feo.'},
  pelusa:{n:'Pelusa',e:'🧢',c:'#f97316',r:'El de la esquina',g:0,need:1,like:3,bio:'Antes te quitaba el micrófono; ahora es de los tuyos.',
-  tk:[['Mi hermano ya no me regaña por lo del micro. Dice que eres buena gente.','«Dile que cuando quiera practicamos juntos»','«Qué bien»','«Pues cuida mejor tus cosas»'],['Quiero ser rapero en serio, pero me da vergüenza escribir.','«Escribe la primera barra y yo te corrijo»','«Ya se te quitará»','«Entonces no lo intentes»'],['En el barrio dicen que ya nadie me para. ¿Será?','«Contigo en el crew, nadie»','«Quién sabe»','«Los que presumen caen»']],
+  tk:[['Mi hermano ya no me regaña por lo del micro. Dice que eres buena gente.','«Dile que cuando quiera practicamos juntos»','«Qué bien»','«Pues cuida mejor tus cosas»'],['Quiero ser rapero en serio, pero me da vergüenza escribir.','«Escribe la primera barra y yo te corrijo»','«Ya se te quitará»','«Entonces no lo intentes»'],['En el barrio dicen que ya nadie me para. ¿Será?','«Con el barrio de tu lado, nadie»','«Quién sabe»','«Los que presumen caen»']],
   y:'¡Eso, eso! Contigo sí se puede.',x:'Ey, no era para tanto…'},
  mudo:{n:'El Mudo',e:'🤐',c:'#a78bfa',r:'El que no habla',g:0,need:4,like:2,bio:'Habla con carteles. Escribe más de lo que dice.',
   tk:[['(cartel) «Escribí una barra anoche. Era mala.»','«Enséñamela. Las malas son el comienzo»','«Seguro que no tanto»','«Pues tírala»'],['(cartel) «Me gusta el silencio, pero a veces se hace largo.»','«Yo te acompaño en el silencio»','«Habla más»','«Rompe ese silencio ya»'],['(cartel) «¿Rapear sin voz cuenta?»','«Cuenta todo lo que se sienta»','«Algo así»','«No, necesita voz»']],
@@ -1324,7 +1324,7 @@ window.hqTalk=()=>{const h=HS(),np=NPC[h.bn];if(!np||capLeft()<=0)return;const t
 window.hqDate=()=>{const h=HS(),np=NPC[h.bn];if(!np||!np.g||af(h.bn)<25||capLeft()<=0)return;const d=shuf(DATES)[0];h.bmsg='';h.bq={k:'ask',d:1,t:d[0].split('{p}').join(np.n),o:shuf([[d[1],12],[d[2],5],[d[3],-2]])};SND.tap();up()};
 window.hqBq=i=>{const h=HS(),q0=h.bq,np=NPC[h.bn];if(!q0||q0.k!=='ask'||!np)return;const o=q0.o[i],g=q0.d?12:7,line=o[1]>=g?np.y:o[1]>0?'Mm… vale. Se agradece la sinceridad.':np.x;useAct();aff(h.bn,o[1]);h.bq={k:'res',d:q0.d,t:q0.t,pick:o[0],pts:o[1],line};if(o[1]>0)SND.ok();else SND.bad();up()};
 window.hqGift=i=>{const h=HS(),np=NPC[h.bn],D=lo(),g=GIFTS[i];if(!np||!g||D.pend<g[2]||capLeft()<=0)return;D.pend-=g[2];const lk=np.like===i;aff(h.bn,lk?14:5);useAct();h.bq=null;h.bmsg=g[0]+' Le regalas '+g[1]+' a '+np.n+'. '+(lk?'¡Le encantó! (+14 ❤️)':'Lo agradece. (+5 ❤️)');SND.coin();sv();up()};
-window.hqDecl=()=>{const h=HS(),np=NPC[h.bn],D=lo();if(!np||!np.g||af(h.bn)<70)return;if(D.gf){h.bmsg='Ya tienes pareja. Antes tendrías que terminar esa relación.';SND.bad();return up()}D.gf=h.bn;aff(h.bn,10);h.bq=null;h.bmsg='💘 '+np.n+': «'+np.dc+'» · Ahora es tu novia (+2 de media).';SND.win();sv();up()};
+window.hqDecl=()=>{const h=HS(),np=NPC[h.bn],D=lo();if(!np||!np.g||af(h.bn)<70)return;if(D.gf){h.bmsg='Ya tienes pareja. Antes tendrías que terminar esa relación.';SND.bad();return up()}D.gf=h.bn;aff(h.bn,10);h.bq=null;h.bmsg='💘 '+np.n+': «'+np.dc+'» · Ahora es tu pareja (+2 de media).';SND.win();sv();up()};
 window.hqBreak=()=>{const h=HS(),np=NPC[h.bn],D=lo();if(!np||D.gf!==h.bn)return;if(!confirm('¿Terminar tu relación con '+np.n+'? Perderás 35 de cariño y el +2 de media.'))return;D.gf='';aff(h.bn,-35);h.bq=null;h.bmsg='💔 Has terminado con '+np.n+'.';SND.bad();sv();up()};
 window.hqFav=id=>{if(!isA())return;const m=M_(id);if(!m||!m.sec||!done(m.need))return;SND.tap();Object.assign(HS(),{scr:'intro',mi:id,si:0,lost:0,found:0,coins:0,hu:0,boost:0,shield:0,eye:0,note:'',from:'barrio',twk:'',cbEv:0,pu:0,rx:null,rb:0,fxs:0,fight:null,res:null});up()};
 const aBtn=(ic,t,s,oc,dis,pr)=>`<button class="hqact" ${dis?'disabled':''} onclick="${oc}"><span class="ic">${ic}</span><span class="tx"><b>${t}</b><small>${s}</small></span>${pr?`<span class="pr">${pr}</span>`:''}</button>`;
@@ -1337,7 +1337,7 @@ function vNpc(id){const D=lo(),h=HS(),np=NPC[id],a=af(id),left=capLeft(),isGf=D.
  b+='</div><div class="hqdh" style="margin:14px 0 6px">🎁 Regalar (monedas del modo historia)</div><div class="hqag">'+GIFTS.map((g,i)=>aBtn(g[0],g[1],np.like===i?'Su favorito: +14 ❤️':'+5 ❤️','hqGift('+i+')',left<=0||D.pend<g[2],COIN+' '+g[2])).join('')+'</div>';
  if(np.g){b+='<div class="hqdh" style="margin:14px 0 6px">💞 Relación</div><div class="hqag">';
   if(isGf)b+=aBtn('💔','Terminar la relación','Perderás 35 de cariño y el +2 de media.','hqBreak()',false);
-  else b+=aBtn('💘','Declararse',D.gf?'Ya tienes pareja.':a<70?'Necesitas ❤️ 70.':'Pídele que sea tu novia.','hqDecl()',!!D.gf||a<70);
+  else b+=aBtn('💘','Declararse',D.gf?'Ya tienes pareja.':a<70?'Necesitas ❤️ 70.':'Pídele que sean pareja.','hqDecl()',!!D.gf||a<70);
   b+='</div>'}
  const fv=SEC.filter(m=>m.npc===id),fd=fv.filter(m=>D.fav[m.id]).length;
  if(fv.length)b+=`<div class="hqqt"><small>🤝 Favores de ${esc(np.n)}: ${fd}/${fv.length} cumplidos. Los encuentras en la pestaña Favores.</small></div>`;
