@@ -607,7 +607,7 @@ function comunidadV(){
  let grp=null;
  if(!S.comm5)return head+'<div class="card mu">Cargando tablas…</div>';
  return head+ptsCard()+COMUN.map(id=>{const l=L.find(x=>x.i===id);const votes=(S.comm5[id]||[]).filter(v=>!v.free&&(v.temp||'2026')==='2026'&&(!grp||grp.has(v.uid)));const [a1]=accentOf(l);
-  return `<div class="clg" style="--lc:${a1}"><div class="clh"><b>${esc(l.n)}</b><span>${commCount(votes)}</span></div>${id==='wc'?wcComH(votes,l):votes.length?tablaHTML(standings(id,votes),l):'<div class="card mu">'+'Todavía no hay votaciones en esta liga.'+'</div>'}</div>`}).join('');
+  return `<div class="clg" style="--lc:${a1}"><div class="clh"><button onclick="openLg('${id}')" aria-label="Ir a ${esc(l.n)}" style="all:unset;cursor:pointer;font-weight:900;text-decoration:underline;text-underline-offset:3px">${esc(l.n)} ›</button><span>${commCount(votes)}</span></div>${id==='wc'?wcComH(votes,l):votes.length?tablaHTML(standings(id,votes),l):'<div class="card mu">'+'Todavía no hay votaciones en esta liga.'+'</div>'}</div>`}).join('');
 }
 /* ===== Tablas por jornada, tabla general y MVP de cada jornada (todas las temporadas) ===== */
 function lgJors(lg,season){if(season==='2026')return CAL.filter(e=>e.i===lg).map(e=>({lab:jLabel(e),b:(e.b||[]).map(x=>{const o=batOf(e,x);return [o.a,o.b]})}));return (SEASON_JOR[lg+'|'+season]||[]).map(j=>({lab:j.lab||('Jornada '+j.n),b:(j.b||[]).map(b=>[b[0],b[1],null,b[3]])}))}
