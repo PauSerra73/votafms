@@ -391,9 +391,13 @@ function difKey(e){
  if(k==='Enter'||k==='Escape'||k==='Tab'){e.preventDefault();S.difKb=false;R();return}
 }
 document.addEventListener('keydown',difKey);
-function fmtSeg(){const cur=S.fmt==='actual'?(S.hf?'actual5':'actual'):'antigua',lock=hasScores();
- const btn=(k,t)=>`<button class="${cur===k?'on':''}${lock&&cur!==k?' dis':''}" ${lock&&cur!==k?'disabled aria-disabled="true"':''} onclick="setFmt('${k}')">${t}</button>`;
- return `<div id="fmtseg"><div class="seg" style="margin-bottom:${lock?6:12}px">${btn('antigua','Planilla antigua')}${btn('actual','Planilla actual')}${btn('actual5','Planilla actual 0,5')}</div>${lock?'<div class="mu" style="margin:0 4px 12px;font-size:12px">Ya empezaste a puntuar con esta planilla, por lo que no se puede cambiar a la otra en esta votación.</div>':''}</div>`}
+function fmtSeg(){const cur=S.fmt==='actual'?'actual':'antigua',lock=hasScores();
+ const btn=(k,t)=>`<button class="${cur===k?'on':''}${lock&&cur!==k?' dis':''}" ${lock&&cur!==k?'disabled aria-disabled="true"':''} onclick="setFmt(${k==='actual'&&S.fmt==='actual'&&S.hf?"'actual5'":"'"+k+"'"})">${t}</button>`;
+ const half=cur==='actual'?`<div style="margin:-2px 4px 12px"><button class="hfchip${S.hf?' on':''}" onclick="hfToggle()">½ Medios puntos</button></div>`:'';
+ return `<div id="fmtseg"><div class="seg" style="margin-bottom:${lock||half?6:12}px">${btn('antigua','Planilla antigua')}${btn('actual','Planilla actual')}</div>${half}${lock?'<div class="mu" style="margin:0 4px 12px;font-size:12px">Ya empezaste a puntuar con esta planilla, por lo que no se puede cambiar a la otra en esta votación.</div>':''}</div>`}
+function hfToggle(){if(S.fmt!=='actual')return;if(!hasScores()){setFmt(S.hf?'actual':'actual5');return}
+ const on=!S.hf;if(!on){const flat=(S.sc||[]).flat(2).filter(x=>x!=null);if(flat.some(x=>x%1))return}
+ S.hf=on?1:0;difNorm();R()}
 function setFmt(f){const hf=f==='actual5'?1:0;if(hf)f='actual';if((S.fmt===f&&!!S.hf===!!hf)||hasScores())return;VKEY=null;const l=curL();S.fmt=f;S.hf=hf;if(S.difUser&&S.difUser[S.lg+'|'+S.temp])difNorm();else S.dif=initDif();S.rounds=fmtRounds(f,l);S.sc=S.rounds.map(rd=>[Array(szOf(rd)).fill(null),Array(szOf(rd)).fill(null)]);S.ri=0;S.pi=0;S.rep=null;S.sheet=null;S.selA=null;S.selB=null;R()}
 const isPC=()=>!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches);
 let KBUF='',KT=null,HP=false;
@@ -2277,7 +2281,7 @@ async function impPrep(file){
 function impOpen(){
  if(S.imp&&S.imp.busy)return;
  try{if(S.fmt==='actual'&&!hasScores()&&!S.duelOn)setFmt('antigua')}catch(e){}
- S.imp={step:'pick',msg:'',pct:0,thumb:'',sc:null,res:null,found:[0,0],total:0,busy:false,err:''};impRender()}
+ S.imp={step:'pick',msg:'',pct:0,thumb:'',sc:null,res:null,found:[0,0],total:0,busy:false,err:''};impManual()}
 function impClose(){const I=S.imp;if(I&&I.busy)return;S.imp=null;const e=document.getElementById('impov');if(e)e.remove()}
 function impPick(cam){const old=document.getElementById('impfile');if(old)old.remove();
  const f=document.createElement('input');f.type='file';f.accept='image/*';f.id='impfile';if(cam)f.setAttribute('capture','environment');f.style.display='none';
@@ -2509,7 +2513,7 @@ function impSave(){const I=S.imp;if(!I||!I.sc||I.busy)return;
  let n=0,f=0;I.sc.forEach(r=>[0,1].forEach(m=>r[m].forEach(x=>{n++;if(x!=null)f++})));
  if(I.wrongBattle){I.warn='Esta imagen no es de esta batalla.';return impRender()}
  if(!I.manual&&I.res&&!I.res.foundA&&!I.res.foundB&&!I.wrongBattle&&!I.okNames){I.warn='No encontré los nombres de los MCs en la imagen. Marca la casilla de confirmación para guardar.';return impRender()}
- if(I.manual&&f<n){I.warn=(impView(I)==='ronda'&&S.fmt!=='actual')?impMissRounds(I):'Faltan casillas: en modo manual completa todas ('+f+' de '+n+').';return impRender()}
+ if(I.manual&&f<n){I.warn=impView(I)==='global'?'Escribe el total de cada MC.':(impView(I)==='ronda'&&S.fmt!=='actual')?impMissRounds(I):'Faltan casillas: en modo manual completa todas ('+f+' de '+n+').';return impRender()}
  if(f<Math.max(2,Math.ceil(n*.2))){I.warn='Faltan casi todos los números. Escríbelos en las casillas antes de guardar.';return impRender()}
  S.sc=I.sc.map(r=>[r[0].map(x=>x==null?0:x),r[1].map(x=>x==null?0:x)]);S.firstSet=true;S.rep=null;S.ri=0;S.pi=0;
  const v=buildVote();v.imp=1;S.imp=null;const e=document.getElementById('impov');if(e)e.remove();
@@ -2551,7 +2555,7 @@ function impRender(){const I=S.imp;let el=document.getElementById('impov');
    return `<div style="margin-top:12px"><div style="font-weight:800;font-size:13px;margin-bottom:4px">${esc(bk.title)} <span class="mu impbt" data-bk="${bi}" style="font-weight:600;font-size:12px"></span></div><div style="overflow-x:auto;padding-bottom:4px">${hd}${row(0)}${row(1)}</div></div>`}).join('');
   const grid=impFmtSeg()+impGridSel(I,blocks,b,gridCell);
   const t=impTotals();
-  if(I.manual){chk.length=0;chk.push(impView(I)==='ronda'&&S.fmt!=='actual'?'✍️ Modo manual: escribe el total de cada ronda (con medio punto si hace falta). Va a tu historial y estadísticas, y no da monedas (igual que una importación), así que no hay riesgo de sanción.':'✍️ Modo manual: escribe tú cada número en su casilla. Va a tu historial y estadísticas, y no da monedas (igual que una importación), así que no hay riesgo de sanción.')}
+  if(I.manual){chk.length=0;chk.push(impView(I)==='global'?'✍️ Escribe el resultado global de cada MC. Va a tu historial y estadísticas, y no da monedas (igual que una importación).':impView(I)==='ronda'&&S.fmt!=='actual'?'✍️ Modo manual: escribe el total de cada ronda (con medio punto si hace falta). Va a tu historial y estadísticas, y no da monedas (igual que una importación), así que no hay riesgo de sanción.':'✍️ Modo manual: escribe tú cada número en su casilla. Va a tu historial y estadísticas, y no da monedas (igual que una importación), así que no hay riesgo de sanción.')}
   const wrongBanner=I.wrongBattle?`<div style="background:rgba(239,68,68,.15);border:1.5px solid rgba(239,68,68,.5);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.5;color:#F87171"><b>🚫 Imagen de otra batalla</b><br>Sube la foto correcta de <b>${esc(b.a)} vs ${esc(b.b)}</b>.</div>`:'';
   body=`<b style="font-size:18px;display:block;text-align:center;padding:0 30px">${I.manual?'Rellenar a mano':'Revisa la votación'}</b>
   <div style="display:flex;gap:10px;align-items:center;margin:10px 0">${I.thumb?`<img src="${I.thumb}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px">`:''}<div class="mu" style="font-size:12.5px;line-height:1.5">${chk.join('<br>')}</div></div>
@@ -2585,10 +2589,20 @@ function impRoundEdit(el){const I=S.imp;if(!I||!I.sc)return;const k=+el.dataset.
  const parts=v==null?Array(n).fill(null):impSplit(v,bk.max);
  for(let j=0;j<n;j++){I.sc[k][m][off+j]=parts[j];if(I.doubt)delete I.doubt[k+'_'+m+'_'+(off+j)]}
  el.style.borderColor=bad?'#F87171':'';el.style.background='';impTot()}
+function impGlobalSum(I,m){const v=I.sc.reduce((s,r)=>s.concat(r[m]),[]);return v.every(x=>x==null)?null:v.reduce((s,x)=>s+(x==null?0:x),0)}
+function impGlobalEdit(el){const I=S.imp;if(!I||!I.sc)return;const m=+el.dataset.m,mx=+el.dataset.mx,bl=impBlocks();
+ const raw=String(el.value||'').trim().replace(',','.');let v=null,bad=false;
+ if(raw!==''){v=Number(raw);if(isNaN(v)||v<0||v>mx||Math.round(v*2)!==v*2){bad=true;v=null}}
+ const all=bl.reduce((s,bk)=>s.concat(bk.max),[]),parts=v==null?all.map(()=>null):impSplit(v,all);let p=0;
+ bl.forEach(bk=>{for(let j=0;j<bk.lab.length;j++){I.sc[bk.k][m][bk.off+j]=parts[p++];if(I.doubt)delete I.doubt[bk.k+'_'+m+'_'+(bk.off+j)]}});
+ el.style.borderColor=bad?'#F87171':'';impTot()}
 function impGridSel(I,blocks,b,gridCell){
- if(S.fmt==='actual')return gridCell;
- const v=impView(I),tg=`<div class="seg" style="margin:10px 0 0"><button class="${v==='ronda'?'on':''}" onclick="impViewSet('ronda')">Por ronda</button><button class="${v==='ronda'?'':'on'}" onclick="impViewSet('casilla')">Casilla por casilla</button></div>`;
- if(v!=='ronda')return tg+gridCell;
+ const act=S.fmt==='actual';let v=impView(I);if(act&&v==='ronda')v='casilla';
+ const opts=[['ronda','Por ronda'],['casilla','Por casilla'],['global','Resultado global']].filter(o=>!(act&&o[0]==='ronda')),
+  tg=`<div class="seg" style="margin:10px 0 0">${opts.map(([k,t])=>`<button class="${v===k?'on':''}" onclick="impViewSet('${k}')">${t}</button>`).join('')}</div>`;
+ if(v==='casilla')return tg+gridCell;
+ if(v==='global'){const mx=blocks.reduce((s,bk)=>s+impRoundMax(bk),0),inp=m=>{const sv=impGlobalSum(I,m);return `<label style="display:flex;align-items:center;gap:8px;margin-top:8px"><b style="flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:${m?'var(--ac2)':'var(--ac)'}">${esc(m?b.b:b.a)}</b><input inputmode="decimal" autocomplete="off" data-m="${m}" data-mx="${mx}" value="${sv==null?'':fmt(sv)}" placeholder="0" oninput="impGlobalEdit(this)" style="width:96px;height:44px;box-sizing:border-box;text-align:center;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.12);color:inherit;font:inherit;font-size:20px;font-weight:800;padding:0"></label>`};
+  return tg+`<div class="mu" style="font-size:12px;margin-top:8px;line-height:1.45">Escribe el total de cada MC en toda la batalla (máx. ${fmt(mx)}). Acepta medios puntos. La página lo reparte solo entre rondas y casillas.</div><div style="margin-top:6px;padding:6px 12px 12px;border-radius:14px;background:rgba(127,127,127,.08)">${inp(0)}${inp(1)}</div>`}
  const rows=blocks.map(bk=>{const mx=impRoundMax(bk),inp=m=>{const sv=impRoundSum(I,bk,m);return `<label style="display:flex;align-items:center;gap:8px;margin-top:6px"><b style="flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:${m?'var(--ac2)':'var(--ac)'}">${esc(m?b.b:b.a)}</b><input inputmode="decimal" autocomplete="off" data-k="${bk.k}" data-m="${m}" data-off="${bk.off}" data-n="${bk.lab.length}" data-mx="${mx}" value="${sv==null?'':fmt(sv)}" placeholder="0" oninput="impRoundEdit(this)" style="width:84px;height:40px;box-sizing:border-box;text-align:center;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.12);color:inherit;font:inherit;font-size:18px;font-weight:800;padding:0"></label>`};
   return `<div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(127,127,127,.08)"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:800;font-size:14px">${esc(bk.title)}</span><span class="mu" style="font-size:11.5px">máx. ${fmt(mx)} por MC</span></div>${inp(0)}${inp(1)}</div>`}).join('');
  return tg+`<div class="mu" style="font-size:12px;margin-top:8px;line-height:1.45">Escribe el total de cada MC en cada ronda. Acepta medios puntos (9,5). La página lo reparte solo entre las casillas de la planilla.</div>`+rows}
@@ -2747,7 +2761,7 @@ async function msgSend(){if(!isAdmin())return;const t=((S.mgT===undefined?'Mensa
   S.mgCur=m;try{localStorage.setItem(msgKey(),m.id)}catch(e){}S._msgSeenRemote=m.id;S.mgB='';S.mgMsg='✓ Mensaje enviado. Cada usuario lo verá una sola vez.'}catch(e){S.mgMsg=msgErr(e)}R()}
 async function msgOff(){if(!isAdmin()||!S.mgCur)return;if(!confirm('¿Quitar el mensaje? Los que no lo hayan visto ya no lo verán.'))return;
  try{const fm=FB.fm,c=S.mgCur,m={id:String(c.id),t:c.t||'',b:c.b||'',exp:c.exp||0,on:false,ts:Date.now(),by:S.me.uid};await fm.setDoc(fm.doc(FB.db,'config','mensaje'),m);S.mgCur=m;S.mgMsg='✓ Mensaje quitado.'}catch(e){S.mgMsg=msgErr(e)}R()}
-window.impOpen=impOpen;window.impClose=impClose;window.impPick=impPick;window.impEdit=impEdit;window.impSwap=impSwap;window.impSave=impSave;
+window.hfToggle=hfToggle;window.impGlobalEdit=impGlobalEdit;window.impOpen=impOpen;window.impClose=impClose;window.impPick=impPick;window.impEdit=impEdit;window.impSwap=impSwap;window.impSave=impSave;
 
 const _homeV9=homeV;homeV=function(){const h=_homeV9();const re=/(<button class="card libre"[\s\S]*?<\/button>)\s*(<button class="card libre"[\s\S]*?<\/button>)/;return h};
 /* ===== Apartados plegables: los más cargados se minimizan y siguen visibles como cabecera ===== */

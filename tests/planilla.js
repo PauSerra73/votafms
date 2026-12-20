@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');
+(async()=>{
+ const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:420,height:900}});
+ await ctx.route('**/supabase.min.js',r=>r.fulfill({contentType:'application/javascript',path:__dirname+'/mock-supabase.js'}));
+ const p=await ctx.newPage();const errs=[];
+ p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
+ p.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL|fonts|403|Failed to load resource/.test(m.text()))errs.push('CONSOLE '+m.text())});
+ await p.goto('file://'+require('path').resolve(__dirname,'..','index.html'));await p.waitForTimeout(1200);
+ const step=async(n,f)=>{try{const r=await f();console.log('OK  ',n,r===undefined?'':JSON.stringify(r).slice(0,300))}catch(e){console.log('FAIL',n,String(e.message).slice(0,200))}};
+ const T=()=>p.evaluate(()=>document.body.innerText);
+ await p.evaluate(()=>{openAuth('create');S.auth.email='a@t.es';S.auth.un='ana';S.auth.pw='secreto1';S.auth.pw2='secreto1';authSubmit()});await p.waitForTimeout(1500);
+ await p.evaluate(()=>{const ci=CAL.findIndex(e=>e.i==='es'&&(e.b||[]).length);S.lg='es';startBat(ci,0)});await p.waitForTimeout(600);
+ await step('selector de planilla: 2 botones + medios puntos',async()=>{const h=await p.evaluate(()=>({btns:[...document.querySelectorAll('#fmtseg .seg button')].map(x=>x.innerText),chip:!!document.querySelector('#fmtseg .hfchip')}));return h});
+ await step('actual: aparece el botón ½',async()=>{await p.evaluate(()=>setFmt('actual'));await p.waitForTimeout(300);return p.evaluate(()=>({chip:!!document.querySelector('#fmtseg .hfchip'),hf:S.hf,fmt:S.fmt}))});
+ await step('½ activa medios puntos',async()=>{await p.evaluate(()=>hfToggle());await p.waitForTimeout(300);return p.evaluate(()=>({hf:S.hf,fmt:S.fmt,on:!!document.querySelector('#fmtseg .hfchip.on')}))});
+ await step('½ desactiva',async()=>{await p.evaluate(()=>hfToggle());await p.waitForTimeout(300);return p.evaluate(()=>({hf:S.hf}))});
+ await step('importar abre directo a rellenar a mano',async()=>{await p.evaluate(()=>impOpen());await p.waitForTimeout(500);const t=await p.evaluate(()=>document.getElementById('impov').innerText);return {galeria:/galería/i.test(t),foto:/Tomar foto/i.test(t),mano:/Rellenar a mano/i.test(t),vistas:/Por ronda/i.test(t)&&/Por casilla/i.test(t)&&/Resultado global/i.test(t),chip:/Medios puntos/i.test(t)}});
+ await step('global: 20,5 y 18 se reparten y guardan',async()=>{await p.evaluate(()=>impViewSet('global'));await p.waitForTimeout(200);
+   const r=await p.evaluate(()=>{const ins=[...document.querySelectorAll('#impov input[data-mx]')];const mx=ins[0].dataset.mx;ins[0].value='20,5';ins[0].oninput?impGlobalEdit(ins[0]):0;ins[1].value='18';impGlobalEdit(ins[1]);const t=impTotals();return {mx,t,n:ins.length}});
+   await p.evaluate(()=>impSave());await p.waitForTimeout(1500);return r});
+ await step('voto guardado con esos totales',async()=>{const v=await p.evaluate(()=>{const m=(S.myVotes||[]).slice(-1)[0];return m?{ta:m.ta,tb:m.tb,imp:m.imp}:null});return v});
+ await step('actual con 0,5: sin por ronda, con global',async()=>{await p.evaluate(()=>{const ci=CAL.findIndex(e=>e.i==='es'&&(e.b||[]).length);startBat(ci,1);impOpen()});await p.waitForTimeout(400);await p.evaluate(()=>impFmt('actual5'));await p.waitForTimeout(400);return p.evaluate(()=>{const t=document.getElementById('impov').innerText;return {ronda:/Por ronda/i.test(t),global:/Resultado global/i.test(t),casilla:/Por casilla/i.test(t),hf:S.hf,fmt:S.fmt,chipOn:!!document.querySelector('#impov .hfchip.on')}})});
+ console.log('ERRORS:',errs.length?'\n'+errs.join('\n'):'none');await b.close()})();

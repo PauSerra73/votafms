@@ -162,9 +162,10 @@ function pkSync(d){if(!d||d.pkTs===undefined||d.pkTs===PK.ts)return;let c=null;t
 
 /* ===== Planilla rediseñada (patrón a patrón + flotante) y modo manual al importar ===== */
 /* Importar: elegir el tipo de planilla dentro de la propia importación (así cualquier temporada, también la World Series, se puede rellenar por rondas o por casillas) */
-function impFmtSeg(){const lock=hasScores(),cur=S.fmt==='actual'?(S.hf?'actual5':'actual'):'antigua';
- const bt=(k,t)=>`<button class="${cur===k?'on':''}${lock&&cur!==k?' dis':''}" ${lock&&cur!==k?'disabled aria-disabled="true"':''} onclick="impFmt('${k}')">${t}</button>`;
- return `<div style="margin:12px 0 0"><div style="font-weight:800;font-size:13px;margin-bottom:6px">Tipo de planilla de esta batalla</div><div class="seg s4" style="margin:0">${bt('antigua','Antigua')}${bt('actual','Actual')}${bt('actual5','Actual 0,5')}</div><div class="mu" style="font-size:12px;margin-top:6px;line-height:1.4">${cur==='antigua'?'Por rondas: escribes el total de cada ronda o casilla por casilla, con medios puntos y todos los máximos.':'5 casillas por MC: Random, Ida, Vuelta, Acapella y Deluxe.'}${lock?' Ya empezaste a puntuar esta batalla, por eso no se puede cambiar.':''}</div></div>`}
+function impFmtSeg(){const lock=hasScores(),cur=S.fmt==='actual'?'actual':'antigua';
+ const bt=(k,t)=>`<button class="${cur===k?'on':''}${lock&&cur!==k?' dis':''}" ${lock&&cur!==k?'disabled aria-disabled="true"':''} onclick="impFmt(${k==='actual'&&S.fmt==='actual'&&S.hf?"'actual5'":"'"+k+"'"})">${t}</button>`;
+ const half=cur==='actual'?`<div style="margin-top:8px"><button class="hfchip${S.hf?' on':''}" ${lock?'disabled':''} onclick="impFmt(S.hf?'actual':'actual5')">½ Medios puntos</button></div>`:'';
+ return `<div style="margin:12px 0 0"><div style="font-weight:800;font-size:13px;margin-bottom:6px">Tipo de planilla de esta batalla</div><div class="seg" style="margin:0">${bt('antigua','Antigua')}${bt('actual','Actual')}</div>${half}<div class="mu" style="font-size:12px;margin-top:6px;line-height:1.4">${cur==='antigua'?'Por rondas: escribes el total de cada ronda o casilla por casilla, con medios puntos y todos los máximos.':'5 casillas por MC: Random, Ida, Vuelta, Acapella y Deluxe.'}${lock?' Ya empezaste a puntuar esta batalla, por eso no se puede cambiar.':''}</div></div>`}
 function impFmt(f){const I=S.imp;if(!I||I.busy||!I.sc||hasScores())return;const hf=f==='actual5'?1:0,ff=hf?'actual':f;if(S.fmt===ff&&!!S.hf===!!hf)return;
  setFmt(f);
  if(I.manual||!I.res||!I.res.a){impFillGrid({a:[],b:[]});I.found=[0,0];I.doubt={}}else{try{impApply(I.res)}catch(e){impFillGrid({a:[],b:[]})}}
