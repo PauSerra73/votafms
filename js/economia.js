@@ -86,7 +86,7 @@ function shopGrid(k){const l=SHOP.filter(x=>x.k===k).sort((a,b)=>a.p-b.p);return
 function shopTabs(){const t=SHOP_TABS[S.shTab||0],tt={boost:'⚡ Boosts',album:'🎴 Álbum de cartas',color:SHOP_NM.color,pack:SHOP_NM.pack,frame:SHOP_NM.frame,title:SHOP_NM.title}[t];
  const own=k=>{const l=SHOP.filter(x=>x.k===k);return l.filter(x=>shopOwns(x.id)).length+'/'+l.length+' tuyos'};
  const sub={boost:'Duplican tus monedas o tus puntos',album:'Abre sobres y colecciona',color:own('color'),pack:own('pack'),frame:own('frame'),title:own('title')}[t];
- const head=`<div class="shpg"><button class="shar" onclick="shopTab(-1)" aria-label="Apartado anterior"><i class="tl"></i></button><div class="shpt"><b>${tt}</b><em>${sub}</em><span class="shdots">${SHOP_TABS.map((x,i)=>`<i class="${i===(S.shTab||0)?'on':''}"></i>`).join('')}</span></div><button class="shar" onclick="shopTab(1)" aria-label="Apartado siguiente"><i class="tr"></i></button></div>`;
+ const head=`<div class="shpg"><button class="shar" onclick="shopTab(-1)" aria-label="Apartado anterior"><i class="arl"></i></button><div class="shpt"><b>${tt}</b><em>${sub}</em><span class="shdots">${SHOP_TABS.map((x,i)=>`<i class="${i===(S.shTab||0)?'on':''}"></i>`).join('')}</span></div><button class="shar" onclick="shopTab(1)" aria-label="Apartado siguiente"><i class="arr"></i></button></div>`;
  let body='';
  if(t==='boost')body=`<div class="shhd"><div class="shh"><b>Monedas x2</b><em>Por cada votación de liga</em></div></div>${shopGrid('boost')}<div class="shhd"><div class="shh"><b>Puntos x2</b><em>Puntos del ranking común</em></div></div>${shopGrid('pboost')}`;
  else if(t==='album')body=albTile()+`<button class="btn s" style="margin-top:12px" onclick="go('album')">🎴 Ver mi álbum</button>`;
