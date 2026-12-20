@@ -14,5 +14,7 @@ const r=await p.evaluate(async()=>{const o={};
  const pg=msProg().p;o.prog=Object.keys(pg);
  const t=msToday().find(x=>x.g==='v'&&(msProg().p[x.ev]||0)>=x.n);
  if(t){const bal=coinBal();await msClaim(t.id);o.claim=coinBal()-bal===penAmt(t.r)}
+ o.lg=lgNext();if(o.lg){const bal=coinBal();await lgClaim();o.lgOk=coinBal()-bal===penAmt(LG_R[o.lg-1]);o.lg2=lgNext()}
+ o.noBell=!document.getElementById('app').parentElement.innerHTML.includes('Bandeja de entrada');
  return o});
 console.log(JSON.stringify(r));console.log('ERRORS:',errs.length?errs.join('\n'):'none');await b.close()})();

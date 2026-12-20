@@ -1,4 +1,4 @@
-/* ===== Misiones diarias (recuperadas) ===== */
+/* ===== Misiones diarias y recompensa diaria de 7 días (recuperadas) ===== */
 const dKey=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santo_Domingo'}).format(ms==null?Date.now():ms);
 const MS_POOL=[
  {id:'vote1',g:'a',ic:'🗳️',t:'Vota 1 batalla',ev:'vote',n:1,r:180},{id:'vote3',g:'a',ic:'🗳️',t:'Vota 3 batallas',ev:'vote',n:3,r:260},
@@ -13,7 +13,7 @@ const msLS=()=>'vfms_ms_'+(S.me&&S.me.uid);
 function msProg(){try{const o=JSON.parse(localStorage.getItem(msLS())||'null');if(o&&o.k===dKey())return o}catch(e){}return {k:dKey(),p:{}}}
 function msTick(ev,n){if(!S.me||!S.me.uid)return;try{const o=msProg();o.p[ev]=(o.p[ev]||0)+(n||1);localStorage.setItem(msLS(),JSON.stringify(o))}catch(e){}}
 {const _go=go;go=function(v){const r=_go.apply(this,arguments);try{if(v!=='home'&&v!=='lg'&&v!=='vote')msTick('v_'+v)}catch(e){}return r};
- const _av=B.addVote;B.addVote=async function(v){const r=await _av.apply(this,arguments);try{if(!(v&&(v.free||v.imp)))msTick('vote')}catch(e){}return r};
+ const _av=B.addVote;B.addVote=async function(v){const r=await _av.apply(this,arguments);try{if(!(v&&v.imp))msTick('vote')}catch(e){}return r};
  }
 function msDone(){const s=shopS();return (s.ms&&s.ms.k===dKey())?(s.ms.c||[]):[]}
 async function msClaim(id){if(!S.me||S.msBusy)return;const m=msToday().find(x=>x.id===id);if(!m)return;const k=dKey(),s=shopS(),cl=msDone();if((msProg().p[m.ev]||0)<m.n||cl.includes(id))return;
@@ -31,3 +31,24 @@ function msBox(){if(!S.me)return '';const pg=msProg().p,cl=msDone(),L=msToday(),
 .msm{flex:1;min-width:0}.msm b{display:block;font-size:13px}.msb{height:6px;border-radius:9px;background:rgba(127,127,127,.25);margin:5px 0 2px;overflow:hidden}.msb i{display:block;height:100%;background:var(--ac,#22c55e);border-radius:9px}.msm small{font-size:10.5px;opacity:.7}
 .msp,.msc,.msd{flex:0 0 auto;font:800 12px/1 inherit;padding:8px 10px;border-radius:99px;display:flex;align-items:center;gap:4px;border:0}.msp{background:rgba(127,127,127,.16)}.msd{background:rgba(34,197,94,.2);color:#4ade80}
 .msc{background:linear-gradient(180deg,#FDE047,#F59E0B);color:#422006;box-shadow:0 3px 0 #92400E;cursor:pointer}.msc:active{transform:translateY(2px);box-shadow:0 1px 0 #92400E}.msr.got{opacity:.6}`;document.head.appendChild(st)}
+
+const LG_R=[60,90,120,160,220,300,500];
+function lgNext(){if(!S.me)return 0;const lg=shopS().lg||{};if(lg.k===dKey())return 0;return lg.k===dKey(Date.now()-864e5)?((+lg.d||0)%7)+1:1}
+function lgShow(){const d=lgNext();if(!d||document.getElementById('lgov'))return;const el=document.createElement('div');el.id='lgov';
+ const t=LG_R.map((r,i)=>{const n=i+1,c=n<d?'past':n===d?'cur':'fut';return `<div class="lgt ${c}${n===7?' big':''}"><small>Día ${n}</small><span>${n===7?'🎁':'<i class="coin"></i>'}</span><b>${r}</b>${n<d?'<em>✓</em>':''}</div>`}).join('');
+ el.innerHTML=`<div class="lgc"><div class="lgh">🎁 Recompensa diaria</div><div class="lgs">Día ${d} de 7 · entra todos los días y la recompensa sube</div><div class="lgg">${t}</div><button class="lgb" id="lgbtn" onclick="lgClaim()"><i class="coin"></i> Reclamar +${LG_R[d-1]}</button><button class="lgx" onclick="lgClose()">Más tarde</button></div>`;document.body.appendChild(el)}
+function lgClose(){const e=document.getElementById('lgov');if(e)e.remove()}
+async function lgClaim(){const d=lgNext();if(!d||S.lgBusy)return;S.lgBusy=true;const b=document.getElementById('lgbtn');if(b)b.disabled=true;
+ const s=shopS(),bal=coinBal(),pr=penAmt(LG_R[d-1]);
+ const ok=await shopSave({...s,bonus:Math.max(0,+s.bonus||0)+pr,lg:{k:dKey(),d}},'No se pudo reclamar la recompensa diaria. Revisa tu conexión.');
+ S.lgBusy=false;if(!ok){if(b)b.disabled=false;return}
+ try{SFX.coin()}catch(e){}try{coinCount(bal,coinBal())}catch(e){}
+ const c=document.querySelector('#lgov .lgc');if(c)c.innerHTML=`<div class="lgw"><div class="lgwc">🪙</div><b>+${pr}</b><small>¡Recompensa del día ${d} reclamada!</small></div>`;setTimeout(lgClose,1500)}
+{const _R=R;R=function(){const r=_R.apply(this,arguments);try{if(!S._lgSeen&&S.me&&S.me.uid){S._lgSeen=true;setTimeout(lgShow,600)}}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent=`#lgov{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.72)}.lgc{width:min(94vw,420px);padding:18px 14px;border-radius:24px;text-align:center;color:var(--tx,#fff);background:linear-gradient(170deg,#2a2208,#0f0c03);border:2px solid #FACC15;box-shadow:0 0 40px -8px #FACC15;animation:lgp .35s ease-out}
+.lgh{font:900 22px/1.1 Impact,'Arial Black',sans-serif;color:#FDE047;letter-spacing:.03em}.lgs{font-size:12px;opacity:.8;margin:6px 0 12px}.lgg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+.lgt{position:relative;padding:8px 2px;border-radius:12px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;gap:3px}.lgt small{font-size:10px;opacity:.8}.lgt span{font-size:20px;line-height:1}.lgt b{font-size:14px}.lgt.big{grid-column:span 2;background:linear-gradient(160deg,#78350f,#b45309)}
+.lgt.past{opacity:.55}.lgt em{position:absolute;top:3px;right:6px;font-style:normal;color:#4ade80;font-size:12px}.lgt.cur{border-color:#FDE047;background:rgba(250,204,21,.22);transform:scale(1.06)}.lgt.fut{opacity:.8}
+.lgb{width:100%;border:0;border-radius:14px;padding:14px;font:900 16px/1 inherit;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,#FDE047,#F59E0B);color:#422006;box-shadow:0 4px 0 #92400E;cursor:pointer}.lgb:disabled{opacity:.6}.lgx{margin-top:10px;background:none;border:0;color:inherit;opacity:.65;font-size:12px;cursor:pointer}
+.lgw{padding:18px 0}.lgwc{font-size:54px;animation:lgb .6s ease-out}.lgw b{display:block;font:900 34px/1.1 inherit;color:#FDE047}.lgw small{opacity:.8}
+@keyframes lgp{from{opacity:0;transform:scale(.88)}}@keyframes lgb{0%{transform:translateY(20px) scale(.5);opacity:0}60%{transform:translateY(-10px) scale(1.15)}}`;document.head.appendChild(st)}
