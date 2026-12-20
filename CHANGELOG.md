@@ -4,6 +4,7 @@ La versión actual se ve abajo del todo en Ajustes (engranaje). Cada PR fusionad
 
 ## 0.13
 - Tienda: sin salto al cambiar de apartado y flecha izquierda centrada.
+- Álbum: menú de rareza con el estilo de la app, interruptor «Solo las que ya tengo», máximo 4 estrellas y Históricas con fondo gris dorado.
 - Fotos de cartas con versión en la URL para evitar fotos viejas en caché.
 
 ## 0.12
