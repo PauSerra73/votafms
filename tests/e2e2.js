@@ -1,0 +1,22 @@
+const {chromium}=require('playwright');
+(async()=>{
+ const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:420,height:900}});const p=await ctx.newPage();
+ const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message+' @ '+(e.stack||'').split('\n')[1]));p.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL|fonts.g/.test(m.text()))errs.push('CONSOLE '+m.text())});
+ await p.goto('file:///home/claude/votafms/index.html');await p.waitForTimeout(1200);
+ const step=async(n,f)=>{try{const r=await f();console.log('OK  ',n,r===undefined?'':JSON.stringify(r).slice(0,420))}catch(e){console.log('FAIL',n,String(e.message).slice(0,300))}};
+ const reg=async(em,un)=>{await p.evaluate(([em,un])=>{openAuth('create');S.auth.email=em;S.auth.un=un;S.auth.pw='secreto1';S.auth.pw2='secreto1';authSubmit()},[em,un]);await p.waitForTimeout(1500)};
+ const vote=async(val)=>{await p.evaluate(v=>{const ci=CAL.findIndex(e=>e.i==='es'&&(e.b||[]).length);S.lg='es';startBat(ci,0);S.sc=S.sc.map(rd=>rd.map(side=>side.map((x,i)=>v)));saveVote()},val);await p.waitForTimeout(1200)};
+ await step('ana',async()=>{await reg('ana@t.es','ana');return p.evaluate(()=>S.me.uid)});
+ await step('ana vota',async()=>{await vote(8);return p.evaluate(()=>S.last&&S.last.ta)});
+ await step('logout',async()=>{await p.evaluate(()=>FB.am.signOut(FB.auth));await p.waitForTimeout(600)});
+ await step('beto',async()=>{await reg('beto@t.es','beto');return p.evaluate(()=>S.me.u+' admin='+S.admin)});
+ await step('beto vota distinto',async()=>{await p.evaluate(()=>{const ci=CAL.findIndex(e=>e.i==='es'&&(e.b||[]).length);S.lg='es';startBat(ci,0);S.sc=S.sc.map(rd=>rd.map(side=>side.map((x,i)=>i%2?5:9)));saveVote()});await p.waitForTimeout(1200);return p.evaluate(()=>S.last&&[S.last.ta,S.last.tb])});
+ await step('beto busca a ana y manda solicitud',async()=>{return p.evaluate(async()=>{const us=await B.listUsers();const ana=us.find(u=>u.u==='ana');await B.sendFriend(S.me.uid,S.me.u,ana.uid,'ana');return ana.uid})});
+ await step('logout',async()=>{await p.evaluate(()=>FB.am.signOut(FB.auth));await p.waitForTimeout(600)});
+ await step('ana entra y acepta',async()=>{await p.evaluate(()=>{openAuth('in');S.auth.email='ana@t.es';S.auth.pw='secreto1';authSubmit()});await p.waitForTimeout(1800);return p.evaluate(async()=>{await refreshFriends();const f=(S.fr||[]).find(x=>x.status==='pending');await B.acceptFriend(f.id);await refreshFriends();return (S.fr||[]).map(x=>x.status)})});
+ await step('comunidad amigos',async()=>{await p.evaluate(()=>{S.commTab='amigos';go('comunidad')});await p.waitForTimeout(2200);return p.evaluate(()=>document.getElementById('app').innerText.slice(0,420).replace(/\n+/g,' | '))});
+ await step('comunidad todos',async()=>{await p.evaluate(()=>{S.commTab='tablas';R()});await p.waitForTimeout(800);return p.evaluate(()=>document.getElementById('app').innerText.slice(0,300).replace(/\n+/g,' | '))});
+ await p.evaluate(()=>{S.commTab='amigos';R()});await p.waitForTimeout(500);await p.screenshot({path:'/tmp/claude-0/amigos.png'});
+ await step('ver perfil de beto',async()=>{await p.evaluate(()=>openU&&openU(S.fr.find(x=>x.status==='accepted').from===S.me.uid?S.fr[0].to:S.fr[0].from));await p.waitForTimeout(1500);return p.evaluate(()=>document.getElementById('app').innerText.slice(0,260).replace(/\n+/g,' | '))});
+ await step('ajustes',async()=>{await p.evaluate(()=>openCfg());await p.waitForTimeout(400);return p.evaluate(()=>document.getElementById('ov').innerText.slice(0,260).replace(/\n+/g,' | '))});
+ console.log('ERRORS:',errs.length?'\n'+errs.join('\n'):'none');await b.close()})();

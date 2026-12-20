@@ -1,0 +1,4 @@
+
+/* Video grande: solo el video y la planilla flotante. Se oculta lo demás (barra superior, menú, opciones, luces de decoración) */
+body.vfs-on .top,body.vfs-on .nav,body.vfs-on .vbar,body.vfs-on .vopts,body.vfs-on .vgear,body.vfs-on #decL,body.vfs-on #fxb,body.vfs-on #fxt,body.vfs-on .kbhint,body.vfs-on .toast{display:none!important}
+body.vfs-on .vfs{isolation:isolate}
