@@ -477,7 +477,7 @@ function R(){
  {const _o=(S.auth?authM():'')+(S.sheet?sheetH():'')+(S.difSheet?difSheetH():'')+(S.fb?fbM():'')+(S.delAsk?delM():'')+''+(S.pick?pickSheet():'')+(S.inboxOpen?inboxSheet():'')+(S.cfgOpen?cfgSheet():'')+(S.shopSheet&&typeof shopSheetH==='function'?shopSheetH():'')+(S.plSheet&&typeof plSheetH==='function'?plSheetH():''),_oe=document.getElementById('ov');if(_o!==_oe._h||(!_o&&_oe.firstChild)){_oe.innerHTML=_o;_oe._h=_o}}
  renderFloat();
 }
-function topH(){return `<div class="brand">${APP_ICON}<b>VotaFMS</b></div><div class="sp"></div><button class="ib" id="cfgb" onclick="openCfg()" aria-label="Ajustes">${ico('gear',18)}</button>${S.me?`<button class="ib" onclick="openInbox()" aria-label="Bandeja de entrada">${ico('bell',18)}${S.unread?`<span class="nbadge2">${S.unread}</span>`:''}</button>`:''}<button class="ib" onclick="openFb()" aria-label="Enviar comentarios">${ico('chat',18)}</button>${S.me?`<button class="avbtn" onclick="go('perfil')" aria-label="Mi perfil">${avU(S.me,'')}</button>`:`<button class="btn sm" onclick="openAuth('in')">Entrar</button>`}`}
+function topH(){return `<div class="brand" onclick="go('home')" role="link" tabindex="0" aria-label="Ir al menú" style="cursor:pointer">${APP_ICON}<b>VotaFMS</b></div><div class="sp"></div>${S.me?`<button class="coinb" id="coinb" onclick="go('tienda')" aria-label="Monedas: ir a la tienda"><i class="coin"></i><b class="coinv">${S.coinShow!=null?S.coinShow:coinBal()}</b></button>`:''}<button class="ib" id="cfgb" onclick="openCfg()" aria-label="Ajustes">${ico('gear',18)}</button>${S.me?`<button class="avbtn" onclick="go('perfil')" aria-label="Mi perfil">${avU(S.me,'')}</button>`:`<button class="btn sm" onclick="openAuth('in')">Entrar</button>`}`}
 function navH(){const items=[['home','Ligas','home'],['cal','Calendario','cal'],['comunidad','Comunidad','users'],['perfil','Perfil','user']];return items.map(([k,t,ic])=>`<button class="${nk()===k?'on':''}" onclick="go('${k}')" aria-label="${t}"${nk()===k?' aria-current="page"':''}><span class="ni">${ic?ico(ic,20):'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>'}</span><span class="nl">${t}</span></button>`).join('')}
 
 const mesCorto=dt=>{try{const d=new Date(dt+'T12:00:00');return {d:d.getDate(),m:d.toLocaleDateString('es',{month:'short'}).replace('.','').toUpperCase()}}catch(e){return {d:'',m:''}}};
@@ -590,10 +590,10 @@ function tablaHTML(rows,l,o){
 }
 function comSeg(on){return ""}
 function comTab(k){if(k==='search'){if(S.v!=='search')go('search');return}S.commTab=k;if(S.v!=='comunidad'){if(S.comm5){S.v='comunidad';window.scrollTo(0,0);R()}else go('comunidad')}else R();}
-/* ===== Ranking común de puntos: cada votación de liga suma 5 puntos (temporada 2023 en adelante) o 10 (anteriores). Una por batalla y usuario; no cuenta Batalla libre. ===== */
-function ptsOf(v){return (+(v.temp||'2026'))>=2023?5:10}
+/* ===== Ranking común de puntos: cada votación de liga suma 5 puntos (temporada 2023 en adelante) o 10 (anteriores). Una por batalla y usuario; no cuentan Batalla libre ni los votos importados. ===== */
+function ptsOf(v){return ((+(v.temp||'2026'))>=2023?5:10)*(v.px===2?2:1)}
 function ptsRank(){const seen=new Set(),T={};
- COMUN.forEach(id=>(S.comm5&&S.comm5[id]||[]).forEach(v=>{if(!v||v.free||!v.uid)return;const k=v.uid+'|'+bkey(v);if(seen.has(k))return;seen.add(k);const t=T[v.uid]||(T[v.uid]={uid:v.uid,pts:0,n:0,u0:''});if(v.u&&!t.u0)t.u0=v.u;t.pts+=ptsOf(v);t.n++}));
+ COMUN.forEach(id=>(S.comm5&&S.comm5[id]||[]).forEach(v=>{if(!v||v.free||v.imp||!v.uid)return;const k=v.uid+'|'+bkey(v);if(seen.has(k))return;seen.add(k);const t=T[v.uid]||(T[v.uid]={uid:v.uid,pts:0,n:0,u0:''});if(v.u&&!t.u0)t.u0=v.u;t.pts+=ptsOf(v);t.n++}));
  const nm={};(S.users||[]).forEach(u=>nm[u.uid]=u);
  return Object.values(T).map(t=>({...t,u:(nm[t.uid]||{}).u||t.u0||'Usuario'})).sort((a,b)=>b.pts-a.pts||b.n-a.n||a.u.localeCompare(b.u))}
 function ptsCard(){const r=ptsRank();if(!r.length)return '';const N=S.ptsN||20,me=S.me&&S.me.uid;
@@ -1410,12 +1410,14 @@ async function syncNow(){if(!S.me||S.syncBusy)return;
   S.myVotes=await cleanMine();S.syncAt=Date.now();S.syncMsg='✓ Listo: tus votos están al día ('+(S.myVotes||[]).length+').'}
  catch(e){S.syncMsg='No se pudo sincronizar. Revisa tu conexión e inténtalo de nuevo.'}
  S.syncBusy=false;R()}
+const APP_VERSION='0.12';
 function cfgSheet(){const C=window.VCFG;
  const sync=S.me?`<div class="cfgs">🔄 Datos</div><div class="cfgc"><div class="cfgbox" style="border-top:0"><b>Sincronizar mis votos</b><div class="mu" style="font-size:12.5px;margin:4px 0 10px">Vuelve a leer tus votos guardados.</div><button class="btn s" style="width:100%" ${S.syncBusy?'disabled':''} onclick="syncNow()">${S.syncBusy?'Sincronizando…':'🔄 Sincronizar ahora'}</button>${S.syncMsg?`<div class="mu" style="font-size:12.5px;margin-top:8px">${esc(S.syncMsg)}</div>`:''}</div></div>`:'';
  return `<div class="ov" onclick="closeCfg()"><div class="sh" onclick="event.stopPropagation()"><div class="cfgh"><b style="font-size:19px">Ajustes</b><button class="ib" onclick="closeCfg()" aria-label="Cerrar">✕</button></div>
  <div class="cfgs">♿ Accesibilidad</div><div class="cfgc">${cfgRow('noAnim','Animaciones','Efectos en movimiento. Apágalas si tu equipo va lento.',1)}${cfgRow('big','Texto grande','Aumenta el tamaño de la letra en toda la app')}${cfgRow('hc','Alto contraste','Textos y bordes más marcados')}${cfgRow('font','Letra simple en títulos','Cambia las letras decorativas por una letra normal')}${cfgRow('focus','Resaltar selección con teclado','Borde grueso en lo que seleccionas con el teclado')}</div>
  ${sync}
- <button class="btn s" style="width:100%;margin:14px 0 0" onclick="closeCfg()">Listo</button></div></div>`}
+ <div class="mu" style="text-align:center;font-size:12px;margin:14px 0 0">VotaFMS v${APP_VERSION}</div>
+ <button class="btn s" style="width:100%;margin:10px 0 0" onclick="closeCfg()">Listo</button></div></div>`}
 const DAYS20=20*864e5;
 function nameCardH(){const m=S.me;const last=m.unAt||0;const left=last?Math.ceil((last+DAYS20-Date.now())/864e5):0;const lock=left>0;
  return `<div class="card"><b>Nombre de usuario</b><div class="mu" style="margin:4px 0 12px">${lock?`Podrás cambiarlo en ${left} ${left===1?'día':'días'}.`:'Puedes cambiarlo ahora. Después de cambiarlo, podrás hacerlo otra vez cada 20 días.'}</div>
@@ -1922,8 +1924,6 @@ function homeExtra(){const n=new Date(),hoy=n.getFullYear()+'-'+String(n.getMont
  /* La cuenta regresiva muestra la próxima jornada por hora: cuando una empieza, pasa sola a la siguiente */
  const nx=CAL.filter(e=>e.k==='next'&&!isLiveE(e)&&e.dt&&e.dt>=hoy&&(!kickOf(e)||kickOf(e)>now)).sort((a,b)=>tOf(a)-tOf(b)||a.dt.localeCompare(b.dt))[0];let h='';
  {const lv=CAL.filter(isLiveE);if(lv.length)h+=`<div class="cdw" style="border-color:#e53935"><b>🔴 En directo ahora</b><div class="mu" style="font-size:12px;margin:4px 0 0">${lv.map(x=>esc(x.n)).join(' · ')}</div></div>`}
- if(nx){const t=kickOf(nx)||Date.parse(nx.dt+'T00:00:00'),l=L.find(x=>x.i===nx.i);
-  h+=`<div class="cdw"><div class="row" style="gap:10px;align-items:center">${l?logo(l,40):''}<div style="min-width:0"><div class="mu" style="font-size:12px;margin:0">Próxima jornada</div><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nx.n)}</b></div></div><div id="cdn" data-t="${t}" data-k="${kickOf(nx)?1:0}" class="cdn">${cdText(t)}</div><div class="mu" style="font-size:12px;margin:0">${esc(nx.d||'')}${nx.s?' · '+esc(nx.s):''}</div>${kickOf(nx)?`<div class="mu" style="font-size:12px;margin:2px 0 0;font-weight:700">🕒 ${esc(fmtT(kickOf(nx),myTz()))} tu hora · ${esc(fmtT(kickOf(nx),'America/Santo_Domingo'))} RD</div>`+cdZones(kickOf(nx)):''}</div>`}
  if(S.me){const rg=L.filter(l=>!HIDDEN_LIGAS.includes(l.i)).map(l=>({l,p:lgProg(l)})).filter(x=>x.p.tot>0);
   if(rg.length)h+=`<div class="sec"><span>Tu progreso 2026</span></div><div class="rgs">${rg.map(({l,p})=>{const pc=Math.round(p.done*100/p.tot);return `<button class="rg" onclick="openLg('${l.i}')" aria-label="${esc(l.n)} ${pc}%"><span class="ring" style="--p:${pc};--c:${l.c}"><b>${pc}%</b></span><small>${esc(l.n.replace('FMS ',''))}</small></button>`}).join('')}</div>`}
  return h}
