@@ -65,7 +65,7 @@ const pub=d=>({u:d.u||'',p:d.p||'',m:d.m||'',a:d.a||'',joined:d.joined||'',foto:
 const today=()=>new Date().toLocaleDateString('es');
 
 async function initFB(){
- try{FB=window.initLocalFB();return true}catch(e){console.error(e);return false}
+ try{const c=window.VFMS_SUPABASE;FB=(c&&c.url&&c.key&&window.supabase&&window.initSupabaseFB)?window.initSupabaseFB():window.initLocalFB();return true}catch(e){console.error(e);return false}
 }
 /* Colores de la tienda retirados (Rosa Chicle, Índigo, Vino Tinto, Obsidiana, Aurora): se devuelve lo pagado a quien los compró y se le quita el color si lo tenía puesto */
 

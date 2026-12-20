@@ -6,7 +6,15 @@ Votar batallas, clasificaciones por liga/temporada, tablas conjuntas (Todos / Am
     cd votafms && python3 -m http.server 8000   # y abre http://localhost:8000
 (también funciona abriendo index.html directamente).
 
-## Datos
+## Backend
+Por defecto usa **Supabase** (`js/supabase-config.js`, esquema en `supabase/schema.sql`). Si dejas `url`/`key` vacías vuelve al modo local (localStorage).
+- El **primer usuario** registrado queda como admin (lo hace un trigger en la base de datos).
+- La clave `sb_publishable_...` es pública; la seguridad la ponen las políticas RLS. Nunca pongas la `service_role` en el código.
+- En Supabase → Authentication → Providers → Email puedes desactivar *Confirm email* para que el registro entre directo.
+- En Authentication → URL Configuration pon tu URL de GitHub Pages como *Site URL*.
+- Los cambios de otros usuarios aparecen por sondeo cada ~5 s.
+
+## Datos (solo modo local)
 Todo vive en localStorage del navegador (`firebase-local.js` imita Firestore + Auth).
 - El **primer usuario** que se registra es admin.
 - Exportar/importar copia de seguridad desde la consola: `vfmsExport()` / `vfmsImport()`.
