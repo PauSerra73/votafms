@@ -647,6 +647,9 @@ function rlSoonH(){const rd=RF[(curL()||{}).f]||RF.rl||[];
 /* Ligas cuya tabla aún no está lista: muestran un aviso en vez de la tabla. Para activar la tabla de una liga, quítala de esta lista. */
 const TABLA_PEND={};
 function tablaPendH(l){return `<div class="tbpend" style="--c:${l.c}"><div class="tbp-ic">👑</div><b>¡Todavía no hay tabla!</b><span>Cuando se añadan todas las batallas de la ${esc(l.n)}, aquí aparecerá la tabla con tus votos. Mientras tanto ya puedes ir votando cada batalla que se publique.</span><em>🔥 Muy pronto</em></div>`}
+function realVotes(lg,tv){const out=[];lgJors(lg,tv).forEach(j=>j.b.forEach(b=>{const sc=(window.SCORES_ES||{})[linkKey(lg,tv,b[0],b[1],b[3])];if(!sc||sc[0]===sc[1])return;const d=Math.abs(sc[0]-sc[1]);out.push({l:lg,temp:tv,a:b[0],b:b[1],lx:b[3],uid:'real',ta:sc[0],tb:sc[1],fmt:'actual',dif:3,ra:d>=3?null:(sc[0]>sc[1]?1:0),rb:d>=3?null:(sc[1]>sc[0]?1:0),rep:'none',ts:1})}));return out}
+function tbSrcSet(lg,tv,k){S.tbSrc=S.tbSrc||{};S.tbSrc[lg+'|'+tv]=k;S.tbSrcO=false;R()}
+async function tbSrcLoad(lg){if(S._tbL===lg)return;S._tbL=lg;try{const v=await B.votesOfLeague(lg);S.lgComm=S.lgComm||{};S.lgComm[lg]=v}catch(e){S.lgComm=S.lgComm||{};S.lgComm[lg]=[]}S._tbL=null;R()}
 function standingsCard(l){
  if(l.i==='wc')return wcMineCard(l);
  if(TABLA_PEND[l.i])return tablaPendH(l);
@@ -654,15 +657,19 @@ function standingsCard(l){
  if((l.i==='ca'||l.i==='pe')&&curSeason(l.i)==='2025')return '';
  if(!LINEUP[l.i]&&!(SEASON_OPTS[l.i]&&curSeason(l.i)!=='2026'))return '';
  const tv=curSeason(l.i);
- const head=`<div class="sec"><span>Mi tabla de la liga</span><span>${S.me?'solo tus votos':'inicia sesión'}</span></div>`;
- if(!S.lgVotes)return head+`<div class="card mu">Cargando tabla…</div>`;
+ const src=((S.tbSrc||{})[l.i+'|'+tv])||'mine',SL={mine:'Solo tus votos',comm:'Votos comunidad',real:'Tabla real'};
+ const head=`<div class="sec"><span>${src==='mine'?'Mi tabla de la liga':'Tabla de la liga'}</span><button onclick="S.tbSrcO=!S.tbSrcO;R()" style="all:unset;cursor:pointer;font-size:12.5px;font-weight:800;opacity:.85">${S.me||src!=='mine'?SL[src]:'inicia sesión'} ${S.tbSrcO?'▴':'▾'}</button></div>`+(S.tbSrcO?`<div class="seg" style="margin:0 0 8px">${['mine','comm','real'].map(k=>`<button class="${src===k?'on':''}" onclick="tbSrcSet('${l.i}','${tv}','${k}')">${SL[k]}</button>`).join('')}</div>`:'');
+ let base=S.lgVotes;
+ if(src==='comm'){const c=(S.lgComm||{})[l.i];if(!c){tbSrcLoad(l.i);return head+`<div class="card mu">Cargando tabla…</div>`}base=c.filter(v=>!v.free&&(v.temp||'2026')===tv)}
+ else if(src==='real')base=realVotes(l.i,tv);
+ if(!base)return head+`<div class="card mu">Cargando tabla…</div>`;
  const J=lgJors(l.i,tv),st=((S.tbSel||{})[l.i+'|'+tv])||{j:'all',m:'acc'},ji=(st.j!=='all'&&st.j<J.length)?st.j:'all';
- let votes=S.lgVotes,ttl='',extra='';
- if(ji!=='all'){const map=jorMap(l.i,tv);votes=S.lgVotes.filter(v=>{const i=map[bkey(v)];return i!=null&&(st.m==='one'?i===ji:i<=ji)});
-  ttl=(st.m==='one'?'':'Hasta la ')+J[ji].lab;extra=votes.length?'':`<div class="card mu" style="text-align:center">Aún no has votado batallas de esta jornada.</div>`}
+ let votes=base,ttl='',extra='';
+ if(ji!=='all'){const map=jorMap(l.i,tv);votes=base.filter(v=>{const i=map[bkey(v)];return i!=null&&(st.m==='one'?i===ji:i<=ji)});
+  ttl=(st.m==='one'?'':'Hasta la ')+J[ji].lab;extra=votes.length?'':`<div class="card mu" style="text-align:center">${src==='mine'?'Aún no has votado batallas de esta jornada.':'Aún no hay datos de esta jornada.'}</div>`}
  const sel=tbSelH(l.i,tv),mv=ji!=='all'?mvpLine(l.i,tv,ji):'';
  if(extra)return head+sel+extra;
- const o=ji==='all'?{}:{noTags:true,title:ttl};
+ const o=Object.assign(ji==='all'?{}:{noTags:true,title:ttl},src==='real'?{last:'Marc.'}:{});
  if(GRP23[l.i]&&tv==='2023')return head+sel+mv+['A','B'].map(g=>tablaHTML(standings(l.i,votes,tv,GRP23[l.i][g]),l,{title:(ttl?ttl+' · ':'')+'Grupo '+g,noTags:true})).join('');
  if(l.i==='in'&&tv==='2020'){const gk=Object.keys(GRP20),gi=Math.min(S.g20||0,gk.length-1),g=gk[gi],ks=new Set(grp20b(GRP20[g]).map(b=>bkey({l:'in',temp:'2020',a:b[0],b:b[1],lx:g==='R'?'res':''})));
   return head+sel+mv+`<div class="wcsel"><button onclick="g20Go(-1)" aria-label="Grupo anterior">‹</button><div class="wcg"><b>${GRP20N[g]}</b><small>${GRP20[g].join(' · ')}</small></div><button onclick="g20Go(1)" aria-label="Grupo siguiente">›</button></div><div class="wcd">${gk.map((x,i)=>`<button class="${i===gi?'on':''}" onclick="g20Set(${i})">${x}</button>`).join('')}</div>`+tablaHTML(standings('in',votes.filter(v=>ks.has(bkey(v))),tv,GRP20[g]),l,{title:(ttl?ttl+' · ':'')+GRP20N[g],noTags:true})}
@@ -783,10 +790,8 @@ const SEASON_JOR={'ws|2025':S25ws,'es|2025':S25es,'ar|2025':S25ar,'cl|2025':S25c
 function seasonLineup(lg,temp){if(temp==='2025')return LINEUP25[lg]||[];if(temp==='2024')return LINEUP24[lg]||[];if(temp==='2023'&&GRP23[lg])return GRP23[lg].A.concat(GRP23[lg].B);if(temp==='2019')return LINEUP19[lg]||[];if(temp==='2017'&&lg==='es')return LINEUP17;if(temp==='2018')return lg==='es'?LINEUP18es:LINEUP18ar;if(temp==='2021')return LINEUP21[lg]||[];if(temp==='2020')return LINEUP20[lg]||LINEUP[lg]||[];return LINEUP[lg]||[]}
 function curSeason(lg){const x=S.season;const opts=SEASON_OPTS[lg]||[];return opts.some(o=>o[0]===x)?x:(opts.length?opts[0][0]:'2026')}
 function linkKey(lg,temp,a,b,x){return ((lg==='es'&&temp==='2017')?'2017|'+a+'|'+b:temp+'|'+lg+'|'+a+'|'+b)+(x?'|'+x:'')}
-const hideSc=()=>{try{return localStorage.getItem('vfms_hsc')==='1'}catch(e){return false}};
-function setHideSc(v){try{localStorage.setItem('vfms_hsc',v?'1':'0')}catch(e){}R()}
 function jorV(lg,season){const J=SEASON_JOR[lg+'|'+season]||[];
- const bh=(ji,bi,b)=>`<button class="bat" onclick="startSeasonBat('${lg}','${season}',${ji},${bi})"><span class="side">${esc(b[0])}</span><span class="vs">${(()=>{const s=(window.SCORES_ES||{})[linkKey(lg,season,b[0],b[1],b[3])],t=b[2]==='apl'?'APL':b[2]===true?'EXH':'';return s&&!hideSc()?(t?t+' ':'')+s.join('–'):(t||'VS')})()}</span><span class="side r">${esc(b[1])}</span></button>${(S.myVotes||[]).some(v=>!v.free&&bkey(v)===bkey({l:lg,temp:season,a:b[0],b:b[1],lx:b[3]}))?'<div class="sc2" style="color:var(--ac);font-weight:800">✓ Votada · toca para editar</div>':'<div style="height:8px"></div>'}`;
+ const bh=(ji,bi,b)=>`<button class="bat" onclick="startSeasonBat('${lg}','${season}',${ji},${bi})"><span class="side">${esc(b[0])}</span><span class="vs">${(()=>{const t=b[2]==='apl'?'APL':b[2]===true?'EXH':'',mv=(S.myVotes||[]).find(v=>!v.free&&bkey(v)===bkey({l:lg,temp:season,a:b[0],b:b[1],lx:b[3]}));if(mv){const n=voteNorm(mv),fl=nrm(mv.a)!==nrm(b[0]);return (t?t+' ':'')+(fl?n.tb:n.ta)+'–'+(fl?n.ta:n.tb)}return t||'VS'})()}</span><span class="side r">${esc(b[1])}</span></button>${(S.myVotes||[]).some(v=>!v.free&&bkey(v)===bkey({l:lg,temp:season,a:b[0],b:b[1],lx:b[3]}))?'<div class="sc2" style="color:var(--ac);font-weight:800">✓ Votada · toca para editar</div>':'<div style="height:8px"></div>'}`;
  return J.map((j,ji)=>{
   const imp=j.b.length?impBtn({k:'j',lg:L.find(x=>x.i===lg)||curL(),title:j.lab||('Jornada '+j.n),sub:[seasonLabel(season,lg),j.fecha,j.ciudad].filter(Boolean).join(' · '),items:j.b.map(b=>{const mv=(S.myVotes||[]).find(v=>!v.free&&bkey(v)===bkey({l:lg,temp:season,a:b[0],b:b[1],lx:b[3]})),r=impRes(mv,b[0]);return {a:b[0],b:b[1],tag:b[2]==='apl'?'APL':b[2]===true?'EXH':'',sa:r?r[0]:null,sb:r?r[1]:null}})},'Exportar jornada'):'';
   const head=`<div class="sec"><span>${esc(j.lab||('Jornada '+j.n))}</span><span>${esc(j.fecha||'')}</span></div>${j.ciudad?`<div class="mu" style="margin:-4px 2px 8px">${esc(j.ciudad)}</div>`:''}${mvpLine(lg,season,ji)}`;
@@ -798,7 +803,7 @@ const grpOf=(lg,b)=>{const g=GRP23[lg];return (g.A.includes(b[0])||g.A.includes(
 function startSeasonBat(lg,season,ji,bi){const J=SEASON_JOR[lg+'|'+season],j=J[ji],b=j.b[bi];S.lg=lg;S.season=season;
  const tn=seasonLabel(season,lg);
  start({a:b[0],b:b[1],j:L.find(x=>x.i===lg).n+' · '+tn+' · '+(j.lab||('Jornada '+j.n))+(j.g&&GRP23[lg]&&season==='2023'&&b[2]!==true?(b[2]==='po'?' · Play-Off':' · Grupo '+grpOf(lg,b)):'')+(b[2]==='apl'?' · Aplazada':b[2]===true?' · Exhibición':''),y:(S.links||{})[linkKey(lg,season,b[0],b[1],b[3])]||null,lx:b[3]||'',temp:season})}
-function seasonSel(lg){const cur=curSeason(lg);return `<div class="card seasel"><b class="sl">Temporada</b><span class="selw"><select aria-label="Temporada" onchange="S.season=this.value;VKEY=null;S.lgVotes=null;R();loadFor('lg')">${SEASON_OPTS[lg].map(o=>`<option value="${o[0]}" ${cur===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></span><label class="mu" style="display:flex;gap:8px;align-items:center;margin-top:10px;cursor:pointer"><input type="checkbox" ${hideSc()?'checked':''} onchange="setHideSc(this.checked)"> Ocultar marcadores (sin spoilers)</label></div>`}
+function seasonSel(lg){const cur=curSeason(lg);return `<div class="card seasel"><b class="sl">Temporada</b><span class="selw"><select aria-label="Temporada" onchange="S.season=this.value;VKEY=null;S.lgVotes=null;R();loadFor('lg')">${SEASON_OPTS[lg].map(o=>`<option value="${o[0]}" ${cur===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></span></div>`}
 function startScreenV(b,l){const f=S.first||0;const [a1,a2]=accentOf(l);
  return `<div class="lgwrap" style="--ac:${a1};--ac2:${a2};--lc:${l.c}"><button class="back" onclick="go('${S.libre?'libre':'lg'}')">${ico('back',18)} ${S.libre?'Batalla libre':esc(l.n)}</button>
  <div class="card" style="text-align:center;padding:22px 16px"><div class="mu">Antes de empezar</div><div style="font-size:21px;font-weight:900;margin:4px 0 16px">¿Quién empieza?</div>
