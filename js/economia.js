@@ -7,7 +7,7 @@ const COIN_L={ws:100,in:90,es:85},COIN_DEF=80,COIN_GAP=300,COIN_DAY=20;
 const penAmt=n=>+n||0;
 function shopS(){const s=S.me&&S.me.shop;return s&&typeof s==='object'?s:{own:[],spent:0}}
 function shopOwns(id){const s=shopS();return Array.isArray(s.own)&&s.own.includes(id)}
-function coinOf(v){if(!v||v.free||v.imp)return 0;return COIN_L[v.l]||COIN_DEF}
+function coinOf(v){if(!v||v.free||v.imp)return 0;const b=COIN_L[v.l]||COIN_DEF;return (typeof boostAt==='function'&&boostAt(v.ts))?b*2:b}
 function coinPass(list){const out=new Map();let prev=-1e15,day='',cnt=0;
  [...(list||[])].filter(v=>v&&!v.free).sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(v=>{
   const base=coinOf(v);if(!base){out.set(v,{c:0});return}
@@ -46,7 +46,7 @@ const SHOP=[
  {id:'title_leyenda',k:'title',n:'Leyenda',d:'Solo para quienes ya lo han visto todo.',p:400,tt:'leyenda'},
  {id:'title_rey',k:'title',n:'Rey del freestyle',d:'El título más alto de la tienda.',p:600,tt:'rey'}];
 SHOP.find=f=>Array.prototype.find.call(SHOP,f);
-const SHOP_NM={frame:'🖼️ Marcos de perfil',title:'🏷️ Títulos'};
+const SHOP_NM={boost:'⚡ Boost',color:'🎨 Colores de la app',pack:'📋 Diseños de planilla',frame:'🖼️ Marcos de perfil',title:'🏷️ Títulos'};
 const shopRar=p=>p>=500?['leg','Legendario']:p>=300?['epi','Épico']:p>=150?['rar','Raro']:['com','Común'];
 const coinI='<i class="coin"></i>';
 function frOf(u){if(!u)return '';let f='';const sh=u.shop;if(sh&&typeof sh==='object')f=sh.frame||'';else if(u.uid&&S.me&&S.me.uid===u.uid&&S.me.shop)f=S.me.shop.frame||'';return FRAME_IDS.includes(f)?f:''}
@@ -55,36 +55,39 @@ function ttH(u){const t=ttOf(u);return t?`<div class="ptt pt-${t} tr-${TT_TIER[t
 /* El marco se añade a la foto de quien lo tenga puesto (tu perfil, comunidad y ranking) */
 {const _av=avU;avU=function(u,cls=''){const h=_av(u,cls),fr=frOf(u&&(u.uid===(S.me&&S.me.uid)?S.me:u));
  if(!fr)return h;const g=/(^|\s)lg(\s|$)/.test(cls||'');return g?`<span class="frw frw-${fr}">${h}</span>`:h.replace(/class="av /,'class="av fr-'+fr+' ')}}
-function shopPv(it){if(it.k==='frame'){const f=`<span class="av ${/./.test(it.fr)?'fr-'+it.fr:''}" style="width:54px;height:54px;display:inline-flex;align-items:center;justify-content:center;font-weight:900">${esc(String((S.me&&S.me.u)||'?')[0].toUpperCase())}</span>`;return `<div class="shpv">${/crown|holo/.test(it.fr)?`<span class="frw frw-${it.fr}">${f}</span>`:f}</div>`}
+function shopPv(it){if(it.k==='color'||it.k==='pack'||it.k==='boost')return persPv(it);if(it.k==='frame'){const f=`<span class="av ${/./.test(it.fr)?'fr-'+it.fr:''}" style="width:54px;height:54px;display:inline-flex;align-items:center;justify-content:center;font-weight:900">${esc(String((S.me&&S.me.u)||'?')[0].toUpperCase())}</span>`;return `<div class="shpv">${/crown|holo/.test(it.fr)?`<span class="frw frw-${it.fr}">${f}</span>`:f}</div>`}
  const t=TITLES[it.tt];return `<div class="shpv"><div class="ptt pt-${it.tt} tr-${TT_TIER[it.tt]||'com'}"><span>${t.ic}</span>${esc(t.t)}</div></div>`}
-function shopBtn(it){const own=shopOwns(it.id),on=it.k==='frame'?shopS().frame===it.fr:shopS().title===it.tt;
- if(own)return `<button class="shbuy${on?' no':''}" onclick="shopEq('${it.k}','${it.k==='frame'?it.fr:it.tt}',${on})">${on?'Quitar':'Equipar'}</button>`;
+function shopBtn(it){const own=shopOwns(it.id)&&it.k!=='boost';
+ if(own){if(it.k==='color'||it.k==='pack'){const on=it.k==='color'?(S.me.tema||'')===it.th:(S.me.pl||'')===it.pl;return `<button class="shbuy${on?' no':''}" onclick="${it.k==='color'?`setTema('${on?'co':it.th}')`:`setPl('${on?'':it.pl}')`}">${on?'Quitar':'Usar'}</button>`}
+  const on=it.k==='frame'?shopS().frame===it.fr:shopS().title===it.tt;return `<button class="shbuy${on?' no':''}" onclick="shopEq('${it.k}','${it.k==='frame'?it.fr:it.tt}',${on})">${on?'Quitar':'Equipar'}</button>`}
  const ok=coinBal()>=it.p;return `<button class="shbuy${ok?'':' no'}" onclick="shopOpen('${it.id}')">${coinI}${it.p}</button>`}
-function shopCard(it,i){const own=shopOwns(it.id),r=shopRar(it.p);
- return `<div class="shi${own?' own':''}" style="--i:${i}">${own?'<span class="shtag">Tuyo</span>':''}<span class="shrar r-${r[0]}">${r[1]}</span>${shopPv(it)}<div class="shbd"><b>${esc(it.n)}</b>${shopBtn(it)}</div></div>`}
+function shopCard(it,i){const own=shopOwns(it.id)&&it.k!=='boost',r=shopRar(it.p);
+ return `<div class="shi${own?' own':''}${it.k==='boost'?' wide':''}" style="--i:${i}">${own?'<span class="shtag">Tuyo</span>':''}<span class="shrar r-${r[0]}">${r[1]}</span>${shopPv(it)}<div class="shbd"><b>${esc(it.n)}</b>${shopBtn(it)}</div></div>`}
 function shopOpen(id){S.shopSheet=id;S.shopDone=false;R()}
 function shopClose(){S.shopSheet=null;S.shopDone=false;R()}
 async function shopEq(kind,id,off){if(!S.me)return;await shopSave({...shopS(),[kind]:off?'':id},'No se pudo guardar el cambio.')}
-async function shopBuy(){const it=SHOP.find(x=>x.id===S.shopSheet);if(!it||!S.me||S.shopBusy)return;if(shopOwns(it.id))return shopClose();
+async function shopBuy(){const it=SHOP.find(x=>x.id===S.shopSheet);if(!it||!S.me||S.shopBusy)return;if(shopOwns(it.id)&&it.k!=='boost')return shopClose();
  const bal=coinBal();if(bal<it.p){try{achFail('Te faltan '+(it.p-bal)+' monedas.')}catch(e){}return}
- S.shopBusy=true;const s=shopS();let ok=false;
- try{ok=await shopSave({...s,own:[...(Array.isArray(s.own)?s.own:[]),it.id],spent:(s.spent||0)+it.p},'No se pudo completar la compra.')}catch(e){console.error('shopBuy',e)}
+ S.shopBusy=true;const s=shopS();let ok=false,nx;
+ if(it.k==='boost')nx={...s,spent:(s.spent||0)+it.p,boostLog:boostBuy(s,it)};else nx={...s,own:[...(Array.isArray(s.own)?s.own:[]),it.id],spent:(s.spent||0)+it.p};
+ try{ok=await shopSave(nx,'No se pudo completar la compra.')}catch(e){console.error('shopBuy',e)}
  S.shopBusy=false;if(ok){S.shopDone=true;coinCount(bal,coinBal())}}
-async function shopEqNow(){const it=SHOP.find(x=>x.id===S.shopSheet);S.shopSheet=null;S.shopDone=false;if(it)await shopEq(it.k,it.k==='frame'?it.fr:it.tt,false);else R()}
+async function shopEqNow(){const it=SHOP.find(x=>x.id===S.shopSheet);S.shopSheet=null;S.shopDone=false;if(!it)return R();if(it.k==='color')await setTema(it.th);else if(it.k==='pack')await setPl(it.pl);else await shopEq(it.k,it.k==='frame'?it.fr:it.tt,false)}
 function shopSheetH(){const it=SHOP.find(x=>x.id===S.shopSheet);if(!it)return '';const bal=coinBal(),done=!!S.shopDone,ok=bal>=it.p;
- const act=done?`<button class="btn" style="margin:0" onclick="shopEqNow()">Equipar ahora</button><button class="btn s" style="margin:8px 0 0" onclick="shopClose()">Más tarde</button>`
+ const act=done?(it.k==='boost'?`<button class="btn" style="margin:0" onclick="shopClose()">Listo</button>`:`<button class="btn" style="margin:0" onclick="shopEqNow()">Equipar ahora</button><button class="btn s" style="margin:8px 0 0" onclick="shopClose()">Más tarde</button>`)
   :`<button class="shbuy big${ok?'':' no'}" ${ok?'onclick="shopBuy()"':'disabled'}>${ok?`Comprar por ${coinI}${it.p}`:`Te faltan ${it.p-bal} monedas`}</button><button class="btn s" style="margin:8px 0 0" onclick="shopClose()">Cancelar</button>`;
- return `<div class="ov" onclick="shopClose()"><div class="sh shsh" onclick="event.stopPropagation()">${shopPv(it)}<div class="shsc"><h3>${done?'¡Es tuyo! 🎉':esc(it.n)}</h3><p>${done?esc(it.n)+' ya está en tu cuenta.':esc(it.d)}</p>${done?'':`<div class="shcalc"><span>Saldo</span><b>${coinI}${bal}</b><span>→</span><b class="${ok?'':'neg'}">${coinI}${bal-it.p}</b></div>`}${act}</div></div></div>`}
+ return `<div class="ov" onclick="shopClose()"><div class="sh shsh" onclick="event.stopPropagation()">${shopPv(it)}<div class="shsc"><h3>${done?(it.k==='boost'?'¡Boost activado! ⚡':'¡Es tuyo! 🎉'):esc(it.n)}</h3><p>${done?(it.k==='boost'?'Todo va al doble. Te quedan '+boostLeft()+'.':esc(it.n)+' ya está en tu cuenta.'):esc(it.d)}</p>${done?'':`<div class="shcalc"><span>Saldo</span><b>${coinI}${bal}</b><span>→</span><b class="${ok?'':'neg'}">${coinI}${bal-it.p}</b></div>`}${act}</div></div></div>`}
 function shopHowH(){const r=[['ws','World Series',COIN_L.ws],['in','Internacional',COIN_L.in],['es','España',COIN_L.es]],lg=i=>L.find(x=>x.i===i);
- return `<div class="shhow">${r.map(([i,n,c])=>`<div class="shr">${lg(i)?logo(lg(i),26):''}<span>${n}</span><b>+${c}</b></div>`).join('')}<div class="shr"><span class="shall">🌎</span><span>Las demás ligas</span><b>+${COIN_DEF}</b></div><div class="shnote" style="grid-column:1/-1;text-align:left">Cada batalla de liga cuenta una sola vez, con un máximo de ${COIN_DAY} batallas con monedas al día y al menos ${COIN_GAP/60} minutos entre una votación y la siguiente. No suman Batalla libre ni las votaciones importadas. Las monedas son independientes de los puntos del ranking común.</div></div>`}
+ return `<div class="shhow">${r.map(([i,n,c])=>`<div class="shr">${lg(i)?logo(lg(i),26):''}<span>${n}</span><b>+${c}</b></div>`).join('')}<div class="shr"><span class="shall">🌎</span><span>Las demás ligas</span><b>+${COIN_DEF}</b></div><div class="shnote" style="grid-column:1/-1;text-align:left">Con el Boost x2 (en la tienda) todo se duplica durante 1 o 3 horas. Cada batalla de liga cuenta una sola vez, con un máximo de ${COIN_DAY} batallas con monedas al día y al menos ${COIN_GAP/60} minutos entre una votación y la siguiente. No suman Batalla libre ni las votaciones importadas. Las monedas son independientes de los puntos del ranking común.</div></div>`}
 function tiendaV(){
  if(!S.me)return `<div class="hero"><span class="kicker">Tienda</span><h1>Monedas VotaFMS</h1><p>Crea una cuenta para ganar monedas votando y canjearlas por marcos y títulos.</p></div><div style="height:14px"></div><button class="btn" onclick="openAuth('create')">Crear cuenta</button><button class="btn s" onclick="openAuth('in')">Ya tengo cuenta</button>`;
  const bal=coinBal(),sp=shopS().spent||0;
  return `<button class="back" onclick="go('home')">${ico('back',18)} Inicio</button>
  <div class="shp"><div class="shbal"><i class="coin bigc"></i><div style="flex:1;min-width:0"><small>Tu saldo</small><b class="n coinv">${S.coinShow!=null?S.coinShow:bal}</b><div class="sub">${S.myVotes?`Ganadas ${coinsEarned()} · Gastadas ${sp}`:'Calculando tus monedas…'}</div></div></div>
  <button class="shhw${S.shopHow?' on':''}" onclick="S.shopHow=!S.shopHow;R()"><span>💡 ¿Cómo gano monedas?</span><i>${S.shopHow?'▴':'▾'}</i></button>${S.shopHow?shopHowH():''}
+ ${boostOn()?`<span class="bstp" style="display:inline-block;margin:0 0 10px">⚡ Boost x2 activo · ${boostLeft()}</span>`:''}
  ${albTile()}
- ${['frame','title'].map(k=>{const l=SHOP.filter(x=>x.k===k).sort((a,b)=>a.p-b.p),ow=l.filter(x=>shopOwns(x.id)).length;return `<div class="shhd"><div class="shh"><b>${SHOP_NM[k]}</b><em>${ow}/${l.length} tuyos</em></div></div><div class="shg">${l.map((it,i)=>shopCard(it,Math.min(i,8))).join('')}</div>`}).join('')}
+ ${['boost','color','pack','frame','title'].map(k=>{const l=SHOP.filter(x=>x.k===k).sort((a,b)=>a.p-b.p),ow=l.filter(x=>shopOwns(x.id)).length;return `<div class="shhd"><div class="shh"><b>${SHOP_NM[k]}</b><em>${k==='boost'?'Duplica tus monedas':ow+'/'+l.length+' tuyos'}</em></div></div><div class="shg">${l.map((it,i)=>shopCard(it,Math.min(i,8))).join('')}</div>`}).join('')}
  <button class="btn s" style="margin-top:12px" onclick="go('album')">🎴 Ver mi álbum</button></div>`}
 VIEW.tienda=tiendaV;
 /* el álbum vuelve a la tienda / inicio */

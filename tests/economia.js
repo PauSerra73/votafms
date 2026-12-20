@@ -17,5 +17,12 @@ const {chromium}=require('playwright');
   await shopEq('frame','purple',false);o.eq=S.me.shop.frame;o.av=avU({uid:'u1',u:'Ana'},'').includes('fr-purple');
   S.me.shop.spent=0;S.me.shop.bonus=1000;const b0=coinBal();await albBuy();o.pack=(Object.values(S.me.shop.alb||{}).reduce((a,x)=>a+x,0)===1)&&coinBal()===b0-ALB_P;
   go('album');await new Promise(r=>setTimeout(r,200));o.album=document.getElementById('app').innerHTML.includes('Álbum');o.cards=ALB.length;
+  S.me.shop.bonus=5000;S.me.shop.spent=0;
+  for(const id of ['th_ar','pl_oro','boost']){shopOpen(id);await shopBuy();shopClose()}
+  o.col=shopOwns('th_ar');await setTema('ar');await new Promise(r=>setTimeout(r,50));o.theme=(document.getElementById('thm')||{}).textContent.includes('#38BDF8');
+  o.pl=shopOwns('pl_oro');await setPl('oro');o.plc=plSpec().cls.includes('pld-oro');
+  o.boost=boostOn()&&coinOf({l:'es',ts:Date.now(),free:false})===170&&coinOf({l:'es',ts:1,free:false})===85;
+  S.lg='es';o.btn=plQuickH().includes('plOpen');plOpen();await new Promise(r=>setTimeout(r,100));o.sheet2=document.getElementById('ov').innerHTML.includes('Diseño de planilla');
+  go('tienda');await new Promise(r=>setTimeout(r,100));o.sec=['Colores de la app','Diseños de planilla','Boost'].every(t=>document.getElementById('app').innerHTML.includes(t));
   return o});
  console.log(JSON.stringify(r));console.log('ERRORS:',errs.length?errs.join('\n'):'none');await b.close()})();
