@@ -1410,12 +1410,14 @@ async function syncNow(){if(!S.me||S.syncBusy)return;
   S.myVotes=await cleanMine();S.syncAt=Date.now();S.syncMsg='✓ Listo: tus votos están al día ('+(S.myVotes||[]).length+').'}
  catch(e){S.syncMsg='No se pudo sincronizar. Revisa tu conexión e inténtalo de nuevo.'}
  S.syncBusy=false;R()}
+const APP_VERSION='0.12';
 function cfgSheet(){const C=window.VCFG;
  const sync=S.me?`<div class="cfgs">🔄 Datos</div><div class="cfgc"><div class="cfgbox" style="border-top:0"><b>Sincronizar mis votos</b><div class="mu" style="font-size:12.5px;margin:4px 0 10px">Vuelve a leer tus votos guardados.</div><button class="btn s" style="width:100%" ${S.syncBusy?'disabled':''} onclick="syncNow()">${S.syncBusy?'Sincronizando…':'🔄 Sincronizar ahora'}</button>${S.syncMsg?`<div class="mu" style="font-size:12.5px;margin-top:8px">${esc(S.syncMsg)}</div>`:''}</div></div>`:'';
  return `<div class="ov" onclick="closeCfg()"><div class="sh" onclick="event.stopPropagation()"><div class="cfgh"><b style="font-size:19px">Ajustes</b><button class="ib" onclick="closeCfg()" aria-label="Cerrar">✕</button></div>
  <div class="cfgs">♿ Accesibilidad</div><div class="cfgc">${cfgRow('noAnim','Animaciones','Efectos en movimiento. Apágalas si tu equipo va lento.',1)}${cfgRow('big','Texto grande','Aumenta el tamaño de la letra en toda la app')}${cfgRow('hc','Alto contraste','Textos y bordes más marcados')}${cfgRow('font','Letra simple en títulos','Cambia las letras decorativas por una letra normal')}${cfgRow('focus','Resaltar selección con teclado','Borde grueso en lo que seleccionas con el teclado')}</div>
  ${sync}
- <button class="btn s" style="width:100%;margin:14px 0 0" onclick="closeCfg()">Listo</button></div></div>`}
+ <div class="mu" style="text-align:center;font-size:12px;margin:14px 0 0">VotaFMS v${APP_VERSION}</div>
+ <button class="btn s" style="width:100%;margin:10px 0 0" onclick="closeCfg()">Listo</button></div></div>`}
 const DAYS20=20*864e5;
 function nameCardH(){const m=S.me;const last=m.unAt||0;const left=last?Math.ceil((last+DAYS20-Date.now())/864e5):0;const lock=left>0;
  return `<div class="card"><b>Nombre de usuario</b><div class="mu" style="margin:4px 0 12px">${lock?`Podrás cambiarlo en ${left} ${left===1?'día':'días'}.`:'Puedes cambiarlo ahora. Después de cambiarlo, podrás hacerlo otra vez cada 20 días.'}</div>
