@@ -727,7 +727,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(96px +
 
 /* -- Inicio: acciones como dos mosaicos iguales -- */
 .hm-acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 6px}
-.hm-acts .card.libre{margin:0;padding:16px 14px;min-height:132px;display:flex}
+.hm-acts .card.libre{margin:0;padding:16px 14px;min-height:132px;display:flex;grid-column:1/-1}
 .hm-acts .card.libre .row{flex-direction:column;align-items:flex-start;gap:12px;width:100%;height:100%}
 .hm-acts .card.libre .row>svg{display:none}
 .hm-acts .card.libre .row>div:nth-child(2){flex:1}
