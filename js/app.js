@@ -1295,7 +1295,7 @@ function lbStart(){const B2=S.lb;const a=B2.a.trim(),b=B2.b.trim();
  if(B2.yt.trim()){const m=B2.yt.trim().match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);if(!m){B2.err='Ese link no parece de YouTube. Déjalo vacío o revisa el link.';return R()}y=m[1]}
  B2.err='';S.lg=B2.lg;start({a,b,j:'Batalla libre',y,libre:true})}
 
-function myVoteOf(lg,x){const key=lg+'|'+x.a+'|'+x.b;return (S.myVotes||[]).find(v=>!v.free&&(v.temp||'2026')==='2026'&&v.key===key)||null}
+function myVoteOf(lg,x){const k=bkey({l:lg,temp:'2026',a:x.a,b:x.b});return (S.myVotes||[]).find(v=>!v.free&&v.l===lg&&(v.temp||'2026')==='2026'&&bkey(v)===k)||null}
 async function refreshMine(){if(!S.me)return;watchInbox();try{S.myVotes=await cleanMine()}catch(e){}try{await refreshFriends()}catch(e){}try{await loadInbox()}catch(e){}try{R()}catch(e){console.error('refreshMine R',e)}try{await loadAch()}catch(e){console.error('loadAch',e)}}
 /* ===== Votos guardados con un formato anterior: se adaptan al formato actual al editarlos ===== */
 const mRnm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\bmode\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
