@@ -593,7 +593,7 @@ function comTab(k){if(k==='search'){if(S.v!=='search')go('search');return}S.comm
 function comunidadV(){
  const ct=S.commTab||'tablas';
  const seg=comSeg(ct);
- const head=`<h1 class="pg">Comunidad</h1>${seg}<input id="usq" placeholder="Buscar usuario por nombre, país o MC favorito" value="${esc(S.q||'')}" oninput="S.q=this.value;S.ulN=60;ulRefresh()" style="margin-bottom:10px"><div id="ul">${S.q?(S.users?ulist():'<div class="card mu">Cargando usuarios…</div>'):''}</div><div class="cnote">Promedio de todos los usuarios. Las batallas libres no cuentan.</div>`;
+ const head=`<h1 class="pg">Comunidad</h1>${seg}<input id="usq" placeholder="Buscar usuario por nombre" value="${esc(S.q||'')}" oninput="S.q=this.value;S.ulN=60;ulRefresh()" style="margin-bottom:10px"><div id="ul">${S.q?(S.users?ulist():'<div class="card mu">Cargando usuarios…</div>'):''}</div><div class="cnote">Promedio de todos los usuarios. Las batallas libres no cuentan.</div>`;
  let grp=null;
  if(!S.comm5)return head+'<div class="card mu">Cargando tablas…</div>';
  return head+COMUN.map(id=>{const l=L.find(x=>x.i===id);const votes=(S.comm5[id]||[]).filter(v=>!v.free&&(v.temp||'2026')==='2026'&&(!grp||grp.has(v.uid)));const [a1]=accentOf(l);
@@ -1035,7 +1035,7 @@ function ulRow(x){const mine=S.me&&S.me.uid===x.uid;
 function ulist(){const list=S.users||[];
  if(!list.length)return `<div class="card mu">Todavía no hay usuarios registrados. ¡Sé el primero!</div>`;
  const raw=(S.q||'').trim(),q=ulNorm(raw);
- const base=list.filter(x=>!q||ulNorm(x.u).includes(q)||ulNorm(x.p).includes(q)||ulNorm(x.m).includes(q));
+ const base=list.filter(x=>!q||ulNorm(x.u).includes(q));
  const me=S.me;
  const isInc=()=>false;
  const cnt={all:base.length,online:base.filter(x=>ulOnline(x.uid)).length,inc:base.filter(isInc).length};
@@ -1060,7 +1060,7 @@ function ulist(){const list=S.users||[];
  else body=shown.map(ulRow).join('');
  if(f.length>shown.length)body+=`<button class="btn" style="width:100%;margin:12px 0" onclick="S.ulN=(S.ulN||60)+60;ulRefresh()">Ver más (${f.length-shown.length} usuarios)</button>`;
  return chips+strip+sortbar+body}
-function searchV(){return `<h1 class="pg">Comunidad</h1>${comSeg('search')}<input placeholder="Buscar por nombre, país o MC favorito" value="${esc(S.q)}" oninput="S.q=this.value;S.ulN=60;ulRefresh()" style="margin-bottom:10px"><div id="ul">${S.users===null?'<div class="card mu">Cargando usuarios…</div>':ulist()}</div>`}
+function searchV(){return `<h1 class="pg">Comunidad</h1>${comSeg('search')}<input placeholder="Buscar por nombre" value="${esc(S.q)}" oninput="S.q=this.value;S.ulN=60;ulRefresh()" style="margin-bottom:10px"><div id="ul">${S.users===null?'<div class="card mu">Cargando usuarios…</div>':ulist()}</div>`}
 function openU(uid){S.uid=uid;go('user');loadLikes(uid);countFriendView(uid)}
 function countFriendView(uid){return;const n=((S.me.vf)||0)+1;S.me={...S.me,vf:n};try{B.updateUser(S.me.uid,{vf:n}).catch(()=>{})}catch(e){}}
 function profileHead(u,isMe,uid){
