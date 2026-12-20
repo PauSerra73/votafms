@@ -106,6 +106,7 @@ function boostBuy(s,it){const hr=3600000*(it.bh||1),now=Date.now(),lg=Array.isAr
  PL_D.forEach(d=>SHOP.push({id:'pl_'+d.id,k:'pack',n:d.n,d:'Diseño para tu planilla de votación. Solo cambia cómo se ve, no tus puntos.',p:fix('pl_'+d.id,TP['pl_'+d.id]||150),pl:d.id}))}
 function persPv(it){
  if(it.k==='boost')return `<div class="shpv"><div style="font-size:42px;line-height:1">⚡</div><b style="font-size:13px">x2 · ${it.bh||1} h</b></div>`;
+ if(it.k==='pboost')return `<div class="shpv"><div style="font-size:42px;line-height:1">🏆</div><b style="font-size:13px">Puntos x2 · ${it.bh||1} h</b></div>`;
  if(it.k==='color'){const t=THEMES.find(x=>x.id===it.th);return `<div class="shpv"><i style="display:block;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,${t.c},${t.c2})"></i></div>`}
  const d=PL_D.find(x=>x.id===it.pl);return `<div class="shpv"><div class="${plCls(d)}" style="${plVars(d)}"><div class="plv"><div class="plvh"><span>${esc(d.n)}</span></div><div class="plvb"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="plvt"><b></b><b></b></div></div></div></div>`}
 /* ---- ajustes en la app: colores, planilla y hoja de diseño ---- */

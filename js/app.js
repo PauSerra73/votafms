@@ -591,7 +591,7 @@ function tablaHTML(rows,l,o){
 function comSeg(on){return ""}
 function comTab(k){if(k==='search'){if(S.v!=='search')go('search');return}S.commTab=k;if(S.v!=='comunidad'){if(S.comm5){S.v='comunidad';window.scrollTo(0,0);R()}else go('comunidad')}else R();}
 /* ===== Ranking común de puntos: cada votación de liga suma 5 puntos (temporada 2023 en adelante) o 10 (anteriores). Una por batalla y usuario; no cuentan Batalla libre ni los votos importados. ===== */
-function ptsOf(v){return (+(v.temp||'2026'))>=2023?5:10}
+function ptsOf(v){return ((+(v.temp||'2026'))>=2023?5:10)*(v.px===2?2:1)}
 function ptsRank(){const seen=new Set(),T={};
  COMUN.forEach(id=>(S.comm5&&S.comm5[id]||[]).forEach(v=>{if(!v||v.free||v.imp||!v.uid)return;const k=v.uid+'|'+bkey(v);if(seen.has(k))return;seen.add(k);const t=T[v.uid]||(T[v.uid]={uid:v.uid,pts:0,n:0,u0:''});if(v.u&&!t.u0)t.u0=v.u;t.pts+=ptsOf(v);t.n++}));
  const nm={};(S.users||[]).forEach(u=>nm[u.uid]=u);

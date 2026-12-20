@@ -164,7 +164,7 @@ const ALB=[
 {id:"jcsnake",n:"JC Snake",r:'com',p:"Perú",img:""},
 {id:"lokillo",n:"Lokillo",r:'leg',p:"Colombia",img:""},
 {id:"airon",n:"Airon",r:'rar',p:"Colombia",img:""},
-{id:"letras_venezuela",n:"Letras",r:'epi',p:"Venezuela",img:""},
+{id:"letras_venezuela",n:"Letra",r:'epi',p:"Venezuela",img:""},
 {id:"rbn",n:"RBN",r:'com',p:"Colombia",img:""},
 {id:"carpediem",n:"Carpediem",r:'epi',p:"Colombia",img:""},
 {id:"elevn",n:"Elevn",r:'rar',p:"Colombia",img:""},
