@@ -228,7 +228,7 @@ async function loadFor(v){
   else if(v==='comunidad'){const arr=await Promise.all(COMUN.map(id=>B.votesOfLeague(id)));S.comm5={};COMUN.forEach((id,i)=>S.comm5[id]=arr[i]);R()}
   else if(v==='lg'&&(LINEUP[S.lg]||SEASON_OPTS[S.lg]||S.lg==='wc')){const mine=S.me?await cleanMine():[];const tv=curSeason(S.lg);S.lgVotes=mine.filter(x=>x.l===S.lg&&(x.temp||'2026')===tv);try{S.links=await B.getLinks()}catch(e){}R()}
   else if(v==='search'){S.users=await B.listUsers();await refreshFriends();R();refreshPres()}
-  else if(v==='user'){await refreshFriends();const p=await B.getUser(S.uid);S.uProf=p?pub(p):{u:'?',p:'',m:'',a:'',joined:''};const canSee=(S.me&&S.me.uid===S.uid)||isFriend(S.uid)||isAdmin();S.uVotes=canSee?splitDups(await B.votesOfUser(S.uid)).keep:[];R();refreshPres()}
+  else if(v==='user'){await refreshFriends();const p=await B.getUser(S.uid);S.uProf=p?pub(p):{u:'?',p:'',m:'',a:'',joined:''};const canSee=true;S.uVotes=canSee?splitDups(await B.votesOfUser(S.uid)).keep:[];R();refreshPres()}
  }catch(e){if(v==='perfil')S.myVotes=[];if(v==='admin')S.adm=[];if(v==='search')S.users=[];if(v==='user'){S.uVotes=[];S.uProf=S.uProf||{u:'?',p:'',m:'',a:'',joined:''}}R()}
 }
 S.fr=[];
@@ -236,7 +236,7 @@ function pendCount(){return S.me?(S.fr||[]).filter(f=>f.status==='pending'&&f.to
 
 function friendOf(uid){return (S.fr||[]).find(x=>x.from===uid||x.to===uid)||null}
 const isAdmin=()=>!!(S.me&&S.admin);
-function isFriend(uid){const f=friendOf(uid);return !!(f&&f.status==='accepted')}
+function isFriend(uid){return !!S.me}
 /* ===== Presencia: activo ahora / última conexión ===== */
 const PRES_EVERY=300000,PRES_TTL=660000;let PRES_T=null,PRES_R=null,PRES_UID=null;
 let _pbT=0,_pbOn=null;
@@ -265,7 +265,7 @@ async function togglePres(){if(!S.me)return;const nv=!S.me.hidePres,prev=!!S.me.
 function presToggleH(){const h=!!(S.me&&S.me.hidePres);return `<button class="prst${h?' on':''}" onclick="togglePres()" role="switch" aria-checked="${h}"><span>Ocultar estado de actividad</span><i></i></button>`}
 function presLine(uid){const i=presInfo(uid);return i?`<span class="pst${i.on?' on':''}">${esc(i.txt)}</span>`:''}
 function withDot(uid,html){const i=presInfo(uid);return i&&i.on?`<span class="avw">${html}<span class="pdot"></span></span>`:html}
-async function refreshFriends(){if(!S.me)return;try{S.fr=await B.listFriendDocs(S.me.uid)}catch(e){}}
+async function refreshFriends(){}
 async function friendAct(uid,name){
  if(!S.me)return openAuth('in');
  const f=friendOf(uid);
@@ -468,10 +468,10 @@ function R(){
  }
  {const _t=topH(),_te=document.getElementById('top');if(_t!==_te._h||!_te.firstChild){_te.innerHTML=_t;_te._h=_t}}
  {const _n=navH(),_ne=document.getElementById('nav');if(_n!==_ne._h||!_ne.firstChild){_ne.innerHTML=_n;_ne._h=_n}}
- {const _o=(S.auth?authM():'')+(S.sheet?sheetH():'')+(S.difSheet?difSheetH():'')+(S.fb?fbM():'')+(S.delAsk?delM():'')+(S.friendsOpen?friendsSheet():'')+(S.pick?pickSheet():'')+(S.inboxOpen?inboxSheet():'')+(S.cfgOpen?cfgSheet():''),_oe=document.getElementById('ov');if(_o!==_oe._h||(!_o&&_oe.firstChild)){_oe.innerHTML=_o;_oe._h=_o}}
+ {const _o=(S.auth?authM():'')+(S.sheet?sheetH():'')+(S.difSheet?difSheetH():'')+(S.fb?fbM():'')+(S.delAsk?delM():'')+''+(S.pick?pickSheet():'')+(S.inboxOpen?inboxSheet():'')+(S.cfgOpen?cfgSheet():''),_oe=document.getElementById('ov');if(_o!==_oe._h||(!_o&&_oe.firstChild)){_oe.innerHTML=_o;_oe._h=_o}}
  renderFloat();
 }
-function topH(){return `<div class="brand">${APP_ICON}<b>VotaFMS</b></div><div class="sp"></div><button class="ib" id="cfgb" onclick="openCfg()" aria-label="Ajustes">${ico('gear',18)}</button>${S.me?`<button class="ib" onclick="openInbox()" aria-label="Bandeja de entrada">${ico('bell',18)}${S.unread?`<span class="nbadge2">${S.unread}</span>`:''}</button>`:''}${S.me?`<button class="ib" onclick="openFriends()" aria-label="Amigos">${ico('users',18)}${pendCount()?`<span class="nbadge2">${pendCount()}</span>`:''}</button>`:''}<button class="ib" onclick="openFb()" aria-label="Enviar comentarios">${ico('chat',18)}</button>${S.me?`<button class="avbtn" onclick="go('perfil')" aria-label="Mi perfil">${avU(S.me,'')}</button>`:`<button class="btn sm" onclick="openAuth('in')">Entrar</button>`}`}
+function topH(){return `<div class="brand">${APP_ICON}<b>VotaFMS</b></div><div class="sp"></div><button class="ib" id="cfgb" onclick="openCfg()" aria-label="Ajustes">${ico('gear',18)}</button>${S.me?`<button class="ib" onclick="openInbox()" aria-label="Bandeja de entrada">${ico('bell',18)}${S.unread?`<span class="nbadge2">${S.unread}</span>`:''}</button>`:''}<button class="ib" onclick="openFb()" aria-label="Enviar comentarios">${ico('chat',18)}</button>${S.me?`<button class="avbtn" onclick="go('perfil')" aria-label="Mi perfil">${avU(S.me,'')}</button>`:`<button class="btn sm" onclick="openAuth('in')">Entrar</button>`}`}
 function navH(){const items=[['home','Ligas','home'],['cal','Calendario','cal'],['comunidad','Comunidad','users'],['perfil','Perfil','user']];return items.map(([k,t,ic])=>`<button class="${nk()===k?'on':''}" onclick="go('${k}')" aria-label="${t}"${nk()===k?' aria-current="page"':''}><span class="ni">${ic?ico(ic,20):'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>'}</span><span class="nl">${t}</span></button>`).join('')}
 
 const mesCorto=dt=>{try{const d=new Date(dt+'T12:00:00');return {d:d.getDate(),m:d.toLocaleDateString('es',{month:'short'}).replace('.','').toUpperCase()}}catch(e){return {d:'',m:''}}};
@@ -582,20 +582,16 @@ function tablaHTML(rows,l,o){
   return `<div class="std fc${i<3?' tp3':''}${dn?' dn':''}${c}">${i+1}</div><div class="std n${tag?' has-tag':''}${dn?' dn':''}${c}"><span class="nm">${esc(r.n)}</span>${tag}</div>${hasJ?`<div class="std${dn?' dn':''}${c}" style="font-size:12px;font-weight:800${r.j?'':';opacity:.45'}">J${r.j||0}</div>`:''}<div class="std b${dn?' dn':''}${c}">${r.pts}</div><div class="std${dn?' dn':''}${c}">${r.w}</div><div class="std${dn?' dn':''}${c}">${r.l}</div><div class="std${dn?' dn':''}${c}">${fmt(Math.round(r.ptb*10)/10)}</div>`}).join('')}
  </div>${live?'<div class="stleg"><span><i class="g"></i>Campeón</span>'+(rows.length>=5?'<span><i class="r"></i>Descenso · 2 últimos puestos</span>':'')+'</div>':''}</div>`;
 }
-function comSeg(on){return `<div class="seg cm4" style="margin:0 0 14px;overflow-x:auto">${[['tablas','📊 Todos'],['amigos','👥 Amigos'],['hx','🏛️ Salón'],['search','🔍 Buscar']].map(([k,t])=>`<button class="${on===k?'on':''}" onclick="comTab('${k}')">${t}</button>`).join('')}</div>`}
-function comTab(k){if(k==='search'){if(S.v!=='search')go('search');return}if(k==='hx'){hxOpen();return}S.commTab=k;if(S.v!=='comunidad'){if(S.comm5){S.v='comunidad';window.scrollTo(0,0);R()}else go('comunidad')}else R();}
+function comSeg(on){return `<div class="seg cm4" style="margin:0 0 14px;overflow-x:auto">${[['tablas','📊 Todos'],['search','🔍 Buscar']].map(([k,t])=>`<button class="${on===k?'on':''}" onclick="comTab('${k}')">${t}</button>`).join('')}</div>`}
+function comTab(k){if(k==='search'){if(S.v!=='search')go('search');return}S.commTab=k;if(S.v!=='comunidad'){if(S.comm5){S.v='comunidad';window.scrollTo(0,0);R()}else go('comunidad')}else R();}
 function comunidadV(){
  const ct=S.commTab||'tablas';
  const seg=comSeg(ct);
- const head=`<h1 class="pg">Comunidad</h1>${seg}<div class="cnote">${ct==='amigos'?'Promedio de tus amigos y tuyo. Las batallas libres no cuentan.':'Promedio de todos los usuarios. Las batallas libres no cuentan.'}</div>`;
+ const head=`<h1 class="pg">Comunidad</h1>${seg}<div class="cnote">Promedio de todos los usuarios. Las batallas libres no cuentan.</div>`;
  let grp=null;
- if(ct==='amigos'){
-  if(!S.me)return head+'<div class="card mu" style="text-align:center">Inicia sesión para ver las tablas de tus amigos.</div><button class="btn" onclick="openAuth(\'in\')">Entrar</button>';
-  grp=new Set([S.me.uid]);(S.fr||[]).filter(f=>f.status==='accepted').forEach(f=>grp.add(f.from===S.me.uid?f.to:f.from));
-  if(grp.size<2)return head+'<div class="card mu" style="text-align:center">Todavía no tienes amigos. Búscalos en la pestaña «Buscar» y envíales una solicitud, o crea una sala en el Salón.</div>'}
  if(!S.comm5)return head+'<div class="card mu">Cargando tablas…</div>';
  return head+COMUN.map(id=>{const l=L.find(x=>x.i===id);const votes=(S.comm5[id]||[]).filter(v=>!v.free&&(v.temp||'2026')==='2026'&&(!grp||grp.has(v.uid)));const [a1]=accentOf(l);
-  return `<div class="clg" style="--lc:${a1}"><div class="clh"><b>${esc(l.n)}</b><span>${commCount(votes)}</span></div>${id==='wc'?wcComH(votes,l):votes.length?tablaHTML(standings(id,votes),l):'<div class="card mu">'+(grp?'Ni tú ni tus amigos habéis votado en esta liga todavía.':'Todavía no hay votaciones en esta liga.')+'</div>'}</div>`}).join('');
+  return `<div class="clg" style="--lc:${a1}"><div class="clh"><b>${esc(l.n)}</b><span>${commCount(votes)}</span></div>${id==='wc'?wcComH(votes,l):votes.length?tablaHTML(standings(id,votes),l):'<div class="card mu">'+'Todavía no hay votaciones en esta liga.'+'</div>'}</div>`}).join('');
 }
 /* ===== Tablas por jornada, tabla general y MVP de cada jornada (todas las temporadas) ===== */
 function lgJors(lg,season){if(season==='2026')return CAL.filter(e=>e.i===lg).map(e=>({lab:jLabel(e),b:(e.b||[]).map(x=>{const o=batOf(e,x);return [o.a,o.b]})}));return (SEASON_JOR[lg+'|'+season]||[]).map(j=>({lab:j.lab||('Jornada '+j.n),b:(j.b||[]).map(b=>[b[0],b[1],null,b[3]])}))}
@@ -1027,25 +1023,23 @@ const ulNorm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCas
 function ulJoined(u){const m=String(u.joined||'').match(/(\d+)\D+(\d+)\D+(\d+)/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0}
 function ulRefresh(){const el=document.getElementById('ul');if(el)el.innerHTML=ulist()}
 function ulOnline(uid){const i=presInfo(uid);return !!(i&&i.on)}
-function ulRow(x){const fr=friendOf(x.uid),mine=S.me&&S.me.uid===x.uid;
- const st=(!S.me||mine)?'':!fr?'add':fr.status==='accepted'?'friend':fr.from===S.me.uid?'sent':'incoming';
- const lab={add:'Añadir',sent:'Enviada',incoming:'Aceptar',friend:'Amigos'}[st]||'';
+function ulRow(x){const mine=S.me&&S.me.uid===x.uid;
  const meta=[x.p?`${flagOf(x.p)||'🌎'} ${esc(x.p)}`:'',x.m?`🎤 ${esc(x.m)}`:''].filter(Boolean).join(' · ');
- return `<div class="vrow ulr" onclick="openU('${esc(x.uid)}')">${withDot(x.uid,avU(x,''))}<div style="flex:1;min-width:0"><b>${esc(x.u)}${mine?' <span class="ult">Tú</span>':''}</b>${meta?`<div class="mu ulm">${meta}</div>`:''}<div class="mu ulm">ID ${fmtPid(pid(x.uid))}</div>${presLine(x.uid)}</div><div class="ulr2">${st?`<button class="fbtn ${st}" onclick="event.stopPropagation();friendAct('${esc(x.uid)}','${esc(x.u)}')">${lab}</button>`:''}</div></div>`}
+ return `<div class="vrow ulr" onclick="openU('${esc(x.uid)}')">${withDot(x.uid,avU(x,''))}<div style="flex:1;min-width:0"><b>${esc(x.u)}${mine?' <span class="ult">Tú</span>':''}</b>${meta?`<div class="mu ulm">${meta}</div>`:''}${presLine(x.uid)}</div></div>`}
 function ulist(){const list=S.users||[];
  if(!list.length)return `<div class="card mu">Todavía no hay usuarios registrados. ¡Sé el primero!</div>`;
  const raw=(S.q||'').trim(),q=ulNorm(raw);
  const base=list.filter(x=>!q||ulNorm(x.u).includes(q)||ulNorm(x.p).includes(q)||ulNorm(x.m).includes(q)||uidMatch(x,raw));
  const me=S.me;
- const isInc=x=>{const f=friendOf(x.uid);return !!(me&&f&&f.status==='pending'&&f.to===me.uid)};
- const cnt={all:base.length,friends:base.filter(x=>isFriend(x.uid)).length,online:base.filter(x=>ulOnline(x.uid)).length,inc:base.filter(isInc).length};
+ const isInc=()=>false;
+ const cnt={all:base.length,online:base.filter(x=>ulOnline(x.uid)).length,inc:base.filter(isInc).length};
  let sf=S.sf;if(!me&&sf!=='all')sf='all';
- let f=base.filter(x=>sf==='friends'?isFriend(x.uid):sf==='online'?ulOnline(x.uid):sf==='inc'?isInc(x):true);
+ let f=base.filter(x=>sf==='online'?ulOnline(x.uid):sf==='inc'?isInc(x):true);
  const ss=S.ss;
  if(ss==='new')f=[...f].sort((a,b)=>ulJoined(b)-ulJoined(a)||ulNorm(a.u).localeCompare(ulNorm(b.u),'es'));
  else f=[...f].sort((a,b)=>ulNorm(a.u).localeCompare(ulNorm(b.u),'es',{numeric:true}));
  const chip=(k,t,n)=>`<button class="ulc${sf===k?' on':''}" onclick="S.sf='${k}';ulRefresh()">${t}<i>${n}</i></button>`;
- const chips=`<div class="ulf">${chip('all','Todos',cnt.all)}${me?chip('friends','Amigos',cnt.friends)+chip('online','En línea',cnt.online):''}${me&&(cnt.inc||sf==='inc')?chip('inc','Solicitudes',cnt.inc):''}</div>`;
+ const chips=`<div class="ulf">${chip('all','Todos',cnt.all)}${me?chip('online','En línea',cnt.online):''}</div>`;
  const so=(k,t)=>`<button class="${ss===k?'on':''}" onclick="S.ss='${k}';ulRefresh()">${t}</button>`;
  const sortbar=`<div class="uls"><span>${f.length} ${f.length===1?'usuario':'usuarios'}</span><div class="ulsg">${so('az','A–Z')}${so('new','Nuevos')}</div></div>`;
  let strip='';
@@ -1053,7 +1047,7 @@ function ulist(){const list=S.users||[];
   if(on.length)strip=`<div class="sec" style="margin:4px 2px 8px"><span>En línea ahora</span><span>${on.length}</span></div><div class="uon">${on.map(x=>`<button onclick="openU('${esc(x.uid)}')">${withDot(x.uid,avU(x,''))}<span>${esc(x.u)}</span></button>`).join('')}</div>`}
  const shown=f.slice(0,S.ulN||60);
  let body;
- if(!f.length){const msg=q?'No encontramos ese usuario.':sf==='friends'?'Aún no tienes amigos. Busca a alguien y envíale una solicitud.':sf==='online'?'Ninguno de tus amigos está en línea ahora.':sf==='inc'?'No tienes solicitudes pendientes.':'No hay usuarios.';
+ if(!f.length){const msg=q?'No encontramos ese usuario.':sf==='online'?'Nadie está en línea ahora.':'No hay usuarios.';
   body=`<div class="card mu" style="text-align:center">${msg}</div>`}
  else if(ss==='az'){let cur='',h='';
   shown.forEach(x=>{let l=ulNorm(x.u).charAt(0).toUpperCase();if(!/[A-Z]/.test(l))l='#';if(l!==cur){cur=l;h+=`<div class="ulet"><b>${l}</b><i></i></div>`}h+=ulRow(x)});body=h}
@@ -1062,12 +1056,12 @@ function ulist(){const list=S.users||[];
  return chips+strip+sortbar+body}
 function searchV(){return `<h1 class="pg">Comunidad</h1>${comSeg('search')}<input placeholder="Buscar por nombre, ID, país o MC favorito" value="${esc(S.q)}" oninput="S.q=this.value;S.ulN=60;ulRefresh()" style="margin-bottom:10px"><div id="ul">${S.users===null?'<div class="card mu">Cargando usuarios…</div>':ulist()}</div>`}
 function openU(uid){S.uid=uid;go('user');loadLikes(uid);countFriendView(uid)}
-function countFriendView(uid){if(!S.me||S.me.uid===uid||!isFriend(uid))return;const n=((S.me.vf)||0)+1;S.me={...S.me,vf:n};try{B.updateUser(S.me.uid,{vf:n}).catch(()=>{})}catch(e){}}
+function countFriendView(uid){return;const n=((S.me.vf)||0)+1;S.me={...S.me,vf:n};try{B.updateUser(S.me.uid,{vf:n}).catch(()=>{})}catch(e){}}
 function profileHead(u,isMe,uid){
  const id=uid||u.uid;
  const fl=u.p?flagOf(u.p):'';
  const chips=[u.p?`<span class="pchip">${fl||'🌎'} ${esc(u.p)}</span>`:'',u.m?`<span class="pchip">🎤 ${esc(u.m)}</span>`:'',`<span class="pchip">📅 Desde ${esc(u.joined||'—')}</span>`].join('');
- return `<div class="banner pbn">${uid?withDot(uid,avU(u,'lg')):avU(u,'lg')}<div style="flex:1;min-width:0"><span class="kicker">${isMe?'Tu perfil':'Usuario'}</span><h1>${esc(u.u)}</h1>${id?`<button class="pidb" onclick="copyId('${pid(id)}',this)" aria-label="Copiar ID">ID ${fmtPid(pid(id))} ⧉</button>`:''}</div></div>
+ return `<div class="banner pbn">${uid?withDot(uid,avU(u,'lg')):avU(u,'lg')}<div style="flex:1;min-width:0"><span class="kicker">${isMe?'Tu perfil':'Usuario'}</span><h1>${esc(u.u)}</h1></div></div>
  <div class="card pinfo"><div class="pchips">${chips}</div>${uid?presLine(uid):''}${u.a?`<div class="pab"><div class="mu">Sobre mí</div>${esc(u.a)}</div>`:''}</div>`}
 function statsCard(votes){const n=votes.length,by=L.map(l=>({l,c:votes.filter(v=>v.l===l.i).length})).filter(o=>o.c),C=2*Math.PI*44;let off=0;
  const ring=by.map(o=>{const len=o.c/n*C,s=`<circle r="44" cx="60" cy="60" fill="none" stroke="${colr(o.l)}" stroke-width="14" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=len;return s}).join('');
@@ -1077,22 +1071,12 @@ function voteList(list,from){if(list===null)return '<div class="card mu">Cargand
  return list.length>5?`<div class="vscroll">${body}</div><div class="mu" style="text-align:center;font-size:12px;margin-top:6px">Desliza para ver los ${list.length-5} votos restantes</div>`:body}
 function viewVote(i,from){S.viewList=from==='perfil'?(S.myVotes||[]):(S.uVotes||[]);S.vi=i;S.vb=from;go('vd')}
 function userV(){if(!S.uProf)return `<button class="back" onclick="go('search')">${ico('back',18)} Buscar</button><div class="card mu">Cargando perfil…</div>`;
- const mine=S.me&&S.me.uid===S.uid;const fr=friendOf(S.uid);
- const st=mine?'self':!S.me?'none':!fr?'none':fr.status==='accepted'?'friend':fr.from===S.me.uid?'sent':'incoming';
- const canSee=mine||st==='friend'||isAdmin();
- const nm=esc(S.uProf.u);
- const btn=(!S.me||mine)?'':st==='friend'?`<span class="pill next">Son amigos</span>`:st==='sent'?`<button class="btn s" onclick="rejectFriend('${fr.id}')">Solicitud enviada · Cancelar</button>`:st==='incoming'?`<button class="btn" onclick="friendAct('${S.uid}','${nm}')">Aceptar solicitud de amistad</button>`:`<button class="btn" onclick="friendAct('${S.uid}','${nm}')">Enviar solicitud de amistad</button>`;
- const body=canSee?`${statsCard(S.uVotes||[])}<div class="sec"><span>Historial de batallas</span><span>${(S.uVotes||[]).length}</span></div>${voteList(S.uVotes,'user')}`:`<div class="card" style="text-align:center"><b>Historial privado</b><div class="mu" style="margin-top:6px">Solo los amigos pueden ver las batallas votadas de este usuario. Envíale una solicitud y, cuando la acepte, podrás verlo.</div></div>`;
- return `<div class="pv"><button class="back" onclick="go('search')">${ico('back',18)} Buscar</button>${profileHead(S.uProf,false,S.uid)}${btn?`<div class="pv-a">${btn}</div>`:''}${likeBarH(S.uid)}${body}</div>`}
+ const mine=S.me&&S.me.uid===S.uid;
+ const body=`${statsCard(S.uVotes||[])}<div class="sec"><span>Historial de batallas</span><span>${(S.uVotes||[]).length}</span></div>${voteList(S.uVotes,'user')}`;
+ return `<div class="pv"><button class="back" onclick="go('search')">${ico('back',18)} Buscar</button>${profileHead(S.uProf,false,S.uid)}${likeBarH(S.uid)}${body}</div>`}
 function vdV(){const v=S.viewList[S.vi];if(!v)return searchV();const nv=voteNorm(v),o=outcomeOf(v),a=nv.ta,b=nv.tb,w=outcomeText(v,o),l=L.find(x=>x.i===v.l);
  return `<button class="back" onclick="go('${S.vb==='perfil'?'perfil':'user'}')">${ico('back',18)} Volver</button><div class="banner" style="--c:${l.c};--c2:${l.c2}">${logo(l,56)}<div style="flex:1;min-width:0"><span class="kicker">Voto de ${esc(v.u||'')}</span><h1 style="font-size:19px">${esc(v.a)} vs ${esc(v.b)}</h1><p>${esc(l.n)} · ${esc(v.date||'')}</p></div></div><div class="win">${w}</div><div class="card"><div class="tbl"><span></span><span class="h" style="color:var(--ac)">${esc(v.a)}</span><span class="h" style="color:var(--b2)">${esc(v.b)}</span>${(v.fmt==='actual'&&v.sc?actRowsV(v):v.rows).map(r=>`<span class="n">${esc(r.r)}</span><span class="c">${fmt(r.ta)}</span><span class="c">${fmt(r.tb)}</span>`).join('')}<b>Total</b><span class="c">${fmt(a)}</span><span class="c">${fmt(b)}</span></div></div>${S.vb==='perfil'?`<div class="row" style="gap:8px;margin-top:6px"><button class="btn" style="margin:0" onclick="editMine()">Editar voto</button><button class="btn s" style="margin:0" onclick="deleteMine()">Borrar voto</button></div>`:'<div class="mu" style="text-align:center">Solo lectura: este voto no se puede modificar.</div>'}`}
 
-/* Apoyo voluntario por PayPal. Pega aquí tu enlace de PayPal.Me (ej: 'https://paypal.me/TuUsuario'). Mientras esté vacío, el botón no se muestra. */
-const PAYPAL_URL='https://paypal.me/votafms';
-const PAYPAL_WHO='Wilmer Rodríguez (@votafms)';
-function supportH(){const u=String(PAYPAL_URL||'').trim();if(!/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(u))return '';
- return `<div class="card" style="text-align:center;margin:14px 0"><div style="font-size:30px">💛</div><b style="font-size:17px">Apoya VotaFMS</b><div class="mu" style="margin:6px 0 12px;font-size:13px">VotaFMS es gratis y hecha por un fan. Si quieres ayudar a pagar el servidor y que la página siga en pie, puedes donar lo que quieras. Es totalmente voluntario y no da monedas ni ventajas.</div><div class="mu" style="margin:0 0 12px;font-size:12.5px">🔒 Al abrir PayPal verás la cuenta de <b>${esc(PAYPAL_WHO)}</b>, que es la que recibe las donaciones.</div><a class="btn" style="display:block;text-decoration:none;margin:0" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Donar por PayPal</a></div>`}
-/* Alerta de apoyo: sale cada vez que se entra o se recarga la página. Se cierra con la X. */
 
 function perfilV(){
  if(!S.me)return `<div class="hero"><span class="kicker">Tu cuenta</span><h1>Guarda tus votos</h1><p>Crea una cuenta para votar, ver tus estadísticas y aparecer en la comunidad.</p></div><div style="height:14px"></div><button class="btn" onclick="openAuth('create')">Crear cuenta</button><button class="btn s" onclick="openAuth('in')">Ya tengo cuenta</button>`;
@@ -1112,8 +1096,8 @@ function perfilV(){
  <label class="f">Sobre mí</label><textarea id="pf-a" rows="3" oninput="S.draftA=this.value">${esc(S.draftA!=null?S.draftA:(m.a||''))}</textarea><button class="btn sm" style="width:100%;justify-content:center" onclick="saveProf()">Guardar cambios</button></div>
  ${H('Nombre')}${nameCardH()}`}
  else{
-  body=`${H('Privacidad')}${presToggleH()}${isAdmin()||(window.canHx&&canHx())?H('Herramientas'):''}${isAdmin()?`<button class="btn" onclick="go('admin')">🛠 Panel de administrador</button>`:''}${window.canHx&&canHx()?`<button class="btn" onclick="hxOpen()">${window.HX_IC||'🏛️'} ${window.HX_NAME||'Salón de la Historia'}</button>`:''}
- ${H('Sesión')}<button class="btn s" onclick="switchAccount()">🔄 Cambiar de cuenta</button><button class="btn s" onclick="logout()">${ico('logout',18)} Cerrar sesión</button>${supportH()}${H('Zona de peligro')}<button class="btn s" style="color:#FF6B7A" onclick="S.delAsk=true;R()">Eliminar mi cuenta</button>`}
+  body=`${H('Privacidad')}${presToggleH()}${isAdmin()?H('Herramientas'):''}${isAdmin()?`<button class="btn" onclick="go('admin')">🛠 Panel de administrador</button>`:''}
+ ${H('Sesión')}<button class="btn s" onclick="logout()">${ico('logout',18)} Cerrar sesión</button>${H('Zona de peligro')}<button class="btn s" style="color:#FF6B7A" onclick="S.delAsk=true;R()">Eliminar mi cuenta</button>`}
  return `<div class="pv">${profileHead(m,true)}${tabs}${S.msgP?`<div class="ok">${esc(S.msgP)}</div>`:''}${body}</div>`}
 /* ===== Perfil: cabecera rápida, medallas favoritas y compartir ===== */
 
@@ -1369,10 +1353,7 @@ function watchInbox(){
   if(S.inboxOpen&&!S.auth&&!S.fb&&!S.sheet)R()
  },e=>console.error('bandeja',e))}catch(e){console.error(e)}}
 async function loadInbox(){if(!S.me)return;try{const n=await B.getNotifs(S.me.uid);const a=avisosVisibles();S.inbox={notifs:n,avisos:a};const vis=S.me.avisosVistos||0;S.unread=n.filter(x=>!x.read&&x.from!=='system'&&x.type!=='rankup').length}catch(e){}}
-async function notifyFriends(v){if(!S.me)return;const me=S.me;const lg=L.find(x=>x.i===v.l);const liga=v.free?'batalla libre':(lg?lg.n:'');
- await refreshFriends();
- const acc=(S.fr||[]).filter(f=>f.status==='accepted');
- for(const f of acc){const to=f.from===me.uid?f.to:f.from;try{await B.addNotif({to,from:me.uid,fromName:me.u,text:me.u+' votó '+v.a+' vs '+v.b+' · '+liga,ts:Date.now(),read:false,type:'vote'})}catch(e){console.error('notifyFriends',e)}}}
+async function notifyFriends(v){}
 async function openInbox(){S.inboxOpen=true;R();
  try{await loadInbox();const n=S.inbox.notifs||[];
   S.inbNew=new Set(n.filter(x=>!x.read).map(x=>x.id));R();
@@ -1409,23 +1390,9 @@ async function syncNow(){if(!S.me||S.syncBusy)return;
 function cfgSheet(){const C=window.VCFG;
  const sync=S.me?`<div class="cfgs">🔄 Datos</div><div class="cfgc"><div class="cfgbox" style="border-top:0"><b>Sincronizar mis votos</b><div class="mu" style="font-size:12.5px;margin:4px 0 10px">Vuelve a leer tus votos guardados.</div><button class="btn s" style="width:100%" ${S.syncBusy?'disabled':''} onclick="syncNow()">${S.syncBusy?'Sincronizando…':'🔄 Sincronizar ahora'}</button>${S.syncMsg?`<div class="mu" style="font-size:12.5px;margin-top:8px">${esc(S.syncMsg)}</div>`:''}</div></div>`:'';
  return `<div class="ov" onclick="closeCfg()"><div class="sh" onclick="event.stopPropagation()"><div class="cfgh"><b style="font-size:19px">Ajustes</b><button class="ib" onclick="closeCfg()" aria-label="Cerrar">✕</button></div>
- <div class="cfgs">♿ Accesibilidad</div><div class="cfgc">${cfgRow('noAnim','Animaciones','Efectos en movimiento. Apágalas si tu equipo va lento.',1)}${cfgRow('big','Texto grande','Aumenta el tamaño de la letra en toda la app')}${cfgRow('hc','Alto contraste','Textos y bordes más marcados')}${cfgRow('font','Letra simple en títulos','Cambia las letras decorativas por una letra normal')}${cfgRow('focus','Resaltar selección con teclado','Borde grueso en lo que seleccionas con el teclado')}</div>${vzPanelH()}
+ <div class="cfgs">♿ Accesibilidad</div><div class="cfgc">${cfgRow('noAnim','Animaciones','Efectos en movimiento. Apágalas si tu equipo va lento.',1)}${cfgRow('big','Texto grande','Aumenta el tamaño de la letra en toda la app')}${cfgRow('hc','Alto contraste','Textos y bordes más marcados')}${cfgRow('font','Letra simple en títulos','Cambia las letras decorativas por una letra normal')}${cfgRow('focus','Resaltar selección con teclado','Borde grueso en lo que seleccionas con el teclado')}</div>
  ${sync}
  <button class="btn s" style="width:100%;margin:14px 0 0" onclick="closeCfg()">Listo</button></div></div>`}
-function openFriends(){S.friendsOpen=true;S.frTab=S.frTab||'amigos';R();refreshPres()}
-function friendsSheet(){const me=S.me?S.me.uid:null;if(!me)return '';
- const tab=S.frTab||'amigos';
- const inc=(S.fr||[]).filter(f=>f.status==='pending'&&f.to===me);
- const out=(S.fr||[]).filter(f=>f.status==='pending'&&f.from===me);
- const acc=(S.fr||[]).filter(f=>f.status==='accepted');
- const oth=f=>f.from===me?{uid:f.to,u:f.toName}:{uid:f.from,u:f.fromName};
- let body='';
- if(tab==='amigos'){body=acc.length?acc.map(f=>{const o=oth(f);return `<div class="frow"><button class="linkbtn" onclick="S.friendsOpen=false;openU('${esc(o.uid)}')">${withDot(o.uid,avX(o.uid,o.u))} <span style="text-align:left">${esc(o.u)}${presLine(o.uid)}</span></button><span style="display:flex;gap:6px;align-items:center"><button class="fbtn sent" onclick="rejectFriend('${f.id}')">Eliminar</button></span></div>`}).join(''):'<div class="mu">Todavía no tienes amigos.</div>';}
- else if(tab==='recibidas'){body=inc.length?inc.map(f=>{const o=oth(f);return `<div class="frow"><span>${esc(o.u)}</span><span style="display:flex;gap:6px"><button class="fbtn" onclick="friendAct('${esc(o.uid)}','${esc(o.u)}')">Aceptar</button><button class="fbtn sent" onclick="rejectFriend('${f.id}')">Rechazar</button></span></div>`}).join(''):'<div class="mu">No tienes solicitudes recibidas.</div>';}
- else{body=out.length?out.map(f=>{const o=oth(f);return `<div class="frow"><span>${esc(o.u)}</span><button class="fbtn sent" onclick="rejectFriend('${f.id}')">Cancelar</button></div>`}).join(''):'<div class="mu">No has enviado solicitudes.</div>';}
-  const tabs=[['amigos','Amigos '+acc.length],['recibidas','Recibidas '+inc.length],['enviadas','Enviadas '+out.length]];
- return `<div class="ov" onclick="S.friendsOpen=false;R()"><div class="sh" onclick="event.stopPropagation()"><b style="font-size:19px">Amigos</b><div class="seg fscr" style="margin:12px 0">${tabs.map(([k,t])=>`<button class="${tab===k?'on':''}" onclick="S.frTab='${k}';R()">${t}</button>`).join('')}</div>${body}</div></div>`;
-}
 const DAYS20=20*864e5;
 function nameCardH(){const m=S.me;const last=m.unAt||0;const left=last?Math.ceil((last+DAYS20-Date.now())/864e5):0;const lock=left>0;
  return `<div class="card"><b>Nombre de usuario</b><div class="mu" style="margin:4px 0 12px">${lock?`Podrás cambiarlo en ${left} ${left===1?'día':'días'}.`:'Puedes cambiarlo ahora. Después de cambiarlo, podrás hacerlo otra vez cada 20 días.'}</div>
@@ -2129,33 +2096,6 @@ let X={l:[],uid:null};const SH={l:[],uid:null,r:{}};
 /* Móvil: al bajar se ocultan cabecera y barra inferior; al subir reaparecen */
 (function(){let y=scrollY;addEventListener('scroll',()=>{const n=scrollY,d=n-y;if(Math.abs(d)<8)return;y=n;const fin=n+innerHeight>=document.body.scrollHeight-6;document.body.classList.toggle('hd',d>0&&n>70&&!fin)},{passive:true})})();
 const _goH=go;go=function(){document.body.classList.remove('hd');return _goH.apply(this,arguments)};
-
-/* ===== Lector de voz (estilo TalkBack) para baja visión ===== */
-const VZ={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const vzOn=()=>VZ.g('vz')==='1',vz2=()=>VZ.g('vz2')!=='0',vzRate=()=>+(VZ.g('vzr')||1);
-const vzFree=a=>!!a&&(/^(TEXTAREA|SELECT)$/.test(a.tagName)||(a.tagName==='INPUT'&&!/^(checkbox|radio|file|color|button|submit)$/.test(a.type)));
-const vzT=e=>(e.getAttribute('aria-label')||e.innerText||e.value||e.title||'').replace(/\s+/g,' ').trim().slice(0,160);
-function vzSay(t){if(!t||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().find(x=>/^es/i.test(x.lang));u.lang=v?v.lang:'es-ES';if(v)u.voice=v;u.rate=vzRate();speechSynthesis.cancel();speechSynthesis.speak(u)}
-function vzCtx(e){let n=e;const app=document.getElementById('app');while(n&&n!==app){let p=n.previousElementSibling;while(p){if(p.classList.contains('sec')&&p.firstElementChild)return p.firstElementChild.textContent.trim();p=p.previousElementSibling}n=n.parentElement}const h=document.querySelector('#app h1,#app .pg');return h?vzT(h):''}
-function vzDesc(e){const tg=e.tagName,ty=(e.type||'').toLowerCase();let lb=vzT(e),r='',ex='';
- if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'){const pl=e.previousElementSibling,l=pl&&pl.tagName==='LABEL'?pl.innerText.trim()+'. ':'';lb=l+(e.getAttribute('aria-label')||e.placeholder||'');
-  if(ty==='checkbox'||ty==='radio')r=(e.checked?'activada':'desactivada')+', casilla';else if(ty==='range')r='control deslizante, valor '+e.value;else if(ty==='color')r='selector de color';else if(ty==='file')r='elegir archivo';else if(tg==='SELECT')r='lista, '+((e.options[e.selectedIndex]||{}).text||'');else r='campo de texto'+(e.value?', contiene '+e.value.slice(0,80):', vacío')}
- else if(tg==='A')r='enlace';else r='botón';
- if(/(^| )(on|act|sel)( |$)/.test(e.className))r+=', seleccionado';if(e.disabled)r+=', no disponible';
- const nv=e.closest('.nav');if(nv){const bs=[...nv.querySelectorAll('button')];ex='barra inferior, '+(bs.indexOf(e)+1)+' de '+bs.length}else if(e.closest('.top'))ex='cabecera';else if(e.closest('.seg')){const bs=[...e.parentElement.children];ex='pestañas, '+(bs.indexOf(e)+1)+' de '+bs.length}else ex=vzCtx(e);
- return [lb||'sin etiqueta',r,ex?'en '+ex:''].filter(Boolean).join('. ')}
-let vzL='',vzT0=0;
-document.addEventListener('click',e=>{if(!vzOn()||!e.target.closest)return;
- const a=e.target.closest('button,a,[onclick],[role=button],summary,label,input,select,textarea');
- if(a){if(vzFree(a))return;const d=vzDesc(a),same=vzL===d&&Date.now()-vzT0<6000;
-  if(vz2()&&!same){e.preventDefault();e.stopImmediatePropagation();vzL=d;vzT0=Date.now();vzSay(d+'. Toca dos veces para activar')}else{vzL='';if(!vz2())vzSay(d)}return}
- const x=e.target.closest('.card,.vrow,.sec,h1,h2,h3,p,li,.std,.banner,.mu');if(x)vzSay(vzT(x).slice(0,240))},true);
-document.addEventListener('focusin',e=>{if(vzOn()&&vzFree(e.target))vzSay(vzDesc(e.target))});
-document.addEventListener('change',e=>{const t=e.target;if(vzOn()&&t.matches&&t.matches('input[type=range],input[type=checkbox],input[type=radio],select'))vzSay(vzDesc(t))});
-const _goV=go;go=function(){const r=_goV.apply(this,arguments);if(vzOn())setTimeout(()=>{const h=document.querySelector('#app h1,#app .pg,#app .sec span');vzSay('Pantalla: '+(h?vzT(h):''))},450);return r};
-function vzSet(k,v){VZ.s(k,v);R();if(k==='vz')vzSay(v?'Lector de voz activado. Toca una vez para escuchar y dos veces para activar.':'Lector de voz desactivado.');else if(k==='vzr')vzSay('Velocidad cambiada.')}
-function vzPanelH(){const on=vzOn(),r=vzRate(),sg=(a,b,n1,n2)=>`<div class="seg" style="margin:0 0 10px"><button class="${a?'on':''}" onclick="${n1[1]}">${n1[0]}</button>${n2?`<button class="${a?'':'on'}" onclick="${n2[1]}">${n2[0]}</button>`:''}</div>`;
- return `<div class="card"><b>♿ Lector de voz</b><div class="mu" style="margin:4px 0 10px">Lee en voz alta lo que tocas y dónde estás, como TalkBack. Se guarda solo en este dispositivo.</div>${sg(on,0,['Activado',"vzSet('vz',1)"],['Desactivado',"vzSet('vz',0)"])}<label class="f">Para activar un botón</label>${sg(vz2(),0,['Doble toque',"vzSet('vz2',1)"],['Un toque',"vzSet('vz2',0)"])}<label class="f">Velocidad de la voz</label><div class="seg" style="margin:0"><button class="${r<1?'on':''}" onclick="vzSet('vzr',0.8)">Lenta</button><button class="${r==1?'on':''}" onclick="vzSet('vzr',1)">Normal</button><button class="${r>1?'on':''}" onclick="vzSet('vzr',1.3)">Rápida</button></div><button class="btn s sm" style="margin-top:10px" onclick="vzSay('Así suena la voz del lector.')">▶ Probar voz</button></div>`}
 
 /* ===== Importar jornadas y tablas como imagen (PNG) ===== */
 const IMGR={};let IMGN=0;

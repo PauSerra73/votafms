@@ -1,6 +1,6 @@
 # VotaFMS (versión limpia)
 
-Votar batallas, clasificaciones por liga/temporada, tablas conjuntas (Todos / Amigos / Salón) y panel de admin.
+Votar batallas, clasificaciones por liga/temporada, tablas conjuntas de todos los usuarios registrados y panel de admin. No hay amistades ni solicitudes: todos los registrados ven la actividad de todos.
 
 ## Abrir
     cd votafms && python3 -m http.server 8000   # y abre http://localhost:8000
@@ -23,5 +23,5 @@ Todo vive en localStorage del navegador (`firebase-local.js` imita Firestore + A
 ## Necesita internet
 Fuente Anton, importador OCR (Tesseract por CDN).
 
-## Tests (Playwright)
-`node tests/e2e.js`, `node tests/e2e2.js` (el paso "ajustes" de e2e.js tiene un bug conocido del test, no de la app).
+## Tests (Playwright, con cliente Supabase simulado)
+`node tests/e2e.js`
