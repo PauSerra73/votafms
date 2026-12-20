@@ -1,0 +1,6 @@
+
+/* Barra superior e inferior: fondo siempre oscuro => texto/iconos claros (antes se veían negros sobre negro en modo claro) */
+.top,.nav{--tx:#F5F7FC;--mu:#B4BDD6}
+.nav button:not(.on){color:color-mix(in srgb,var(--tx) 80%,transparent)!important}
+.top .ib{color:var(--tx)}
+/* Modo claro: el amarillo/acento como TEXTO sobre fondo claro no se leía; se oscurece solo el texto */
