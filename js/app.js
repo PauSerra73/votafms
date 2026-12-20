@@ -1984,7 +1984,7 @@ homeV=function(){const h=_homeV4();const tp=document.createElement('template');t
   else if(c.includes('sec')&&/Próximas jornadas/i.test(tx)){prox.push(k);if(kids[i+1]){prox.push(kids[i+1]);i++}}
   else rest.push(k)}
  modes.sort((a,b)=>/Duelo/.test(a.textContent)-/Duelo/.test(b.textContent));
- return [...hero,...cd].map(k=>k.outerHTML).join('')+(modes.length?'<div class="sec"><span>Accesos rápidos</span></div><div class="hm-acts">'+modes.map(k=>k.outerHTML).join('')+'</div>':'')+[...lig,...prog,...prox,...rest].map(k=>k.outerHTML).join('')};
+ return [...hero,...cd].map(k=>k.outerHTML).join('')+(modes.length?'<div class="hm-acts">'+modes.map(k=>k.outerHTML).join('')+'</div>':'')+[...lig,...prog,...prox,...rest].map(k=>k.outerHTML).join('')};
 /* ===== Deslizar hacia abajo para cerrar las hojas inferiores ===== */
 (function(){
  let ds=null;
