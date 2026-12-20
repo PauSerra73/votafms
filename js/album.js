@@ -1,44 +1,219 @@
 /* ===== Álbum de cartas (recuperado del historial) ===== */
-const ALB_IMG=["img/alb_base_00.jpg", "img/alb_base_01.jpg", "img/alb_base_02.jpg", "img/alb_base_03.jpg", "img/alb_base_04.jpg", "img/alb_base_05.jpg", "img/alb_base_06.jpg", "img/alb_base_07.jpg", "img/alb_base_08.jpg", "img/alb_base_09.jpg"];
-const ALB=[['chuty','Chuty','leg'],['arkano','Arkano','rar'],['bta','BTA','com'],['blon','Blon','com'],['invert','Invert','rar'],['zasko','Zasko','epi'],['errece','Errece','rar'],['hander','Hander','com'],['mrego','Mr Ego','com'],['skone','Skone','epi']].map((x,i)=>({id:'es17_'+x[0],n:x[1],r:x[2],y:2017,lg:'es',img:ALB_IMG[i]}));
-const ALB_IMG18=["img/alb_18_00.jpg","img/alb_18_01.jpg","img/alb_18_02.jpg","img/alb_18_03.jpg","img/alb_18_04.jpg","img/alb_18_05.jpg","img/alb_18_06.jpg","img/alb_18_07.jpg","img/alb_18_08.jpg","img/alb_18_09.jpg"];
-ALB.push(...[['cacha','Cacha','rar'],['dani','Dani','leg'],['dtoke','Dtoke','rar'],['klan','Klan','com'],['wos','Wos','leg'],['papo','Papo','epi'],['replik','Replik','leg'],['trueno','Trueno','rar'],['mks','Mks','rar'],['stuart','Stuart','com']].map((x,i)=>({id:'ar18_'+x[0],n:x[1],r:x[2],y:2018,lg:'ar',img:ALB_IMG18[i]})));
-const ALB_IMG18E=["img/alb_18e_00.jpg", "img/alb_18e_01.jpg", "img/alb_18e_02.jpg", "img/alb_18e_03.jpg", "img/alb_18e_04.jpg", "img/alb_18e_05.jpg", "img/alb_18e_06.jpg", "img/alb_18e_07.jpg", "img/alb_18e_08.jpg", "img/alb_18e_09.jpg"];
-ALB.push(...[['arkano','Arkano','com'],['blon','Blon','rar'],['walls','Walls','leg'],['force','Force','com'],['chuty','Chuty','epi'],['skone','Skone','rar'],['errece','Errece','rar'],['bta','BTA','com'],['hander','Hander','com'],['zasko','Zasko','rar']].map((x,i)=>({id:'es18_'+x[0],n:x[1],r:x[2],y:2018,lg:'es',img:ALB_IMG18E[i]})));
-const ALB_IMG19=["img/alb_19_00.jpg", "img/alb_19_01.jpg", "img/alb_19_02.jpg", "img/alb_19_03.jpg", "img/alb_19_04.jpg", "img/alb_19_05.jpg", "img/alb_19_06.jpg", "img/alb_19_07.jpg", "img/alb_19_08.jpg", "img/alb_19_09.jpg"];
-ALB.push(...[['blon','Blon','rar'],['bnet','Bnet','leg'],['chuty','Chuty','epi'],['skone','Skone','rar'],['bta','BTA','rar'],['force','Force','com'],['walls','Walls','rar'],['errece','Errece','com'],['zasko','Zasko','epi'],['mrego','Mr Ego','com']].map((x,i)=>({id:'es19_'+x[0],n:x[1],r:x[2],y:2019,lg:'es',img:ALB_IMG19[i]})));
-const ALB_IMG19A=["img/alb_19a_00.jpg", "img/alb_19a_01.jpg", "img/alb_19a_02.jpg", "img/alb_19a_03.jpg", "img/alb_19a_04.jpg", "img/alb_19a_05.jpg", "img/alb_19a_06.jpg", "img/alb_19a_07.jpg", "img/alb_19a_08.jpg", "img/alb_19a_09.jpg"];
-ALB.push(...[['cacha','Cacha','epi'],['papo','Papo','epi'],['trueno','Trueno','leg'],['replik','Replik','rar'],['mks','Mks','epi'],['stuart','Stuart','epi'],['klan','Klan','com'],['dtoke','Dtoke','rar'],['nacho','Nacho','rar'],['sub','Sub','epi']].map((x,i)=>({id:'ar19_'+x[0],n:x[1],r:x[2],y:2019,lg:'ar',img:ALB_IMG19A[i]})));
-const ALB_IMG19M=["img/alb_19m_00.jpg", "img/alb_19m_01.jpg", "img/alb_19m_02.jpg", "img/alb_19m_03.jpg", "img/alb_19m_04.jpg", "img/alb_19m_05.jpg", "img/alb_19m_06.jpg", "img/alb_19m_07.jpg", "img/alb_19m_08.jpg", "img/alb_19m_09.jpg"];
-ALB.push(...[['aczino','Aczino','leg'],['jack','Jack Adrenalina','rar'],['jony','Jony Beltrán','epi'],['yoiker','Yoiker','com'],['lobo','Lobo Estepario','rar'],['mcklopedia','Mcklopedia','com'],['potencia','Potencia','com'],['rapder','Rapder','rar'],['rc','RC','rar'],['zticma','Zticma','com']].map((x,i)=>({id:'mx19_'+x[0],n:x[1],r:x[2],y:2019,lg:'mx',img:ALB_IMG19M[i]})));
-const ALB_IMG19C=["img/alb_19c_00.jpg","img/alb_19c_01.jpg","img/alb_19c_02.jpg","img/alb_19c_03.jpg","img/alb_19c_04.jpg","img/alb_19c_05.jpg","img/alb_19c_06.jpg","img/alb_19c_07.jpg","img/alb_19c_08.jpg","img/alb_19c_09.jpg"];
-ALB.push(...[['acertijo','Acertijo','epi'],['drose','Drose','epi'],['teorema','Teorema','leg'],['ricto','Ricto','epi'],['tomcrowley','Tom Crowley','com'],['pepegrillo','Pepe Grillo','com'],['stigma','Stigma','com'],['kaiser','Kaiser','rar'],['nitro','Nitro','com'],['elmenor','El Menor','rar']].map((x,i)=>({id:'cl19_'+x[0],n:x[1],r:x[2],y:2019,lg:'cl',img:ALB_IMG19C[i],x:x[0]==='teorema'?1:0})));
-const ALB_IMG20=["img/alb_20_00.jpg", "img/alb_20_01.jpg", "img/alb_20_02.jpg", "img/alb_20_03.jpg", "img/alb_20_04.jpg", "img/alb_20_05.jpg", "img/alb_20_06.jpg", "img/alb_20_07.jpg", "img/alb_20_08.jpg", "img/alb_20_09.jpg"];
-ALB.push(...[['gazir','Gazir','epi'],['bnet','Bnet','leg'],['sweetpain','Sweet Pain','epi'],['khan','Khan','com'],['errece','Errece','com'],['tirpa','Tirpa','rar'],['blon','Blon','com'],['mrego','Mr Ego','com'],['zasko','Zasko','rar'],['mnak','Mnak','rar']].map((x,i)=>({id:'es20_'+x[0],n:x[1],r:x[2],y:2020,lg:'es',img:ALB_IMG20[i]})));
-const ALB_IMG20A=["img/alb_20a_00.jpg", "img/alb_20a_01.jpg", "img/alb_20a_02.jpg", "img/alb_20a_03.jpg", "img/alb_20a_04.jpg", "img/alb_20a_05.jpg", "img/alb_20a_06.jpg", "img/alb_20a_07.jpg", "img/alb_20a_08.jpg", "img/alb_20a_09.jpg"];
-ALB.push(...[['stuart','Stuart','leg'],['papo','Papo','epi'],['cacha','Cacha','com'],['mks','Mks','com'],['dtoke','Dtoke','rar'],['mecha','Mecha','epi'],['wolf','Wolf','com'],['sub','Sub','com'],['nacho','Nacho','rar'],['klan','Klan','epi']].map((x,i)=>({id:'ar20_'+x[0],n:x[1],r:x[2],y:2020,lg:'ar',img:ALB_IMG20A[i]})));
-const ALB_IMG20C=["img/alb_20c_00.jpg", "img/alb_20c_01.jpg", "img/alb_20c_02.jpg", "img/alb_20c_03.jpg", "img/alb_20c_04.jpg", "img/alb_20c_05.jpg", "img/alb_20c_06.jpg", "img/alb_20c_07.jpg", "img/alb_20c_08.jpg", "img/alb_20c_09.jpg"];
-ALB.push(...[["acertijo", "Acertijo", "rar"], ["elmenor", "El Menor", "com"], ["esezeta", "Esezeta", "com"], ["jokker", "Jokker", "com"], ["joqqer", "Joqqer", "rar"], ["nitro", "Nitro", "epi"], ["pepegrillo", "Pepe Grillo", "epi"], ["ricto", "Ricto", "leg"], ["teorema", "Teorema", "com"], ["tomcrowley", "Tom Crowley", "com"]].map((x,i)=>({id:'cl20_'+x[0],n:x[1],r:x[2],y:2020,lg:'cl',img:ALB_IMG20C[i]})));
-const ALB_IMG20M=["img/alb_20m_00.jpg", "img/alb_20m_01.jpg", "img/alb_20m_02.jpg", "img/alb_20m_03.jpg", "img/alb_20m_04.jpg", "img/alb_20m_05.jpg", "img/alb_20m_06.jpg", "img/alb_20m_07.jpg", "img/alb_20m_08.jpg", "img/alb_20m_09.jpg"];
-ALB.push(...[["bone", "B-one", "com"], ["garza", "Garza", "com"], ["jonybeltran", "Jony Beltrán", "rar"], ["loboestepario", "Lobo Estepario", "epi"], ["potencia", "Potencia", "com"], ["rapder", "Rapder", "leg"], ["rc", "RC", "epi"], ["skiper", "Skiper", "rar"], ["yoiker", "Yoiker", "rar"], ["zticma", "Zticma", "com"]].map((x,i)=>({id:'mx20_'+x[0],n:x[1],r:x[2],y:2020,lg:'mx',img:ALB_IMG20M[i]})));
-const ALB_IMG20P=["img/alb_20p_00.jpg", "img/alb_20p_01.jpg", "img/alb_20p_02.jpg", "img/alb_20p_03.jpg", "img/alb_20p_04.jpg", "img/alb_20p_05.jpg", "img/alb_20p_06.jpg", "img/alb_20p_07.jpg", "img/alb_20p_08.jpg", "img/alb_20p_09.jpg"];
-ALB.push(...[["choque", "Choque", "com"], ["jaze", "Jaze", "leg"], ["jota", "Jota", "rar"], ["litzen", "Litzen", "com"], ["nekroos", "Nekroos", "epi"], ["newera", "New Era", "com"], ["ramset", "Ramset", "com"], ["skill", "Skill", "epi"], ["stick", "Stick", "rar"], ["strike", "Strike", "rar"]].map((x,i)=>({id:'pe20_'+x[0],n:x[1],r:x[2],y:2020,lg:'pe',img:ALB_IMG20P[i]})));
+const ALB=[
+{id:"acertijo",n:"Acertijo",r:'rar',p:"Chile",img:"img/alb_20c_00.jpg"},
+{id:"aczino",n:"Aczino",r:'leg',p:"México",img:"img/alb_19m_00.jpg"},
+{id:"arkano",n:"Arkano",r:'epi',p:"España",img:"img/alb_base_01.jpg"},
+{id:"bone",n:"B-one",r:'com',p:"México",img:"img/alb_20m_00.jpg"},
+{id:"blon",n:"Blon",r:'rar',p:"España",img:"img/alb_19_00.jpg"},
+{id:"bnet",n:"Bnet",r:'leg',p:"España",img:"img/alb_20_01.jpg"},
+{id:"bta",n:"BTA",r:'rar',p:"España",img:"img/alb_19_04.jpg"},
+{id:"cacha",n:"Cacha",r:'rar',p:"Argentina",img:"img/alb_18_00.jpg"},
+{id:"choque",n:"Choque",r:'rar',p:"Perú",img:"img/alb_20p_00.jpg"},
+{id:"chuty",n:"Chuty",r:'leg',p:"España",img:"img/alb_base_00.jpg"},
+{id:"dani",n:"Dani",r:'epi',p:"Argentina",img:"img/alb_18_01.jpg"},
+{id:"drose",n:"Drose",r:'epi',p:"Chile",img:"img/alb_19c_01.jpg"},
+{id:"dtoke",n:"Dtoke",r:'leg',p:"Argentina",img:"img/alb_18_02.jpg"},
+{id:"elmenor",n:"El Menor",r:'leg',p:"Chile",img:"img/alb_19c_09.jpg"},
+{id:"errece",n:"Errece",r:'rar',p:"España",img:"img/alb_18e_06.jpg"},
+{id:"esezeta",n:"Esezeta",r:'com',p:"Chile",img:"img/alb_20c_02.jpg"},
+{id:"force",n:"Force",r:'epi',p:"España",img:"img/alb_19_05.jpg"},
+{id:"garza",n:"Garza",r:'rar',p:"México",img:"img/alb_20m_01.jpg"},
+{id:"gazir",n:"Gazir",r:'leg',p:"España",img:"img/alb_20_00.jpg"},
+{id:"hander",n:"Hander",r:'rar',p:"España",img:"img/alb_18e_08.jpg"},
+{id:"invert",n:"Invert",r:'epi',p:"España",img:"img/alb_base_04.jpg"},
+{id:"jackadrenalina",n:"Jack Adrenalina",r:'epi',p:"México",img:"img/alb_19m_01.jpg"},
+{id:"jaze",n:"Jaze",r:'leg',p:"Perú",img:"img/alb_20p_01.jpg"},
+{id:"jokker",n:"Jokker",r:'rar',p:"Chile",img:"img/alb_20c_03.jpg"},
+{id:"jonybeltran",n:"Jony Beltrán",r:'epi',p:"México",img:"img/alb_19m_02.jpg"},
+{id:"joqqer",n:"Joqqer",r:'rar',p:"Chile",img:"img/alb_20c_04.jpg"},
+{id:"jota",n:"Jota",r:'epi',p:"Perú",img:"img/alb_20p_02.jpg"},
+{id:"kaiser",n:"Kaiser",r:'epi',p:"Chile",img:"img/alb_19c_07.jpg"},
+{id:"khan",n:"Khan",r:'com',p:"España",img:"img/alb_20_03.jpg"},
+{id:"klan",n:"Klan",r:'rar',p:"Argentina",img:"img/alb_20a_09.jpg"},
+{id:"litzen",n:"Litzen",r:'rar',p:"Perú",img:"img/alb_20p_03.jpg"},
+{id:"loboestepario",n:"Lobo Estepario",r:'epi',p:"México",img:"img/alb_20m_03.jpg"},
+{id:"mcklopedia",n:"Mcklopedia",r:'his',p:"Venezuela",img:"img/alb_19m_05.jpg"},
+{id:"mecha",n:"Mecha",r:'epi',p:"Argentina",img:"img/alb_20a_05.jpg"},
+{id:"mks",n:"Mks",r:'rar',p:"Argentina",img:"img/alb_20a_03.jpg"},
+{id:"mnak",n:"Mnak",r:'rar',p:"España",img:"img/alb_20_09.jpg"},
+{id:"mrego",n:"Mr Ego",r:'com',p:"España",img:"img/alb_20_07.jpg"},
+{id:"nacho",n:"Nacho",r:'rar',p:"Argentina",img:"img/alb_20a_08.jpg"},
+{id:"nekroos",n:"Nekroos",r:'epi',p:"Perú",img:"img/alb_20p_04.jpg"},
+{id:"vijaykesh",n:"Vijay Kesh",r:'rar',p:"Perú",img:"img/alb_20p_05.jpg"},
+{id:"nitro",n:"Nitro",r:'epi',p:"Chile",img:"img/alb_20c_05.jpg"},
+{id:"papo",n:"Papo",r:'epi',p:"Argentina",img:"img/alb_18_05.jpg"},
+{id:"pepegrillo",n:"Pepe Grillo",r:'rar',p:"Chile",img:"img/alb_20c_06.jpg"},
+{id:"potencia",n:"Potencia",r:'rar',p:"México",img:"img/alb_19m_06.jpg"},
+{id:"ramset",n:"Ramset",r:'com',p:"Perú",img:"img/alb_20p_06.jpg"},
+{id:"rapder",n:"Rapder",r:'epi',p:"México",img:"img/alb_20m_05.jpg"},
+{id:"rc",n:"RC",r:'epi',p:"México",img:"img/alb_20m_06.jpg"},
+{id:"replik",n:"Replik",r:'epi',p:"Argentina",img:"img/alb_19a_03.jpg"},
+{id:"ricto",n:"Ricto",r:'epi',p:"Chile",img:"img/alb_19c_03.jpg"},
+{id:"skill",n:"Skill",r:'epi',p:"Perú",img:"img/alb_20p_07.jpg"},
+{id:"skiper",n:"Skiper",r:'rar',p:"México",img:"img/alb_20m_07.jpg"},
+{id:"skone",n:"Skone",r:'leg',p:"España",img:"img/alb_base_09.jpg"},
+{id:"stick",n:"Stick",r:'rar',p:"Perú",img:"img/alb_20p_08.jpg"},
+{id:"stigma",n:"Stigma",r:'rar',p:"Chile",img:"img/alb_19c_06.jpg"},
+{id:"strike",n:"Strike",r:'com',p:"Perú",img:"img/alb_20p_09.jpg"},
+{id:"stuart",n:"Stuart",r:'epi',p:"Argentina",img:"img/alb_19a_05.jpg"},
+{id:"sub",n:"Sub",r:'com',p:"Argentina",img:"img/alb_20a_07.jpg"},
+{id:"sweetpain",n:"Sweet Pain",r:'epi',p:"España",img:"img/alb_20_02.jpg"},
+{id:"teorema",n:"Teorema",r:'leg',p:"Chile",img:"img/alb_19c_02.jpg"},
+{id:"tirpa",n:"Tirpa",r:'rar',p:"España",img:"img/alb_20_05.jpg"},
+{id:"tomcrowley",n:"Tom Crowley",r:'rar',p:"Chile",img:"img/alb_19c_04.jpg"},
+{id:"trueno",n:"Trueno",r:'leg',p:"Argentina",img:"img/alb_19a_02.jpg"},
+{id:"walls",n:"Walls",r:'epi',p:"España",img:"img/alb_19_06.jpg"},
+{id:"wolf",n:"Wolf",r:'com',p:"Argentina",img:"img/alb_20a_06.jpg"},
+{id:"wos",n:"Wos",r:'leg',p:"Argentina",img:"img/alb_18_04.jpg"},
+{id:"yoiker",n:"Yoiker",r:'rar',p:"México",img:"img/alb_20m_08.jpg"},
+{id:"zasko",n:"Zasko",r:'epi',p:"España",img:"img/alb_19_08.jpg"},
+{id:"zticma",n:"Zticma",r:'rar',p:"México",img:"img/alb_19m_09.jpg"},
+{id:"sarasocas",n:"Sara Socas",r:'epi',p:"España",img:""},
+{id:"sawielekipo",n:"Sawi Elekipo",r:'rar',p:"España",img:""},
+{id:"mounts",n:"Mounts",r:'com',p:"España",img:""},
+{id:"le33",n:"Le33",r:'rar',p:"España",img:""},
+{id:"jesuslc",n:"Jesús LC",r:'com',p:"España",img:""},
+{id:"kmbra",n:"Kmbra",r:'rar',p:"España",img:""},
+{id:"michu",n:"Michu",r:'com',p:"España",img:""},
+{id:"alek",n:"Alek",r:'rar',p:"España",img:""},
+{id:"baron",n:"Barón",r:'rar',p:"España",img:""},
+{id:"nez",n:"Nez",r:'com',p:"España",img:""},
+{id:"danivk",n:"Dani VK",r:'com',p:"España",img:""},
+{id:"fabiuki",n:"Fabiuki",r:'rar',p:"España",img:""},
+{id:"navas",n:"Navas",r:'rar',p:"España",img:""},
+{id:"marithea",n:"Marithea",r:'epi',p:"Colombia",img:""},
+{id:"iban",n:"Iban",r:'rar',p:"España",img:""},
+{id:"belico",n:"Bélico",r:'rar',p:"España",img:""},
+{id:"babi",n:"Babi",r:'rar',p:"España",img:""},
+{id:"larrix",n:"Larrix",r:'epi',p:"Argentina",img:""},
+{id:"naista",n:"Naista",r:'com',p:"Argentina",img:""},
+{id:"mp",n:"MP",r:'rar',p:"Argentina",img:""},
+{id:"zaina",n:"Zaina",r:'rar',p:"Argentina",img:""},
+{id:"katra",n:"Katra",r:'com',p:"Argentina",img:""},
+{id:"tata",n:"Tata",r:'epi',p:"Argentina",img:""},
+{id:"frescolate",n:"Frescolate",r:'his',p:"Argentina",img:""},
+{id:"rayden",n:"Rayden",r:'his',p:"España",img:""},
+{id:"noult",n:"Noult",r:'his',p:"España",img:""},
+{id:"piezas",n:"Piezas",r:'his',p:"España",img:""},
+{id:"ctz",n:"CTZ",r:'rar',p:"Argentina",img:""},
+{id:"dybbuk",n:"Dybbuk",r:'rar',p:"Argentina",img:""},
+{id:"gsony",n:"G Sony",r:'epi',p:"Argentina",img:""},
+{id:"dac",n:"Dac",r:'com',p:"Argentina",img:""},
+{id:"jaff",n:"Jaff",r:'com',p:"Argentina",img:""},
+{id:"mito",n:"Mito",r:'com',p:"Argentina",img:""},
+{id:"jessepungaz",n:"Jesse Pungaz",r:'rar',p:"Argentina",img:""},
+{id:"nasircastriel",n:"Nasir Castriel",r:'com',p:"Argentina",img:""},
+{id:"barto",n:"Barto",r:'com',p:"Argentina",img:""},
+{id:"sophia",n:"Sophia",r:'rar',p:"Argentina",img:""},
+{id:"facuhdr",n:"Facu HDR",r:'rar',p:"Argentina",img:""},
+{id:"abel",n:"Abel",r:'rar',p:"Argentina",img:""},
+{id:"exebb",n:"Exe BB",r:'rar',p:"Argentina",img:""},
+{id:"rife",n:"Rife",r:'com',p:"Argentina",img:""},
+{id:"tobi",n:"Tobi",r:'com',p:"Argentina",img:""},
+{id:"basek",n:"Basek",r:'rar',p:"Chile",img:""},
+{id:"rodamiento",n:"Rodamiento",r:'rar',p:"Chile",img:""},
+{id:"metalinguistica",n:"Metalingüística",r:'rar',p:"Chile",img:""},
+{id:"anubis",n:"Anubis",r:'rar',p:"Chile",img:""},
+{id:"jno",n:"JNO",r:'com',p:"Chile",img:""},
+{id:"erreka",n:"Erreka",r:'com',p:"Chile",img:""},
+{id:"jairwong",n:"Jair Wong",r:'com',p:"Perú",img:""},
+{id:"satim",n:"Satim",r:'com',p:"Chile",img:""},
+{id:"nasho",n:"Nasho",r:'com',p:"Chile",img:""},
+{id:"99",n:"99",r:'com',p:"Chile",img:""},
+{id:"racso",n:"Racso",r:'com',p:"Chile",img:""},
+{id:"blade",n:"Blade",r:'com',p:"Chile",img:""},
+{id:"kodigo",n:"Kodigo",r:'rar',p:"Argentina",img:""},
+{id:"elemece",n:"Elemece",r:'com',p:"Chile",img:""},
+{id:"animus",n:"Animus",r:'com',p:"Chile",img:""},
+{id:"destello",n:"Destello",r:'rar',p:"Chile",img:""},
+{id:"bti",n:"BTI",r:'rar',p:"Chile",img:""},
+{id:"fusok",n:"Fusok",r:'com',p:"Chile",img:""},
+{id:"dante",n:"Dante",r:'com',p:"México",img:""},
+{id:"lancerlirical",n:"Lancer Lirical",r:'rar',p:"Venezuela",img:""},
+{id:"dominic",n:"Dominic",r:'rar',p:"México",img:""},
+{id:"chang",n:"Chang",r:'epi',p:"Venezuela",img:""},
+{id:"aricarrillo",n:"Ari Carrillo",r:'com',p:"México",img:""},
+{id:"majestic",n:"Majestic",r:'com',p:"México",img:""},
+{id:"lobolopez",n:"Lobo López",r:'epi',p:"México",img:""},
+{id:"azuky",n:"Azuky",r:'epi',p:"México",img:""},
+{id:"vallest",n:"Valles-T",r:'epi',p:"Colombia",img:""},
+{id:"danger",n:"Danger",r:'com',p:"México",img:""},
+{id:"maquiavelico",n:"Maquiavelico",r:'com',p:"México",img:""},
+{id:"kg",n:"KG",r:'rar',p:"Perú",img:""},
+{id:"artil",n:"Artil",r:'com',p:"México",img:""},
+{id:"xhavez",n:"Xhavez",r:'rar',p:"México",img:""},
+{id:"notaroja",n:"Nota Roja",r:'com',p:"México",img:""},
+{id:"daliacastella",n:"Dalia Castella",r:'com',p:"México",img:""},
+{id:"blackcode",n:"Black Code",r:'rar',p:"Perú",img:""},
+{id:"kian",n:"Kian",r:'rar',p:"Perú",img:""},
+{id:"diegomc",n:"Diego MC",r:'com',p:"Perú",img:""},
+{id:"ghost",n:"Ghost",r:'com',p:"Perú",img:""},
+{id:"filosofo",n:"Filósofo",r:'rar',p:"Colombia",img:""},
+{id:"pieropistas",n:"Piero Pistas",r:'com',p:"Perú",img:""},
+{id:"xplain",n:"Xplain",r:'rar',p:"Perú",img:""},
+{id:"letras",n:"Letras",r:'com',p:"Perú",img:""},
+{id:"sumeria",n:"Sumeria",r:'com',p:"Perú",img:""},
+{id:"almendrades",n:"Almendrades",r:'epi',p:"Perú",img:""},
+{id:"problemas",n:"Problemas",r:'rar',p:"Perú",img:""},
+{id:"necia",n:"Necia",r:'rar',p:"Perú",img:""},
+{id:"papicha",n:"Papicha",r:'com',p:"Perú",img:""},
+{id:"clyphonebeat",n:"Clyphone Beat",r:'com',p:"Venezuela",img:""},
+{id:"katacrist",n:"Katacrist",r:'com',p:"Perú",img:""},
+{id:"blaxo",n:"Blaxo",r:'com',p:"Perú",img:""},
+{id:"fox",n:"Fox",r:'com',p:"Perú",img:""},
+{id:"jcsnake",n:"JC Snake",r:'com',p:"Perú",img:""},
+{id:"lokillo",n:"Lokillo",r:'leg',p:"Colombia",img:""},
+{id:"airon",n:"Airon",r:'rar',p:"Colombia",img:""},
+{id:"letras_venezuela",n:"Letras",r:'epi',p:"Venezuela",img:""},
+{id:"rbn",n:"RBN",r:'com',p:"Colombia",img:""},
+{id:"carpediem",n:"Carpediem",r:'epi',p:"Colombia",img:""},
+{id:"elevn",n:"Elevn",r:'rar',p:"Colombia",img:""},
+{id:"bigkilla",n:"Big Killa",r:'rar',p:"Colombia",img:""},
+{id:"nko",n:"Ñko",r:'com',p:"Colombia",img:""},
+{id:"gaviria",n:"Gaviria",r:'rar',p:"Venezuela",img:""},
+{id:"coloso",n:"Coloso",r:'com',p:"Colombia",img:""},
+{id:"puppy",n:"Puppy",r:'rar',p:"Colombia",img:""},
+{id:"kenzingle",n:"Ken Zingle",r:'com',p:"Venezuela",img:""},
+{id:"fatn",n:"Fat N",r:'epi',p:"Colombia",img:""},
+{id:"pandora",n:"Pandora",r:'rar',p:"Colombia",img:""},
+{id:"lilwhite",n:"Lil White",r:'com',p:"Colombia",img:""},
+{id:"visionario",n:"Visionario",r:'epi',p:"Colombia",img:""},
+{id:"urko",n:"Urko",r:'rar',p:"Colombia",img:""},
+{id:"dima",n:"Dima",r:'com',p:"Colombia",img:""},
+{id:"reverse",n:"Reverse",r:'rar',p:"Cuba",img:""},
+{id:"exodolirical",n:"Éxodo Lirical",r:'epi',p:"Rep. Dominicana",img:""},
+{id:"aldahir",n:"Aldahir",r:'rar',p:"Panamá",img:""},
+{id:"snk",n:"SNK",r:'rar',p:"Costa Rica",img:""},
+{id:"switch",n:"Switch",r:'com',p:"Ecuador",img:""},
+{id:"ritmodelia",n:"Ritmodelia",r:'rar',p:"Guatemala",img:""},
+{id:"zaki",n:"Zaki",r:'com',p:"El Salvador",img:""},
+{id:"yartzi",n:"Yartzi",r:'rar',p:"Puerto Rico",img:""},
+{id:"g5",n:"G5",r:'rar',p:"Argentina",img:""},
+{id:"ghetto",n:"Ghetto",r:'epi',p:"Guatemala",img:""},
+{id:"eros",n:"Eros",r:'com',p:"Costa Rica",img:""},
+{id:"hadrian",n:"Hadrian",r:'his',p:"México",img:""},
+{id:"jaloner",n:"Jaloner",r:'his',p:"España",img:""},
+{id:"segrelles",n:"Segrelles",r:'com',p:"España",img:""},
+{id:"nqp",n:"NQP",r:'com',p:"España",img:""},
+{id:"mikeshinobi",n:"Mike Shinobi",r:'com',p:"España",img:""},
+{id:"nocre",n:"Nocre",r:'com',p:"España",img:""},
+{id:"ander2k",n:"Ander 2K",r:'com',p:"España",img:""}
+];
+const ALB_OLD={"cl20_acertijo": "acertijo", "cl19_acertijo": "acertijo", "mx19_aczino": "aczino", "es18_arkano": "arkano", "es17_arkano": "arkano", "mx20_bone": "bone", "es20_blon": "blon", "es19_blon": "blon", "es18_blon": "blon", "es17_blon": "blon", "es20_bnet": "bnet", "es19_bnet": "bnet", "es19_bta": "bta", "es18_bta": "bta", "es17_bta": "bta", "ar20_cacha": "cacha", "ar19_cacha": "cacha", "ar18_cacha": "cacha", "pe20_choque": "choque", "es19_chuty": "chuty", "es18_chuty": "chuty", "es17_chuty": "chuty", "ar18_dani": "dani", "cl19_drose": "drose", "ar20_dtoke": "dtoke", "ar19_dtoke": "dtoke", "ar18_dtoke": "dtoke", "cl20_elmenor": "elmenor", "cl19_elmenor": "elmenor", "es20_errece": "errece", "es19_errece": "errece", "es18_errece": "errece", "es17_errece": "errece", "cl20_esezeta": "esezeta", "es19_force": "force", "es18_force": "force", "mx20_garza": "garza", "es20_gazir": "gazir", "es18_hander": "hander", "es17_hander": "hander", "es17_invert": "invert", "mx19_jack": "jackadrenalina", "pe20_jaze": "jaze", "cl20_jokker": "jokker", "mx20_jonybeltran": "jonybeltran", "mx19_jony": "jonybeltran", "cl20_joqqer": "joqqer", "pe20_jota": "jota", "cl19_kaiser": "kaiser", "es20_khan": "khan", "ar20_klan": "klan", "ar19_klan": "klan", "ar18_klan": "klan", "pe20_litzen": "litzen", "mx20_loboestepario": "loboestepario", "mx19_lobo": "loboestepario", "mx19_mcklopedia": "mcklopedia", "ar20_mecha": "mecha", "ar20_mks": "mks", "ar19_mks": "mks", "ar18_mks": "mks", "es20_mnak": "mnak", "es20_mrego": "mrego", "es19_mrego": "mrego", "es17_mrego": "mrego", "ar20_nacho": "nacho", "ar19_nacho": "nacho", "pe20_nekroos": "nekroos", "cl20_nitro": "nitro", "cl19_nitro": "nitro", "ar20_papo": "papo", "ar19_papo": "papo", "ar18_papo": "papo", "cl20_pepegrillo": "pepegrillo", "cl19_pepegrillo": "pepegrillo", "mx20_potencia": "potencia", "mx19_potencia": "potencia", "pe20_ramset": "ramset", "mx20_rapder": "rapder", "mx19_rapder": "rapder", "mx20_rc": "rc", "mx19_rc": "rc", "ar19_replik": "replik", "ar18_replik": "replik", "cl20_ricto": "ricto", "cl19_ricto": "ricto", "pe20_skill": "skill", "mx20_skiper": "skiper", "es19_skone": "skone", "es18_skone": "skone", "es17_skone": "skone", "pe20_stick": "stick", "cl19_stigma": "stigma", "pe20_strike": "strike", "ar20_stuart": "stuart", "ar19_stuart": "stuart", "ar18_stuart": "stuart", "ar20_sub": "sub", "ar19_sub": "sub", "es20_sweetpain": "sweetpain", "cl20_teorema": "teorema", "cl19_teorema": "teorema", "es20_tirpa": "tirpa", "cl20_tomcrowley": "tomcrowley", "cl19_tomcrowley": "tomcrowley", "ar19_trueno": "trueno", "ar18_trueno": "trueno", "es19_walls": "walls", "es18_walls": "walls", "ar20_wolf": "wolf", "ar18_wos": "wos", "mx20_yoiker": "yoiker", "mx19_yoiker": "yoiker", "es20_zasko": "zasko", "es19_zasko": "zasko", "es18_zasko": "zasko", "es17_zasko": "zasko", "mx20_zticma": "zticma", "mx19_zticma": "zticma"};
 const ALBP=ALB.filter(c=>!c.x);
-const ALB_RAR={com:['Común','#9aa4b2'],rar:['Raro','#3b82f6'],epi:['Épico','#a855f7'],leg:['Legendario','#f5b301']};
+const ALB_RAR={com:['Común','#9aa4b2'],rar:['Raro','#3b82f6'],epi:['Épico','#a855f7'],leg:['Legendario','#f5b301'],his:['Histórico','#ff3d6e']};
 let ALB_P=200;const ALB_P0=200;
-const ALB_SELL={com:50,rar:100,epi:250,leg:500};const ALB_SELL0={com:50,rar:100,epi:250,leg:500};
-const ALB_ST={com:1,rar:2,epi:3,leg:4};
-const albOwn=()=>{const a=shopS().alb;if(!a||typeof a!=='object')return {};if(!a.es17_walls)return a;const r={...a},w=r.es17_walls;delete r.es17_walls;r.es17_bta=(r.es17_bta||0)+w;return r};
-function albFix(){const s=shopS();if(!S.me||S.albFixed||!s.alb||!s.alb.es17_walls)return;S.albFixed=true;setTimeout(()=>{shopSave({...shopS(),alb:albOwn()},'No se pudo actualizar tu álbum.')},300)}
-const albFms=c=>((L.find(x=>x.i===c.lg)||{}).n||'FMS')+' '+c.y;
-/* Color de la carta: sin color propio (o con el color suelto viejo de su liga) usa el degradado original de la liga, igual que las cartas 2017-2020 */
-function albCols(c,l){const d=accentOf(l),k=String(c.col||'').toLowerCase(),k2=String(c.col2||'').toLowerCase(),hx=/^#[0-9a-f]{6}$/i,own=[d[0].toLowerCase(),d[1].toLowerCase()];
- if(!hx.test(k)||(own.includes(k)&&(!hx.test(k2)||own.includes(k2))))return d;return [c.col,hx.test(k2)?c.col2:c.col]}
-function albCard(c,n,o){o=o||{};const l=L.find(x=>x.i===c.lg)||{c:'#e53935',c2:'#b71c1c',i:''},[a,b]=albCols(c,l);
- const lgi=LOGO[c.lg]?`<img class="alk-lgi" src="${LOGO[c.lg]}" alt="">`:'';
- if(o.locked)return `<div class="alk lock" style="--c1:${a};--c2:${b}"><div class="alk-in"><div class="alk-ph"><span class="alk-q">?</span></div><div class="alk-nm"><b>???</b><span>${c.y}</span></div></div></div>`;
- const [rn,rc]=ALB_RAR[c.r],st=ALB_ST[c.r],stars='★'.repeat(st)+'<u>'+'★'.repeat(4-st)+'</u>';
- return `<div class="alk k-${c.r}${o.big?' big':''}" style="--c1:${a};--c2:${b};--rc:${rc}"><div class="alk-in"><div class="alk-top">${lgi}<span class="alk-rr">${rn}</span></div><div class="alk-ph" style="background-image:url(${c.img})"><i class="alk-foil"></i><i class="alk-shine"></i>${n>1?`<b class="alk-x">x${n}</b>`:''}</div><div class="alk-nm"><b>${esc(c.n)}</b><span>${c.y}</span></div><div class="alk-ft"><span class="alk-st">${stars}</span></div></div></div>`}
+const ALB_SELL={com:50,rar:100,epi:250,leg:500,his:1000};const ALB_SELL0={com:50,rar:100,epi:250,leg:500,his:1000};
+const ALB_ST={com:1,rar:2,epi:3,leg:4,his:5};
+const ALB_PAIS={'España':['🇪🇸','#c60b1e','#7a0610'],'Argentina':['🇦🇷','#3b9ddb','#1a5a8a'],'Chile':['🇨🇱','#d52b1e','#0039a6'],'Perú':['🇵🇪','#d91023','#7a0812'],'México':['🇲🇽','#0a8f4b','#b8101f'],'Colombia':['🇨🇴','#f2c200','#1d3f8c'],'Venezuela':['🇻🇪','#f2c200','#c8102e'],'Costa Rica':['🇨🇷','#1d3f8c','#c8102e'],'Guatemala':['🇬🇹','#4997d0','#1b5a86'],'Cuba':['🇨🇺','#1d3f8c','#c8102e'],'Rep. Dominicana':['🇩🇴','#1d3f8c','#c8102e'],'Panamá':['🇵🇦','#c8102e','#1d3f8c'],'Ecuador':['🇪🇨','#f2c200','#1d3f8c'],'El Salvador':['🇸🇻','#1d3f8c','#0b2a6b'],'Puerto Rico':['🇵🇷','#c8102e','#1d3f8c']};
+const albPs=c=>ALB_PAIS[c.p]||['🏳️','#64748b','#334155'];
+const albOwn=()=>{const a=shopS().alb;if(!a||typeof a!=='object')return {};const r={};Object.keys(a).forEach(k=>{const id=ALB.some(c=>c.id===k)?k:ALB_OLD[k.replace('es17_walls','es17_bta')];if(id)r[id]=(r[id]||0)+a[k]});return r};
+function albFix(){const s=shopS();if(!S.me||S.albFixed||!s.alb)return;if(Object.keys(s.alb).every(k=>ALB.some(c=>c.id===k)))return;S.albFixed=true;setTimeout(()=>{shopSave({...shopS(),alb:albOwn()},'No se pudo actualizar tu álbum.')},300)}
+const albFms=c=>c.p;
+function albCard(c,n,o){o=o||{};const [fl,a,b]=albPs(c);
+ if(o.locked)return `<div class="alk lock" style="--c1:${a};--c2:${b}"><div class="alk-in"><div class="alk-ph"><span class="alk-q">?</span></div><div class="alk-nm"><b>???</b><span>${esc(c.p)}</span></div></div></div>`;
+ const [rn,rc]=ALB_RAR[c.r],st=ALB_ST[c.r],stars='★'.repeat(st)+'<u>'+'★'.repeat(5-st)+'</u>';
+ return `<div class="alk k-${c.r}${o.big?' big':''}" style="--c1:${a};--c2:${b};--rc:${rc}"><div class="alk-in"><div class="alk-top"><span class="alk-fl">${fl}</span><span class="alk-rr">${rn}</span></div><div class="alk-ph${c.img?'':' noimg'}" ${c.img?`style="background-image:url(${c.img})"`:''}>${c.img?'':`<span class="alk-ini">${esc(c.n.slice(0,2))}</span>`}<i class="alk-foil"></i><i class="alk-shine"></i>${n>1?`<b class="alk-x">x${n}</b>`:''}</div><div class="alk-nm"><b>${esc(c.n)}</b><span>${esc(c.p)}</span></div><div class="alk-ft"><span class="alk-st">${stars}</span></div></div></div>`}
 async function albSell(id,fromRev){if(!S.me||S.albBusy)return;const c=ALB.find(x=>x.id===id),s=shopS(),al={...albOwn()};if(!c||(al[id]||0)<2)return;const k=al[id]-1,pr=penAmt(ALB_SELL[c.r])*k;
  if(!confirm('¿Vender '+(k===1?'1 copia repetida':'las '+k+' copias repetidas')+' de '+c.n+' ('+albFms(c)+') por '+pr+' monedas? Te quedas con 1.'))return;
  al[id]=1;S.albBusy=true;const bal=coinBal();
@@ -55,9 +230,9 @@ async function albBuy(){if(!S.me||S.albBusy)return;const bal=coinBal();if(bal<AL
  const s=shopS(),al={...albOwn()},c=albPick(al),had=al[c.id]||0;al[c.id]=had+1;S.albBusy=true;
  const ok=await shopSave({...s,alb:al,spent:(s.spent||0)+ALB_P},'No se pudo abrir el sobre.');S.albBusy=false;if(ok){coinCount(bal,coinBal());albReveal(c,had+1)}}
 function albReveal(c,n){const rich=!(window.VCFG&&window.VCFG.noAnim),old=document.getElementById('alov');if(old)old.remove();const el=document.createElement('div');el.id='alov';el.className='alov '+(rich?'rich':'simple')+' t-'+c.r;
- const k=c.r==='leg'?30:c.r==='epi'?22:14,bal=coinBal();
+ const k=c.r==='his'?40:c.r==='leg'?30:c.r==='epi'?22:14,bal=coinBal();
  el.onclick=e=>{if(e.target===el)el.remove()};setTimeout(()=>el.classList.add('ready'),2900);el.innerHTML=`<button class="alxc" onclick="document.getElementById('alov').remove()" aria-label="Cerrar">✕</button><div class="alst">${rich?`<div class="alpk"><span>?</span></div><div class="alfl"></div><div class="alburst">${Array.from({length:k},(_,i)=>{const a=i/k*Math.PI*2,r=110+(i%4)*40;return `<i style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px;animation-delay:${1.25+(i%5)*.03}s"></i>`}).join('')}</div>${c.r==='leg'||c.r==='epi'?'<div class="alray"></div>':''}`:''}<div class="alrev">${albCard(c,n,{big:1})}<div class="altag">${n>1?'Repetida · ya tienes '+n:'¡Nueva en tu álbum!'}</div>${n>1?`<button class="btn s alsv" onclick="albSell('${c.id}',1)">Vender ${n>2?'repetidas ('+(n-1)+')':'repetida'} · <i class="coin"></i>${penAmt(ALB_SELL[c.r])*(n-1)}</button>`:''}</div><div class="alact"><button class="btn" onclick="document.getElementById('alov').remove()">Aceptar</button><button class="btn s" ${bal>=ALB_P?'':'disabled'} onclick="document.getElementById('alov').remove();albBuy()">Abrir otro · <i class="coin"></i>${ALB_P}</button></div></div>`;
- document.body.appendChild(el);try{SFX.notif()}catch(e){}if(rich&&(c.r==='leg'||c.r==='epi'))setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}},1300)}
+ document.body.appendChild(el);try{SFX.notif()}catch(e){}if(rich&&(c.r==='his'||c.r==='leg'||c.r==='epi'))setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}},1300)}
 function albTile(){const bal=coinBal(),ok=bal>=ALB_P,ok10=bal>=ALB_P*10;return `<div class="alt"><div class="alth"><div class="altp"><i></i><i></i><span>?</span></div><div class="alti"><b>Sobre de freestylers</b><div class="mu">1 carta al azar.</div></div></div><div class="albb"><button class="shbuy alby${ok?'':' no'}" ${ok?'onclick="albBuy()"':'disabled'}>${ok?`Abrir 1 · <i class="coin"></i>${ALB_P}`:`Te faltan ${ALB_P-bal}`}</button><button class="shbuy alby${ok10?'':' no'}" ${ok10?'onclick="albBuyN(10)"':'disabled'}>${ok10?`Abrir 10 · <i class="coin"></i>${ALB_P*10}`:`10 sobres · ${ALB_P*10}`}</button></div></div>`}
 async function albBuyN(n){if(!S.me||S.albBusy)return;const cost=ALB_P*n,bal=coinBal();if(bal<cost){try{achFail('Te faltan '+(cost-bal)+' monedas.')}catch(e){}return}
  const s=shopS(),al={...albOwn()},got=[];
@@ -65,24 +240,24 @@ async function albBuyN(n){if(!S.me||S.albBusy)return;const cost=ALB_P*n,bal=coin
  S.albBusy=true;const ok=await shopSave({...s,alb:al,spent:(s.spent||0)+cost},'No se pudo abrir los sobres.');S.albBusy=false;
  if(ok){try{coinCount(bal,coinBal())}catch(e){}albReveal10(got,al)}}
 function albReveal10(got,al){const old=document.getElementById('alov');if(old)old.remove();const o10=document.getElementById('al10');if(o10)o10.remove();
- const ord={leg:0,epi:1,rar:2,com:3},list=got.map((g,i)=>({...g,i})).sort((a,b)=>ord[a.c.r]-ord[b.c.r]||a.i-b.i),nw=got.filter(g=>g.nw).length,bal=coinBal(),best=list[0].c.r;
+ const ord={his:0,leg:1,epi:2,rar:3,com:4},list=got.map((g,i)=>({...g,i})).sort((a,b)=>ord[a.c.r]-ord[b.c.r]||a.i-b.i),nw=got.filter(g=>g.nw).length,bal=coinBal(),best=list[0].c.r;
  const el=document.createElement('div');el.id='al10';el.className='al10';el.onclick=e=>{if(e.target===el)el.remove()};
  el.innerHTML=`<div class="al10in"><div class="al10h"><b>Abriste ${got.length} sobres</b><span>${nw} nueva${nw===1?'':'s'} · ${got.length-nw} repetida${got.length-nw===1?'':'s'}</span></div><div class="al10g">${list.map(g=>`<div class="al10c">${albCard(g.c,al[g.c.id])}<div class="altag al10t${g.nw?' nw':''}">${g.nw?'¡Nueva!':'Repetida'}</div></div>`).join('')}</div><div class="alact" style="opacity:1;position:sticky;bottom:0"><button class="btn" onclick="document.getElementById('al10').remove()">Aceptar</button><button class="btn s" ${bal>=ALB_P*10?'':'disabled'} onclick="document.getElementById('al10').remove();albBuyN(10)">Abrir 10 más · <i class="coin"></i>${ALB_P*10}</button></div></div>`;
- document.body.appendChild(el);try{SFX.notif()}catch(e){}if(best==='leg'||best==='epi')setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}},200)}
-function albGrid(){const own=albOwn(),y=S.alY||'all',f=S.alF||'all',q=(S.alQ||'').trim().toLowerCase();
- const l=ALB.filter(c=>(y==='all'||String(c.y)===String(y))&&(f==='all'||albFms(c)===f)).filter(c=>!q||(own[c.id]&&c.n.toLowerCase().includes(q))).filter(c=>!S.alR||c.r===S.alR);
+ document.body.appendChild(el);try{SFX.notif()}catch(e){}if(best==='his'||best==='leg'||best==='epi')setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}},200)}
+function albGrid(){const own=albOwn(),f=S.alF||'all',q=(S.alQ||'').trim().toLowerCase();
+ const l=ALB.filter(c=>(f==='all'||c.p===f)).filter(c=>!q||(own[c.id]&&c.n.toLowerCase().includes(q))).filter(c=>!S.alR||c.r===S.alR);
  if(S.alR)l.sort(cardSort);
  return l.length?l.map(c=>own[c.id]?`<div class="alw">${albCard(c,own[c.id])}${own[c.id]>1?`<button class="alsell" onclick="albSell('${c.id}')">Vender ${own[c.id]>2?'repetidas ('+(own[c.id]-1)+')':'repetida'} · <i class="coin"></i>${penAmt(ALB_SELL[c.r])*(own[c.id]-1)}</button>`:''}</div>`:(q?'':`<div class="alw">${albCard(c,0,{locked:1})}</div>`)).join(''):'<div class="mu" style="grid-column:1/-1">No hay cartas con ese filtro.</div>'}
-const cardSort=(a,b)=>String(b.y).localeCompare(String(a.y))||albFms(a).localeCompare(albFms(b))||a.n.localeCompare(b.n,'es');
+const cardSort=(a,b)=>a.p.localeCompare(b.p,'es')||a.n.localeCompare(b.n,'es');
 function rarH(sel,open,tog,pick){const v=ALB_RAR[sel];return `<div class="rarf"><button type="button" class="rarb" data-t="1" onclick="${tog}" style="--rc:${v?v[1]:'var(--bd)'}">${v?v[0]:'Buscar rareza'} ${open?'▴':'▾'}</button>${open?`<div class="raro">${[['',['Todas','var(--mu)']],...Object.entries(ALB_RAR)].map(([k,r])=>`<button type="button" class="${(sel||'')===k?'on':''}" data-r="${k}" onclick="${pick(k)}" style="--rc:${r[1]}">${r[0]}</button>`).join('')}</div>`:''}</div>`}
-function albF(k,v){S[k]=v;if(k==='alY')S.alF='all';R()}
+function albF(k,v){S[k]=v;R()}
 function albumV(){albFix();if(!S.me)return `<div class="hero"><span class="kicker">Álbum</span><h1>Colecciona freestylers</h1><p>Crea una cuenta para abrir sobres y completar tu álbum.</p></div><div style="height:14px"></div><button class="btn" onclick="openAuth('create')">Crear cuenta</button>`;
- const own=albOwn(),y=S.alY||'all',yrs=[...new Set(ALB.map(c=>c.y))].sort(),fl=[...new Set(ALB.filter(c=>y==='all'||String(c.y)===String(y)).map(albFms))],f=fl.includes(S.alF)?S.alF:'all',
- inS=ALB.filter(c=>(y==='all'||String(c.y)===String(y))&&(f==='all'||albFms(c)===f)),have=inS.filter(c=>own[c.id]).length,chip=(k,v,t,on)=>`<button class="${on?'on':''}" onclick="albF('${k}','${v}')">${t}</button>`;
+ const own=albOwn(),fl=[...new Set(ALB.map(c=>c.p))].sort((a,b)=>ALB.filter(c=>c.p===b).length-ALB.filter(c=>c.p===a).length),f=fl.includes(S.alF)?S.alF:'all',
+ inS=ALB.filter(c=>f==='all'||c.p===f),have=inS.filter(c=>own[c.id]).length,chip=(k,v,t,on)=>`<button class="${on?'on':''}" onclick="albF('${k}','${v}')">${t}</button>`;
  return `<h1 class="pg">🎴 Álbum</h1>${albTile()}
- <div class="alcn"><b>${have}/${inS.length}</b> cartas${y==='all'?'':' · temporada '+y}<span class="alpb"><i style="width:${inS.length?Math.round(have*100/inS.length):0}%"></i></span></div>
- <div class="alch">${chip('alY','all','Todas las temporadas',y==='all')}${yrs.map(t=>chip('alY',t,'Temporada '+t,String(y)===String(t))).join('')}</div>
- ${y==='all'?'':`<div class="alch">${chip('alF','all','Todas las FMS de '+y,f==='all')}${fl.map(t=>chip('alF',t,esc(t),f===t)).join('')}</div>`}
+ <div class="alcn"><b>${have}/${inS.length}</b> cartas${f==='all'?'':' · '+esc(f)}<span class="alpb"><i style="width:${inS.length?Math.round(have*100/inS.length):0}%"></i></span></div>
+ <div class="alch">${chip('alF','all','Todos los países',f==='all')}${fl.map(p=>chip('alF',p,(ALB_PAIS[p]||[''])[0]+' '+esc(p),f===p)).join('')}</div>
+
  ${albSellBar()}
  <input class="alq" placeholder="Buscar freestyler…" value="${esc(S.alQ||'')}" oninput="S.alQ=this.value;document.getElementById('algrid').innerHTML=albGrid()">
  ${rarH(S.alR,S.alRo,'S.alRo=!S.alRo;R()',k=>`S.alR='${k}';S.alRo=false;R()`)}
@@ -149,3 +324,8 @@ VIEW.album=albumV;
 .al10t{position:static!important;text-align:center;font:800 11px/1 inherit;padding:6px;border-radius:999px;background:rgba(255,255,255,.1);color:#cbd5e1}.al10t.nw{background:linear-gradient(90deg,#22c55e,#86efac);color:#052e16}
 .al10in .alact{display:flex;gap:10px;padding:12px 0 16px;background:linear-gradient(0deg,rgba(5,5,10,.95) 60%,transparent)}.al10in .alact .btn{flex:1}
 `;document.head.appendChild(st)}
+
+{const st=document.createElement('style');st.textContent=`.alk.k-his{--f1:#ffd1e0;--f2:#be123c;box-shadow:0 8px 28px rgba(255,61,110,.6),0 0 0 1px rgba(255,255,255,.5) inset;animation:alkglow 2.2s ease-in-out infinite}
+.alk.k-his .alk-foil{opacity:.75;background:linear-gradient(115deg,rgba(255,0,100,.35),rgba(255,230,0,.5),rgba(0,255,200,.4),rgba(120,80,255,.45),rgba(255,0,100,.35));background-size:300% 100%;animation:alkfoil 2.4s linear infinite}
+.alsp .c-his{color:#ff3d6e}.alk-rr{font-size:7px!important;font-weight:900!important;line-height:1!important}.alk.big .alk-rr{font-size:9px!important}.alk:not(.big) .alk-rr{padding:3px 5px}.alk-ini{text-transform:uppercase}.alk-fl{font-size:18px;line-height:1}.alk.big .alk-fl{font-size:28px}
+.alk-ph.noimg{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--c1),var(--c2))}.alk-ini{font:900 38px/1 inherit;color:rgba(255,255,255,.85);text-shadow:0 3px 10px rgba(0,0,0,.5)}.alk.big .alk-ini{font-size:72px}`;document.head.appendChild(st)}

@@ -26,7 +26,7 @@ async function shopSave(nx,msg){const prev=S.me.shop,uid=S.me.uid;S.me={...S.me,
  const job=SHQ.p.then(()=>B.updateUser(uid,{shop:nx}));SHQ.p=job.catch(()=>{});
  try{await job;return true}catch(e){S.me={...S.me,shop:prev};try{R()}catch(_){}console.error('shopSave',e);try{achFail(msg)}catch(_){}return false}}
 /* ---- cartas: elegir una al azar (los legendarios salen menos) ---- */
-function albPick(own){const w=ALBP.map(c=>c.r==='leg'?1:c.r==='epi'?2:c.r==='rar'?4:8),tot=w.reduce((a,b)=>a+b,0);let k=Math.random()*tot;for(let i=0;i<ALBP.length;i++){if((k-=w[i])<0)return ALBP[i]}return ALBP[0]}
+function albPick(own){const w=ALBP.map(c=>c.r==='his'?.5:c.r==='leg'?1:c.r==='epi'?2:c.r==='rar'?4:8),tot=w.reduce((a,b)=>a+b,0);let k=Math.random()*tot;for(let i=0;i<ALBP.length;i++){if((k-=w[i])<0)return ALBP[i]}return ALBP[0]}
 /* ---- tienda: marcos de foto y títulos ---- */
 const FRAME_IDS=['gold','purple','neon','fire','rainbow','crown','holo'];
 const TT_TIER={estricto:'com',ojo:'com',duelista:'com',racha:'rar',leyenda:'epi',rey:'leg'};
