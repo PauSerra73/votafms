@@ -576,7 +576,7 @@ function tablaHTML(rows,l,o){
  const live=!(o&&o.noTags)&&l.i!=='in'&&rows.some(x=>x.pts>0);
  const hasJ=rows.some(x=>x.j!=null);
  return `<div class="card" style="padding:12px 8px;overflow-x:auto;--ac:${a1};--ac2:${a2};border-color:color-mix(in srgb,var(--ac) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 18%,var(--cd)),var(--cd) 60%)">
- <div class="row" style="padding:0 6px 10px">${logo(l,34)}<b style="font-size:15px;color:var(--ac)">${esc(l.n)}${o&&o.title?' · '+esc(o.title):''}</b>${impBtn({k:'t',lg:l,title:(o&&o.title)||'',rows,live,last:(o&&o.last)||'PTB'},'Importar','imp')}</div>
+ <div class="row" style="padding:0 6px 10px">${logo(l,34)}<b style="font-size:15px;color:var(--ac)">${esc(l.n)}${o&&o.title?' · '+esc(o.title):''}</b>${impBtn({k:'t',lg:l,title:(o&&o.title)||'',rows,live,last:(o&&o.last)||'PTB'},'Exportar','imp')}</div>
  <div class="stbl"${hasJ?' style="grid-template-columns:40px 1fr 42px 46px 34px 34px 56px;min-width:345px"':''}>
  <div class="sth">Pos</div><div class="sth" style="text-align:left">Participante</div>${hasJ?'<div class="sth">J</div>':''}<div class="sth">Pts</div><div class="sth">G</div><div class="sth">P</div><div class="sth">${(o&&o.last)||'PTB'}</div>
  ${rows.map((r,i)=>{const n=rows.length,dn=live&&n>=5&&i>=n-2,ch=live&&i===0;
@@ -584,7 +584,7 @@ function tablaHTML(rows,l,o){
   return `<div class="std fc${i<3?' tp3':''}${dn?' dn':''}${c}">${i+1}</div><div class="std n${tag?' has-tag':''}${dn?' dn':''}${c}"><span class="nm">${esc(r.n)}</span>${tag}</div>${hasJ?`<div class="std${dn?' dn':''}${c}" style="font-size:12px;font-weight:800${r.j?'':';opacity:.45'}">J${r.j||0}</div>`:''}<div class="std b${dn?' dn':''}${c}">${r.pts}</div><div class="std${dn?' dn':''}${c}">${r.w}</div><div class="std${dn?' dn':''}${c}">${r.l}</div><div class="std${dn?' dn':''}${c}">${fmt(Math.round(r.ptb*10)/10)}</div>`}).join('')}
  </div>${live?'<div class="stleg"><span><i class="g"></i>Campeón</span>'+(rows.length>=5?'<span><i class="r"></i>Descenso · 2 últimos puestos</span>':'')+'</div>':''}</div>`;
 }
-function comSeg(on){return `<div class="seg cm4" style="margin:0 0 14px;overflow-x:auto">${[['tablas','📊 Todos'],['search','🔍 Buscar']].map(([k,t])=>`<button class="${on===k?'on':''}" onclick="comTab('${k}')">${t}</button>`).join('')}</div>`}
+function comSeg(on){return ""}
 function comTab(k){if(k==='search'){if(S.v!=='search')go('search');return}S.commTab=k;if(S.v!=='comunidad'){if(S.comm5){S.v='comunidad';window.scrollTo(0,0);R()}else go('comunidad')}else R();}
 function comunidadV(){
  const ct=S.commTab||'tablas';
@@ -662,7 +662,7 @@ function lgv(){
  const groups=ents.map(({e,ci},gi)=>{const bs=e.b||[];
   return `<div class="jgrp"><div class="jhd"><b>${esc(jLabel(e))}</b><span>${esc(e.d||'Fecha por confirmar')}</span></div>${mvpLine(l.i,'2026',gi)}
   <div class="jpills"><span class="pill ${e.k==='next'?'next':e.k==='done'?'done':''}">${esc(e.st)}</span>${sedeOk(e)?` <span class="pill">📍 ${esc(e.s)}</span>`:''}</div>
-  ${bs.length?bs.map((b,bi)=>{const x=batOf(e,b);return `<button class="bat" onclick="startBat(${ci},${bi})"><span class="side">${esc(x.a)}</span><span class="vs">VS</span><span class="side r">${esc(x.b)}</span></button>${myVoteOf(l.i,x)?'<div class="sc2" style="color:var(--ac);font-weight:800">✓ Votada · toca para editar</div>':'<div style="height:8px"></div>'}`}).join(''):'<div class="card mu" style="text-align:center">Aún no hay batallas confirmadas para esta jornada.</div>'}${bs.length&&l.i!=='rl'?impBtn({k:'j',lg:l,title:jLabel(e),sub:[e.d||'Fecha por confirmar',sedeOk(e)?e.s:''].filter(Boolean).join(' · '),items:bs.map(b=>{const x=batOf(e,b),r=impRes(myVoteOf(l.i,x),x.a);return {a:x.a,b:x.b,sa:r?r[0]:x.sa,sb:r?r[1]:x.sb}})},'Importar jornada'):''}</div>`}).join('');
+  ${bs.length?bs.map((b,bi)=>{const x=batOf(e,b);return `<button class="bat" onclick="startBat(${ci},${bi})"><span class="side">${esc(x.a)}</span><span class="vs">VS</span><span class="side r">${esc(x.b)}</span></button>${myVoteOf(l.i,x)?'<div class="sc2" style="color:var(--ac);font-weight:800">✓ Votada · toca para editar</div>':'<div style="height:8px"></div>'}`}).join(''):'<div class="card mu" style="text-align:center">Aún no hay batallas confirmadas para esta jornada.</div>'}${bs.length&&l.i!=='rl'?impBtn({k:'j',lg:l,title:jLabel(e),sub:[e.d||'Fecha por confirmar',sedeOk(e)?e.s:''].filter(Boolean).join(' · '),items:bs.map(b=>{const x=batOf(e,b),r=impRes(myVoteOf(l.i,x),x.a);return {a:x.a,b:x.b,sa:r?r[0]:x.sa,sb:r?r[1]:x.sb}})},'Exportar jornada'):''}</div>`}).join('');
  return `<div class="lgwrap" style="--ac:${ac1};--ac2:${ac2};--lc:${l.c}">
  <div class="lgside"><button class="back" onclick="go('home')">${ico('back',18)} Ligas</button>
  <div class="banner" style="--c:${l.c};--c2:${l.c2}">${logo(l,70)}<div style="flex:1;min-width:0"><span class="kicker">${esc(cur.st)}</span><h1>${esc(l.n)}</h1><p>${cur.d?esc(cur.d):'Fecha por confirmar'}</p>${sedeOk(cur)?`<p style="margin-top:4px">📍 ${esc(cur.s)}</p>`:''}</div></div>
@@ -772,7 +772,7 @@ function linkKey(lg,temp,a,b,x){return ((lg==='es'&&temp==='2017')?'2017|'+a+'|'
 function jorV(lg,season){const J=SEASON_JOR[lg+'|'+season]||[];
  const bh=(ji,bi,b)=>`<button class="bat" onclick="startSeasonBat('${lg}','${season}',${ji},${bi})"><span class="side">${esc(b[0])}</span><span class="vs">${(()=>{const s=(window.SCORES_ES||{})[linkKey(lg,season,b[0],b[1],b[3])],t=b[2]==='apl'?'APL':b[2]===true?'EXH':'';return s?(t?t+' ':'')+s.join('–'):(t||'VS')})()}</span><span class="side r">${esc(b[1])}</span></button>${(S.myVotes||[]).some(v=>!v.free&&bkey(v)===bkey({l:lg,temp:season,a:b[0],b:b[1],lx:b[3]}))?'<div class="sc2" style="color:var(--ac);font-weight:800">✓ Votada · toca para editar</div>':'<div style="height:8px"></div>'}`;
  return J.map((j,ji)=>{
-  const imp=j.b.length?impBtn({k:'j',lg:L.find(x=>x.i===lg)||curL(),title:j.lab||('Jornada '+j.n),sub:[seasonLabel(season,lg),j.fecha,j.ciudad].filter(Boolean).join(' · '),items:j.b.map(b=>{const mv=(S.myVotes||[]).find(v=>!v.free&&bkey(v)===bkey({l:lg,temp:season,a:b[0],b:b[1],lx:b[3]})),r=impRes(mv,b[0]);return {a:b[0],b:b[1],tag:b[2]==='apl'?'APL':b[2]===true?'EXH':'',sa:r?r[0]:null,sb:r?r[1]:null}})},'Importar jornada'):'';
+  const imp=j.b.length?impBtn({k:'j',lg:L.find(x=>x.i===lg)||curL(),title:j.lab||('Jornada '+j.n),sub:[seasonLabel(season,lg),j.fecha,j.ciudad].filter(Boolean).join(' · '),items:j.b.map(b=>{const mv=(S.myVotes||[]).find(v=>!v.free&&bkey(v)===bkey({l:lg,temp:season,a:b[0],b:b[1],lx:b[3]})),r=impRes(mv,b[0]);return {a:b[0],b:b[1],tag:b[2]==='apl'?'APL':b[2]===true?'EXH':'',sa:r?r[0]:null,sb:r?r[1]:null}})},'Exportar jornada'):'';
   const head=`<div class="sec"><span>${esc(j.lab||('Jornada '+j.n))}</span><span>${esc(j.fecha||'')}</span></div>${j.ciudad?`<div class="mu" style="margin:-4px 2px 8px">${esc(j.ciudad)}</div>`:''}${mvpLine(lg,season,ji)}`;
   if(j.g&&GRP23[lg]&&season==='2023'){
    const part=(t,f)=>{const h=j.b.map((b,bi)=>f(b)?bh(ji,bi,b):'').join('');return h?`<div class="mu" style="margin:4px 2px 8px;font-weight:800">${t}</div>${h}`:''};
