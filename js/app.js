@@ -93,7 +93,7 @@ function watchAuth(){
    - Votos de una batalla / de una liga: caché en memoria. - Likes: se cuentan en el servidor (1 lectura en vez de cientos). */
 const _VC={},_KC={},_LC={};
 const VC_TTL_OWN=36e5,VC_TTL=15*6e4,KC_TTL=8*6e4,LG_TTL=30*6e4;
-const vcOwn=uid=>!!(S.me&&S.me.uid===uid),vcKey=uid=>'vfms_vc_'+uid;
+const vcOwn=uid=>!!(S.me&&S.me.uid===uid),vcKey=uid=>'vfms_vc2_'+uid;
 function vcSave(uid){if(!vcOwn(uid))return;try{const c=_VC[uid];if(c&&c.v)localStorage.setItem(vcKey(uid),JSON.stringify({at:c.at,v:c.v}))}catch(e){}}
 async function votesCached(uid,fn){let c=_VC[uid];
  if(!c&&vcOwn(uid)){try{const o=JSON.parse(localStorage.getItem(vcKey(uid))||'null');if(o&&Array.isArray(o.v)&&Date.now()-o.at<VC_TTL_OWN)c=_VC[uid]={at:o.at,v:o.v,p:null}}catch(e){}}
@@ -228,7 +228,7 @@ async function loadFor(v){
   else if((v==='tienda'||v==='pase')&&S.me&&!S.myVotes){S.myVotes=await cleanMine();R()}
   else if(v==='admin'){S.adm=isAdmin()?await B.listComments():[];R()}
   else if(v==='comunidad'){const arr=await Promise.all(COMUN.map(id=>B.votesOfLeague(id)));S.comm5={};COMUN.forEach((id,i)=>S.comm5[id]=arr[i]);R();try{if(!S.users){S.users=await B.listUsers();await refreshFriends();ulRefresh()}}catch(e){}}
-  else if(v==='lg'&&(LINEUP[S.lg]||SEASON_OPTS[S.lg]||S.lg==='wc')){const mine=S.me?await cleanMine():[];const tv=curSeason(S.lg);S.lgVotes=mine.filter(x=>x.l===S.lg&&(x.temp||'2026')===tv);try{S.links=await B.getLinks()}catch(e){}R()}
+  else if(v==='lg'&&(LINEUP[S.lg]||SEASON_OPTS[S.lg]||S.lg==='wc')){const mine=S.me?await cleanMine():[];const tv=curSeason(S.lg);S.myVotes=mine;S.lgVotes=mine.filter(x=>x.l===S.lg&&(x.temp||'2026')===tv);try{S.links=await B.getLinks()}catch(e){}R()}
   else if(v==='search'){S.users=await B.listUsers();await refreshFriends();R();refreshPres()}
   else if(v==='user'){await refreshFriends();const p=await B.getUser(S.uid);S.uProf=p?pub(p):{u:'?',p:'',m:'',a:'',joined:''};const canSee=true;S.uVotes=canSee?splitDups(await B.votesOfUser(S.uid)).keep:[];R();refreshPres()}
  }catch(e){if(v==='perfil')S.myVotes=[];if(v==='admin')S.adm=[];if(v==='search')S.users=[];if(v==='user'){S.uVotes=[];S.uProf=S.uProf||{u:'?',p:'',m:'',a:'',joined:''}}R()}
@@ -593,9 +593,9 @@ function comTab(k){if(k==='search'){if(S.v!=='search')go('search');return}S.comm
 /* ===== Ranking común de puntos: cada votación de liga suma 5 puntos (temporada 2023 en adelante) o 10 (anteriores). Una por batalla y usuario; no cuenta Batalla libre. ===== */
 function ptsOf(v){return (+(v.temp||'2026'))>=2023?5:10}
 function ptsRank(){const seen=new Set(),T={};
- COMUN.forEach(id=>(S.comm5&&S.comm5[id]||[]).forEach(v=>{if(!v||v.free||!v.uid)return;const k=v.uid+'|'+bkey(v);if(seen.has(k))return;seen.add(k);const t=T[v.uid]||(T[v.uid]={uid:v.uid,pts:0,n:0});t.pts+=ptsOf(v);t.n++}));
+ COMUN.forEach(id=>(S.comm5&&S.comm5[id]||[]).forEach(v=>{if(!v||v.free||!v.uid)return;const k=v.uid+'|'+bkey(v);if(seen.has(k))return;seen.add(k);const t=T[v.uid]||(T[v.uid]={uid:v.uid,pts:0,n:0,u0:''});if(v.u&&!t.u0)t.u0=v.u;t.pts+=ptsOf(v);t.n++}));
  const nm={};(S.users||[]).forEach(u=>nm[u.uid]=u);
- return Object.values(T).map(t=>({...t,u:(nm[t.uid]||{}).u||'Usuario'})).sort((a,b)=>b.pts-a.pts||b.n-a.n||a.u.localeCompare(b.u))}
+ return Object.values(T).map(t=>({...t,u:(nm[t.uid]||{}).u||t.u0||'Usuario'})).sort((a,b)=>b.pts-a.pts||b.n-a.n||a.u.localeCompare(b.u))}
 function ptsCard(){const r=ptsRank();if(!r.length)return '';const N=S.ptsN||20,me=S.me&&S.me.uid;
  const row=(x,i)=>`<button onclick="openU('${esc(x.uid)}')" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 4px;border:0;border-top:1px solid var(--bd);background:none;color:inherit;text-align:left;cursor:pointer;${x.uid===me?'font-weight:900;color:var(--ac)':''}"><span style="width:28px;text-align:center;font-weight:900">${i+1}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800">${esc(x.u)}</span><span class="mu" style="font-size:12px">${x.n} voto${x.n===1?'':'s'}</span><b style="min-width:54px;text-align:right">${x.pts}</b></button>`;
  const mi=me?r.findIndex(x=>x.uid===me):-1;
