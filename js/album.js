@@ -102,7 +102,7 @@ const ALB=[
 {id:"jaff",n:"Jaff",r:'com',p:"Argentina",img:""},
 {id:"mito",n:"Mito",r:'com',p:"Argentina",img:""},
 {id:"jessepungaz",n:"Jesse Pungaz",r:'rar',p:"Argentina",img:""},
-{id:"nasircastriel",n:"Nasir Castriel",r:'com',p:"Argentina",img:""},
+{id:"nasircatriel",n:"Nasir Catriel",r:'com',p:"Argentina",img:""},
 {id:"barto",n:"Barto",r:'com',p:"Argentina",img:""},
 {id:"sophia",n:"Sophia",r:'rar',p:"Argentina",img:""},
 {id:"facuhdr",n:"Facu HDR",r:'rar',p:"Argentina",img:""},
