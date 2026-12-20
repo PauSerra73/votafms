@@ -227,7 +227,7 @@ async function loadFor(v){
   if(v==='perfil'&&S.me){S.myVotes=await cleanMine();await refreshFriends();R()}
   else if((v==='tienda'||v==='pase')&&S.me&&!S.myVotes){S.myVotes=await cleanMine();R()}
   else if(v==='admin'){S.adm=isAdmin()?await B.listComments():[];R()}
-  else if(v==='comunidad'){const arr=await Promise.all(COMUN.map(id=>B.votesOfLeague(id)));S.comm5={};COMUN.forEach((id,i)=>S.comm5[id]=arr[i]);R()}
+  else if(v==='comunidad'){const arr=await Promise.all(COMUN.map(id=>B.votesOfLeague(id)));S.comm5={};COMUN.forEach((id,i)=>S.comm5[id]=arr[i]);R();try{if(!S.users){S.users=await B.listUsers();await refreshFriends();ulRefresh()}}catch(e){}}
   else if(v==='lg'&&(LINEUP[S.lg]||SEASON_OPTS[S.lg]||S.lg==='wc')){const mine=S.me?await cleanMine():[];const tv=curSeason(S.lg);S.lgVotes=mine.filter(x=>x.l===S.lg&&(x.temp||'2026')===tv);try{S.links=await B.getLinks()}catch(e){}R()}
   else if(v==='search'){S.users=await B.listUsers();await refreshFriends();R();refreshPres()}
   else if(v==='user'){await refreshFriends();const p=await B.getUser(S.uid);S.uProf=p?pub(p):{u:'?',p:'',m:'',a:'',joined:''};const canSee=true;S.uVotes=canSee?splitDups(await B.votesOfUser(S.uid)).keep:[];R();refreshPres()}
@@ -593,7 +593,7 @@ function comTab(k){if(k==='search'){if(S.v!=='search')go('search');return}S.comm
 function comunidadV(){
  const ct=S.commTab||'tablas';
  const seg=comSeg(ct);
- const head=`<h1 class="pg">Comunidad</h1>${seg}<div class="cnote">Promedio de todos los usuarios. Las batallas libres no cuentan.</div>`;
+ const head=`<h1 class="pg">Comunidad</h1>${seg}<input id="usq" placeholder="Buscar usuario por nombre, ID, país o MC favorito" value="${esc(S.q||'')}" oninput="S.q=this.value;S.ulN=60;ulRefresh()" style="margin-bottom:10px"><div id="ul">${S.q?(S.users?ulist():'<div class="card mu">Cargando usuarios…</div>'):''}</div><div class="cnote">Promedio de todos los usuarios. Las batallas libres no cuentan.</div>`;
  let grp=null;
  if(!S.comm5)return head+'<div class="card mu">Cargando tablas…</div>';
  return head+COMUN.map(id=>{const l=L.find(x=>x.i===id);const votes=(S.comm5[id]||[]).filter(v=>!v.free&&(v.temp||'2026')==='2026'&&(!grp||grp.has(v.uid)));const [a1]=accentOf(l);
@@ -1027,7 +1027,7 @@ function copyId(id,btn){const done=()=>{if(btn){const o=btn.textContent;btn.text
 S.sf='all';S.ss='az';
 const ulNorm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function ulJoined(u){const m=String(u.joined||'').match(/(\d+)\D+(\d+)\D+(\d+)/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0}
-function ulRefresh(){const el=document.getElementById('ul');if(el)el.innerHTML=ulist()}
+function ulRefresh(){const el=document.getElementById('ul');if(!el)return;if(S.v==='comunidad'){el.innerHTML=!S.q?'':S.users?ulist():'<div class="card mu">Cargando usuarios…</div>';return}el.innerHTML=ulist()}
 function ulOnline(uid){const i=presInfo(uid);return !!(i&&i.on)}
 function ulRow(x){const mine=S.me&&S.me.uid===x.uid;
  const meta=[x.p?`${flagOf(x.p)||'🌎'} ${esc(x.p)}`:'',x.m?`🎤 ${esc(x.m)}`:''].filter(Boolean).join(' · ');
