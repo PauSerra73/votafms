@@ -474,7 +474,7 @@ function R(){
  }
  {const _t=topH(),_te=document.getElementById('top');if(_t!==_te._h||!_te.firstChild){_te.innerHTML=_t;_te._h=_t}}
  {const _n=navH(),_ne=document.getElementById('nav');if(_n!==_ne._h||!_ne.firstChild){_ne.innerHTML=_n;_ne._h=_n}}
- {const _o=(S.auth?authM():'')+(S.sheet?sheetH():'')+(S.difSheet?difSheetH():'')+(S.fb?fbM():'')+(S.delAsk?delM():'')+''+(S.pick?pickSheet():'')+(S.inboxOpen?inboxSheet():'')+(S.cfgOpen?cfgSheet():''),_oe=document.getElementById('ov');if(_o!==_oe._h||(!_o&&_oe.firstChild)){_oe.innerHTML=_o;_oe._h=_o}}
+ {const _o=(S.auth?authM():'')+(S.sheet?sheetH():'')+(S.difSheet?difSheetH():'')+(S.fb?fbM():'')+(S.delAsk?delM():'')+''+(S.pick?pickSheet():'')+(S.inboxOpen?inboxSheet():'')+(S.cfgOpen?cfgSheet():'')+(S.shopSheet&&typeof shopSheetH==='function'?shopSheetH():''),_oe=document.getElementById('ov');if(_o!==_oe._h||(!_o&&_oe.firstChild)){_oe.innerHTML=_o;_oe._h=_o}}
  renderFloat();
 }
 function topH(){return `<div class="brand">${APP_ICON}<b>VotaFMS</b></div><div class="sp"></div><button class="ib" id="cfgb" onclick="openCfg()" aria-label="Ajustes">${ico('gear',18)}</button>${S.me?`<button class="ib" onclick="openInbox()" aria-label="Bandeja de entrada">${ico('bell',18)}${S.unread?`<span class="nbadge2">${S.unread}</span>`:''}</button>`:''}<button class="ib" onclick="openFb()" aria-label="Enviar comentarios">${ico('chat',18)}</button>${S.me?`<button class="avbtn" onclick="go('perfil')" aria-label="Mi perfil">${avU(S.me,'')}</button>`:`<button class="btn sm" onclick="openAuth('in')">Entrar</button>`}`}
