@@ -1,0 +1,1 @@
+Pon aquí las fotos de las cartas con el id de la carta como nombre, por ejemplo chuty.jpg. Cuadradas, 320x320 px o más.
