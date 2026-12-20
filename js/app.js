@@ -590,13 +590,23 @@ function tablaHTML(rows,l,o){
 }
 function comSeg(on){return ""}
 function comTab(k){if(k==='search'){if(S.v!=='search')go('search');return}S.commTab=k;if(S.v!=='comunidad'){if(S.comm5){S.v='comunidad';window.scrollTo(0,0);R()}else go('comunidad')}else R();}
+/* ===== Ranking común de puntos: cada votación de liga suma 5 puntos (temporada 2023 en adelante) o 10 (anteriores). Una por batalla y usuario; no cuentan Batalla libre ni importadas. ===== */
+function ptsOf(v){return (+(v.temp||'2026'))>=2023?5:10}
+function ptsRank(){const seen=new Set(),T={};
+ COMUN.forEach(id=>(S.comm5&&S.comm5[id]||[]).forEach(v=>{if(!v||v.free||v.imp||!v.uid)return;const k=v.uid+'|'+bkey(v);if(seen.has(k))return;seen.add(k);const t=T[v.uid]||(T[v.uid]={uid:v.uid,pts:0,n:0});t.pts+=ptsOf(v);t.n++}));
+ const nm={};(S.users||[]).forEach(u=>nm[u.uid]=u);
+ return Object.values(T).map(t=>({...t,u:(nm[t.uid]||{}).u||'Usuario'})).sort((a,b)=>b.pts-a.pts||b.n-a.n||a.u.localeCompare(b.u))}
+function ptsCard(){const r=ptsRank();if(!r.length)return '';const N=S.ptsN||20,me=S.me&&S.me.uid;
+ const row=(x,i)=>`<button onclick="openU('${esc(x.uid)}')" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 4px;border:0;border-top:1px solid var(--bd);background:none;color:inherit;text-align:left;cursor:pointer;${x.uid===me?'font-weight:900;color:var(--ac)':''}"><span style="width:28px;text-align:center;font-weight:900">${i+1}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800">${esc(x.u)}</span><span class="mu" style="font-size:12px">${x.n} voto${x.n===1?'':'s'}</span><b style="min-width:54px;text-align:right">${x.pts}</b></button>`;
+ const mi=me?r.findIndex(x=>x.uid===me):-1;
+ return `<div class="clg"><div class="clh"><b>Ranking de puntos</b><span>${r.length} usuario${r.length===1?'':'s'}</span></div><div class="card" style="padding:4px 10px">${r.slice(0,N).map(row).join('')}${mi>=N?row(r[mi],mi):''}${r.length>N?`<button class="btn" style="margin:8px 0" onclick="S.ptsN=(S.ptsN||20)+20;R()">Ver más</button>`:''}</div><div class="cnote" style="margin-top:6px">5 puntos por votación desde la temporada 2023, 10 en las anteriores. Cuenta una votación por batalla; no cuentan las batallas libres ni las importadas.</div></div>`}
 function comunidadV(){
  const ct=S.commTab||'tablas';
  const seg=comSeg(ct);
  const head=`<h1 class="pg">Comunidad</h1>${seg}<input id="usq" placeholder="Buscar usuario por nombre" value="${esc(S.q||'')}" oninput="S.q=this.value;S.ulN=60;ulRefresh()" style="margin-bottom:10px"><div id="ul">${S.q?(S.users?ulist():'<div class="card mu">Cargando usuarios…</div>'):''}</div><div class="cnote">Promedio de todos los usuarios. Las batallas libres no cuentan.</div>`;
  let grp=null;
  if(!S.comm5)return head+'<div class="card mu">Cargando tablas…</div>';
- return head+COMUN.map(id=>{const l=L.find(x=>x.i===id);const votes=(S.comm5[id]||[]).filter(v=>!v.free&&(v.temp||'2026')==='2026'&&(!grp||grp.has(v.uid)));const [a1]=accentOf(l);
+ return head+ptsCard()+COMUN.map(id=>{const l=L.find(x=>x.i===id);const votes=(S.comm5[id]||[]).filter(v=>!v.free&&(v.temp||'2026')==='2026'&&(!grp||grp.has(v.uid)));const [a1]=accentOf(l);
   return `<div class="clg" style="--lc:${a1}"><div class="clh"><b>${esc(l.n)}</b><span>${commCount(votes)}</span></div>${id==='wc'?wcComH(votes,l):votes.length?tablaHTML(standings(id,votes),l):'<div class="card mu">'+'Todavía no hay votaciones en esta liga.'+'</div>'}</div>`}).join('');
 }
 /* ===== Tablas por jornada, tabla general y MVP de cada jornada (todas las temporadas) ===== */
