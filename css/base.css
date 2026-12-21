@@ -1358,3 +1358,9 @@ html.a-focus :focus-visible{outline:3px solid #fff!important;outline-offset:2px!
 .lgrid2 .lt2:nth-last-child(2):nth-child(odd){grid-column:1/-1}
 @media (min-width:1100px) and (hover:hover) and (pointer:fine){.lgrid2 .lt2:nth-last-child(2):nth-child(odd){grid-column:auto}.lgrid2 .lt2.lt2-free{grid-column:auto}}
 .dbat{margin-bottom:6px}
+
+.cfgnov details{border-top:1px solid var(--bd);padding:8px 2px}.cfgnov details:first-child{border-top:0}
+.cfgnov summary{cursor:pointer;font-weight:800;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.cfgnov summary::-webkit-details-marker{display:none}.cfgnov summary::after{content:'▾';color:var(--ac);transition:transform .2s}
+.cfgnov details:not([open]) summary::after{transform:rotate(-90deg)}
+.cfgnov ul{margin:8px 0 2px;padding-left:18px;font-size:13px;line-height:1.45;color:var(--mu)}.cfgnov li{margin-bottom:5px}
