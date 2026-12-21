@@ -500,11 +500,26 @@ function homeV(){
  const [fh,rest]=decNext(nx);const prox=rest.map(e=>{const l=L.find(x=>x.i===e.i),dd=e.dt?mesCorto(e.dt):null;
   return `<button class="card nxr" onclick="openLg('${e.i}')"><span class="nxd"><b>${dd?dd.d:'?'}</b><span>${dd?dd.m:''}</span></span>${l?logo(l,40):''}<span style="flex:1;min-width:0;text-align:left"><b style="display:block">${esc(e.n)}</b><span class="mu" style="font-size:12.5px">${esc(e.s||e.d||'')}</span></span><span class="nxc">›</span></button>`}).join('');
  return `<div class="hm-top">${hero}</div>
- ${fh}${rest.length?`<div class="sec"><span>🔥 Próximas jornadas</span><span>${rest.length}</span></div><div class="nxl hs">${prox}</div>`:''}
+ ${rest.length?`<div class="sec"><span>🔥 Próximas jornadas</span><span>${rest.length}</span></div><div class="nxl hs">${prox}</div>`:''}
  <div class="sec"><span>Ligas</span><span>${vis.length}</span></div>
  <div class="lgrid2">${tiles}${libreTile}</div>
+ ${dailyBat()}
  ${S.me?'':`<button class="btn" onclick="openAuth('create')">Crear cuenta para guardar tus votos</button>`}`;
 }
+/* Batalla recomendada: una al azar cada día (igual para todos los dispositivos del mismo usuario), entre las que tienen video y aún no has votado */
+function dailyPick(){
+ if(!S.links){if(!S._lkLoad){S._lkLoad=1;try{B.getLinks().then(l=>{S.links={...l,...(S.links||{})};if(S.v==='home')R()}).catch(()=>{})}catch(e){}}return null}
+ const hoy=new Date(),ds=hoy.getFullYear()+'-'+(hoy.getMonth()+1)+'-'+hoy.getDate()+'|'+(S.me?S.me.uid:'');
+ const c=[];
+ Object.keys(SEASON_JOR).sort().forEach(k=>{const [lg,season]=k.split('|');if(!LINK_TEMPS.includes(season)||!L.find(x=>x.i===lg))return;
+  (SEASON_JOR[k]||[]).forEach((j,ji)=>(j.b||[]).forEach((b,bi)=>{if(b[2]===true)return;const y=S.links[linkKey(lg,season,b[0],b[1],b[3])];if(y)c.push({lg,season,ji,bi,j,b})}))});
+ if(!c.length)return null;
+ let h=0;for(let i=0;i<ds.length;i++)h=(h*31+ds.charCodeAt(i))>>>0;
+ const voted=x=>(S.myVotes||[]).some(v=>!v.free&&bkey(v)===bkey({l:x.lg,temp:x.season,a:x.b[0],b:x.b[1],lx:x.b[3]}));
+ for(let t=0;t<c.length;t++){const x=c[(h+t)%c.length];if(!voted(x))return x}
+ return null}
+function dailyBat(){const x=dailyPick();if(!x)return '';const l=L.find(z=>z.i===x.lg);
+ return `<div class="sec"><span>Batalla recomendada</span></div><button class="card nxr dbat" onclick="startSeasonBat('${x.lg}','${x.season}',${x.ji},${x.bi})">${logo(l,40)}<span style="flex:1;min-width:0;text-align:left"><b style="display:block">${esc(x.b[0])} vs ${esc(x.b[1])}</b><span class="mu" style="font-size:12.5px">${esc(l.n.replace('FMS ',''))} · ${esc(seasonLabel(x.season,x.lg))} · ${esc(x.j.lab||('Jornada '+x.j.n))}</span></span><span class="nxc">›</span></button><div class="cnote" style="margin-top:6px">Una batalla distinta cada día, elegida al azar entre las que tienen video y aún no has votado.</div>`}
 function openLg(i){S.lg=i;S.err='';go('lg')}
 const nrm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'');
 function voteNorm(v){let ta=v.ta,tb=v.tb,ra=v.ra,rb=v.rb;

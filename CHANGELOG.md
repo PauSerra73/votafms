@@ -8,6 +8,7 @@ La versión actual se ve abajo del todo en Ajustes (engranaje). Cada PR fusionad
 - Menú inferior: iconos de Álbum y Tienda; la barra pasa a su propia capa para que los iconos no desaparezcan.
 - Fotos de cartas con versión en la URL para evitar fotos viejas en caché.
 - Inicio: Tienda y Álbum en dos columnas y Batalla libre junto a las ligas, debajo de World Cup.
+- Inicio: quitada la tarjeta suelta de la próxima jornada (Stuart vs Destello) y «Más batallas» pasa a ser «Batalla recomendada»: una al azar cada día, con video y sin votar.
 
 ## 0.12
 - Cartas: una por MC (198), con país, rareza Histórico y fotos.
