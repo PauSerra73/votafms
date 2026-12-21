@@ -496,14 +496,13 @@ function homeV(){
  const vis=L.filter(l=>!HIDDEN_LIGAS.includes(l.i));
  const tiles=vis.map(l=>{
   return `<button class="lt2" style="--c:${l.c};--c2:${l.c2};--tx2:${l.tx}" onclick="openLg('${l.i}')"><div class="lt2-h">${logo(l,44)}</div><b>${esc(l.n.replace('FMS ',''))}</b></button>`}).join('');
+ const libreTile=`<button class="lt2 lt2-free" style="--c:#facc15;--c2:#f59e0b;--tx2:#111" onclick="go('libre')"><div class="lt2-h"><span class="lt2-ic">${ico('play',24)}</span></div><b>Batalla libre</b><small>Vota cualquier batalla, aunque no sea de una liga</small></button>`;
  const [fh,rest]=decNext(nx);const prox=rest.map(e=>{const l=L.find(x=>x.i===e.i),dd=e.dt?mesCorto(e.dt):null;
   return `<button class="card nxr" onclick="openLg('${e.i}')"><span class="nxd"><b>${dd?dd.d:'?'}</b><span>${dd?dd.m:''}</span></span>${l?logo(l,40):''}<span style="flex:1;min-width:0;text-align:left"><b style="display:block">${esc(e.n)}</b><span class="mu" style="font-size:12.5px">${esc(e.s||e.d||'')}</span></span><span class="nxc">›</span></button>`}).join('');
  return `<div class="hm-top">${hero}</div>
  ${fh}${rest.length?`<div class="sec"><span>🔥 Próximas jornadas</span><span>${rest.length}</span></div><div class="nxl hs">${prox}</div>`:''}
  <div class="sec"><span>Ligas</span><span>${vis.length}</span></div>
- <div class="lgrid2">${tiles}</div>
- <div class="sec"><span>Más batallas</span></div>
- <button class="card libre" onclick="go('libre')"><div class="row"><div class="lbi">${ico('play',22)}</div><div style="flex:1;min-width:0"><b style="font-size:16px">Batalla libre</b><div class="mu">Vota cualquier batalla, aunque no sea de una liga.</div></div>${ico('back',18).replace('<svg','<svg style="transform:rotate(180deg);color:var(--mu)"')}</div></button>
+ <div class="lgrid2">${tiles}${libreTile}</div>
  ${S.me?'':`<button class="btn" onclick="openAuth('create')">Crear cuenta para guardar tus votos</button>`}`;
 }
 function openLg(i){S.lg=i;S.err='';go('lg')}

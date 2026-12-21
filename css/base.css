@@ -1347,3 +1347,13 @@ html.a-focus :focus-visible{outline:3px solid #fff!important;outline-offset:2px!
 .nav .ni svg{display:block;flex:none;min-width:20px;min-height:20px;stroke:currentColor;fill:none;opacity:1;visibility:visible}
 .nav button{overflow:visible}
 @media (min-width:1100px) and (hover:hover) and (pointer:fine){.nav{-webkit-transform:none;transform:none;will-change:auto}}
+
+/* Inicio: Tienda y Álbum en dos columnas; Batalla libre dentro de la rejilla de ligas, bajo World Cup */
+.hm-acts .card.libre{grid-column:auto}
+.lgrid2 .lt2.lt2-free{grid-column:1/-1;min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 14px}
+.lt2-free .lt2-h{width:auto;margin:0}
+.lt2-free .lt2-ic{width:44px;height:44px;border-radius:14px;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.lt2-free b{flex:1;min-width:0}
+.lt2-free small{flex-basis:100%;margin-top:6px;color:inherit}
+.lgrid2 .lt2:nth-last-child(2):nth-child(odd){grid-column:1/-1}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){.lgrid2 .lt2:nth-last-child(2):nth-child(odd){grid-column:auto}.lgrid2 .lt2.lt2-free{grid-column:auto}}
