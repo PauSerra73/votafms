@@ -162,6 +162,8 @@ const B={
 
 const APP_ICON=`<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAB308"/><stop offset="1" stop-color="#FDE047"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#vg)"/><rect x="24" y="10" width="16" height="28" rx="8" fill="#fff"/><path d="M16 30a16 16 0 0 0 32 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="32" y1="46" x2="32" y2="53" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="24" y1="53" x2="40" y2="53" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="49" cy="15" r="10" fill="#FFD23F"/><path d="M44.5 15l3 3 5.5-5.5" fill="none" stroke="#1a1200" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const IC={gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c.6-3.4 3.4-5.5 7-5.5s6.4 2.1 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 6.5M18.5 14.5c1.6.9 2.6 2.6 3 5"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',back:'<path d="M15 18l-6-6 6-6"/>',play:'<circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'};
+IC.shop='<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>';
+IC.cards='<rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/><path d="M6.5 13.5h4"/>';
 function ico(n,s=20){return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`}
 function logo(l,w){if(LOGO[l.i])return `<span style="display:inline-flex;flex:0 0 auto;background:#fff;border-radius:14px;padding:5px;box-shadow:0 6px 14px rgba(0,0,0,.28)"><img src="${LOGO[l.i]}" width="${w}" height="${Math.round(w*1.15)}" alt="${esc(l.n)}" style="display:block;object-fit:contain"></span>`;return `<div style="width:${w}px;height:${Math.round(w*1.15)}px;border-radius:12px;background:${l.c};display:flex;align-items:center;justify-content:center;color:${l.tx};font-weight:900">${l.t}</div>`}
 const av=(name,cls='')=>`<span class="av ${cls}">${esc(String(name||'?')[0].toUpperCase())}</span>`;
@@ -175,7 +177,7 @@ async function pfFlush(){const ids=[..._pfQ];_pfQ=new Set();if(!ids.length||!S.m
  try{if(ids.length>80&&Date.now()-_pfAll>1800000){_pfAll=Date.now();const us=await B.listUsers();us.forEach(u=>{const f=u.foto||'',fr=(u.shop&&u.shop.v>=2&&u.shop.frame)||'';S.pf[u.uid]={foto:f,fr};if((f||fr)&&ids.includes(u.uid))ch=true})}}catch(e){}
  await Promise.all(ids.filter(id=>!S.pf[id]).map(async id=>{try{const d=await B.getUser(id);const f=(d&&d.foto)||'',fr=(d&&d.shop&&d.shop.v>=2&&d.shop.frame)||'';S.pf[id]={foto:f,fr};if(f||fr)ch=true}catch(e){S.pf[id]={foto:''}}}));
  if(ch)R()}
-const nk=()=>({libre:'home',home:'home',lg:'home',vote:'home',res:'home',cal:'cal',search:'comunidad',user:'comunidad',vd:S.vb==='perfil'?'perfil':'comunidad',perfil:'perfil',album:'album',tienda:'perfil',admin:'perfil',editor:'perfil',hx:'perfil',comunidad:'comunidad'})[S.v]||'home';
+const nk=()=>({libre:'home',home:'home',lg:'home',vote:'home',res:'home',cal:'cal',search:'comunidad',user:'comunidad',vd:S.vb==='perfil'?'perfil':'comunidad',perfil:'perfil',album:'album',tienda:'tienda',admin:'perfil',editor:'perfil',hx:'perfil',comunidad:'comunidad'})[S.v]||'home';
 /* ===== Monedas y tienda =====
    Las monedas se calculan con tus votos de liga (una vez por batalla): World Series 100, Internacional 90, España 85 y las demás 80.
    No cuentan Batalla libre ni Modo editor. Lo gastado y lo comprado se guarda en tu perfil (campo «shop»). */
@@ -478,7 +480,7 @@ function R(){
  renderFloat();
 }
 function topH(){return `<div class="brand" onclick="go('home')" role="link" tabindex="0" aria-label="Ir al menú" style="cursor:pointer">${APP_ICON}<b>VotaFMS</b></div><div class="sp"></div>${S.me?`<button class="coinb" id="coinb" onclick="go('tienda')" aria-label="Monedas: ir a la tienda"><i class="coin"></i><b class="coinv">${S.coinShow!=null?S.coinShow:coinBal()}</b></button>`:''}<button class="ib" id="cfgb" onclick="openCfg()" aria-label="Ajustes">${ico('gear',18)}</button>${S.me?`<button class="avbtn" onclick="go('perfil')" aria-label="Mi perfil">${avU(S.me,'')}</button>`:`<button class="btn sm" onclick="openAuth('in')">Entrar</button>`}`}
-function navH(){const items=[['home','Ligas','home'],['cal','Calendario','cal'],['comunidad','Comunidad','users'],['perfil','Perfil','user']];return items.map(([k,t,ic])=>`<button class="${nk()===k?'on':''}" onclick="go('${k}')" aria-label="${t}"${nk()===k?' aria-current="page"':''}><span class="ni">${ic?ico(ic,20):'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>'}</span><span class="nl">${t}</span></button>`).join('')}
+function navH(){const items=[['home','Ligas','home'],['cal','Calendario','cal'],['comunidad','Comunidad','users'],['album','Álbum','cards'],['tienda','Tienda','shop'],['perfil','Perfil','user']];return items.map(([k,t,ic])=>`<button class="${nk()===k?'on':''}" onclick="go('${k}')" aria-label="${t}"${nk()===k?' aria-current="page"':''}><span class="ni">${ic?ico(ic,20):'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>'}</span><span class="nl">${t}</span></button>`).join('')}
 
 const mesCorto=dt=>{try{const d=new Date(dt+'T12:00:00');return {d:d.getDate(),m:d.toLocaleDateString('es',{month:'short'}).replace('.','').toUpperCase()}}catch(e){return {d:'',m:''}}};
 function lgProg(l){let tot=0,done=0;const n0=new Date(),hoy=n0.getFullYear()+'-'+String(n0.getMonth()+1).padStart(2,'0')+'-'+String(n0.getDate()).padStart(2,'0');CAL.filter(e=>e.i===l.i&&(e.k==='done'||(e.dt&&e.dt<=hoy))).forEach(e=>(e.b||[]).forEach(b=>{tot++;try{if(myVoteOf(l.i,batOf(e,b)))done++}catch(_){}}));return {tot,done}}
@@ -494,16 +496,30 @@ function homeV(){
  const vis=L.filter(l=>!HIDDEN_LIGAS.includes(l.i));
  const tiles=vis.map(l=>{
   return `<button class="lt2" style="--c:${l.c};--c2:${l.c2};--tx2:${l.tx}" onclick="openLg('${l.i}')"><div class="lt2-h">${logo(l,44)}</div><b>${esc(l.n.replace('FMS ',''))}</b></button>`}).join('');
+ const libreTile=`<button class="lt2 lt2-free" style="--c:#facc15;--c2:#f59e0b;--tx2:#111" onclick="go('libre')"><div class="lt2-h"><span class="lt2-ic">${ico('play',24)}</span></div><b>Batalla libre</b><small>Vota cualquier batalla, aunque no sea de una liga</small></button>`;
  const [fh,rest]=decNext(nx);const prox=rest.map(e=>{const l=L.find(x=>x.i===e.i),dd=e.dt?mesCorto(e.dt):null;
   return `<button class="card nxr" onclick="openLg('${e.i}')"><span class="nxd"><b>${dd?dd.d:'?'}</b><span>${dd?dd.m:''}</span></span>${l?logo(l,40):''}<span style="flex:1;min-width:0;text-align:left"><b style="display:block">${esc(e.n)}</b><span class="mu" style="font-size:12.5px">${esc(e.s||e.d||'')}</span></span><span class="nxc">›</span></button>`}).join('');
  return `<div class="hm-top">${hero}</div>
- ${fh}${rest.length?`<div class="sec"><span>🔥 Próximas jornadas</span><span>${rest.length}</span></div><div class="nxl hs">${prox}</div>`:''}
+ ${rest.length?`<div class="sec"><span>🔥 Próximas jornadas</span><span>${rest.length}</span></div><div class="nxl hs">${prox}</div>`:''}
  <div class="sec"><span>Ligas</span><span>${vis.length}</span></div>
- <div class="lgrid2">${tiles}</div>
- <div class="sec"><span>Más batallas</span></div>
- <button class="card libre" onclick="go('libre')"><div class="row"><div class="lbi">${ico('play',22)}</div><div style="flex:1;min-width:0"><b style="font-size:16px">Batalla libre</b><div class="mu">Vota cualquier batalla, aunque no sea de una liga.</div></div>${ico('back',18).replace('<svg','<svg style="transform:rotate(180deg);color:var(--mu)"')}</div></button>
+ <div class="lgrid2">${tiles}${libreTile}</div>
+ ${dailyBat()}
  ${S.me?'':`<button class="btn" onclick="openAuth('create')">Crear cuenta para guardar tus votos</button>`}`;
 }
+/* Batalla recomendada: una al azar cada día (igual para todos los dispositivos del mismo usuario), entre las que tienen video y aún no has votado */
+function dailyPick(){
+ if(!S.links){if(!S._lkLoad){S._lkLoad=1;try{B.getLinks().then(l=>{S.links={...l,...(S.links||{})};if(S.v==='home')R()}).catch(()=>{})}catch(e){}}return null}
+ const hoy=new Date(),ds=hoy.getFullYear()+'-'+(hoy.getMonth()+1)+'-'+hoy.getDate()+'|'+(S.me?S.me.uid:'');
+ const c=[];
+ Object.keys(SEASON_JOR).sort().forEach(k=>{const [lg,season]=k.split('|');if(!LINK_TEMPS.includes(season)||!L.find(x=>x.i===lg))return;
+  (SEASON_JOR[k]||[]).forEach((j,ji)=>(j.b||[]).forEach((b,bi)=>{if(b[2]===true)return;const y=S.links[linkKey(lg,season,b[0],b[1],b[3])];if(y)c.push({lg,season,ji,bi,j,b})}))});
+ if(!c.length)return null;
+ let h=0;for(let i=0;i<ds.length;i++)h=(h*31+ds.charCodeAt(i))>>>0;
+ const voted=x=>(S.myVotes||[]).some(v=>!v.free&&bkey(v)===bkey({l:x.lg,temp:x.season,a:x.b[0],b:x.b[1],lx:x.b[3]}));
+ for(let t=0;t<c.length;t++){const x=c[(h+t)%c.length];if(!voted(x))return x}
+ return null}
+function dailyBat(){const x=dailyPick();if(!x)return '';const l=L.find(z=>z.i===x.lg);
+ return `<div class="sec"><span>Batalla recomendada</span></div><button class="card nxr dbat" onclick="startSeasonBat('${x.lg}','${x.season}',${x.ji},${x.bi})">${logo(l,40)}<span style="flex:1;min-width:0;text-align:left"><b style="display:block">${esc(x.b[0])} vs ${esc(x.b[1])}</b><span class="mu" style="font-size:12.5px">${esc(l.n.replace('FMS ',''))} · ${esc(seasonLabel(x.season,x.lg))} · ${esc(x.j.lab||('Jornada '+x.j.n))}</span></span><span class="nxc">›</span></button><div class="cnote" style="margin-top:6px">Una batalla distinta cada día, elegida al azar entre las que tienen video y aún no has votado.</div>`}
 function openLg(i){S.lg=i;S.err='';go('lg')}
 const nrm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'');
 function voteNorm(v){let ta=v.ta,tb=v.tb,ra=v.ra,rb=v.rb;
@@ -1410,12 +1426,15 @@ async function syncNow(){if(!S.me||S.syncBusy)return;
   S.myVotes=await cleanMine();S.syncAt=Date.now();S.syncMsg='✓ Listo: tus votos están al día ('+(S.myVotes||[]).length+').'}
  catch(e){S.syncMsg='No se pudo sincronizar. Revisa tu conexión e inténtalo de nuevo.'}
  S.syncBusy=false;R()}
-const APP_VERSION='0.12';
+const APP_VERSION='0.13';
+/* Novedades (se ven en Ajustes). Mantener igual que CHANGELOG.md */
+const CHANGELOG=[["0.13", ["Tienda: sin salto al cambiar de apartado y flecha izquierda centrada.", "Álbum: menú de rareza con el estilo de la app, interruptor «Solo las que ya tengo», máximo 4 estrellas y Históricas con fondo gris dorado.", "Menú inferior: iconos de Álbum y Tienda; la barra pasa a su propia capa para que los iconos no desaparezcan.", "Fotos de cartas con versión en la URL para evitar fotos viejas en caché.", "Inicio: Tienda y Álbum en dos columnas y Batalla libre junto a las ligas, debajo de World Cup.", "Ajustes: nueva sección «Novedades» con el historial de versiones.", "Inicio: quitada la tarjeta suelta de la próxima jornada (Stuart vs Destello) y «Más batallas» pasa a ser «Batalla recomendada»: una al azar cada día, con video y sin votar."]], ["0.12", ["Cartas: una por MC (198), con país, rareza Histórico y fotos.", "Tienda por apartados con flechas, boost de puntos x2 y tarjetas a media anchura.", "Misiones diarias y recompensa de 7 días; monedas en la cabecera.", "Los votos importados nuevos no suman puntos ni monedas; el logo lleva al inicio."]], ["0.11 y anteriores", ["Marcadores y videos, comunidad y ranking común, tablas, monedas y álbum, colores y planillas, backend Supabase y limpieza del código heredado."]]];
 function cfgSheet(){const C=window.VCFG;
  const sync=S.me?`<div class="cfgs">🔄 Datos</div><div class="cfgc"><div class="cfgbox" style="border-top:0"><b>Sincronizar mis votos</b><div class="mu" style="font-size:12.5px;margin:4px 0 10px">Vuelve a leer tus votos guardados.</div><button class="btn s" style="width:100%" ${S.syncBusy?'disabled':''} onclick="syncNow()">${S.syncBusy?'Sincronizando…':'🔄 Sincronizar ahora'}</button>${S.syncMsg?`<div class="mu" style="font-size:12.5px;margin-top:8px">${esc(S.syncMsg)}</div>`:''}</div></div>`:'';
  return `<div class="ov" onclick="closeCfg()"><div class="sh" onclick="event.stopPropagation()"><div class="cfgh"><b style="font-size:19px">Ajustes</b><button class="ib" onclick="closeCfg()" aria-label="Cerrar">✕</button></div>
  <div class="cfgs">♿ Accesibilidad</div><div class="cfgc">${cfgRow('noAnim','Animaciones','Efectos en movimiento. Apágalas si tu equipo va lento.',1)}${cfgRow('big','Texto grande','Aumenta el tamaño de la letra en toda la app')}${cfgRow('hc','Alto contraste','Textos y bordes más marcados')}${cfgRow('font','Letra simple en títulos','Cambia las letras decorativas por una letra normal')}${cfgRow('focus','Resaltar selección con teclado','Borde grueso en lo que seleccionas con el teclado')}</div>
  ${sync}
+ <div class="cfgs">📝 Novedades</div><div class="cfgc cfgnov">${CHANGELOG.map((c,i)=>`<details${i===0?' open':''}><summary>Versión ${esc(c[0].replace(/^0\.(\d+) y anteriores$/,'0.$1 y anteriores'))}</summary><ul>${c[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}</div>
  <div class="mu" style="text-align:center;font-size:12px;margin:14px 0 0">VotaFMS v${APP_VERSION}</div>
  <button class="btn s" style="width:100%;margin:10px 0 0" onclick="closeCfg()">Listo</button></div></div>`}
 const DAYS20=20*864e5;

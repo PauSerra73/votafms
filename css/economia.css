@@ -137,4 +137,6 @@ html.noanim .coin{box-shadow:inset 0 0 0 2px rgba(120,53,15,.55),inset 0 2px 2px
 .shpt{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;gap:2px}.shpt b{font-size:18px;line-height:1.2}.shpt em{font-style:normal;font-size:12px;opacity:.7}
 .shdots{display:flex;justify-content:center;gap:5px;margin-top:6px}.shdots i{width:6px;height:6px;border-radius:50%;background:rgba(127,127,127,.4)}.shdots i.on{background:#FACC15}
 .shar{flex:0 0 auto;width:46px;height:46px;border:0;border-radius:12px;background:linear-gradient(180deg,#FDE047,#F59E0B);box-shadow:0 3px 0 #92400E;cursor:pointer;display:grid;place-items:center;padding:0}.shar:active{transform:translateY(2px);box-shadow:0 1px 0 #92400E}
-.shar i{display:block;width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent}.shar .tl{border-right:14px solid #111;margin-right:3px}.shar .tr{border-left:14px solid #111;margin-left:3px}
+.shar i{display:block;width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent}.shar .arl{border-right:14px solid #111;margin-right:3px}.shar .arr{border-left:14px solid #111;margin-left:3px}
+/* cambiar de apartado: sin animación de entrada (evita el salto) */
+.shi,.shg,.shpg,.shpt{animation:none!important}

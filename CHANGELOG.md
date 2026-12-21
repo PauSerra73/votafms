@@ -1,6 +1,15 @@
 # Versiones de VotaFMS
 
-La versión actual se ve abajo del todo en Ajustes (engranaje). Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
+La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
+
+## 0.13
+- Tienda: sin salto al cambiar de apartado y flecha izquierda centrada.
+- Álbum: menú de rareza con el estilo de la app, interruptor «Solo las que ya tengo», máximo 4 estrellas y Históricas con fondo gris dorado.
+- Menú inferior: iconos de Álbum y Tienda; la barra pasa a su propia capa para que los iconos no desaparezcan.
+- Fotos de cartas con versión en la URL para evitar fotos viejas en caché.
+- Inicio: Tienda y Álbum en dos columnas y Batalla libre junto a las ligas, debajo de World Cup.
+- Ajustes: nueva sección «Novedades» con el historial de versiones.
+- Inicio: quitada la tarjeta suelta de la próxima jornada (Stuart vs Destello) y «Más batallas» pasa a ser «Batalla recomendada»: una al azar cada día, con video y sin votar.
 
 ## 0.12
 - Cartas: una por MC (198), con país, rareza Histórico y fotos.
