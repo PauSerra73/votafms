@@ -1364,3 +1364,17 @@ html.a-focus :focus-visible{outline:3px solid #fff!important;outline-offset:2px!
 .cfgnov summary::-webkit-details-marker{display:none}.cfgnov summary::after{content:'▾';color:var(--ac);transition:transform .2s}
 .cfgnov details:not([open]) summary::after{transform:rotate(-90deg)}
 .cfgnov ul{margin:8px 0 2px;padding-left:18px;font-size:13px;line-height:1.45;color:var(--mu)}.cfgnov li{margin-bottom:5px}
+
+/* Tabla de la liga: el desplegable cuelga del cartel y se superpone, sin mover nada */
+.tbdd{position:relative}
+.tbdd-bg{position:fixed;inset:0;z-index:44;background:transparent}
+.tbdd .sec{position:relative;z-index:45}
+.tbdd-t{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.tbdd-r{cursor:pointer;font-size:12.5px;opacity:.85;white-space:nowrap}
+.tbdd-c{font-style:normal;display:inline-block;margin-left:8px;font-size:.85em;transition:transform .18s}
+.tbdd-c.up{transform:rotate(180deg)}
+.tbdd-p{position:absolute;z-index:46;left:10px;top:calc(100% - 10px);display:flex;flex-direction:column;gap:6px;min-width:210px;animation:tbddIn .16s ease-out}
+.tbdd-p button{font-family:var(--dsp,inherit);font-size:15px;letter-spacing:1.2px;text-transform:uppercase;text-align:left;padding:8px 16px 7px;border-radius:8px;cursor:pointer;color:var(--tx,#fff);background:var(--cd);border:2px solid rgba(var(--acr),.55);box-shadow:3px 3px 0 #000;transform:skew(-6deg)}
+.tbdd-p button.on{background:var(--ac);color:#111;border-color:#000}
+.tbdd-p button:active{transform:skew(-6deg) translate(1px,1px);box-shadow:2px 2px 0 #000}
+@keyframes tbddIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
