@@ -5,6 +5,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 ## 0.14
 - Votaciones: se guardan solas mientras votas. Si se cierra la app, tienes 30 minutos para volver y, en Inicio, «Recupera tu votación donde la dejaste».
 - Ligas: el selector de tabla (Solo tus votos, Votos comunidad, Tabla real) ahora cuelga del cartel y se despliega hacia abajo sin mover la página.
+- Quitados los apartados plegables (la flechita ▾ en cada título): daban más problemas que ventajas.
 
 ## 0.13
 - Tienda: sin salto al cambiar de apartado y flecha izquierda centrada.

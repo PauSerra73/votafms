@@ -932,13 +932,6 @@ h1.pg{font-family:var(--dsp);font-weight:400;font-size:38px;text-transform:upper
 input,textarea,select{border-radius:10px!important;border:2px solid rgba(var(--acr),.4)!important}
 
 /* ===== Apartados plegables ===== */
-.sec[data-cg]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;justify-content:flex-start!important}
-.sec[data-cg]>span:nth-child(2){margin-left:auto}
-.sec .chv{font-style:normal;margin-left:10px;color:var(--ac);font-size:22px;line-height:1;transition:transform .2s;flex:none;text-shadow:2px 2px 0 #000}
-.sec>.chv:nth-child(2){margin-left:auto}
-.sec.cl .chv{transform:rotate(-90deg)}
-.sec.cl{border-bottom:2px dashed rgba(var(--acr),.45);padding-bottom:10px;margin-bottom:6px}
-.cgrp.cl{display:none}
 /* ===== Rediseño de votación y duelos: más aire, mismas opciones ===== */
 .vw .back{margin:0 0 6px}
 .vgrid{display:block}
@@ -1055,7 +1048,6 @@ img.av{object-fit:cover}
 .sw,.sw i{transition:background-color .25s ease,transform .3s var(--spring),border-color .25s ease}
 .bar i{transition:width .6s var(--ease)}
 .nav button{transition:transform .18s var(--ease),background-color .25s ease,color .2s ease}
-.sec .chv{transition:transform .28s var(--spring)}
 
 /* Efectos al pasar el mouse (solo en PC, no en pantallas táctiles) */
 @media (hover:hover) and (pointer:fine){

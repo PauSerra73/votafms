@@ -1428,7 +1428,7 @@ async function syncNow(){if(!S.me||S.syncBusy)return;
  S.syncBusy=false;R()}
 const APP_VERSION='0.14';
 /* Novedades (se ven en Ajustes). Mantener igual que CHANGELOG.md */
-const CHANGELOG=[["0.14", ["Votaciones: se guardan solas mientras votas. Si se cierra la app, tienes 30 minutos para volver y, en Inicio, «Recupera tu votación donde la dejaste».", "Ligas: el selector de tabla (Solo tus votos, Votos comunidad, Tabla real) ahora cuelga del cartel y se despliega hacia abajo sin mover la página."]], ["0.13", ["Tienda: sin salto al cambiar de apartado y flecha izquierda centrada.", "Álbum: menú de rareza con el estilo de la app, interruptor «Solo las que ya tengo», máximo 4 estrellas y Históricas con fondo gris dorado.", "Menú inferior: iconos de Álbum y Tienda; la barra pasa a su propia capa para que los iconos no desaparezcan.", "Fotos de cartas con versión en la URL para evitar fotos viejas en caché.", "Inicio: Tienda y Álbum en dos columnas y Batalla libre junto a las ligas, debajo de World Cup.", "Ajustes: nueva sección «Novedades» con el historial de versiones.", "Inicio: quitada la tarjeta suelta de la próxima jornada (Stuart vs Destello) y «Más batallas» pasa a ser «Batalla recomendada»: una al azar cada día, con video y sin votar."]], ["0.12", ["Cartas: una por MC (198), con país, rareza Histórico y fotos.", "Tienda por apartados con flechas, boost de puntos x2 y tarjetas a media anchura.", "Misiones diarias y recompensa de 7 días; monedas en la cabecera.", "Los votos importados nuevos no suman puntos ni monedas; el logo lleva al inicio."]], ["0.11 y anteriores", ["Marcadores y videos, comunidad y ranking común, tablas, monedas y álbum, colores y planillas, backend Supabase y limpieza del código heredado."]]];
+const CHANGELOG=[["0.14", ["Votaciones: se guardan solas mientras votas. Si se cierra la app, tienes 30 minutos para volver y, en Inicio, «Recupera tu votación donde la dejaste».", "Ligas: el selector de tabla (Solo tus votos, Votos comunidad, Tabla real) ahora cuelga del cartel y se despliega hacia abajo sin mover la página.", "Quitados los apartados plegables (la flechita ▾ en cada título): daban más problemas que ventajas."]], ["0.13", ["Tienda: sin salto al cambiar de apartado y flecha izquierda centrada.", "Álbum: menú de rareza con el estilo de la app, interruptor «Solo las que ya tengo», máximo 4 estrellas y Históricas con fondo gris dorado.", "Menú inferior: iconos de Álbum y Tienda; la barra pasa a su propia capa para que los iconos no desaparezcan.", "Fotos de cartas con versión en la URL para evitar fotos viejas en caché.", "Inicio: Tienda y Álbum en dos columnas y Batalla libre junto a las ligas, debajo de World Cup.", "Ajustes: nueva sección «Novedades» con el historial de versiones.", "Inicio: quitada la tarjeta suelta de la próxima jornada (Stuart vs Destello) y «Más batallas» pasa a ser «Batalla recomendada»: una al azar cada día, con video y sin votar."]], ["0.12", ["Cartas: una por MC (198), con país, rareza Histórico y fotos.", "Tienda por apartados con flechas, boost de puntos x2 y tarjetas a media anchura.", "Misiones diarias y recompensa de 7 días; monedas en la cabecera.", "Los votos importados nuevos no suman puntos ni monedas; el logo lleva al inicio."]], ["0.11 y anteriores", ["Marcadores y videos, comunidad y ranking común, tablas, monedas y álbum, colores y planillas, backend Supabase y limpieza del código heredado."]]];
 function cfgSheet(){const C=window.VCFG;
  const sync=S.me?`<div class="cfgs">🔄 Datos</div><div class="cfgc"><div class="cfgbox" style="border-top:0"><b>Sincronizar mis votos</b><div class="mu" style="font-size:12.5px;margin:4px 0 10px">Vuelve a leer tus votos guardados.</div><button class="btn s" style="width:100%" ${S.syncBusy?'disabled':''} onclick="syncNow()">${S.syncBusy?'Sincronizando…':'🔄 Sincronizar ahora'}</button>${S.syncMsg?`<div class="mu" style="font-size:12.5px;margin-top:8px">${esc(S.syncMsg)}</div>`:''}</div></div>`:'';
  return `<div class="ov" onclick="closeCfg()"><div class="sh" onclick="event.stopPropagation()"><div class="cfgh"><b style="font-size:19px">Ajustes</b><button class="ib" onclick="closeCfg()" aria-label="Cerrar">✕</button></div>
@@ -2800,24 +2800,5 @@ async function msgOff(){if(!isAdmin()||!S.mgCur)return;if(!confirm('¿Quitar el 
 window.hfToggle=hfToggle;window.impGlobalEdit=impGlobalEdit;window.impOpen=impOpen;window.impClose=impClose;window.impPick=impPick;window.impEdit=impEdit;window.impSwap=impSwap;window.impSave=impSave;
 
 const _homeV9=homeV;homeV=function(){const h=_homeV9();const re=/(<button class="card libre"[\s\S]*?<\/button>)\s*(<button class="card libre"[\s\S]*?<\/button>)/;return h};
-/* ===== Apartados plegables: los más cargados se minimizan y siguen visibles como cabecera ===== */
-const CS={g:()=>{try{return JSON.parse(localStorage.getItem('colsec')||'{}')}catch(e){return {}}},s:o=>{try{localStorage.setItem('colsec',JSON.stringify(o))}catch(e){}}};
-const CS_SKIP=['vote','res','libre','cal','duel','admin','editor','vd'];
-function collapseSecs(){
- if(CS_SKIP.includes(S.v))return;const app=document.getElementById('app');if(!app)return;const st=CS.g();
- app.querySelectorAll('.sec:not([data-cg])').forEach(h=>{
-  h.setAttribute('data-cg','1');const par=h.parentElement,kids=[];let n=h.nextElementSibling;
-  while(n&&!n.classList.contains('sec')){kids.push(n);n=n.nextElementSibling}
-  if(!kids.length)return;
-  const sibs=[...par.children].filter(x=>x.classList&&x.classList.contains('sec'));
-  const g=document.createElement('div');g.className='cgrp';par.insertBefore(g,kids[0]);kids.forEach(k=>g.appendChild(k));
-  const chv=document.createElement('i');chv.className='chv';chv.textContent='▾';h.appendChild(chv);h.setAttribute('role','button');h.tabIndex=0;
-  const key=S.v+(S.v==='perfil'?'.'+(S.pfTab||'resumen'):'')+'|'+(h.firstElementChild?h.firstElementChild.textContent.trim():'');
-  const ex=sibs.length<2||(kids.length===1&&kids[0].classList.contains('lgrid2'))||(S.v==='lg'&&sibs[0]===h);
-  const c=key in st?!!st[key]:(!ex&&g.scrollHeight>520);
-  const set=v=>{g.classList.toggle('cl',v);h.classList.toggle('cl',v);h.setAttribute('aria-expanded',String(!v))};set(c);
-  const tg=()=>{const v=!g.classList.contains('cl');set(v);const o=CS.g();o[key]=v;CS.s(o)};
-  h.addEventListener('click',tg);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}});
- })}
-const _Rcs=R;R=function(){const r=_Rcs.apply(this,arguments);try{collapseSecs()}catch(e){}try{window.__perfScan&&window.__perfScan()}catch(e){}return r};
+const _Rcs=R;R=function(){const r=_Rcs.apply(this,arguments);try{window.__perfScan&&window.__perfScan()}catch(e){}return r};
 
