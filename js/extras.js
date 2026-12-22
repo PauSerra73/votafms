@@ -6,7 +6,7 @@
 const drId=k=>String(k).replace(/[^a-z0-9|]/gi,'_').slice(0,120);
 const drKeyNow=()=>bkey({free:!!S.libre,l:S.lg,temp:S.temp,a:S.bt.a,b:S.bt.b,lx:S.bt.lx});
 function drToast(t){try{const el=document.createElement('div');el.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99999;background:var(--cd);color:var(--tx);border:1px solid var(--ac);border-radius:14px;padding:10px 16px;font:700 13px/1.3 inherit;box-shadow:var(--sh);max-width:86vw;text-align:center';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),3800)}catch(e){}}
-const DR_TTL=36e5;
+const DR_TTL=18e5; /* 30 min */
 function drPurge(){const D=S.dr;if(!D)return false;let ch=false;Object.keys(D.m).forEach(k=>{const d=D.m[k];if(!d||!(Date.now()-(d.ts||0)<=DR_TTL)){delete D.m[k];ch=true}});if(ch)drStore();return ch}
 function drMap(){if(!S.me)return {};if(!S.dr||S.dr.uid!==S.me.uid){let m={};try{m=JSON.parse(localStorage.getItem('vfms_dr_'+S.me.uid)||'{}')||{}}catch(e){}S.dr={uid:S.me.uid,m,sync:0};drSync()}drPurge();return S.dr.m}
 async function drSync(){const D=S.dr;if(!D||D.sync||!FB||!S.me)return;D.sync=1;try{const fm=FB.fm,sn=await fm.getDoc(fm.doc(FB.db,'users',D.uid)),r=(sn.exists()&&sn.data().drafts)||{};let ch=false;Object.keys(r).forEach(k=>{if(r[k]&&(!D.m[k]||(r[k].ts||0)>(D.m[k].ts||0))){D.m[k]=r[k];ch=true}});if(ch){drPurge();drStore(true);R()}}catch(e){}}
@@ -14,7 +14,7 @@ function drStore(localOnly){const D=S.dr;if(!D)return;try{localStorage.setItem('
 const drList=()=>Object.values(drMap()).sort((x,y)=>(y.ts||0)-(x.ts||0));
 function saveDraft(){if(!S.me)return openAuth('create');if(!S.bt||S.fmt!=='actual'||!hasScores()||S.duelOn)return;const m=drMap(),k=drKeyNow();
  m[drId(k)]={k,l:S.lg,free:!!S.libre,temp:S.temp||'2026',a:S.bt.a,b:S.bt.b,j:S.bt.j||'',y:S.bt.y||null,sc:JSON.stringify(S.sc),rep:S.rep||null,hf:S.hf?1:0,dif:S.dif||null,first:S.first||0,fmt:'actual',ri:S.ri||0,pi:S.pi||0,ts:Date.now()};
- drStore();S.drOn=false;drToast('Votación guardada ⏸ Tienes 1 hora para retomarla desde Inicio o abriendo esa batalla');go('home')}
+ drStore();S.drOn=false;drToast('Votación guardada ⏸ Tienes 30 minutos para retomarla desde Inicio o abriendo esa batalla');go('home')}
 function drApply(){S.drOn=false;if(S.v!=='vote'||S.editId||S.duelOn||!S.me||!S.bt)return;const k=drKeyNow(),d=drMap()[drId(k)];if(!d||d.k!==k)return;
  let sc;try{sc=JSON.parse(d.sc)}catch(e){return}if(!Array.isArray(sc)||!sc[0])return;
  const l=curL();
@@ -35,7 +35,7 @@ function drResume(i){const d=drList()[i];if(!d)return;S.lg=d.l;S.err='';start({a
 const _start0=start;start=function(b){S.drDone=null;_start0(b);try{drApply()}catch(e){}};
 const _pv0=pushVote;pushVote=async function(v){await _pv0(v);try{if(S.last===v){const m=drMap(),i=drId(bkey(v));S.drDone=i;if(m[i]){delete m[i];drStore()}}}catch(e){}};
 const _rm0=refreshMine;refreshMine=async function(){await _rm0.apply(this,arguments);try{S.dr=null;drMap()}catch(e){}};
-const _homeV5=homeV;homeV=function(){let h=_homeV5();try{const ks=S.me?drList():[];if(ks.length){const mk='<div class="sec"><span>Ligas</span>',card=(d,i)=>{const l=L.find(x=>x.i===d.l);let sc=[];try{sc=JSON.parse(d.sc)}catch(e){}const t=[].concat(...sc.map(rd=>[].concat((rd&&rd[0])||[],(rd&&rd[1])||[]))),fl=t.filter(x=>x!=null).length,mn=Math.max(1,Math.ceil((DR_TTL-(Date.now()-(d.ts||0)))/6e4));return `<button class="card nxr" onclick="drResume(${i})">${l?logo(l,40):''}<span style="flex:1;min-width:0;text-align:left"><b style="display:block">${esc(d.a)} vs ${esc(d.b)}</b><span class="mu" style="font-size:12.5px">${d.free?'Batalla libre':esc(l?l.n:'')} · ${fl} de ${t.length} casillas · te quedan ${mn} min</span></span><span class="nxc">›</span></button>`},blk='<div class="sec"><span>⏸ Votaciones a medias</span><span>'+ks.length+'</span></div><div class="nxl hs">'+ks.map(card).join('')+'</div>';h=h.includes(mk)?h.replace(mk,blk+mk):blk+h}}catch(e){}return h};
+const _homeV5=homeV;homeV=function(){let h=_homeV5();try{const ks=S.me?drList():[];if(ks.length){const mk='<div class="sec"><span>Ligas</span>',card=(d,i)=>{const l=L.find(x=>x.i===d.l);let sc=[];try{sc=JSON.parse(d.sc)}catch(e){}const t=[].concat(...sc.map(rd=>[].concat((rd&&rd[0])||[],(rd&&rd[1])||[]))),fl=t.filter(x=>x!=null).length,mn=Math.max(1,Math.ceil((DR_TTL-(Date.now()-(d.ts||0)))/6e4));return `<button class="card nxr" onclick="drResume(${i})">${l?logo(l,40):''}<span style="flex:1;min-width:0;text-align:left"><b style="display:block">${esc(d.a)} vs ${esc(d.b)}</b><span class="mu" style="font-size:12.5px">${d.free?'Batalla libre':esc(l?l.n:'')} · ${fl} de ${t.length} casillas · te quedan ${mn} min</span></span><span class="nxc">›</span></button>`},blk='<div class="sec"><span>⏸ Recupera tu votación donde la dejaste</span><span>'+(ks.length>1?ks.length:'')+'</span></div><div class="nxl hs">'+ks.map(card).join('')+'</div>';h=h.includes(mk)?h.replace(mk,blk+mk):blk+h}}catch(e){}return h};
 
 /* ===== Video: latido del anfitrión (mantiene a todos juntos) ===== */
 
