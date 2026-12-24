@@ -4,8 +4,8 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 
 ## 0.17.1
 - Inicio: las ligas pasan a tarjetas verticales, cuatro por fila, con el logo, el nombre y tu porcentaje de progreso. Se quita la tira «Tu progreso 2026», que repetía esos porcentajes.
-- Votar: arriba va la cabecera «Planilla» con el botón ⚙ Opciones y la diferencia para réplica con el interruptor ½; justo debajo, el video dentro de la planilla y a continuación las casillas de puntuación.
-- Opciones sustituye a los botones de diseño y «Ocultar totales» de la cabecera: ahí dentro están ahora quién empieza, diseño, ocultar totales (y ocultar ronda), planilla flotante, video grande y abrir en YouTube.
+- Votar: arriba va la cabecera de la planilla con un ojo (mostrar u ocultar totales) y el engranaje de Opciones; después la diferencia para réplica con el interruptor ½ a su derecha; justo debajo, el video dentro de la planilla y a continuación las casillas.
+- Opciones queda en «¿Quién empieza?» y, en otra fila, «Planilla flotante» y «Abrir en YouTube». Se quitan el marcador de arriba, «Ocultar totales» y los botones de diseño y video grande de la pantalla de votar.
 - Votar en ordenador: pasa a una sola columna, con el video dentro de la planilla.
 
 ## 0.17
