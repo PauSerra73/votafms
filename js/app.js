@@ -518,19 +518,33 @@ function ago(ts){const m=Math.max(0,Math.round((Date.now()-ts)/6e4));if(m<1)retu
 function lastBat(){lastBatLoad();const v=S._lv;if(!v)return '';const l=L.find(z=>z.i===v.l);
  return `<div class="sec"><span>Última batalla votada</span></div><button class="card nxr dbat" onclick="lastBatGo()">${logo(l,40)}<span style="flex:1;min-width:0;text-align:left"><b style="display:block">${esc(v.a)} vs ${esc(v.b)}</b><span class="mu" style="font-size:12.5px">Votada por <b>${esc(v.u||'alguien')}</b> · ${ago(v.ts)}</span><span class="mu" style="display:block;font-size:12px">${esc(v.free?'Batalla libre':(v.j||l.n))}</span></span><span class="nxc">›</span></button>`}
 /* Batalla recomendada: una al azar cada día (igual para todos los dispositivos del mismo usuario), entre las que tienen video y aún no has votado */
-function dailyPick(){
- if(!S.links){if(!S._lkLoad){S._lkLoad=1;try{B.getLinks().then(l=>{S.links={...l,...(S.links||{})};if(S.v==='home')R()}).catch(()=>{})}catch(e){}}return null}
- const hoy=new Date(),ds=hoy.getFullYear()+'-'+(hoy.getMonth()+1)+'-'+hoy.getDate()+'|'+(S.me?S.me.uid:'');
+const RC_F='vfms_rcf';
+function rcLg(){try{return localStorage.getItem(RC_F)||''}catch(e){return ''}}
+function rcSet(v){try{localStorage.setItem(RC_F,v||'')}catch(e){}S.rcN=0;R()}
+function rcNext(){S.rcN=(S.rcN||0)+1;R()}
+function dailyAll(){
  const c=[];
  Object.keys(SEASON_JOR).sort().forEach(k=>{const [lg,season]=k.split('|');if(!LINK_TEMPS.includes(season)||!L.find(x=>x.i===lg))return;
   (SEASON_JOR[k]||[]).forEach((j,ji)=>(j.b||[]).forEach((b,bi)=>{if(b[2]===true)return;const y=S.links[linkKey(lg,season,b[0],b[1],b[3])];if(y)c.push({lg,season,ji,bi,j,b})}))});
+ CAL.forEach((e,ci)=>{if(e.k!=='done'||!L.find(x=>x.i===e.i))return;(e.b||[]).forEach((b,bi)=>{if(b&&typeof b==='object'&&b.y)c.push({lg:e.i,season:'2026',ci,bi,j:{lab:e.n.replace(/^FMS [^·]+· /,'')},b:[b.a,b.b,false,''],cal:true})})});
+ return c}
+function dailyPick(){
+ if(!S.links){if(!S._lkLoad){S._lkLoad=1;try{B.getLinks().then(l=>{S.links={...l,...(S.links||{})};if(S.v==='home')R()}).catch(()=>{})}catch(e){}}return null}
+ const hoy=new Date(),ds=hoy.getFullYear()+'-'+(hoy.getMonth()+1)+'-'+hoy.getDate()+'|'+(S.me?S.me.uid:'');
+ const all=dailyAll(),f=rcLg();S._rcAll=all;
+ const c=f?all.filter(x=>x.lg===f):all;
  if(!c.length)return null;
  let h=0;for(let i=0;i<ds.length;i++)h=(h*31+ds.charCodeAt(i))>>>0;
- const voted=x=>(S.myVotes||[]).some(v=>!v.free&&bkey(v)===bkey({l:x.lg,temp:x.season,a:x.b[0],b:x.b[1],lx:x.b[3]}));
+ h+=(S.rcN||0);
+ const voted=x=>(S.myVotes||[]).some(v=>!v.free&&bkey(v)===bkey({l:x.lg,temp:x.season,a:x.b[0],b:x.b[1],lx:x.b[3]||''}));
  for(let t=0;t<c.length;t++){const x=c[(h+t)%c.length];if(!voted(x))return x}
  return null}
-function dailyBat(){const x=dailyPick();if(!x)return '';const l=L.find(z=>z.i===x.lg);
- return `<div class="sec"><span>Batalla recomendada</span></div><button class="card nxr dbat" onclick="startSeasonBat('${x.lg}','${x.season}',${x.ji},${x.bi})">${logo(l,40)}<span style="flex:1;min-width:0;text-align:left"><b style="display:block">${esc(x.b[0])} vs ${esc(x.b[1])}</b><span class="mu" style="font-size:12.5px">${esc(l.n.replace('FMS ',''))} · ${esc(seasonLabel(x.season,x.lg))} · ${esc(x.j.lab||('Jornada '+x.j.n))}</span></span><span class="nxc">›</span></button><div class="cnote" style="margin-top:6px">Una batalla distinta cada día, elegida al azar entre las que tienen video y aún no has votado.</div>`}
+function recGo(){const x=S._rcPick;if(!x)return;if(x.cal){S.lg=x.lg;S.season='2026';startBat(x.ci,x.bi)}else startSeasonBat(x.lg,x.season,x.ji,x.bi)}
+function dailyBat(){const x=dailyPick();S._rcPick=x;const f=rcLg();
+ const lgs=[...new Set((S._rcAll||[]).map(y=>y.lg))],ctl=`<div class="rcctl"><select onchange="rcSet(this.value)" aria-label="Liga de la recomendada"><option value="">Todas las ligas</option>${lgs.map(i=>`<option value="${i}"${f===i?' selected':''}>${esc(L.find(z=>z.i===i).n.replace('FMS ',''))}</option>`).join('')}</select><button class="btn s" onclick="rcNext()">🔀 Otra</button></div>`;
+ if(!x)return `<div class="sec"><span>Batalla recomendada</span></div>${S.links?ctl+'<div class="cnote">No quedan batallas con video por votar en esta liga.</div>':''}`;
+ const l=L.find(z=>z.i===x.lg);
+ return `<div class="sec"><span>Batalla recomendada</span></div><button class="card nxr dbat" onclick="recGo()">${logo(l,40)}<span style="flex:1;min-width:0;text-align:left"><b style="display:block">${esc(x.b[0])} vs ${esc(x.b[1])}</b><span class="mu" style="font-size:12.5px">${esc(l.n.replace('FMS ',''))} · ${x.cal?'2026':esc(seasonLabel(x.season,x.lg))} · ${esc(x.j.lab||('Jornada '+x.j.n))}</span></span><span class="nxc">›</span></button>${ctl}<div class="cnote" style="margin-top:6px">Una batalla distinta cada día entre las que tienen video y aún no has votado. Pulsa «Otra» para cambiarla.</div>`}
 function openLg(i){S.lg=i;S.err='';go('lg')}
 const nrm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'');
 function voteNorm(v){let ta=v.ta,tb=v.tb,ra=v.ra,rb=v.rb;
@@ -1138,7 +1152,7 @@ function perfilV(){
  let body='';
  if(tab==='resumen'){
   body=`${H('Comunidad')}${likeBarH(m.uid)}${S.myVotes?H('Actividad')+statsCard(S.myVotes):''}`}
- else if(tab==='votos'){body=`${H('Mis votos · '+nv)}${voteList(S.myVotes,'perfil')}`}
+ else if(tab==='votos'){body=`${H('Mis votos · '+nv)}${typeof histV==='function'?histV():voteList(S.myVotes,'perfil')}`}
  else if(tab==='editar'){
   const sel=(l,k,v,t)=>`<label class="f">${l}</label><button class="selbtn" onclick="openPick('${k}')"><span class="sv${v?'':' ph'}">${v||t}</span><span class="sc">▾</span></button>`;
   body=`${H('Foto y datos')}<div class="card"><label class="btn s fotobtn" style="margin:0 0 12px">📷 Cambiar foto<input type="file" accept="image/*" style="display:none" onchange="cambiarFoto(this.files[0])"></label>
@@ -1437,9 +1451,9 @@ async function syncNow(){if(!S.me||S.syncBusy)return;
   S.myVotes=await cleanMine();S.syncAt=Date.now();S.syncMsg='✓ Listo: tus votos están al día ('+(S.myVotes||[]).length+').'}
  catch(e){S.syncMsg='No se pudo sincronizar. Revisa tu conexión e inténtalo de nuevo.'}
  S.syncBusy=false;R()}
-const APP_VERSION='0.15';
+const APP_VERSION='0.16';
 /* Novedades (se ven en Ajustes). Mantener igual que CHANGELOG.md */
-const CHANGELOG=[["0.15", ["Inicio: nueva sección «Última batalla votada» con la batalla, quién la votó y cuándo; al tocarla vas a votarla.", "Votar: al acabar una batalla, los botones pasan a «Volver a la liga» (vuelves a la misma temporada y a esa batalla/jornada) y «Volver al menú»."]], ["0.14", ["Votaciones: se guardan solas mientras votas. Si se cierra la app, tienes 30 minutos para volver y, en Inicio, «Recupera tu votación donde la dejaste».", "Ligas: el selector de tabla (Solo tus votos, Votos comunidad, Tabla real) ahora cuelga del cartel y se despliega hacia abajo sin mover la página.", "Quitados los apartados plegables (la flechita ▾ en cada título): daban más problemas que ventajas."]], ["0.13", ["Tienda: sin salto al cambiar de apartado y flecha izquierda centrada.", "Álbum: menú de rareza con el estilo de la app, interruptor «Solo las que ya tengo», máximo 4 estrellas y Históricas con fondo gris dorado.", "Menú inferior: iconos de Álbum y Tienda; la barra pasa a su propia capa para que los iconos no desaparezcan.", "Fotos de cartas con versión en la URL para evitar fotos viejas en caché.", "Inicio: Tienda y Álbum en dos columnas y Batalla libre junto a las ligas, debajo de World Cup.", "Ajustes: nueva sección «Novedades» con el historial de versiones.", "Inicio: quitada la tarjeta suelta de la próxima jornada (Stuart vs Destello) y «Más batallas» pasa a ser «Batalla recomendada»: una al azar cada día, con video y sin votar."]], ["0.12", ["Cartas: una por MC (198), con país, rareza Histórico y fotos.", "Tienda por apartados con flechas, boost de puntos x2 y tarjetas a media anchura.", "Misiones diarias y recompensa de 7 días; monedas en la cabecera.", "Los votos importados nuevos no suman puntos ni monedas; el logo lleva al inicio."]], ["0.11 y anteriores", ["Marcadores y videos, comunidad y ranking común, tablas, monedas y álbum, colores y planillas, backend Supabase y limpieza del código heredado."]]];
+const CHANGELOG=[["0.16", ["Racha de votos: cuenta los días seguidos votando y da monedas extra a los 3, 7, 14, 21 y 30 días (Inicio).", "Reto semanal: cada lunes, 4 ligas distintas; vota una batalla en cada una y ganas una carta gratis.", "Sobres x10: ahora se abren de uno en uno, de las cartas más comunes a las más raras, tocando para pasar a la siguiente. Garantizada una épica o mejor en cada x10.", "Álbum: los jugadores de países que no son España, Argentina, Chile, México, Perú, Colombia o Venezuela pasan a «Internacional».", "Batalla recomendada: ahora incluye batallas de 2026, tiene botón «Otra» y selector de liga.", "Perfil > Votos: historial con filtros por liga, temporada y MC, y orden por fecha.", "Perfil público: racha actual, mejor racha, liga favorita y último voto.", "Los votos importados del sitio antiguo (de antes del 20 de diciembre) ya no dan monedas."]],["0.15", ["Inicio: nueva sección «Última batalla votada» con la batalla, quién la votó y cuándo; al tocarla vas a votarla.", "Votar: al acabar una batalla, los botones pasan a «Volver a la liga» (vuelves a la misma temporada y a esa batalla/jornada) y «Volver al menú»."]], ["0.14", ["Votaciones: se guardan solas mientras votas. Si se cierra la app, tienes 30 minutos para volver y, en Inicio, «Recupera tu votación donde la dejaste».", "Ligas: el selector de tabla (Solo tus votos, Votos comunidad, Tabla real) ahora cuelga del cartel y se despliega hacia abajo sin mover la página.", "Quitados los apartados plegables (la flechita ▾ en cada título): daban más problemas que ventajas."]], ["0.13", ["Tienda: sin salto al cambiar de apartado y flecha izquierda centrada.", "Álbum: menú de rareza con el estilo de la app, interruptor «Solo las que ya tengo», máximo 4 estrellas y Históricas con fondo gris dorado.", "Menú inferior: iconos de Álbum y Tienda; la barra pasa a su propia capa para que los iconos no desaparezcan.", "Fotos de cartas con versión en la URL para evitar fotos viejas en caché.", "Inicio: Tienda y Álbum en dos columnas y Batalla libre junto a las ligas, debajo de World Cup.", "Ajustes: nueva sección «Novedades» con el historial de versiones.", "Inicio: quitada la tarjeta suelta de la próxima jornada (Stuart vs Destello) y «Más batallas» pasa a ser «Batalla recomendada»: una al azar cada día, con video y sin votar."]], ["0.12", ["Cartas: una por MC (198), con país, rareza Histórico y fotos.", "Tienda por apartados con flechas, boost de puntos x2 y tarjetas a media anchura.", "Misiones diarias y recompensa de 7 días; monedas en la cabecera.", "Los votos importados nuevos no suman puntos ni monedas; el logo lleva al inicio."]], ["0.11 y anteriores", ["Marcadores y videos, comunidad y ranking común, tablas, monedas y álbum, colores y planillas, backend Supabase y limpieza del código heredado."]]];
 function cfgSheet(){const C=window.VCFG;
  const sync=S.me?`<div class="cfgs">🔄 Datos</div><div class="cfgc"><div class="cfgbox" style="border-top:0"><b>Sincronizar mis votos</b><div class="mu" style="font-size:12.5px;margin:4px 0 10px">Vuelve a leer tus votos guardados.</div><button class="btn s" style="width:100%" ${S.syncBusy?'disabled':''} onclick="syncNow()">${S.syncBusy?'Sincronizando…':'🔄 Sincronizar ahora'}</button>${S.syncMsg?`<div class="mu" style="font-size:12.5px;margin-top:8px">${esc(S.syncMsg)}</div>`:''}</div></div>`:'';
  return `<div class="ov" onclick="closeCfg()"><div class="sh" onclick="event.stopPropagation()"><div class="cfgh"><b style="font-size:19px">Ajustes</b><button class="ib" onclick="closeCfg()" aria-label="Cerrar">✕</button></div>

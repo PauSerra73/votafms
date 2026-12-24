@@ -2,6 +2,16 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.16
+- Racha de votos: cuenta los días seguidos votando y da monedas extra a los 3, 7, 14, 21 y 30 días (Inicio).
+- Reto semanal: cada lunes, 4 ligas distintas; vota una batalla en cada una y ganas una carta gratis.
+- Sobres x10: ahora se abren de uno en uno, de las cartas más comunes a las más raras, tocando para pasar a la siguiente. Garantizada una épica o mejor en cada x10.
+- Álbum: los jugadores de países que no son España, Argentina, Chile, México, Perú, Colombia o Venezuela pasan a «Internacional».
+- Batalla recomendada: ahora incluye batallas de 2026, tiene botón «Otra» y selector de liga.
+- Perfil > Votos: historial con filtros por liga, temporada y MC, y orden por fecha.
+- Perfil público: racha actual, mejor racha, liga favorita y último voto.
+- Los votos importados del sitio antiguo (de antes del 20 de diciembre) ya no dan monedas.
+
 ## 0.15
 - Inicio: nueva sección «Última batalla votada» con la batalla, quién la votó y cuándo; al tocarla vas a votarla.
 - Votar: al acabar una batalla, los botones pasan a «Volver a la liga» (vuelves a la misma temporada y a esa batalla/jornada) y «Volver al menú».
