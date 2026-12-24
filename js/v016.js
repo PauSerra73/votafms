@@ -1,7 +1,7 @@
 /* ===== 0.16: rachas, reto semanal, historial con filtros y destacados del perfil público ===== */
 const dPrev=k=>{const d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)};
 /* ---- Racha: días seguidos votando (no cuentan batalla libre, mundial ni votos importados) ---- */
-const SK_R=[[3,150],[7,400],[14,900],[21,1500],[30,3000]];
+const SK_R=[[3,900],[7,2200],[14,5000],[21,8500],[30,15000]];
 const skOk=v=>v&&!v.free&&!v.imp&&!v.noc&&v.ts&&v.l!=='wc';
 function skCalc(votes){const days=new Set((votes||[]).filter(skOk).map(v=>dKey(+v.ts))),t=dKey();
  let best=0,run=0;[...days].sort().forEach((d,i,a)=>{run=(i&&a[i-1]===dPrev(d))?run+1:1;if(run>best)best=run});
@@ -22,16 +22,20 @@ function wkProg(){const k=wkKey(),days=new Set(),b=new Date(k+'T12:00:00Z').getT
  (S.myVotes||[]).filter(skOk).forEach(v=>{if(days.has(dKey(+v.ts)))got.add(v.l)});return got}
 function wkDone(){const w=shopS().wk;return !!(w&&w.k===wkKey()&&w.ok)}
 async function wkClaim(){if(!S.me||S.wkBusy||wkDone())return;const L4=wkLgs(),g=wkProg();if(!L4.length||!L4.every(i=>g.has(i)))return;
- S.wkBusy=true;const s=shopS(),al={...albOwn()},c=albPick(al),had=al[c.id]||0;al[c.id]=had+1;
- const ok=await shopSave({...s,alb:al,wk:{k:wkKey(),ok:1}},'No se pudo reclamar el reto semanal.');S.wkBusy=false;if(ok)albReveal(c,had+1)}
+ S.wkBusy=true;const s=shopS(),al={...albOwn()},got=albRoll(10,al);/* premio: un sobre x10 gratis (con épica o mejor garantizada) */
+ const ok=await shopSave({...s,alb:al,wk:{k:wkKey(),ok:1}},'No se pudo reclamar el reto semanal.');S.wkBusy=false;if(ok)albReveal10(got,al)}
 function v16Box(){if(!S.me)return '';
  if(!S.myVotes){if(!S._v16l){S._v16l=1;cleanMine().then(v=>{S.myVotes=v}).catch(()=>{S.myVotes=[]}).then(()=>{S._v16l=0;if(S.v==='home')R()})}return ''}
  const st=skCalc(S.myVotes),cl=skClaimed(st),next=SK_R.find(r=>r[0]>st.n),ready=SK_R.filter(r=>st.n>=r[0]&&!cl.includes(r[0]));
  const chips=SK_R.map(([m,r])=>{const got=cl.includes(m),ok=st.n>=m;return ready.length&&ok&&!got?`<button class="skc ok" onclick="skClaim(${m})"><b>${m} días</b><span><i class="coin"></i>${r}</span></button>`:`<span class="skc${got?' got':ok?' ok':''}"><b>${m} días</b><span>${got?'✓ reclamado':'<i class="coin"></i>'+r}</span></span>`}).join('');
  const L4=wkLgs(),g=wkProg(),all=L4.length&&L4.every(i=>g.has(i)),wd=wkDone();
  const lc=L4.map(i=>{const l=L.find(x=>x.i===i),on=g.has(i);return `<button class="wkl${on?' on':''}" onclick="openLg('${i}')">${logo(l,38)}<small>${esc(l.n.replace('FMS ','').replace('Internacional','Intern.').replace('World Series','W. Series'))}</small>${on?'<em>✓</em>':''}</button>`}).join('');
- return `<div class="msbox v16"><div class="mshd"><b>🔥 Racha: ${st.n} ${st.n===1?'día':'días'}</b><span>${st.n?(st.today?'¡Hoy ya cuenta!':'Vota hoy para mantenerla'):'Vota hoy para empezarla'}${st.best>st.n?' · mejor '+st.best:''}</span></div><div class="skr">${chips}</div>${next?`<div class="cnote" style="margin:4px 0 0">Te faltan ${next[0]-st.n} día${next[0]-st.n===1?'':'s'} para ${next[1]} monedas.</div>`:''}
- <div class="mshd" style="margin-top:12px"><b>🏆 Reto semanal</b><span>${wd?'Completado esta semana':'Cambia cada lunes'}</span></div><div class="cnote" style="margin:0 0 8px">Vota al menos una batalla en cada una de estas ligas y gana una carta gratis.</div><div class="wkr">${lc}${wd?'<span class="msd">✓ Reclamado</span>':all?'<button class="msc" onclick="wkClaim()">🎴 Reclamar carta</button>':`<span class="msp">${[...g].filter(i=>L4.includes(i)).length}/${L4.length}</span>`}</div></div>`}
+ const f1=foldOf('sk'),f2=foldOf('wk'),rdyS=ready.length,nOk=[...g].filter(i=>L4.includes(i)).length;
+ const hd=(k,f,t,sub)=>`<button class="mshd foldh" onclick="foldTog('${k}')" aria-expanded="${!f}"${f?' style="margin-bottom:0"':''}><b>${t}</b><span>${sub}</span><em class="fch${f?'':' open'}">▾</em></button>`;
+ const subS=rdyS?'🎁 ¡Reclama!':(st.n?(st.today?'¡Hoy ya cuenta!':'Vota hoy para mantenerla'):'Vota hoy para empezarla')+(st.best>st.n&&!f1?' · mejor '+st.best:'');
+ const subW=all&&!wd?'🎁 ¡Reclama!':(wd?'Completado':nOk+'/'+L4.length);
+ return `<div class="msbox v16">${hd('sk',f1,'🔥 Racha: '+st.n+(st.n===1?' día':' días'),subS)}${f1?'':`<div class="skr">${chips}</div>${next?`<div class="cnote" style="margin:4px 0 0">Te faltan ${next[0]-st.n} día${next[0]-st.n===1?'':'s'} para ${next[1]} monedas.</div>`:''}`}
+ <div style="margin-top:${f1?'10':'14'}px">${hd('wk',f2,'🏆 Reto semanal',subW)}${f2?'':`<div class="cnote" style="margin:0 0 8px">Vota al menos una batalla en cada una de estas ligas y gana un sobre x10 gratis. Cambia cada lunes.</div><div class="wkr">${lc}${wd?'<span class="msd">✓ Reclamado</span>':all?'<button class="msc" onclick="wkClaim()">🎴 Reclamar sobre x10</button>':`<span class="msp">${nOk}/${L4.length}</span>`}</div>`}</div></div>`}
 {const _h=VIEW.home;VIEW.home=function(){const h=_h();try{const b=v16Box();if(!b)return h;let i=h.indexOf('<div class="sec"><span>Monedas y cartas</span>');if(i<0)i=h.indexOf('<div class="sec"><span>Ligas</span>');return i<0?h+b:h.slice(0,i)+b+h.slice(i)}catch(e){return h}}}
 /* ---- Historial de votos con filtros (Perfil > Votos) ---- */
 function histF(){return S.hf||(S.hf={l:'',t:'',q:'',o:'rec'})}

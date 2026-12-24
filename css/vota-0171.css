@@ -16,3 +16,11 @@ body[data-v="vote"] #vmedia .video{max-width:min(100%,calc((100vh - 260px)*16/9)
 .vchips2{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.vchips2 .vchip{width:100%;margin:0;justify-content:center}
 .tbg .tbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:38px;height:34px;padding:0 10px;font-size:16px}
 .tbg .eyeb.off{opacity:.75}
+
+/* 0.17.2 · Batalla libre ocupa el hueco junto a World Cup (una tarjeta más de la rejilla) */
+.lgrid2 .lt2.lt2-free{grid-column:auto!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;text-align:center!important;gap:5px!important;padding:12px 4px 10px!important;min-height:138px!important}
+.lgrid2 .lt2.lt2-free .lt2-h{width:100%;justify-content:center;margin-bottom:4px}
+.lgrid2 .lt2.lt2-free .lt2-ic{width:56px;height:56px;border-radius:16px}
+.lgrid2 .lt2.lt2-free b{flex:none;text-align:center!important;font-size:clamp(9px,2.6vw,13px)!important}
+.lgrid2 .lt2.lt2-free small{display:none}
+.foldh{display:flex}
