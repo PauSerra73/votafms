@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.17.4
+- Tabla real de la temporada 2026: ya sale con los marcadores oficiales del calendario (FMS España y el resto de ligas con resultados cargados).
+
 ## 0.17.3
 - Perfil de otros usuarios: nueva sección «Sus tablas» con la tabla de cada liga y temporada que han votado (calculada solo con sus votos).
 - Liga de 2026: las batallas que has votado ahora muestran tu resultado (por ejemplo 3–1) en vez de «VS».

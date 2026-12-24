@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:420,height:900}});
+await ctx.route('**/supabase.min.js',r=>r.fulfill({contentType:'application/javascript',path:__dirname+'/mock-supabase.js'}));
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
+await p.goto('file://'+require('path').resolve(__dirname,'..','index.html'));await p.waitForTimeout(1200);
+const r=await p.evaluate(async()=>{const o={};
+ const rv=realVotes('es','2026'),nb=CAL.filter(e=>e.i==='es').reduce((n,e)=>n+(e.b||[]).filter(x=>{const q=batOf(e,x);return q.sa!=null&&q.sb!=null&&q.sa!==q.sb}).length,0);
+ o.n=rv.length;o.expected=nb;o.ok=rv.length===nb&&nb>0;
+ const t=standings('es',rv,'2026');o.pts=t.reduce((s,x)=>s+x.pts,0);o.js=t.reduce((s,x)=>s+x.j,0);o.top=t.slice(0,3).map(x=>x.n+' '+x.pts);
+ S.lg='es';S.lgVotes=[];S.tbSrc={'es|2026':'real'};S.v='lg';R();await new Promise(r=>setTimeout(r,300));
+ const f=[...document.querySelectorAll('.stbl .std.n .nm')].map(x=>x.textContent);o.first=f[0];
+ return o});
+console.log(JSON.stringify(r));console.log(errs.length?'ERRORS: '+errs.join(' | '):'ERRORS: none');await b.close()})();
