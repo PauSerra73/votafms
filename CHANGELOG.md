@@ -2,6 +2,11 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.17
+- Pantalla de votar: «Cambiar link del video» y «Importar una votación de otro sitio» pasan debajo de la planilla, para que planilla y video se vean a la vez sin planilla flotante.
+- Medios puntos: ahora es un interruptor (½) en la misma fila que la diferencia para réplica.
+- Activar o quitar los medios puntos ya no reinicia el video ni lo que llevas puntuado.
+
 ## 0.16.3
 - Batallas repetidas: cuando el mismo duelo aparece dos veces en una misma temporada (por ejemplo, fase de grupos y Gran Final de 2023), ahora cuentan como dos batallas distintas. Votar una ya no marca la otra como votada.
 

@@ -1382,3 +1382,7 @@ html.a-focus :focus-visible{outline:3px solid #fff!important;outline-offset:2px!
 .r10c,.r10t{position:relative;z-index:1}.r10t{font-size:15px}.r10f{padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 22px);font-size:13px;opacity:.65;animation:r10blink 1.8s ease-in-out infinite}
 .r10fx{position:absolute;left:50%;top:46%;width:340px;height:340px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 55%,transparent) 0,transparent 68%);animation:r10fx 1.2s ease-out both;pointer-events:none;z-index:0}
 @keyframes r10in{0%{transform:translateY(60px) scale(.5) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}@keyframes r10glow{to{filter:drop-shadow(0 0 40px var(--rc))}}@keyframes r10blink{50%{opacity:.3}}@keyframes r10fx{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+.difl{flex:1}.hfsw{flex:0 0 auto;display:flex;align-items:center;gap:6px;height:42px;padding:0 9px 0 11px;border-radius:12px;border:1px solid var(--bd);background:var(--cd2);color:var(--mu);font:900 17px inherit;cursor:pointer}
+.hfsw i{display:block;width:30px;height:18px;border-radius:99px;background:rgba(127,127,127,.45);position:relative;transition:background .2s}.hfsw i::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s}
+.hfsw.on{color:var(--ac);border-color:var(--ac)}.hfsw.on i{background:var(--ac)}.hfsw.on i::after{left:14px}
+#vbelow:empty{display:none}#vbelow{margin-top:10px}
