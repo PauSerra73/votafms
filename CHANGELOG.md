@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.16.3
+- Batallas repetidas: cuando el mismo duelo aparece dos veces en una misma temporada (por ejemplo, fase de grupos y Gran Final de 2023), ahora cuentan como dos batallas distintas. Votar una ya no marca la otra como votada.
+
 ## 0.16.2
 - Votar: la pregunta inicial ahora es «¿Qué planilla vas a usar?» (actual o antigua) en lugar de quién empieza, y el selector de planilla ya no aparece dentro de la batalla.
 - «¿Quién empieza?» (en Opciones) ahora también funciona en la planilla actual: cambia el orden de las columnas sin perder ni reiniciar lo puntuado.
