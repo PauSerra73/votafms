@@ -24,7 +24,8 @@ function wkDone(){const w=shopS().wk;return !!(w&&w.k===wkKey()&&w.ok)}
 async function wkClaim(){if(!S.me||S.wkBusy||wkDone())return;const L4=wkLgs(),g=wkProg();if(!L4.length||!L4.every(i=>g.has(i)))return;
  S.wkBusy=true;const s=shopS(),al={...albOwn()},c=albPick(al),had=al[c.id]||0;al[c.id]=had+1;
  const ok=await shopSave({...s,alb:al,wk:{k:wkKey(),ok:1}},'No se pudo reclamar el reto semanal.');S.wkBusy=false;if(ok)albReveal(c,had+1)}
-function v16Box(){if(!S.me||!S.myVotes)return '';
+function v16Box(){if(!S.me)return '';
+ if(!S.myVotes){if(!S._v16l){S._v16l=1;cleanMine().then(v=>{S.myVotes=v}).catch(()=>{S.myVotes=[]}).then(()=>{S._v16l=0;if(S.v==='home')R()})}return ''}
  const st=skCalc(S.myVotes),cl=skClaimed(st),next=SK_R.find(r=>r[0]>st.n),ready=SK_R.filter(r=>st.n>=r[0]&&!cl.includes(r[0]));
  const chips=SK_R.map(([m,r])=>{const got=cl.includes(m),ok=st.n>=m;return ready.length&&ok&&!got?`<button class="skc ok" onclick="skClaim(${m})"><b>${m} días</b><span><i class="coin"></i>${r}</span></button>`:`<span class="skc${got?' got':ok?' ok':''}"><b>${m} días</b><span>${got?'✓ reclamado':'<i class="coin"></i>'+r}</span></span>`}).join('');
  const L4=wkLgs(),g=wkProg(),all=L4.length&&L4.every(i=>g.has(i)),wd=wkDone();
