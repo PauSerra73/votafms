@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.15
+- Inicio: nueva sección «Última batalla votada» con la batalla, quién la votó y cuándo; al tocarla vas a votarla.
+
 ## 0.14
 - Votaciones: se guardan solas mientras votas. Si se cierra la app, tienes 30 minutos para volver y, en Inicio, «Recupera tu votación donde la dejaste».
 - Ligas: el selector de tabla (Solo tus votos, Votos comunidad, Tabla real) ahora cuelga del cartel y se despliega hacia abajo sin mover la página.
