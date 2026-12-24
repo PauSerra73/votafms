@@ -4,6 +4,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 
 ## 0.15
 - Inicio: nueva sección «Última batalla votada» con la batalla, quién la votó y cuándo; al tocarla vas a votarla.
+- Votar: al acabar una batalla, los botones pasan a «Volver a la liga» (vuelves a la misma temporada y a esa batalla/jornada) y «Volver al menú».
 
 ## 0.14
 - Votaciones: se guardan solas mientras votas. Si se cierra la app, tienes 30 minutos para volver y, en Inicio, «Recupera tu votación donde la dejaste».
