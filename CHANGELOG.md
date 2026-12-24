@@ -2,6 +2,11 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.17.3
+- Perfil de otros usuarios: nueva sección «Sus tablas» con la tabla de cada liga y temporada que han votado (calculada solo con sus votos).
+- Liga de 2026: las batallas que has votado ahora muestran tu resultado (por ejemplo 3–1) en vez de «VS».
+- Tabla de la comunidad: indica con cuántos votos y de cuántos usuarios está hecha.
+
 ## 0.17.2
 - Inicio: se quita «Elige tu FMS y puntúa ronda por ronda» de la tarjeta de bienvenida (se mantiene el número de votos).
 - Inicio: las misiones diarias, la racha y el reto semanal se pueden plegar (se recuerda lo que dejes plegado).
