@@ -2,6 +2,12 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.17.2
+- Inicio: se quita «Elige tu FMS y puntúa ronda por ronda» de la tarjeta de bienvenida (se mantiene el número de votos).
+- Inicio: las misiones diarias, la racha y el reto semanal se pueden plegar (se recuerda lo que dejes plegado).
+- Recompensas mucho mayores: la racha da 900 monedas a los 3 días, 2200 a los 7, 5000 a los 14, 8500 a los 21 y 15000 a los 30. El reto semanal da un sobre x10 gratis, con una épica o mejor garantizada.
+- Inicio: «Batalla libre» pasa a ser una tarjeta más de la rejilla y ocupa el hueco junto a World Cup.
+
 ## 0.17.1
 - Inicio: las ligas pasan a tarjetas verticales, cuatro por fila, con el logo, el nombre y tu porcentaje de progreso. Se quita la tira «Tu progreso 2026», que repetía esos porcentajes.
 - Votar: arriba va la cabecera de la planilla con un ojo (mostrar u ocultar totales) y el engranaje de Opciones; después la diferencia para réplica con el interruptor ½ a su derecha; justo debajo, el video dentro de la planilla y a continuación las casillas.

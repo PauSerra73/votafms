@@ -236,8 +236,7 @@ function albReveal(c,n){const rich=!(window.VCFG&&window.VCFG.noAnim),old=docume
  el.onclick=e=>{if(e.target===el)el.remove()};setTimeout(()=>el.classList.add('ready'),2900);el.innerHTML=`<button class="alxc" onclick="document.getElementById('alov').remove()" aria-label="Cerrar">✕</button><div class="alst">${rich?`<div class="alpk"><span>?</span></div><div class="alfl"></div><div class="alburst">${Array.from({length:k},(_,i)=>{const a=i/k*Math.PI*2,r=110+(i%4)*40;return `<i style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px;animation-delay:${1.25+(i%5)*.03}s"></i>`}).join('')}</div>${c.r==='leg'||c.r==='epi'?'<div class="alray"></div>':''}`:''}<div class="alrev">${albCard(c,n,{big:1})}<div class="altag">${n>1?'Repetida · ya tienes '+n:'¡Nueva en tu álbum!'}</div>${n>1?`<button class="btn s alsv" onclick="albSell('${c.id}',1)">Vender ${n>2?'repetidas ('+(n-1)+')':'repetida'} · <i class="coin"></i>${penAmt(ALB_SELL[c.r])*(n-1)}</button>`:''}</div><div class="alact"><button class="btn" onclick="document.getElementById('alov').remove()">Aceptar</button><button class="btn s" ${bal>=ALB_P?'':'disabled'} onclick="document.getElementById('alov').remove();albBuy()">Abrir otro · <i class="coin"></i>${ALB_P}</button></div></div>`;
  document.body.appendChild(el);try{SFX.notif()}catch(e){}if(rich&&(c.r==='his'||c.r==='leg'||c.r==='epi'))setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}},1300)}
 function albTile(){const bal=coinBal(),ok=bal>=ALB_P,ok10=bal>=ALB_P*10;return `<div class="alt"><div class="alth"><div class="altp"><i></i><i></i><span>?</span></div><div class="alti"><b>Sobre de freestylers</b><div class="mu">1 carta al azar · en el pack de 10, una épica o mejor garantizada.</div></div></div><div class="albb"><button class="shbuy alby${ok?'':' no'}" ${ok?'onclick="albBuy()"':'disabled'}>${ok?`Abrir 1 · <i class="coin"></i>${ALB_P}`:`Te faltan ${ALB_P-bal}`}</button><button class="shbuy alby${ok10?'':' no'}" ${ok10?'onclick="albBuyN(10)"':'disabled'}>${ok10?`Abrir 10 · <i class="coin"></i>${ALB_P*10}`:`10 sobres · ${ALB_P*10}`}</button></div></div>`}
-async function albBuyN(n){if(!S.me||S.albBusy)return;const cost=ALB_P*n,bal=coinBal();if(bal<cost){try{achFail('Te faltan '+(cost-bal)+' monedas.')}catch(e){}return}
- const s=shopS(),al={...albOwn()},got=[];
+function albRoll(n,al){const got=[];
  for(let k=0;k<n;k++){const c=albPick(al),had=al[c.id]||0;al[c.id]=had+1;got.push({c,nw:had===0})}
  if(n>=10&&!got.some(g=>ALB_ST[g.c.r]>=3)){/* garantizada al menos 1 épica o mejor por cada 10 sobres */
   const k=Math.floor(Math.random()*got.length),o=got[k];al[o.c.id]--;
@@ -245,6 +244,9 @@ async function albBuyN(n){if(!S.me||S.albBusy)return;const cost=ALB_P*n,bal=coin
   const had=al[c.id]||0;al[c.id]=had+1;got[k]={c,nw:had===0}
   /* si la carta quitada no estaba antes, recalcular 'nueva' del resto no hace falta: solo se quitó una copia de este mismo sobre */
   ;got.forEach((g,i)=>{if(i!==k&&g.c.id===o.c.id&&(al[o.c.id]||0)===1)g.nw=true})}
+ return got}
+async function albBuyN(n){if(!S.me||S.albBusy)return;const cost=ALB_P*n,bal=coinBal();if(bal<cost){try{achFail('Te faltan '+(cost-bal)+' monedas.')}catch(e){}return}
+ const s=shopS(),al={...albOwn()},got=albRoll(n,al);
  S.albBusy=true;const ok=await shopSave({...s,alb:al,spent:(s.spent||0)+cost},'No se pudo abrir los sobres.');S.albBusy=false;
  if(ok){try{coinCount(bal,coinBal())}catch(e){}albReveal10(got,al)}}
 function albReveal10(got,al){const old=document.getElementById('alov');if(old)old.remove();const o10=document.getElementById('al10');if(o10)o10.remove();
