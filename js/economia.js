@@ -7,7 +7,7 @@ const COIN_L={ws:100,in:90,es:85},COIN_DEF=80,COIN_GAP=300,COIN_DAY=20;
 const penAmt=n=>+n||0;
 function shopS(){const s=S.me&&S.me.shop;return s&&typeof s==='object'?s:{own:[],spent:0}}
 function shopOwns(id){const s=shopS();return Array.isArray(s.own)&&s.own.includes(id)}
-function coinOf(v){if(!v||v.free||v.imp)return 0;const b=COIN_L[v.l]||COIN_DEF;return (typeof boostAt==='function'&&boostAt(v.ts))?b*2:b}
+function coinOf(v){if(!v||v.free||v.imp||v.noc)return 0;const b=COIN_L[v.l]||COIN_DEF;return (typeof boostAt==='function'&&boostAt(v.ts))?b*2:b}
 function coinPass(list){const out=new Map();let prev=-1e15,day='',cnt=0;
  [...(list||[])].filter(v=>v&&!v.free).sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(v=>{
   const base=coinOf(v);if(!base){out.set(v,{c:0});return}
