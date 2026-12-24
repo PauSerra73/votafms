@@ -2,6 +2,15 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.16.2
+- Votar: la pregunta inicial ahora es «¿Qué planilla vas a usar?» (actual o antigua) en lugar de quién empieza, y el selector de planilla ya no aparece dentro de la batalla.
+- «¿Quién empieza?» (en Opciones) ahora también funciona en la planilla actual: cambia el orden de las columnas sin perder ni reiniciar lo puntuado.
+
+## 0.16.1
+- Reto semanal: los escudos de las ligas ahora se ven en color y con su nombre, y al tocar uno vas a esa liga.
+- Racha y reto semanal visibles al abrir la app directamente en Inicio.
+- Los archivos de la web se descargan de nuevo en cada versión (evita ver cosas viejas).
+
 ## 0.16
 - Racha de votos: cuenta los días seguidos votando y da monedas extra a los 3, 7, 14, 21 y 30 días (Inicio).
 - Reto semanal: cada lunes, 4 ligas distintas; vota una batalla en cada una y ganas una carta gratis.
