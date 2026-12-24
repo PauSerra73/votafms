@@ -2,6 +2,12 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.17.1
+- Inicio: las ligas pasan a tarjetas verticales, cuatro por fila, con el logo, el nombre y tu porcentaje de progreso. Se quita la tira «Tu progreso 2026», que repetía esos porcentajes.
+- Votar: arriba va la cabecera «Planilla» con el botón ⚙ Opciones y la diferencia para réplica con el interruptor ½; justo debajo, el video dentro de la planilla y a continuación las casillas de puntuación.
+- Opciones sustituye a los botones de diseño y «Ocultar totales» de la cabecera: ahí dentro están ahora quién empieza, diseño, ocultar totales (y ocultar ronda), planilla flotante, video grande y abrir en YouTube.
+- Votar en ordenador: pasa a una sola columna, con el video dentro de la planilla.
+
 ## 0.17
 - Pantalla de votar: «Cambiar link del video» y «Importar una votación de otro sitio» pasan debajo de la planilla, para que planilla y video se vean a la vez sin planilla flotante.
 - Medios puntos: ahora es un interruptor (½) en la misma fila que la diferencia para réplica.

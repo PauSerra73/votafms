@@ -1,0 +1,15 @@
+/* 0.17.1 · Pantalla de votar: cabecera + diferencia arriba, video dentro de la planilla y las casillas justo debajo */
+.vw .vgrid,body[data-v="vote"] .vgrid{display:block!important;max-width:680px;margin:0 auto}
+body[data-v="vote"] .vleft{position:static!important}
+#plcard{position:relative}
+#plcard:not(.pl-card){margin:0}
+#vmedia{padding:10px 12px 2px}
+#vmedia:empty{display:none}
+#vmedia .video{margin:0 0 8px!important;max-width:none!important}
+#vmedia .steps{margin-bottom:8px}
+#plcard.pl-card #plb .pl-scroll{margin-top:2px}
+#plt .vopts{margin:10px 12px 0;border-radius:14px}
+.gearb{display:inline-flex;align-items:center;gap:5px}
+.gearb.on{background:rgba(255,255,255,.28)}
+@media (max-width:640px){.gearb{padding:6px 10px}}
+body[data-v="vote"] #vmedia .video{max-width:min(100%,calc((100vh - 260px)*16/9))!important;margin-left:auto!important;margin-right:auto!important}

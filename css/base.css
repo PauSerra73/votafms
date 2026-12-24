@@ -1386,3 +1386,15 @@ html.a-focus :focus-visible{outline:3px solid #fff!important;outline-offset:2px!
 .hfsw i{display:block;width:30px;height:18px;border-radius:99px;background:rgba(127,127,127,.45);position:relative;transition:background .2s}.hfsw i::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s}
 .hfsw.on{color:var(--ac);border-color:var(--ac)}.hfsw.on i{background:var(--ac)}.hfsw.on i::after{left:14px}
 #vbelow:empty{display:none}#vbelow{margin-top:10px}
+
+/* 0.17.1 · Inicio: ligas en tarjetas verticales, cuatro por fila */
+.lgrid2{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+.lgrid2 .lt2:nth-last-child(2):nth-child(odd){grid-column:auto!important}
+.lgrid2 .lt2{align-items:center;text-align:center;justify-content:flex-start;gap:5px;padding:12px 4px 10px!important;min-height:138px!important;border-radius:18px!important}
+.lgrid2 .lt2 .lt2-h{justify-content:center;margin-bottom:4px}
+.lgrid2 .lt2 b{font-size:clamp(9px,2.6vw,13px)!important;letter-spacing:.3px!important;text-align:center;overflow-wrap:anywhere;line-height:1.1}
+.lgrid2 .lt2 .lt2-p{font-size:clamp(10px,2.8vw,13px);font-weight:800;opacity:.92}
+.lgrid2 .lt2.lt2-free{grid-column:1/-1!important;min-height:0!important;flex-direction:row;justify-content:flex-start;text-align:left;padding:12px 14px!important}
+.lgrid2 .lt2.lt2-free b{text-align:left;font-size:17px!important}
+.lgrid2>.lt2{transform:none!important}
+@media (min-width:700px){.lgrid2{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}.lgrid2 .lt2 b{font-size:16px!important}}
