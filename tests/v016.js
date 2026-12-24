@@ -5,7 +5,7 @@ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR
 await p.goto('file://'+require('path').resolve(__dirname,'..','index.html'));await p.waitForTimeout(1200);
 const r=await p.evaluate(async()=>{const o={};
  await B.createUser('u1','Ana',{},true);S.me={uid:'u1',u:'Ana',shop:{own:[],spent:0}};
- const day=n=>Date.now()-n*864e5,mk=(n,l,a)=>({l,a:a||'X',b:'Y',ts:day(n),temp:'2025'});
+ S.myVotes=null;S.v='home';R();await new Promise(r=>setTimeout(r,800));o.lazy=document.body.innerText.includes('Reto semanal');const day=n=>Date.now()-n*864e5,mk=(n,l,a)=>({l,a:a||'X',b:'Y',ts:day(n),temp:'2025'});
  /* noc e imp no dan monedas */
  o.coin0=coinOf({l:'es',ts:1,noc:true})===0&&coinOf({l:'es',ts:1,imp:true})===0&&coinOf({l:'es',ts:1})>0;
  /* racha: hoy, ayer, anteayer = 3; un hueco antes */
