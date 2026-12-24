@@ -1349,7 +1349,8 @@ html.a-focus :focus-visible{outline:3px solid #fff!important;outline-offset:2px!
 .lt2-free small{flex-basis:100%;margin-top:6px;color:inherit}
 .lgrid2 .lt2:nth-last-child(2):nth-child(odd){grid-column:1/-1}
 @media (min-width:1100px) and (hover:hover) and (pointer:fine){.lgrid2 .lt2:nth-last-child(2):nth-child(odd){grid-column:auto}.lgrid2 .lt2.lt2-free{grid-column:auto}}
-.dbat{margin-bottom:6px}
+.dbat{margin-bottom:6px;display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;text-align:left}
+.dbat .nxc{flex:none}
 
 .cfgnov details{border-top:1px solid var(--bd);padding:8px 2px}.cfgnov details:first-child{border-top:0}
 .cfgnov summary{cursor:pointer;font-weight:800;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}
@@ -1370,3 +1371,5 @@ html.a-focus :focus-visible{outline:3px solid #fff!important;outline-offset:2px!
 .tbdd-p button.on{background:var(--ac);color:#111;border-color:#000}
 .tbdd-p button:active{transform:skew(-6deg) translate(1px,1px);box-shadow:2px 2px 0 #000}
 @keyframes tbddIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.card.nxr.dbat{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px;width:100%;min-width:0;text-align:left}
+.card.nxr.dbat>.nxc{margin-left:auto}
