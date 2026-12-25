@@ -5,6 +5,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 ## 0.18.6
 
 - FMS Argentina 2024: el nombre del MC es Rife, no Rifa.
+- FMS México 2025: el MC es Terry, no Tarry, y se quita la exhibición Zticma vs Adán Cruz de las Finals.
 
 ## 0.18.5
 
