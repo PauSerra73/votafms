@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.18.5
+
+- Vídeos: los duelos que se repiten en una temporada (la revancha de la misma pareja) ahora tienen cada uno su propio vídeo, en lugar de compartir el del primero.
+
 ## 0.18.4
 
 - Calendario del panel: la hora de inicio se escribe en hora de Madrid (España) en lugar de la de República Dominicana. Las horas ya guardadas se muestran convertidas y no cambian.
