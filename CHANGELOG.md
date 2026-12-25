@@ -4,8 +4,9 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 
 ## 0.18.1
 - Panel de administración · Usuarios (en Comunidad): la pestaña Regalos pasa a ser una ficha de usuario: regalarle monedas, objetos y cartas, darle o quitarle acceso de colaborador y banearlo o desbanearlo.
-- Panel de administración · Planillas: más corto y al día. Liga, temporada y planilla se eligen con desplegables, cada ronda se pliega y se edita al tocarla, y desaparece «Actual 0,5» (el medio punto ya es un interruptor de la planilla actual).
+- Panel de administración · Planillas: más corto y al día. Liga, temporada y planilla se eligen con desplegables, cada ronda se pliega y se edita al tocarla, y desaparece «Actual 0,5» (el medio punto ya es un interruptor de la planilla actual). Los votos ya guardados no se tocan.
 - Panel de administración · Sistema: mantenimiento, aviso y versión mínima los puede usar cualquier administrador (antes solo una cuenta concreta). La versión mínima usa ya la versión real de la página (por ejemplo 0.18.1).
+- Ajustes: las novedades se agrupan por versión principal (0.18, 0.17…), con las actualizaciones intermedias dentro de la misma pestaña.
 
 ## 0.18.0
 - Panel de administración · Calendario: crear una jornada en un paso (liga, fecha, hora, sede) y añadir batallas a mano una a una o pegando una lista, con resultado opcional. El editor anterior queda como «Editor clásico (avanzado)».
