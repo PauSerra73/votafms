@@ -1398,3 +1398,4 @@ html.a-focus :focus-visible{outline:3px solid #fff!important;outline-offset:2px!
 .lgrid2 .lt2.lt2-free b{text-align:left;font-size:17px!important}
 .lgrid2>.lt2{transform:none!important}
 @media (min-width:700px){.lgrid2{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}.lgrid2 .lt2 b{font-size:16px!important}}
+.cfgnov .cfgv{margin:10px 0 0;font-size:12px;font-weight:800;color:var(--ac);letter-spacing:.3px}.cfgnov .cfgv+ul{margin-top:4px}
