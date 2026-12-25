@@ -5,6 +5,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 ## 0.18.5
 
 - Vídeos: los duelos que se repiten en una temporada (la revancha de la misma pareja) ahora tienen cada uno su propio vídeo, en lugar de compartir el del primero.
+- FMS España 2017: se quita la batalla Blon vs Skone de la Jornada 6, que no existió.
 
 ## 0.18.4
 
