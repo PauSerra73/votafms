@@ -13,10 +13,10 @@ const r=await p.evaluate(async()=>{const o={};
  const st=skCalc(S.myVotes);o.streak=st.n;o.best=st.best;
  S.v='home';R();await new Promise(r=>setTimeout(r,300));
  o.box=document.body.innerText.includes('Racha: 3 días');o.wk=document.body.innerText.includes('Reto semanal');
- const bal=coinBal();await skClaim(3);o.claim=coinBal()-bal===150;await skClaim(3);o.noDouble=coinBal()-bal===150;
+ const bal=coinBal();await skClaim(3);o.claim=coinBal()-bal===900;await skClaim(3);o.noDouble=coinBal()-bal===900;
  /* reto semanal: votar las 4 ligas */
  const L4=wkLgs();o.l4=L4.length;S.myVotes=L4.map(i=>mk(0,i));const bal2=coinBal();R();
- o.wkBtn=document.body.innerText.includes('Reclamar carta');await wkClaim();o.wkDone=wkDone();
+ o.wkBtn=document.body.innerText.includes('Reclamar sobre x10');await wkClaim();o.wkDone=wkDone();
  try{document.getElementById('alov')&&document.getElementById('alov').remove()}catch(e){}
  /* sobre x10 carta a carta */
  const sh=shopS();await shopSave({...sh,bonus:5000},'x');
