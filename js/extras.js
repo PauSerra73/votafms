@@ -68,7 +68,16 @@ const _homeV5=homeV;homeV=function(){let h=_homeV5();try{const ks=S.me?drList():
 /* ===== Horario de las jornadas en la hora de cada país ===== */
 const KICK={'es|2026-11-14':'2026-11-14T15:00:00-04:00','co|2026-11-14':'2026-11-14T19:30:00-04:00','ar|2026-11-21':'2026-11-21T17:30:00-04:00'};
 const TZS=[['🇩🇴','Rep. Dominicana','America/Santo_Domingo'],['🇦🇷','Argentina','America/Argentina/Buenos_Aires'],['🇨🇱','Chile','America/Santiago'],['🇨🇴','Colombia','America/Bogota'],['🇲🇽','México','America/Mexico_City'],['🇵🇪','Perú','America/Lima'],['🇪🇸','España','Europe/Madrid'],['🇻🇪','Venezuela','America/Caracas'],['🇺🇾','Uruguay','America/Montevideo'],['🇪🇨','Ecuador','America/Guayaquil'],['🇵🇦','Panamá','America/Panama'],['🇨🇷','Costa Rica','America/Costa_Rica'],['🇧🇴','Bolivia','America/La_Paz'],['🇵🇾','Paraguay','America/Asuncion'],['🇺🇸','Miami (EE. UU.)','America/New_York']];
-function kickOf(e){if(!e)return 0;if(e.tm&&e.dt){const t=Date.parse(e.dt+'T'+e.tm+':00'+(e.tz||'-04:00'));if(t)return t}const k=KICK[e.i+'|'+e.dt];return k?Date.parse(k):0}
+/* Hora de inicio: el panel la escribe en hora de Madrid (e.zn); las antiguas llevan su propio desfase (e.tz, por defecto -04:00) */
+const madOff=dt=>{try{const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hour:'2-digit',hour12:false}).formatToParts(new Date(dt+'T12:00:00Z')).find(x=>x.type==='hour').value;return h>=14?'+02:00':'+01:00'}catch(x){return '+01:00'}};
+const tmMad=e=>{if(!e)return '';if(e.zn||!e.tm||!e.dt)return e.tm||'';const k=kickOf(e);if(!k)return e.tm;try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(k);let h=p.find(x=>x.type==='hour').value;if(h==='24')h='00';return h+':'+p.find(x=>x.type==='minute').value}catch(x){return e.tm}};
+const setTmMad=(e,v)=>{e.tm=v;if(v){e.zn='Europe/Madrid';delete e.tz}else{delete e.zn;delete e.tz}};
+/* El estado sale de la fecha: antes de hoy (hora de Madrid) = finalizada, hoy o después = próxima, sin fecha = sin confirmar */
+function calNorm(){let hoy;try{hoy=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(Date.now())}catch(x){return}
+ CAL.forEach(e=>{if(!e)return;let k;if(e.dt)k=e.dt<hoy?'done':'next';else if(e.k==='done')k='done';else k='none';
+  if(e.k!==k||!e.st){e.k=k;e.st=k==='next'?'Próxima':k==='done'?'Finalizada':'Sin fecha confirmada'}if(k==='done')delete e.live})}
+calNorm();
+function kickOf(e){if(!e)return 0;if(e.tm&&e.dt){const t=Date.parse(e.dt+'T'+e.tm+':00'+(e.zn?madOff(e.dt):(e.tz||'-04:00')));if(t)return t}const k=KICK[e.i+'|'+e.dt];return k?Date.parse(k):0}
 const myTz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Santo_Domingo'}catch(e){return 'America/Santo_Domingo'}};
 function fmtT(ms,tz){try{return new Intl.DateTimeFormat('es',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:tz}).format(ms).replace(/\s/g,' ')}catch(e){return ''}}
 function dayT(ms,tz){try{return new Intl.DateTimeFormat('en-CA',{timeZone:tz}).format(ms)}catch(e){return ''}}

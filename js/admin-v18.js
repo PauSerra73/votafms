@@ -25,10 +25,9 @@
    const sc=f=>`<input class="a18sc" type="number" min="0" max="9" inputmode="numeric" value="${o[f]==null?'':o[f]}" onchange="a18Sc(${i},${j},'${f}',this.value)" aria-label="Puntos">`;
    return `<div class="a18b"><span class="a18n">${esc(o.a)}</span>${sc('sa')}<b>–</b>${sc('sb')}<span class="a18n r">${esc(o.b)}</span><button class="ib" onclick="a18DelB(${i},${j})" aria-label="Quitar batalla">✕</button></div>`}).join('');
   return `<div style="margin-top:12px"><input value="${esc(e.n)}" oninput="a18Set(${i},'n',this.value)" style="${inp}font-weight:700" aria-label="Nombre de la jornada">
-  <div class="row" style="gap:8px"><input type="date" value="${esc(e.dt||'')}" onchange="a18Date(${i},this.value)" style="${inp}flex:1"><input type="time" value="${esc(e.tm||'')}" onchange="a18Set(${i},'tm',this.value)" style="${inp}flex:1" aria-label="Hora de inicio"></div>
-  <div class="mu" style="margin:-2px 0 8px;font-size:11.5px">La hora es la de República Dominicana.</div>
+  <div class="row" style="gap:8px"><input type="date" value="${esc(e.dt||'')}" onchange="a18Date(${i},this.value)" style="${inp}flex:1"><input type="time" value="${esc(tmMad(e))}" onchange="a18Tm(${i},this.value)" style="${inp}flex:1" aria-label="Hora de inicio"></div>
+  <div class="mu" style="margin:-2px 0 8px;font-size:11.5px">La hora es la de Madrid (España). El estado (próxima o finalizada) sale solo de la fecha.</div>
   <input value="${esc(e.s||'')}" placeholder="Sede (ej: Madrid, España)" oninput="a18Set(${i},'s',this.value)" style="${inp}">
-  <select onchange="a18State(${i},this.value)" style="${inp}"><option value="next" ${e.k==='next'?'selected':''}>Próxima</option><option value="none" ${e.k==='none'?'selected':''}>Sin fecha confirmada</option><option value="done" ${e.k==='done'?'selected':''}>✓ Finalizada</option></select>
   <div class="a18sec">Batallas de esta jornada <span>${(e.b||[]).length}</span></div>
   ${bs||'<div class="mu" style="margin:0 0 8px">Todavía no hay batallas. Añade la primera aquí abajo.</div>'}
   <datalist id="a18mc">${nm.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
@@ -50,11 +49,11 @@
   ${ord.map(({e,i})=>jRow(e,i)).join('')||'<div class="card mu" style="text-align:center">Aún no hay jornadas.</div>'}`}
  window.gcal18=(f,v,quiet)=>{gcal()[f]=v;if(!quiet)R()};
  window.a18Open=i=>{const D=gcal();D.open=D.open===i?null:i;R()};
+ window.a18Tm=(i,v)=>{const e=CAL[i];if(!e)return;setTmMad(e,v);dirty();R()};
  window.a18Set=(i,f,v)=>{const e=CAL[i];if(!e)return;e[f]=v;dirty()};
- window.a18Date=(i,v)=>{const e=CAL[i];if(!e)return;if(v){e.dt=v;e.d=fecha(v);if(e.k==='none'){e.k='next';e.st='Próxima'}}else{delete e.dt;e.d='';if(e.k==='next'){e.k='none';e.st='Sin fecha confirmada'}}dirty();R()};
- window.a18State=(i,v)=>{const e=CAL[i];if(!e)return;e.k=v;e.st=v==='next'?'Próxima':v==='done'?'Finalizada':'Sin fecha confirmada';if(v==='done')delete e.live;dirty();R()};
+ window.a18Date=(i,v)=>{const e=CAL[i];if(!e)return;if(v){e.dt=v;e.d=fecha(v)}else{delete e.dt;e.d=''}calNorm();dirty();R()};
  window.a18Create=()=>{const D=gcal(),l=L.find(x=>x.i===D.lg);if(!l||!canCal())return;const n=(D.n||'').trim()||l.n+' · Jornada '+nextN(l.i);
-  const e={i:l.i,n,d:D.dt?fecha(D.dt):'',s:(D.s||'').trim(),st:D.dt?'Próxima':'Sin fecha confirmada',k:D.dt?'next':'none',lu:[],b:[],note:''};if(D.dt)e.dt=D.dt;if(D.tm)e.tm=D.tm;
+  const e={i:l.i,n,d:D.dt?fecha(D.dt):'',s:(D.s||'').trim(),st:D.dt?'Próxima':'Sin fecha confirmada',k:D.dt?'next':'none',lu:[],b:[],note:''};if(D.dt)e.dt=D.dt;if(D.tm)setTmMad(e,D.tm);calNorm();
   CAL.push(e);D.open=CAL.length-1;D.n=D.dt=D.tm=D.s='';dirty();D.msg='Jornada creada. Añade las batallas y pulsa «Guardar calendario».';R()};
  const addB=(e,a,b,sa,sb)=>{a=String(a||'').trim();b=String(b||'').trim();if(!a||!b||nrm(a)===nrm(b))return 'bad';
   if((e.b||[]).some(x=>{const o=batOf(e,x);return (nrm(o.a)===nrm(a)&&nrm(o.b)===nrm(b))||(nrm(o.a)===nrm(b)&&nrm(o.b)===nrm(a))}))return 'dup';
