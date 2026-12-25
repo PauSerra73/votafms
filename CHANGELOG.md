@@ -2,6 +2,12 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.18.4
+
+- Calendario del panel: la hora de inicio se escribe en hora de Madrid (España) en lugar de la de República Dominicana. Las horas ya guardadas se muestran convertidas y no cambian.
+- Calendario: se quita el selector de Próxima/Finalizada; el estado sale solo de la fecha (antes de hoy es finalizada, hoy o después es próxima, sin fecha queda sin confirmar).
+- Panel de administración: al repintarse ya no vuelve arriba de la pantalla; se mantiene la posición y los desplegables abiertos.
+
 ## 0.18.3
 
 - Panel de administración: si la pantalla se repinta mientras escribes (por ejemplo al pegar la lista de batallas), el cursor y el foco se quedan donde estaban y puedes seguir escribiendo.

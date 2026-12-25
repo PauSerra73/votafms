@@ -25,10 +25,9 @@
    const sc=f=>`<input class="a18sc" type="number" min="0" max="9" inputmode="numeric" value="${o[f]==null?'':o[f]}" onchange="a18Sc(${i},${j},'${f}',this.value)" aria-label="Puntos">`;
    return `<div class="a18b"><span class="a18n">${esc(o.a)}</span>${sc('sa')}<b>–</b>${sc('sb')}<span class="a18n r">${esc(o.b)}</span><button class="ib" onclick="a18DelB(${i},${j})" aria-label="Quitar batalla">✕</button></div>`}).join('');
   return `<div style="margin-top:12px"><input value="${esc(e.n)}" oninput="a18Set(${i},'n',this.value)" style="${inp}font-weight:700" aria-label="Nombre de la jornada">
-  <div class="row" style="gap:8px"><input type="date" value="${esc(e.dt||'')}" onchange="a18Date(${i},this.value)" style="${inp}flex:1"><input type="time" value="${esc(e.tm||'')}" onchange="a18Set(${i},'tm',this.value)" style="${inp}flex:1" aria-label="Hora de inicio"></div>
-  <div class="mu" style="margin:-2px 0 8px;font-size:11.5px">La hora es la de República Dominicana.</div>
+  <div class="row" style="gap:8px"><input type="date" value="${esc(e.dt||'')}" onchange="a18Date(${i},this.value)" style="${inp}flex:1"><input type="time" value="${esc(tmMad(e))}" onchange="a18Tm(${i},this.value)" style="${inp}flex:1" aria-label="Hora de inicio"></div>
+  <div class="mu" style="margin:-2px 0 8px;font-size:11.5px">La hora es la de Madrid (España). El estado (próxima o finalizada) sale solo de la fecha.</div>
   <input value="${esc(e.s||'')}" placeholder="Sede (ej: Madrid, España)" oninput="a18Set(${i},'s',this.value)" style="${inp}">
-  <select onchange="a18State(${i},this.value)" style="${inp}"><option value="next" ${e.k==='next'?'selected':''}>Próxima</option><option value="none" ${e.k==='none'?'selected':''}>Sin fecha confirmada</option><option value="done" ${e.k==='done'?'selected':''}>✓ Finalizada</option></select>
   <div class="a18sec">Batallas de esta jornada <span>${(e.b||[]).length}</span></div>
   ${bs||'<div class="mu" style="margin:0 0 8px">Todavía no hay batallas. Añade la primera aquí abajo.</div>'}
   <datalist id="a18mc">${nm.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
@@ -50,19 +49,20 @@
   ${ord.map(({e,i})=>jRow(e,i)).join('')||'<div class="card mu" style="text-align:center">Aún no hay jornadas.</div>'}`}
  window.gcal18=(f,v,quiet)=>{gcal()[f]=v;if(!quiet)R()};
  window.a18Open=i=>{const D=gcal();D.open=D.open===i?null:i;R()};
+ window.a18Tm=(i,v)=>{const e=CAL[i];if(!e)return;setTmMad(e,v);dirty();R()};
  window.a18Set=(i,f,v)=>{const e=CAL[i];if(!e)return;e[f]=v;dirty()};
- window.a18Date=(i,v)=>{const e=CAL[i];if(!e)return;if(v){e.dt=v;e.d=fecha(v);if(e.k==='none'){e.k='next';e.st='Próxima'}}else{delete e.dt;e.d='';if(e.k==='next'){e.k='none';e.st='Sin fecha confirmada'}}dirty();R()};
- window.a18State=(i,v)=>{const e=CAL[i];if(!e)return;e.k=v;e.st=v==='next'?'Próxima':v==='done'?'Finalizada':'Sin fecha confirmada';if(v==='done')delete e.live;dirty();R()};
+ window.a18Date=(i,v)=>{const e=CAL[i];if(!e)return;if(v){e.dt=v;e.d=fecha(v)}else{delete e.dt;e.d=''}calNorm();dirty();R()};
  window.a18Create=()=>{const D=gcal(),l=L.find(x=>x.i===D.lg);if(!l||!canCal())return;const n=(D.n||'').trim()||l.n+' · Jornada '+nextN(l.i);
-  const e={i:l.i,n,d:D.dt?fecha(D.dt):'',s:(D.s||'').trim(),st:D.dt?'Próxima':'Sin fecha confirmada',k:D.dt?'next':'none',lu:[],b:[],note:''};if(D.dt)e.dt=D.dt;if(D.tm)e.tm=D.tm;
+  const e={i:l.i,n,d:D.dt?fecha(D.dt):'',s:(D.s||'').trim(),st:D.dt?'Próxima':'Sin fecha confirmada',k:D.dt?'next':'none',lu:[],b:[],note:''};if(D.dt)e.dt=D.dt;if(D.tm)setTmMad(e,D.tm);calNorm();
   CAL.push(e);D.open=CAL.length-1;D.n=D.dt=D.tm=D.s='';dirty();D.msg='Jornada creada. Añade las batallas y pulsa «Guardar calendario».';R()};
  const addB=(e,a,b,sa,sb)=>{a=String(a||'').trim();b=String(b||'').trim();if(!a||!b||nrm(a)===nrm(b))return 'bad';
   if((e.b||[]).some(x=>{const o=batOf(e,x);return (nrm(o.a)===nrm(a)&&nrm(o.b)===nrm(b))||(nrm(o.a)===nrm(b)&&nrm(o.b)===nrm(a))}))return 'dup';
   const o={a,b};if(sa!==''&&sa!=null&&sb!==''&&sb!=null){o.sa=+sa;o.sb=+sb}(e.b=e.b||[]).push(o);return 'ok'};
+ window.a18Cl=o=>{gcal().clO=o};
  window.a18Dr=(i,k,v)=>{const D=gcal();D.dr=D.dr||{};(D.dr[i]=D.dr[i]||{})[k]=v};
  window.a18AddB=i=>{const e=CAL[i];if(!e)return;const g=id=>document.getElementById(id),r=addB(e,g('a18-a').value,g('a18-b').value,g('a18-sa').value,g('a18-sb').value),D=gcal();
   if(r==='ok'){dirty();const d=(D.dr||{})[i];if(d){d.a=d.b=d.sa=d.sb=''}}else D.msg=r==='dup'?'Esa batalla ya está en la jornada.':'Escribe los dos MCs (distintos).';
-  R();setTimeout(()=>{const x=document.getElementById('a18-a');if(x)x.focus()},60)};
+  R();setTimeout(()=>{const x=document.getElementById('a18-a');if(x)x.focus({preventScroll:true})},60)};
  window.a18Bulk=i=>{const e=CAL[i],t=(document.getElementById('a18-bulk')||{}).value||'';if(!e)return;let ok=0,bad=0;const left=[];
   t.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(line=>{const m=line.match(/^(.+?)\s+vs\.?\s+(.+?)(?:\s+(\d)\s*[-–]\s*(\d))?$/i);if(!m){bad++;left.push(line);return}
    const r=addB(e,m[1],m[2],m[3]==null?'':m[3],m[4]==null?'':m[4]);if(r==='ok')ok++;else{bad++;left.push(line)}});
@@ -75,7 +75,7 @@
  window.a18Save=async()=>{const D=gcal();if(!canCal()||D.busy)return;D.busy=true;D.msg='Guardando…';R();
   try{await B.saveCal();D.dirty=false;D.msg='✓ Calendario guardado. Ya lo ven todos.'}catch(e){D.msg='No se pudo guardar ('+((e&&e.code)||'error')+').'}D.busy=false;R()};
  const _old=typeof calEditV==='function'?calEditV:null;
- calEditV=function(){return calH()+(_old?`<details class="card a18det" ${gcal().clO?'open':''} ontoggle="gcal().clO=this.open"><summary>Editor clásico (avanzado)</summary>${_old()}</details>`:'')};
+ calEditV=function(){return calH()+(_old?`<details class="card a18det" ${gcal().clO?'open':''} ontoggle="a18Cl(this.open)"><summary>Editor clásico (avanzado)</summary>${_old()}</details>`:'')};
 
  /* ---------- VÍDEOS: Liga → Temporada → Jornada ---------- */
  const gv=()=>S.v18=S.v18||{lg:'',season:'',j:'',val:{},msg:'',busy:false};
@@ -188,10 +188,13 @@
   document.head.appendChild(st)}
 
  /* Al volver a pintar (sondeo, cambio de pestaña…) no se pierde el cursor: se devuelve el foco al campo que se estaba escribiendo */
- {const _R=R;R=function(){const a=document.activeElement,ap=document.getElementById('app');let k=null,ss=0,se=0,st=0;
+ {let _lv=null,_lt=null;const _R=R;R=function(){const a=document.activeElement,ap=document.getElementById('app');let k=null,ss=0,se=0,st=0;const sy=window.scrollY,sx=window.scrollX,keep=S.v==='admin'&&_lv==='admin'&&_lt===S.admTab;
+   const dm={};if(keep&&ap){const c={};ap.querySelectorAll('details').forEach(d=>{const sm=d.querySelector(':scope>summary'),t=(sm?sm.textContent:'').trim().slice(0,60);c[t]=(c[t]||0)+1;dm[t+'#'+c[t]]=d.open})}
    if(a&&ap&&ap.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){const all=[...ap.querySelectorAll(a.tagName)];k={id:a.id||null,tag:a.tagName,n:all.indexOf(a),ph:a.getAttribute('placeholder')||''};try{ss=a.selectionStart;se=a.selectionEnd}catch(e){}st=a.scrollTop||0}
    const r=_R.apply(this,arguments);
    try{if(k){let n=k.id?document.getElementById(k.id):null;if(!n){n=[...document.getElementById('app').querySelectorAll(k.tag)][k.n];if(n&&(n.getAttribute('placeholder')||'')!==k.ph)n=null}
     if(n&&n!==document.activeElement){n.focus({preventScroll:true});try{if(ss!=null)n.setSelectionRange(ss,se)}catch(e){}if(st)n.scrollTop=st}}}catch(e){}
+   if(keep){try{const c={};document.getElementById('app').querySelectorAll('details').forEach(d=>{const sm=d.querySelector(':scope>summary'),t=(sm?sm.textContent:'').trim().slice(0,60);c[t]=(c[t]||0)+1;const o=dm[t+'#'+c[t]];if(o!=null&&d.open!==o)d.open=o})}catch(e){}}
+   if(keep){try{if(Math.abs(window.scrollY-sy)>2)window.scrollTo(sx,sy)}catch(e){}}_lv=S.v;_lt=S.admTab;
    return r}}
 })();
