@@ -30,3 +30,7 @@ body[data-v="vote"] #vmedia .video{max-width:min(100%,calc((100vh - 260px)*16/9)
 .uchip{display:flex;align-items:center;gap:6px;flex:none;border:2px solid var(--bd);background:var(--cd);color:inherit;border-radius:999px;padding:5px 11px 5px 6px;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer}
 .uchip small{opacity:.6;font-weight:800}.uchip.on{border-color:var(--ac,#7c3aed);background:color-mix(in srgb,var(--ac,#7c3aed) 16%,var(--cd))}
 .uchips.usx{padding-top:0}.uchip.us{padding:5px 12px;font-size:12px}.uchip.us.on{border-color:var(--ac,#7c3aed)}
+
+/* 0.18 · Planillas del panel: rondas plegadas */
+.plrow{display:flex!important;align-items:center;gap:10px;padding:11px 14px!important;margin-bottom:8px!important}
+.plrow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.plrow small{opacity:.65;font-size:12px;white-space:nowrap}.plrow i{font-style:normal;opacity:.6}

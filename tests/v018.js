@@ -29,5 +29,21 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.rg.mode='take';document.getElementById('rg-c').value='7';window.confirm=()=>true;rgCoins();await w(250);u=await B.getUser('u2');o.take=u.shop.spent===17;
  document.getElementById('rg-i').value='frame_neon';await rgItem();await w(200);u=await B.getUser('u2');o.item=u.shop.own.includes('frame_neon')&&u.shop.own.includes('frame_gold');
  document.getElementById('rg-a').value='aczino';document.getElementById('rg-n').value='2';await rgCard();await w(200);u=await B.getUser('u2');o.card=u.shop.alb&&u.shop.alb.aczino===2;
+ window.confirm=()=>true;
+ await rgCollab(1);await w(250);let cd=await FB.fm.getDoc(FB.fm.doc(FB.db,'collabs','u2'));o.collab=cd.exists()&&S.rg.collab&&!S.rg.collab.cal;
+ await rgCollabCal(1);await w(250);cd=await FB.fm.getDoc(FB.fm.doc(FB.db,'collabs','u2'));o.collabCal=cd.data().cal===true;
+ await rgCollab(0);await w(250);cd=await FB.fm.getDoc(FB.fm.doc(FB.db,'collabs','u2'));o.uncollab=!cd.exists();
+ R();await w(100);document.getElementById('rg-br').value='spam repetido';await rgBan();await w(250);u=await B.getUser('u2');o.ban=!!(u.ban&&u.ban.r==='spam repetido');
+ await rgUnban();await w(250);u=await B.getUser('u2');o.unban=!u.ban;
+ /* sistema */
+ o.isDev=(typeof mntAdminV==='function')&&!!mntAdminV()&&!/linexs17/i.test(mntAdminV()+avisoAdminV()+versionAdminV());
+ S.admTab='ver';R();await w(150);o.verUi=T().includes('v'+APP_VERSION)&&!/APP_VER/.test(T());
+ S.vrMin='0.18.0';await verSet(1);await w(250);let vd=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','version'));o.verSaved=vd.exists()&&vd.data().min===verNum('0.18.0');
+ S.vrMin='9.9.9';await verSet(1);await w(150);vd=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','version'));o.verBlock=vd.data().min===verNum('0.18.0')&&/Publica primero/.test(S.vrMsg||'');
+ S.vrMin='0.18.0';await verSet(0);await w(200);
+ /* planillas */
+ S.admTab='plan';PL.fm='c5';R();await w(200);o.planNo05=!/0,5/.test(T().replace(/0,5\b/,'x'))||!/Actual 0,5/.test(T());o.planSel=document.querySelectorAll('.v18sel select').length>=2;
+ o.planRows=document.querySelectorAll('.plrow').length;plRound('c',0);await w(100);o.planOpen=document.querySelectorAll('.plrow').length===o.planRows-1;
+ PL.fm='a';R();await w(100);o.planA=document.querySelectorAll('.plrow').length>0;
  o.noNeg=true;return o});
 console.log(JSON.stringify(r));console.log(errs.length?'ERRORS: '+errs.join(' | '):'ERRORS: none');await b.close()})();

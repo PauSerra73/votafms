@@ -1,9 +1,9 @@
 
 /* ===== PANEL DE ADMINISTRADOR · PLANILLAS POR LIGA Y TEMPORADA =====
-   Independiente del Modo editor. Eliges liga > temporada > planilla (antigua / actual / actual 0,5)
+   Independiente del Modo editor. Eliges liga > temporada > planilla (antigua / actual)
    y editas rondas, nombres, casillas, puntos máximos y la diferencia para réplica.
    Se guarda en config/economia (campo «pl»), así que no necesita reglas nuevas de Firestore. */
-const PL={cfg:{},work:{},ts:0,lg:'es',tp:null,vr:'',fm:'a',dirty:false,busy:false,msg:'',bypass:false};
+const PL={cfg:{},work:{},ts:0,lg:'es',tp:null,vr:'',fm:'a',op:{a:null,c:null},dirty:false,busy:false,msg:'',bypass:false};
 const plClone=o=>JSON.parse(JSON.stringify(o));
 const plSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const plSan=(s,n)=>String(s==null?'':s).replace(/[<>&"`\\]/g,'').replace(/'/g,'’').slice(0,n||28);
@@ -21,7 +21,7 @@ function plCleanC(a){if(!Array.isArray(a)||!a.length||a.length>14)return null;
  const out=a.filter(x=>x&&x.k!=null).map(x=>({k:plSan(x.k,24).toUpperCase()||'RONDA',max:Math.min(10,Math.max(1,Math.round(+x.max)||10))}));return out.length?out:null}
 function plCleanCfg(c){const out={};if(!c||typeof c!=='object')return out;
  Object.keys(c).forEach(k=>{const m=/^([a-z]{2})\|(\d{4})(\|g)?$/.exec(k);if(!m||!L.some(l=>l.i===m[1]))return;const v=c[k],o={};if(!v||typeof v!=='object')return;
-  const a=plCleanA(v.a),ct=plCleanC(v.c),c5=plCleanC(v.c5);if(a)o.a=a;if(ct)o.c=ct;if(c5)o.c5=c5;
+  const a=plCleanA(v.a),ct=plCleanC(v.c);if(a)o.a=a;if(ct)o.c=ct;
   if(v.d!=null&&+v.d>=0&&+v.d<=6&&(+v.d*2)%1===0)o.d=+v.d;
   if(Object.keys(o).length)out[k]=o});return out}
 /* --- cómo está hoy cada planilla (lo calcula la propia página, sin mis cambios) --- */
@@ -33,7 +33,7 @@ function plDefault(lg,tp,vr){const l=L.find(x=>x.i===lg);if(!l)return {a:[],c:[]
  finally{Object.assign(S,sv);PL.bypass=false;try{window.actRestore&&window.actRestore()}catch(e){}}
  return {a,c,d}}
 /* --- aplicar a la página --- */
-window.plAct=function(l,t){if(PL.bypass||!l||S.libre||S.duelOn)return null;const o=PL.cfg[plKeyNow(l.i,t)];if(!o)return null;const r=(S.hf&&o.c5)||o.c;return r?r.map(x=>({k:x.k,max:x.max})):null};
+window.plAct=function(l,t){if(PL.bypass||!l||S.libre||S.duelOn)return null;const o=PL.cfg[plKeyNow(l.i,t)];if(!o)return null;const r=o.c;return r?r.map(x=>({k:x.k,max:x.max})):null};
 {const _f=fmtRounds;fmtRounds=function(f,l){const r=_f(f,l);if(f==='actual'||PL.bypass||S.libre||S.duelOn||!l)return r;const o=PL.cfg[plKeyNow(l.i,S.temp)];return(o&&o.a)?plClone(o.a):r}}
 {const _d=defDif;defDif=function(){const r=_d();if(PL.bypass||S.libre||S.duelOn)return r;const o=PL.cfg[plKeyNow(S.lg,S.temp)];if(!o||o.d==null)return r;let d=o.d||null;if(d&&S.fmt==='actual'&&!S.hf&&d%1)d=Math.ceil(d);return d}}
 window.plApplyDoc=function(x){if(!x||!x.plTs||x.plTs===PL.ts||PL.dirty)return;try{PL.cfg=plCleanCfg(JSON.parse(x.pl||'{}'));PL.work=plClone(PL.cfg);PL.ts=x.plTs;if(S.v==='admin'&&S.admTab==='plan')R()}catch(e){}};
@@ -41,12 +41,13 @@ window.plApplyDoc=function(x){if(!x||!x.plTs||x.plTs===PL.ts||PL.dirty)return;tr
 /* --- edición --- */
 const plK=()=>plKey(PL.lg,PL.tp||plSeasons(PL.lg)[0][0],PL.vr);
 function plDef(){const k=plK().split('|');return plDefault(k[0],k[1],k[2]||'')}
-function plEff(fm){const w=PL.work[plK()]||{},d=plDef();return fm==='a'?(w.a||d.a):fm==='c'?(w.c||d.c):(w.c5||w.c||d.c)}
+function plEff(fm){const w=PL.work[plK()]||{},d=plDef();return fm==='a'?(w.a||d.a):(w.c||d.c)}
 function plList(fm){const k=plK(),w=PL.work[k]||(PL.work[k]={});if(!w[fm])w[fm]=plClone(plEff(fm));PL.dirty=true;return w[fm]}
 function plLg(id){PL.lg=id;PL.tp=plSeasons(id)[0][0];PL.vr='';R()}
 function plTp(t){PL.tp=t;PL.vr=(PL.lg==='in'&&t==='2020')?(PL.vr||'g'):'';R()}
 function plVr(v){PL.vr=v;R()}
 function plFm(f){PL.fm=f;R()}
+function plRound(f,i){PL.op[f]=PL.op[f]===i?null:i;R()}
 const plMv=(a,i,d)=>{const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]};
 /* antigua */
 function plRN(i,v){plList('a')[i].n=plSan(v,28)||'Ronda'}
@@ -56,25 +57,24 @@ function plPM(i,j,d){const p=plList('a')[i].p[j],m=Math.min(10,Math.max(1,(p.max
 function plPRv(i,j){const p=plList('a')[i].p[j];if(p.rv)delete p.rv;else p.rv=1;R()}
 function plPAdd(i){const r=plList('a')[i];if(r.p.length>=6)return;r.p.forEach((p,j)=>{if(!p.t)p.t='Parte '+(j+1)});r.p.push({t:'Parte '+(r.p.length+1),c:6});R()}
 function plPDel(i,j){const r=plList('a')[i];if(r.p.length<2)return;r.p.splice(j,1);R()}
-function plRAdd(){const a=plList('a');if(a.length>=16)return;a.push({n:'Ronda '+(a.length+1),p:[{c:6}]});R()}
-function plRDel(i){const a=plList('a');if(a.length<2||!confirm('¿Quitar la ronda «'+a[i].n+'»?'))return;a.splice(i,1);R()}
-function plRMv(i,d){plMv(plList('a'),i,d);R()}
-/* actual / actual 0,5 */
+function plRAdd(){const a=plList('a');if(a.length>=16)return;a.push({n:'Ronda '+(a.length+1),p:[{c:6}]});PL.op.a=a.length-1;R()}
+function plRDel(i){const a=plList('a');if(a.length<2||!confirm('¿Quitar la ronda «'+a[i].n+'»?'))return;a.splice(i,1);PL.op.a=null;R()}
+function plRMv(i,d){plMv(plList('a'),i,d);const j=i+d;if(j>=0&&j<plList('a').length)PL.op.a=j;R()}
+/* actual */
 function plAN(i,v){plList(PL.fm)[i].k=plSan(v,24).toUpperCase()||'RONDA'}
 function plAM(i,d){const x=plList(PL.fm)[i];x.max=Math.min(10,Math.max(1,x.max+d));R()}
-function plAAdd(){const a=plList(PL.fm);if(a.length>=14)return;a.push({k:'RONDA '+(a.length+1),max:10});R()}
-function plADel(i){const a=plList(PL.fm);if(a.length<2||!confirm('¿Quitar la ronda «'+a[i].k+'»?'))return;a.splice(i,1);R()}
-function plAMv(i,d){plMv(plList(PL.fm),i,d);R()}
+function plAAdd(){const a=plList(PL.fm);if(a.length>=14)return;a.push({k:'RONDA '+(a.length+1),max:10});PL.op.c=a.length-1;R()}
+function plADel(i){const a=plList(PL.fm);if(a.length<2||!confirm('¿Quitar la ronda «'+a[i].k+'»?'))return;a.splice(i,1);PL.op.c=null;R()}
+function plAMv(i,d){plMv(plList(PL.fm),i,d);const j=i+d;if(j>=0&&j<plList(PL.fm).length)PL.op.c=j;R()}
 /* diferencia */
 function plDd(d){const w=PL.work[plK()]||(PL.work[plK()]={}),cur=w.d!=null?w.d:plDef().d;w.d=Math.min(6,Math.max(0,cur+d));PL.dirty=true;R()}
 /* restablecer */
 function plResetFm(){const w=PL.work[plK()];if(!w||!confirm('¿Volver esta planilla a como estaba originalmente?'))return;
- if(PL.fm==='a')delete w.a;else if(PL.fm==='c'){delete w.c;delete w.c5}else delete w.c5;PL.dirty=true;R()}
+ if(PL.fm==='a')delete w.a;else{delete w.c;delete w.c5}PL.dirty=true;R()}
 function plResetSeason(){if(!PL.work[plK()]||!confirm('¿Quitar TODAS las personalizaciones de esta temporada?'))return;delete PL.work[plK()];PL.dirty=true;R()}
 function plBuild(){const out={};Object.keys(PL.work).forEach(k=>{const p=k.split('|'),d=plDefault(p[0],p[1],p[2]||''),w=PL.work[k],o={};
  const a=plCleanA(w.a);if(a&&!plSame(a,d.a))o.a=a;
  const c=plCleanC(w.c);if(c&&!plSame(c,d.c))o.c=c;
- const c5=plCleanC(w.c5);if(c5&&!plSame(c5,c||d.c))o.c5=c5;
  if(w.d!=null&&+w.d!==d.d)o.d=+w.d;
  if(Object.keys(o).length)out[k]=o});return out}
 async function plSave(){if(!isAdmin()||PL.busy)return;const out=plBuild(),js=JSON.stringify(out);
@@ -86,36 +86,41 @@ async function plSave(){if(!isAdmin()||PL.busy)return;const out=plBuild(),js=JSO
 /* --- pantalla --- */
 const plSt=(m,p,v)=>`<div class="edst"><button onclick="${m}" aria-label="Menos">−</button><b>${v}</b><button onclick="${p}" aria-label="Más">+</button></div>`;
 const plBtns=(u,d,x,i,n)=>`<button class="edmv" onclick="${u}" ${i?'':'disabled'} aria-label="Subir">↑</button><button class="edmv" onclick="${d}" ${i<n-1?'':'disabled'} aria-label="Bajar">↓</button><button class="edx" onclick="${x}" ${n<2?'disabled':''} aria-label="Quitar">✕</button>`;
+const plRow=(f,i,nm,sub)=>`<button class="card plrow" onclick="plRound('${f}',${i})" aria-expanded="false"><span class="edn">${i+1}</span><b>${nm}</b><small>${sub}</small><i>▾</i></button>`;
+const plClose=(f,i)=>`<button class="edmv" onclick="plRound('${f}',${i})" aria-label="Cerrar ronda">▴</button>`;
 function plBodyA(){const rd=plEff('a');
- return `<div class="mu" style="margin:0 2px 10px">Planilla antigua: cada ronda se divide en partes (por ejemplo Minuto 1 y Minuto 2) y cada parte tiene sus casillas. Además, cada parte lleva siempre Téc., Flow y P.Esc.</div>`
- +rd.map((r,i)=>`<div class="card edr"><div class="edrow"><span class="edn">${i+1}</span><input value="${esc(r.n)}" maxlength="28" placeholder="Nombre de la ronda" oninput="plRN(${i},this.value)">${plBtns(`plRMv(${i},-1)`,`plRMv(${i},1)`,`plRDel(${i})`,i,rd.length)}</div>
+ return `<div class="mu" style="margin:0 2px 10px">Cada ronda se divide en partes (por ejemplo Minuto 1 y Minuto 2) y cada parte tiene sus casillas. Toca una ronda para editarla.</div>`
+ +rd.map((r,i)=>{if(PL.op.a!==i)return plRow('a',i,esc(r.n),r.p.length+' parte'+(r.p.length>1?'s':'')+' · '+r.p.reduce((t,p)=>t+p.c,0)+' casillas');
+ return `<div class="card edr"><div class="edrow"><span class="edn">${i+1}</span><input value="${esc(r.n)}" maxlength="28" placeholder="Nombre de la ronda" oninput="plRN(${i},this.value)">${plBtns(`plRMv(${i},-1)`,`plRMv(${i},1)`,`plRDel(${i})`,i,rd.length)}${plClose('a',i)}</div>
 ${r.p.map((p,j)=>`<div class="edpt"><div class="edrow"><input value="${esc(p.t||'')}" maxlength="28" placeholder="Título de la parte (opcional)" oninput="plPT(${i},${j},this.value)"><button class="edx" onclick="plPDel(${i},${j})" ${r.p.length<2?'disabled':''} aria-label="Quitar parte">✕</button></div>
 <div class="edrow"><span class="mu">Casillas por MC</span>${plSt(`plPC(${i},${j},-1)`,`plPC(${i},${j},1)`,p.c)}</div>
 <div class="edrow"><span class="mu">Puntos máx. por casilla</span>${plSt(`plPM(${i},${j},-1)`,`plPM(${i},${j},1)`,p.max||4)}</div>
 <div class="edrow" style="margin-bottom:0"><span class="mu">Orden invertido (tipo Hard)</span><button class="edchip${p.rv?' on':''}" style="margin-left:auto" onclick="plPRv(${i},${j})">${p.rv?'Sí':'No'}</button></div></div>`).join('')}
-<button class="btn s sm" style="margin:0" onclick="plPAdd(${i})" ${r.p.length>=6?'disabled':''}>+ Añadir parte</button></div>`).join('')
+<button class="btn s sm" style="margin:0" onclick="plPAdd(${i})" ${r.p.length>=6?'disabled':''}>+ Añadir parte</button></div>`}).join('')
  +`<button class="btn s" onclick="plRAdd()" ${rd.length>=16?'disabled':''}>+ Añadir ronda</button>`}
-function plBodyC(){const rd=plEff(PL.fm),w=PL.work[plK()]||{},own=PL.fm==='c5'?!!w.c5:true;
- return `<div class="mu" style="margin:0 2px 10px">${PL.fm==='c5'?'Planilla actual con medio punto. '+(w.c5?'Tiene su propia lista de rondas.':'Ahora usa las mismas rondas que la planilla actual; si cambias algo aquí, pasa a tener las suyas.'):'Planilla actual: cada fila es una ronda con una casilla por MC.'} Cambia el nombre, el puntaje máximo y cuántas rondas quieres.</div>`
- +rd.map((x,i)=>`<div class="card edr"><div class="edrow"><span class="edn">${i+1}</span><input value="${esc(x.k)}" maxlength="24" placeholder="Nombre de la ronda" oninput="plAN(${i},this.value)">${plBtns(`plAMv(${i},-1)`,`plAMv(${i},1)`,`plADel(${i})`,i,rd.length)}</div><div class="edrow" style="margin-bottom:0"><span class="mu">Puntaje máximo de la casilla</span>${plSt(`plAM(${i},-1)`,`plAM(${i},1)`,x.max)}</div></div>`).join('')
+function plBodyC(){const rd=plEff('c');
+ return `<div class="mu" style="margin:0 2px 10px">Cada fila es una ronda con una casilla por MC. El medio punto es un interruptor de esta misma planilla: no necesita rondas propias. Toca una ronda para editarla.</div>`
+ +rd.map((x,i)=>PL.op.c!==i?plRow('c',i,esc(x.k),'máx. '+x.max)
+ :`<div class="card edr"><div class="edrow"><span class="edn">${i+1}</span><input value="${esc(x.k)}" maxlength="24" placeholder="Nombre de la ronda" oninput="plAN(${i},this.value)">${plBtns(`plAMv(${i},-1)`,`plAMv(${i},1)`,`plADel(${i})`,i,rd.length)}${plClose('c',i)}</div><div class="edrow" style="margin-bottom:0"><span class="mu">Puntaje máximo de la casilla</span>${plSt(`plAM(${i},-1)`,`plAM(${i},1)`,x.max)}</div></div>`).join('')
  +`<button class="btn s" onclick="plAAdd()" ${rd.length>=14?'disabled':''}>+ Añadir ronda</button>`}
 function planV(){if(!isAdmin())return '';
+ if(PL.fm!=='a'&&PL.fm!=='c')PL.fm='c';
  if(!PL.tp||!plSeasons(PL.lg).some(o=>o[0]===PL.tp))PL.tp=plSeasons(PL.lg)[0][0];
  const l=L.find(x=>x.i===PL.lg)||L[0],ss=plSeasons(PL.lg),key=plK(),w=PL.work[key]||{},has=k=>!!PL.work[k]&&Object.keys(PL.work[k]).length>0;
- const lgChips=`<div class="edchips">${L.map(x=>{const n=Object.keys(PL.work).filter(k=>k.startsWith(x.i+'|')&&Object.keys(PL.work[k]).length).length;return `<button class="edchip${PL.lg===x.i?' on':''}" onclick="plLg('${x.i}')"><span class="edsc sm" style="background:${x.c}"></span>${esc(x.n.replace('FMS ',''))}${n?' ●':''}</button>`}).join('')}</div>`;
- const tpChips=`<div class="edchips">${ss.map(o=>`<button class="edchip${PL.tp===o[0]?' on':''}" onclick="plTp('${o[0]}')">${esc(o[0]==='2026'?'2026 (actual)':o[1].replace('Temporada ',''))}${(has(PL.lg+'|'+o[0])||has(PL.lg+'|'+o[0]+'|g'))?' ●':''}</button>`).join('')}</div>`;
- const vrChips=(PL.lg==='in'&&PL.tp==='2020')?`<div class="edchips"><button class="edchip${PL.vr==='g'?' on':''}" onclick="plVr('g')">Fase de grupos${has('in|2020|g')?' ●':''}</button><button class="edchip${PL.vr===''?' on':''}" onclick="plVr('')">Resto de la temporada${has('in|2020')?' ●':''}</button></div>`:'';
- const seg=`<div class="seg">${[['a','Antigua'],['c','Actual'],['c5','Actual 0,5']].map(([k,t])=>`<button class="${PL.fm===k?'on':''}" onclick="plFm('${k}')">${t}${w[k]?' ●':''}</button>`).join('')}</div>`;
+ const lgSel=L.map(x=>{const n=Object.keys(PL.work).filter(k=>k.startsWith(x.i+'|')&&Object.keys(PL.work[k]).length).length;return `<option value="${x.i}" ${PL.lg===x.i?'selected':''}>${esc(x.n)}${n?' ●':''}</option>`}).join('');
+ const tpSel=ss.map(o=>`<option value="${o[0]}" ${PL.tp===o[0]?'selected':''}>${esc(o[0]==='2026'?'2026 (actual)':o[1].replace('Temporada ',''))}${(has(PL.lg+'|'+o[0])||has(PL.lg+'|'+o[0]+'|g'))?' ●':''}</option>`).join('');
+ const vr=(PL.lg==='in'&&PL.tp==='2020')?`<label class="v18l"><span>Parte de la temporada</span><select onchange="plVr(this.value)" style="width:100%;margin:0;padding:12px;border-radius:14px;background:var(--bg2);color:var(--tx);border:1px solid var(--bd);font:inherit"><option value="g" ${PL.vr==='g'?'selected':''}>Fase de grupos${has('in|2020|g')?' ●':''}</option><option value="" ${PL.vr===''?'selected':''}>Resto de la temporada${has('in|2020')?' ●':''}</option></select></label>`:'';
+ const sel=(lab,fn,opts)=>`<label class="v18l"><span>${lab}</span><select onchange="${fn}(this.value)" style="width:100%;margin:0;padding:12px;border-radius:14px;background:var(--bg2);color:var(--tx);border:1px solid var(--bd);font:inherit">${opts}</select></label>`;
+ const seg=`<div class="seg">${[['a','Antigua'],['c','Actual']].map(([k,t])=>`<button class="${PL.fm===k?'on':''}" onclick="plFm('${k}')">${t}${w[k]?' ●':''}</button>`).join('')}</div>`;
  const d=w.d!=null?w.d:plDef().d;
- const difCard=`<div class="card"><div class="edrow" style="margin-bottom:4px"><b>Diferencia para que sea directa</b>${plSt('plDd(-0.5)','plDd(0.5)',d?String(d).replace('.',','):'Auto')}</div><div class="mu" style="font-size:12px">Si la diferencia entre los dos MCs es menor, va a réplica. «Auto» = la página decide sola.</div></div>`;
- return `<div class="card" style="margin-bottom:10px"><b>📋 Planillas por liga y temporada</b><div class="mu" style="font-size:13px;margin-top:4px">1) Elige la liga · 2) la temporada · 3) la planilla. Los puntos ● marcan lo que ya personalizaste. Los cambios afectan a las votaciones nuevas; las ya guardadas no se tocan.</div></div>
-<div class="sec"><span>1 · Liga</span><span>${esc(l.n)}</span></div>${lgChips}
-<div class="sec"><span>2 · Temporada</span><span>${ss.length} disponible${ss.length>1?'s':''}</span></div>${tpChips}${vrChips}
+ const dirty=PL.dirty?'<span style="color:var(--ac);font-size:12px;font-weight:800">● Sin publicar</span>':'';
+ return `<div class="sec"><span>Planillas por liga y temporada</span>${dirty}</div>
+<div class="card"><div class="v18sel">${sel('1 · Liga','plLg',lgSel)}${sel('2 · Temporada','plTp',tpSel)}${vr}</div><div class="mu" style="font-size:12px;margin-top:8px">● marca lo que ya personalizaste. Los cambios afectan a las votaciones nuevas; las ya guardadas no se tocan.</div></div>
 <div class="sec"><span>3 · Planilla</span><span>${esc(l.n.replace('FMS ',''))} ${esc(PL.tp)}${PL.vr==='g'?' · grupos':''}</span></div>${seg}
 ${PL.fm==='a'?plBodyA():plBodyC()}
-<div class="row" style="gap:8px"><button class="btn s" style="flex:1" onclick="plResetFm()">Restablecer esta planilla</button><button class="btn s" style="flex:1" onclick="plResetSeason()">Restablecer temporada</button></div>
-${difCard}
-<div class="card" style="margin-top:6px"><button class="btn" onclick="plSave()" ${PL.busy?'disabled':''}>${PL.busy?'Guardando…':'Guardar y publicar para todos'}</button>${PL.msg?`<div class="mu" style="margin-top:8px">${esc(PL.msg)}</div>`:''}${PL.dirty?'<div class="mu" style="margin-top:6px;color:var(--ac)">● Cambios sin publicar: todavía no los ve nadie.</div>':''}</div>`}
+<div class="card"><div class="edrow" style="margin-bottom:4px"><b>Diferencia para réplica</b>${plSt('plDd(-0.5)','plDd(0.5)',d?String(d).replace('.',','):'Auto')}</div><div class="mu" style="font-size:12px">Si la diferencia entre los dos MCs es menor, va a réplica. «Auto» = la página decide sola.</div></div>
+<details class="card a18det"><summary>Restablecer</summary><div class="row" style="gap:8px;margin-top:8px"><button class="btn s" style="flex:1;margin:0" onclick="plResetFm()">Esta planilla</button><button class="btn s" style="flex:1;margin:0" onclick="plResetSeason()">Toda la temporada</button></div></details>
+<div class="card"><button class="btn" style="margin:0" onclick="plSave()" ${PL.busy?'disabled':''}>${PL.busy?'Guardando…':'Guardar y publicar para todos'}</button>${PL.msg?`<div class="mu" style="margin-top:8px">${esc(PL.msg)}</div>`:''}</div>`}
 
 /* ===== AUTOGUARDADO DE LA VOTACIÓN EN CURSO =====
    Cada punto que pones se guarda solo (en el teléfono al instante y en tu cuenta unos segundos después).
@@ -141,13 +146,13 @@ ${difCard}
 /* ===== MODO MANTENIMIENTO =====
    El administrador escribe el texto en Panel de administrador → 🛠️ Mantenimiento y lo activa.
    Se guarda en Firestore: config/mantenimiento = {on, t (título), b (mensaje), ts, by}.
-   Mientras esté activo, TODOS ven una pantalla completa que no deja hacer nada; solo entra el administrador «linexs17».
+   Mientras esté activo, TODOS ven una pantalla completa que no deja hacer nada; solo entran los administradores.
    Se activa y se quita en vivo (onSnapshot), sin recargar la página. */
 (function(){
-const DEV='linexs17',MN={on:false,t:'',b:'',ts:0};window.MN=MN;
+const MN={on:false,t:'',b:'',ts:0};window.MN=MN;
 const DT='Estamos en mantenimiento',DB='La página está en mantenimiento.\nVuelve más tarde.';
 const lo=s=>String(s||'').toLowerCase();
-const isDev=()=>!!(S.me&&S.admin&&lo(S.me.u)===DEV);
+const isDev=()=>!!(S.me&&S.admin);
 /* Mantenimiento programado: config/mantprog = {on, s (inicio ms), e (fin ms), t, b, ts, by}. Entra y sale solo a esa hora. */
 const MP={on:false,s:0,e:0,t:'',b:''};window.MNP=MP;
 const progOn=()=>!!(MP.on&&MP.s&&MP.e&&Date.now()>=MP.s&&Date.now()<MP.e);
@@ -224,7 +229,7 @@ function mk(pre,t,b){
  o.addEventListener('pointermove',e=>{o.style.setProperty('--mx',e.clientX+'px');o.style.setProperty('--my',e.clientY+'px')},{passive:true});
  return o}
 function foot(){if(!S.me)return `<button class="mn-adm" onclick="mntAdm()">🔐 Acceso administrador</button>`;
- const u=lo(S.me.u)===DEV;
+ const u=!!S.admin;
  return `<div class="mn-ft"><span>${u?'Verificando acceso de administrador…':'Sesión iniciada como <b>@'+esc(S.me.u||'usuario')+'</b>. Esta cuenta no tiene acceso mientras dure el mantenimiento.'}</span><button onclick="mntOut()">Cerrar sesión</button></div>`}
 function render(){
  let o=document.getElementById('mntov');
@@ -251,15 +256,15 @@ function applyP(d){MP.on=!!(d&&d.on);MP.s=(d&&+d.s)||0;MP.e=(d&&+d.e)||0;MP.t=(d
 /* ---------- panel de administrador ---------- */
 window.mntAdminV=function(){if(!isAdmin())return '';
  const dev=isDev(),t=S.mnT===undefined?(MN.t||DT):S.mnT,b=S.mnB===undefined?(MN.b||DB):S.mnB,ist='width:100%;box-sizing:border-box;margin-bottom:8px';
- const st=MN.on?'<div style="padding:12px 14px;border-radius:14px;background:rgba(229,72,77,.14);border:1px solid rgba(229,72,77,.5);font-weight:800;margin-bottom:12px">🔴 La página está EN MANTENIMIENTO<div class="mu" style="font-weight:500;font-size:13px;margin-top:2px">Todos los usuarios ven la pantalla de bloqueo. Solo entra @'+DEV+'.</div></div>':'<div style="padding:12px 14px;border-radius:14px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.5);font-weight:800;margin-bottom:12px">🟢 La página está abierta para todos</div>';
- return `<div class="sec"><span>Modo mantenimiento</span></div><div class="card"><b style="display:block;margin-bottom:4px">🛠️ Pantalla de mantenimiento</b><div class="mu" style="margin:0 0 12px;font-size:13px">Al activarlo, a todos los usuarios les sale una pantalla grande que no deja hacer nada, con el texto que escribas aquí. Solo puede entrar el administrador <b>@${DEV}</b> (entra con el botón «Acceso administrador» de esa pantalla). Se activa y se quita al instante, sin que nadie recargue.</div>${st}<label class="f">Título</label><input class="alq" maxlength="60" placeholder="${esc(DT)}" value="${esc(t)}" oninput="S.mnT=this.value" style="${ist}"><label class="f">Mensaje</label><textarea class="alq" rows="5" maxlength="600" placeholder="Escribe lo que verán los usuarios…" oninput="S.mnB=this.value" style="${ist};resize:vertical;font:inherit">${esc(b)}</textarea><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn s" style="flex:1;min-width:130px" onclick="mntPreview()">👁 Vista previa</button>${MN.on?`<button class="btn s" style="flex:1;min-width:130px" ${dev?'':'disabled'} onclick="mntSet(true)">💾 Actualizar texto</button>`:''}${MN.on?`<button class="btn" style="flex:1;min-width:130px;background:#22c55e;color:#fff" ${dev?'':'disabled'} onclick="mntSet(false)">🟢 Abrir la página</button>`:`<button class="btn" style="flex:1;min-width:130px;background:#E5484D;color:#fff" ${dev?'':'disabled'} onclick="mntSet(true)">🔴 Activar mantenimiento</button>`}</div>${dev?'':`<div class="mu" style="font-size:12.5px;margin-top:8px">Solo @${DEV} puede activar o quitar el mantenimiento.</div>`}${S.mnMsg?`<div class="mu" style="margin-top:8px">${esc(S.mnMsg)}</div>`:''}</div>`};
+ const st=MN.on?'<div style="padding:12px 14px;border-radius:14px;background:rgba(229,72,77,.14);border:1px solid rgba(229,72,77,.5);font-weight:800;margin-bottom:12px">🔴 La página está EN MANTENIMIENTO<div class="mu" style="font-weight:500;font-size:13px;margin-top:2px">Todos los usuarios ven la pantalla de bloqueo. Solo entran los administradores.</div></div>':'<div style="padding:12px 14px;border-radius:14px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.5);font-weight:800;margin-bottom:12px">🟢 La página está abierta para todos</div>';
+ return `<div class="sec"><span>Modo mantenimiento</span></div><div class="card"><b style="display:block;margin-bottom:4px">🛠️ Pantalla de mantenimiento</b><div class="mu" style="margin:0 0 12px;font-size:13px">Al activarlo, a todos los usuarios les sale una pantalla grande que no deja hacer nada, con el texto que escribas aquí. Solo pueden entrar los administradores (entra con el botón «Acceso administrador» de esa pantalla). Se activa y se quita al instante, sin que nadie recargue.</div>${st}<label class="f">Título</label><input class="alq" maxlength="60" placeholder="${esc(DT)}" value="${esc(t)}" oninput="S.mnT=this.value" style="${ist}"><label class="f">Mensaje</label><textarea class="alq" rows="5" maxlength="600" placeholder="Escribe lo que verán los usuarios…" oninput="S.mnB=this.value" style="${ist};resize:vertical;font:inherit">${esc(b)}</textarea><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn s" style="flex:1;min-width:130px" onclick="mntPreview()">👁 Vista previa</button>${MN.on?`<button class="btn s" style="flex:1;min-width:130px" ${dev?'':'disabled'} onclick="mntSet(true)">💾 Actualizar texto</button>`:''}${MN.on?`<button class="btn" style="flex:1;min-width:130px;background:#22c55e;color:#fff" ${dev?'':'disabled'} onclick="mntSet(false)">🟢 Abrir la página</button>`:`<button class="btn" style="flex:1;min-width:130px;background:#E5484D;color:#fff" ${dev?'':'disabled'} onclick="mntSet(true)">🔴 Activar mantenimiento</button>`}</div>${dev?'':`<div class="mu" style="font-size:12.5px;margin-top:8px">Solo los administradores pueden activar o quitar el mantenimiento.</div>`}${S.mnMsg?`<div class="mu" style="margin-top:8px">${esc(S.mnMsg)}</div>`:''}</div>`};
 window.mntPreview=function(){const t=((S.mnT===undefined?(MN.t||DT):S.mnT)||'').trim()||DT,b=((S.mnB===undefined?(MN.b||DB):S.mnB)||'').trim()||DB;
  const old=document.getElementById('mntpv');if(old)old.remove();document.body.appendChild(mk(true,t,b));document.body.style.overflow='hidden'};
 window.mntPvClose=function(){const o=document.getElementById('mntpv');if(o)o.remove();if(!S.banned&&!document.getElementById('mntov'))document.body.style.overflow=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('mntpv'))mntPvClose()});
 window.mntSet=async function(on){if(!isDev())return;
  const t=((S.mnT===undefined?(MN.t||DT):S.mnT)||'').trim().slice(0,60)||DT,b=((S.mnB===undefined?(MN.b||DB):S.mnB)||'').trim().slice(0,600)||DB,upd=on&&MN.on;
- if(on&&!upd&&!confirm('¿Poner la página en mantenimiento?\n\nTodos los usuarios quedarán bloqueados y solo @'+DEV+' podrá entrar.\n\n'+t+'\n'+b))return;
+ if(on&&!upd&&!confirm('¿Poner la página en mantenimiento?\n\nTodos los usuarios quedarán bloqueados y solo los administradores podrán entrar.\n\n'+t+'\n'+b))return;
  if(!on&&!confirm('¿Abrir la página de nuevo para todos los usuarios?'))return;
  try{const fm=FB.fm;await fm.setDoc(fm.doc(FB.db,'config','mantenimiento'),{on:!!on,t,b,ts:Date.now(),by:S.me.uid});
   S.mnMsg=on?(upd?'✓ Texto actualizado.':'✓ Mantenimiento activado. Los usuarios ya ven la pantalla.'):'✓ Página abierta para todos.'}
@@ -274,7 +279,7 @@ const box=(c,h)=>`<div style="padding:12px 14px;border-radius:14px;background:rg
 function progV(){const now=Date.now(),vS=S.mpS===undefined?toInp(MP.s):S.mpS,vE=S.mpE===undefined?toInp(MP.e):S.mpE,vT=S.mpT===undefined?(MP.t||''):S.mpT,vB=S.mpB===undefined?(MP.b||''):S.mpB,dev=isDev(),ist='width:100%;box-sizing:border-box;margin-bottom:8px';
  let st=box('148,163,184','⚪ No hay ningún mantenimiento programado');
  if(MP.on&&MP.e){if(now<MP.s)st=box('245,158,11','🗓️ Programado: empieza el '+fmtD(MP.s)+' y termina el '+fmtD(MP.e));else if(now<MP.e)st=box('229,72,77','🔴 En curso ahora · termina el '+fmtD(MP.e));else st=box('148,163,184','⚪ El último mantenimiento programado ya terminó ('+fmtD(MP.e)+')')}
- return `<div class="sec"><span>Mantenimiento programado</span></div><div class="card"><b style="display:block;margin-bottom:4px">🗓️ Programar un mantenimiento</b><div class="mu" style="margin:0 0 12px;font-size:13px">Elige cuándo empieza y cuándo termina. La pantalla de mantenimiento aparece y se quita sola a esas horas, sin que tengas que estar. Un rato antes los usuarios ven un aviso. Se usa la hora de tu dispositivo.</div>${st}<label class="f">Empieza</label><input class="alq" type="datetime-local" value="${esc(vS)}" oninput="S.mpS=this.value" style="${ist}"><label class="f">Termina</label><input class="alq" type="datetime-local" value="${esc(vE)}" oninput="S.mpE=this.value" style="${ist}"><label class="f">Título (opcional)</label><input class="alq" maxlength="60" placeholder="${esc(DT)}" value="${esc(vT)}" oninput="S.mpT=this.value" style="${ist}"><label class="f">Mensaje (opcional)</label><textarea class="alq" rows="4" maxlength="600" placeholder="${esc(DB)}" oninput="S.mpB=this.value" style="${ist};resize:vertical;font:inherit">${esc(vB)}</textarea><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn s" style="flex:1;min-width:130px" onclick="mpPreview()">👁️ Vista previa</button>${MP.on?`<button class="btn s" style="flex:1;min-width:130px" ${dev?'':'disabled'} onclick="mpSet(false)">✖ Cancelar</button>`:''}<button class="btn" style="flex:1;min-width:130px;background:#f59e0b;color:#111" ${dev?'':'disabled'} onclick="mpSet(true)">🗓️ ${MP.on?'Actualizar':'Programar'}</button></div>${dev?'':`<div class="mu" style="font-size:12.5px;margin-top:8px">Solo @${DEV} puede programar o cancelar.</div>`}${S.mpMsg?`<div class="mu" style="margin-top:8px">${esc(S.mpMsg)}</div>`:''}</div>`}
+ return `<div class="sec"><span>Mantenimiento programado</span></div><div class="card"><b style="display:block;margin-bottom:4px">🗓️ Programar un mantenimiento</b><div class="mu" style="margin:0 0 12px;font-size:13px">Elige cuándo empieza y cuándo termina. La pantalla de mantenimiento aparece y se quita sola a esas horas, sin que tengas que estar. Un rato antes los usuarios ven un aviso. Se usa la hora de tu dispositivo.</div>${st}<label class="f">Empieza</label><input class="alq" type="datetime-local" value="${esc(vS)}" oninput="S.mpS=this.value" style="${ist}"><label class="f">Termina</label><input class="alq" type="datetime-local" value="${esc(vE)}" oninput="S.mpE=this.value" style="${ist}"><label class="f">Título (opcional)</label><input class="alq" maxlength="60" placeholder="${esc(DT)}" value="${esc(vT)}" oninput="S.mpT=this.value" style="${ist}"><label class="f">Mensaje (opcional)</label><textarea class="alq" rows="4" maxlength="600" placeholder="${esc(DB)}" oninput="S.mpB=this.value" style="${ist};resize:vertical;font:inherit">${esc(vB)}</textarea><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn s" style="flex:1;min-width:130px" onclick="mpPreview()">👁️ Vista previa</button>${MP.on?`<button class="btn s" style="flex:1;min-width:130px" ${dev?'':'disabled'} onclick="mpSet(false)">✖ Cancelar</button>`:''}<button class="btn" style="flex:1;min-width:130px;background:#f59e0b;color:#111" ${dev?'':'disabled'} onclick="mpSet(true)">🗓️ ${MP.on?'Actualizar':'Programar'}</button></div>${dev?'':`<div class="mu" style="font-size:12.5px;margin-top:8px">Solo los administradores pueden programar o cancelar.</div>`}${S.mpMsg?`<div class="mu" style="margin-top:8px">${esc(S.mpMsg)}</div>`:''}</div>`}
 const _av=window.mntAdminV;window.mntAdminV=function(){const h=_av();return h?h+progV():''};
 window.mpPreview=function(){const t=((S.mpT===undefined?(MP.t||''):S.mpT)||'').trim()||DT,b=((S.mpB===undefined?(MP.b||''):S.mpB)||'').trim()||DB;
  const old=document.getElementById('mntpv');if(old)old.remove();document.body.appendChild(mk(true,t,b));document.body.style.overflow='hidden'};
@@ -284,7 +289,7 @@ window.mpSet=async function(on){if(!isDev())return;
   if(!(s>0)||!(e>0)){S.mpMsg='Elige la fecha y hora de inicio y de fin.';return R()}
   if(e<=s){S.mpMsg='El fin tiene que ser después del inicio.';return R()}
   if(e<=Date.now()){S.mpMsg='El fin ya pasó. Elige una hora futura.';return R()}
-  if(!confirm('¿Programar el mantenimiento?\n\nDesde: '+fmtD(s)+'\nHasta: '+fmtD(e)+'\n\nEn ese rato todos quedarán bloqueados y solo @'+DEV+' podrá entrar.'))return}
+  if(!confirm('¿Programar el mantenimiento?\n\nDesde: '+fmtD(s)+'\nHasta: '+fmtD(e)+'\n\nEn ese rato todos quedarán bloqueados y solo los administradores podrán entrar.'))return}
  else if(!confirm('¿Cancelar el mantenimiento programado?'))return;
  try{const fm=FB.fm;await fm.setDoc(fm.doc(FB.db,'config','mantprog'),{on:!!on,s,e,t,b,ts:Date.now(),by:S.me.uid});
   S.mpMsg=on?'✓ Mantenimiento programado.':'✓ Programación cancelada.'}
@@ -298,7 +303,10 @@ window.mpSet=async function(on){if(!isDev())return;
    APP_VER es la versión de ESTE archivo: súbela cada vez que publiques cambios en GitHub.
    Se editan en Panel de administrador → 📣 Aviso y 🔄 Versión. Cambian en vivo, sin recargar. */
 (function(){
-const APP_VER=1;window.APP_VER=APP_VER;
+/* La versión que se exige es la real de la página (APP_VERSION, p. ej. 0.18.0). Se guarda como número: 0.18.0 → 18000 */
+const verNum=t=>{const m=/^\s*v?(\d+)\.(\d+)(?:\.(\d+))?\s*$/.exec(String(t));return m?(+m[1])*1e6+(+m[2])*1e3+(+m[3]||0):0};
+const verStr=n=>Math.floor(n/1e6)+'.'+Math.floor(n%1e6/1e3)+'.'+(n%1e3);
+const APP_VER=verNum(typeof APP_VERSION!=='undefined'?APP_VERSION:'0.0.0');window.APP_VER=APP_VER;window.verNum=verNum;
 const BN={on:false,t:'',k:'info',d:true,exp:0,id:'',ts:0},VR={min:0,t:'',ts:0};window.BN=BN;window.VR=VR;
 const KD={info:['ℹ️','Información','#3b82f6'],warn:['⚠️','Aviso','#f59e0b'],ok:['✅','Buena noticia','#22c55e'],alert:['🚨','Importante','#ef4444']};
 const DUR={'0':['Sin límite',0],'1h':['1 hora',36e5],'6h':['6 horas',216e5],'24h':['24 horas',864e5],'3d':['3 días',2592e5],'7d':['7 días',6048e5]};
@@ -346,7 +354,7 @@ function draw(){const e=mount();if(!e)return;const now=Date.now();let h='';
 window.vbnX=function(id){lsSet('vfms_bnx',id);draw()};
 
 /* ---------- versión mínima ---------- */
-const verNeed=()=>VR.min>APP_VER&&!ADM();
+const verNeed=()=>VR.min>=1000&&VR.min>APP_VER&&!ADM();
 function verDraw(){let o=document.getElementById('verov');
  if(!verNeed()){if(o){o.remove();if(!document.getElementById('mntov')&&!S.banned)document.body.style.overflow=''}return}
  const k=VR.ts+'|'+VR.min+'|'+VR.t;if(o&&o.dataset.k!==k){o.remove();o=null}
@@ -387,15 +395,15 @@ window.bnSet=async function(on){if(!ADM())return;
 
 /* ---------- panel: 🔄 Versión ---------- */
 window.versionAdminV=function(){if(!ADM())return '';
- const m=S.vrMin===undefined?(VR.min||APP_VER):S.vrMin,t=S.vrT===undefined?VR.t:S.vrT;
- const st=VR.min>0?box('245,158,11','🔒 Versión mínima exigida: v'+VR.min+(VR.min>APP_VER?' (más alta que tu página)':'')):box('148,163,184','⚪ No se exige ninguna versión mínima');
- return `<div class="sec"><span>Versión mínima</span></div><div class="card"><b style="display:block;margin-bottom:4px">🔄 Obligar a actualizar</b><div class="mu" style="margin:0 0 12px;font-size:13px">Cada vez que subas cambios a GitHub, sube el número de <b>APP_VER</b> en el archivo (yo lo subo cada vez que te mando uno nuevo). Luego pon aquí esa versión: quien tenga una más vieja verá una pantalla con el botón «Actualizar ahora» y no podrá seguir hasta recargar. Tú (administrador) nunca te bloqueas.</div>${st}<div class="mu" style="margin:0 0 10px;font-size:13.5px">Versión de esta página: <b>v${APP_VER}</b></div><label class="f">Exigir versión mínima</label><input class="alq" type="number" min="1" max="${APP_VER}" step="1" inputmode="numeric" value="${esc(String(m))}" oninput="S.vrMin=this.value" style="${ist}"><label class="f">Mensaje (opcional)</label><textarea class="alq" rows="3" maxlength="300" placeholder="Actualiza para seguir usando VotaFMS con las últimas mejoras." oninput="S.vrT=this.value" style="${ist};resize:vertical;font:inherit">${esc(t||'')}</textarea><div class="row" style="gap:8px;flex-wrap:wrap">${VR.min>0?`<button class="btn s" style="flex:1;min-width:130px" onclick="verSet(0)">✖ Quitar exigencia</button>`:''}<button class="btn" style="flex:1;min-width:130px;background:#8b5cf6;color:#fff" onclick="verSet(1)">🔒 Exigir esta versión</button></div>${S.vrMsg?`<div class="mu" style="margin-top:8px">${esc(S.vrMsg)}</div>`:''}</div>`};
+ const act=VR.min>=1000,m=S.vrMin===undefined?(act?verStr(VR.min):APP_VERSION):S.vrMin,t=S.vrT===undefined?VR.t:S.vrT;
+ const st=act?box('245,158,11','🔒 Versión mínima exigida: '+verStr(VR.min)+(VR.min>APP_VER?' (más alta que tu página)':'')):box('148,163,184','⚪ No se exige ninguna versión mínima');
+ return `<div class="sec"><span>Versión mínima</span></div><div class="card"><b style="display:block;margin-bottom:4px">🔄 Obligar a actualizar</b><div class="mu" style="margin:0 0 12px;font-size:13px">Escribe la versión mínima que quieres exigir (por ejemplo la última que publiques). Quien tenga una más vieja verá una pantalla con el botón «Actualizar ahora» y no podrá seguir hasta recargar. Los administradores nunca se bloquean. La página ya lleva su propio número de versión: no hay que tocar nada más.</div>${st}<div class="mu" style="margin:0 0 10px;font-size:13.5px">Versión de esta página: <b>v${APP_VERSION}</b></div><label class="f">Exigir versión mínima</label><input class="alq" type="text" inputmode="decimal" placeholder="${esc(APP_VERSION)}" value="${esc(String(m))}" oninput="S.vrMin=this.value" style="${ist}"><label class="f">Mensaje (opcional)</label><textarea class="alq" rows="3" maxlength="300" placeholder="Actualiza para seguir usando VotaFMS con las últimas mejoras." oninput="S.vrT=this.value" style="${ist};resize:vertical;font:inherit">${esc(t||'')}</textarea><div class="row" style="gap:8px;flex-wrap:wrap">${act?`<button class="btn s" style="flex:1;min-width:130px" onclick="verSet(0)">✖ Quitar exigencia</button>`:''}<button class="btn" style="flex:1;min-width:130px;background:#8b5cf6;color:#fff" onclick="verSet(1)">🔒 Exigir esta versión</button></div>${S.vrMsg?`<div class="mu" style="margin-top:8px">${esc(S.vrMsg)}</div>`:''}</div>`};
 window.verSet=async function(on){if(!ADM())return;
  const t=((S.vrT===undefined?VR.t:S.vrT)||'').trim().slice(0,300);let n=0;
- if(on){n=Math.floor(+(S.vrMin===undefined?(VR.min||APP_VER):S.vrMin));
-  if(!(n>=1)){S.vrMsg='Escribe un número de versión (1 o más).';return R()}
-  if(n>APP_VER){S.vrMsg='Tu página es la v'+APP_VER+'. Sube primero el archivo nuevo (con APP_VER = '+n+') a GitHub, entra desde ahí y vuelve a intentarlo. Si no, todos quedarían bloqueados.';return R()}
-  if(!confirm('¿Exigir la versión '+n+'?\n\nQuien tenga una versión más vieja quedará bloqueado hasta que actualice.'))return}
+ if(on){const raw=S.vrMin===undefined?(VR.min>=1000?verStr(VR.min):APP_VERSION):S.vrMin;n=verNum(raw);
+  if(!n){S.vrMsg='Escribe la versión así: 0.18.0';return R()}
+  if(n>APP_VER){S.vrMsg='Tu página es la v'+APP_VERSION+'. Publica primero la versión '+verStr(n)+' en GitHub, entra desde ahí y vuelve a intentarlo. Si no, todos quedarían bloqueados.';return R()}
+  if(!confirm('¿Exigir la versión '+verStr(n)+'?\n\nQuien tenga una versión más vieja quedará bloqueado hasta que actualice.'))return}
  else if(!confirm('¿Quitar la versión mínima?'))return;
  try{const fm=FB.fm;await fm.setDoc(fm.doc(FB.db,'config','version'),{min:n,t,ts:Date.now(),by:S.me.uid});
   S.vrMsg=on?'✓ Versión mínima: v'+n+'.':'✓ Ya no se exige ninguna versión.'}

@@ -111,34 +111,42 @@
   window._LKc=null;try{localStorage.removeItem('vfms_links')}catch(e){}
   D.busy=false;D.msg=(ok?'✓ '+ok+' link'+(ok===1?'':'s')+' guardado'+(ok===1?'':'s')+'. ':'')+(fail?fail+' no se pudieron guardar. ':'')+(bad?bad+' con link no reconocido (revísalos).':'');R()};
 
- /* ---------- REGALOS: monedas, objetos y cartas ---------- */
- const gr=()=>S.rg=S.rg||{q:'',uid:null,u:'',shop:null,msg:'',busy:false,mode:'give',log:[]};
+ /* ---------- USUARIOS: ficha con regalos, colaborador y baneo ---------- */
+ const gr=()=>S.rg=S.rg||{q:'',uid:null,u:'',shop:null,ban:null,collab:null,adm:false,votes:0,joined:'',msg:'',busy:false,mode:'give',log:[]};
  const giftItems=()=>SHOP.filter(x=>x&&x.id&&!(typeof isBst==='function'&&isBst(x))&&x.k!=='album');
  const KN=(typeof SHOP_NM!=='undefined')?SHOP_NM:{};
- function regH(){const D=gr(),s=D.shop,own=s&&Array.isArray(s.own)?s.own:[],alb=s&&s.alb&&typeof s.alb==='object'?s.alb:{};
-  const nAlb=Object.values(alb).reduce((a,b)=>a+(+b||0),0);
-  const items=giftItems(),groups=[...new Set(items.map(x=>x.k))];
-  const head=`<div class="sec"><span>Regalos y ajustes de usuarios</span></div><div class="card"><div class="mu" style="margin:0 0 8px">Escribe el nombre de usuario (el de la app, sin @).</div><div class="row" style="gap:8px"><input id="rg-q" value="${esc(D.q)}" placeholder="usuario" autocapitalize="none" autocomplete="off" oninput="S.rg.q=this.value" onkeydown="if(event.key==='Enter')rgFind()" style="${inp}flex:1;margin:0"><button class="btn sm" style="width:auto;margin:0" onclick="rgFind()">Buscar</button></div>${D.msg&&!s?`<div class="mu" style="margin-top:8px">${esc(D.msg)}</div>`:''}</div>`;
+ const fdate=t=>{try{return new Date(t).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
+ function regH(){const D=gr(),s=D.shop;
+  if(S.rgU===undefined){S.rgU=null;try{B.listUsersFull().then(us=>{S.rgU=us.map(x=>x.u).filter(Boolean).sort((a,b)=>a.localeCompare(b,'es'));R()}).catch(()=>{S.rgU=[]})}catch(e){S.rgU=[]}}
+  const head=`<div class="sec"><span>Ficha de usuario</span></div><div class="card"><div class="mu" style="margin:0 0 8px">Busca a alguien por su nombre de usuario y gestiona todo desde aquí: regalos, acceso de colaborador y baneo.</div><div class="row" style="gap:8px"><input id="rg-q" list="rg-dl" value="${esc(D.q)}" placeholder="usuario" autocapitalize="none" autocomplete="off" oninput="S.rg.q=this.value" onkeydown="if(event.key==='Enter')rgFind()" style="${inp}flex:1;margin:0"><button class="btn sm" style="width:auto;margin:0" onclick="rgFind()">Buscar</button></div><datalist id="rg-dl">${(S.rgU||[]).map(u=>`<option value="${esc(u)}">`).join('')}</datalist>${D.msg&&!s?`<div class="mu" style="margin-top:8px">${esc(D.msg)}</div>`:''}</div>`;
   if(!s)return head;
-  const mode=D.mode==='take'?'take':'give';
-  return head+`<div class="card" style="border-color:var(--ac)"><div class="row" style="gap:8px;align-items:center"><b style="flex:1;font-size:17px">@${esc(D.u)}</b><span class="mu" style="font-size:12px">${own.length} objeto${own.length===1?'':'s'} · ${nAlb} carta${nAlb===1?'':'s'}</span></div>
-  <div class="mu" style="margin-top:6px;font-size:12.5px">Monedas extra (regalos y ventas): <b>${(+s.bonus||0).toLocaleString('es')}</b> · Gastadas en la tienda: <b>${(+s.spent||0).toLocaleString('es')}</b></div></div>
-  <div class="card"><b>🪙 Monedas</b><div class="seg" style="margin:10px 0 8px"><button class="${mode==='give'?'on':''}" onclick="S.rg.mode='give';R()">Dar</button><button class="${mode==='take'?'on':''}" onclick="S.rg.mode='take';R()">Quitar</button></div>
-  <div class="row" style="gap:8px"><input id="rg-c" type="number" min="1" inputmode="numeric" placeholder="Cantidad" style="${inp}flex:1;margin:0"><button class="btn sm" style="width:auto;margin:0" onclick="rgCoins()" ${D.busy?'disabled':''}>${mode==='give'?'Dar':'Quitar'}</button></div></div>
-  <div class="card"><b>🛍️ Objeto de la tienda</b><select id="rg-i" style="${inp}margin:10px 0 8px">${groups.map(g=>`<optgroup label="${esc(KN[g]||g)}">${items.filter(x=>x.k===g).map(x=>`<option value="${esc(x.id)}" ${own.includes(x.id)?'disabled':''}>${esc(x.n)}${own.includes(x.id)?' (ya lo tiene)':''}</option>`).join('')}</optgroup>`).join('')}</select><button class="btn sm" style="width:100%;margin:0" onclick="rgItem()" ${D.busy?'disabled':''}>Dar objeto</button></div>
-  <div class="card"><b>🃏 Carta del álbum</b><select id="rg-a" style="${inp}margin:10px 0 8px">${ALB.map(c=>`<option value="${esc(c.id)}">${esc(c.n)} · ${esc(({com:'Común',rar:'Rara',epi:'Épica',leg:'Legendaria',his:'Histórica'})[c.r]||c.r)}${c.p?' · '+esc(c.p):''}${alb[c.id]?' (tiene '+alb[c.id]+')':''}</option>`).join('')}</select>
-  <div class="row" style="gap:8px"><input id="rg-n" type="number" min="1" max="20" value="1" inputmode="numeric" style="${inp}width:80px;margin:0" aria-label="Cantidad"><button class="btn sm" style="flex:1;margin:0" onclick="rgCard()" ${D.busy?'disabled':''}>Dar carta</button></div></div>
+  const own=Array.isArray(s.own)?s.own:[],alb=s.alb&&typeof s.alb==='object'?s.alb:{},nAlb=Object.values(alb).reduce((a,b)=>a+(+b||0),0);
+  const items=giftItems(),groups=[...new Set(items.map(x=>x.k))],mode=D.mode==='take'?'take':'give',me=S.me&&S.me.uid===D.uid;
+  const tags=[D.adm?'<em class="a18p n">Administrador</em>':'',D.collab?'<em class="a18p n">Colaborador'+(D.collab.cal?' + calendario':'')+'</em>':'',D.ban?'<em class="a18p" style="background:rgba(229,72,77,.25)">Baneado</em>':''].join('');
+  const sec=(k,t,body)=>`<details class="card a18det" ${S.rgO&&S.rgO[k]?'open':''} ontoggle="(S.rgO=S.rgO||{})['${k}']=this.open"><summary style="font-size:14.5px">${t}</summary><div style="margin-top:10px">${body}</div></details>`;
+  const gifts=`<div class="seg" style="margin:0 0 8px"><button class="${mode==='give'?'on':''}" onclick="S.rg.mode='give';R()">Dar monedas</button><button class="${mode==='take'?'on':''}" onclick="S.rg.mode='take';R()">Quitar monedas</button></div>
+  <div class="row" style="gap:8px;margin-bottom:12px"><input id="rg-c" type="number" min="1" inputmode="numeric" placeholder="Cantidad" style="${inp}flex:1;margin:0"><button class="btn sm" style="width:auto;margin:0" onclick="rgCoins()" ${D.busy?'disabled':''}>${mode==='give'?'Dar':'Quitar'}</button></div>
+  <div class="mu" style="margin:0 0 4px;font-size:12px">🛍️ Objeto de la tienda</div><div class="row" style="gap:8px;margin-bottom:12px"><select id="rg-i" style="${inp}flex:1;margin:0">${groups.map(g=>`<optgroup label="${esc(KN[g]||g)}">${items.filter(x=>x.k===g).map(x=>`<option value="${esc(x.id)}" ${own.includes(x.id)?'disabled':''}>${esc(x.n)}${own.includes(x.id)?' (ya lo tiene)':''}</option>`).join('')}</optgroup>`).join('')}</select><button class="btn sm" style="width:auto;margin:0" onclick="rgItem()" ${D.busy?'disabled':''}>Dar</button></div>
+  <div class="mu" style="margin:0 0 4px;font-size:12px">🃏 Carta del álbum</div><select id="rg-a" style="${inp}margin:0 0 8px">${ALB.map(c=>`<option value="${esc(c.id)}">${esc(c.n)} · ${esc(({com:'Común',rar:'Rara',epi:'Épica',leg:'Legendaria',his:'Histórica'})[c.r]||c.r)}${c.p?' · '+esc(c.p):''}${alb[c.id]?' (tiene '+alb[c.id]+')':''}</option>`).join('')}</select>
+  <div class="row" style="gap:8px"><input id="rg-n" type="number" min="1" max="20" value="1" inputmode="numeric" style="${inp}width:80px;flex:none;margin:0" aria-label="Cantidad"><button class="btn sm" style="flex:1;margin:0;white-space:nowrap" onclick="rgCard()" ${D.busy?'disabled':''}>Dar carta</button></div>
+  <div class="mu" style="margin-top:10px;font-size:12px">Si el usuario tiene la app abierta, que la recargue para ver el cambio (si guarda algo antes de recargar, puede pisarlo).</div>`;
+  const collab=D.adm?'<div class="mu">Es administrador: ya puede hacerlo todo.</div>':`<div class="row" style="gap:8px;align-items:center;margin-bottom:8px"><span style="flex:1">${D.collab?'Es colaborador de vídeos.':'No es colaborador.'}</span><button class="btn s sm" style="width:auto;margin:0" onclick="rgCollab(${D.collab?0:1})" ${D.busy?'disabled':''}>${D.collab?'Quitar acceso':'Dar acceso'}</button></div>${D.collab?`<div class="row" style="gap:8px;align-items:center"><span style="flex:1">Puede editar el calendario.</span><button class="btn s sm" style="width:auto;margin:0" onclick="rgCollabCal(${D.collab.cal?0:1})" ${D.busy?'disabled':''}>${D.collab.cal?'Quitar':'Permitir'}</button></div>`:''}<div class="mu" style="margin-top:8px;font-size:12px">Los colaboradores añaden y corrigen links de vídeos; no ven nada más del panel.</div>`;
+  const ban=D.adm?'<div class="mu">No se puede banear a un administrador.</div>':me?'<div class="mu">No puedes banearte a ti mismo.</div>':D.ban?`<div style="margin-bottom:8px">Motivo: <b>${esc(D.ban.r||'')}</b><div class="mu" style="font-size:12px">${D.ban.ts?fdate(D.ban.ts)+' · ':''}por ${esc(D.ban.by||'admin')}</div></div><button class="btn s sm" style="width:100%;margin:0" onclick="rgUnban()" ${D.busy?'disabled':''}>Desbanear</button>`:`<textarea id="rg-br" rows="2" maxlength="300" placeholder="Motivo del baneo (lo verá la persona)" style="${inp}"></textarea><button class="btn sm" style="width:100%;margin:0;background:#E5484D;color:#fff" onclick="rgBan()" ${D.busy?'disabled':''}>🚫 Banear usuario</button>`;
+  return head+`<div class="card" style="border-color:var(--ac)"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;font-size:18px">@${esc(D.u)}</b>${tags}</div>
+  <div class="mu" style="margin-top:8px;font-size:12.5px;line-height:1.7">${D.joined?'Desde '+esc(String(D.joined))+' · ':''}${D.votes} votos de liga<br>Monedas extra (regalos y ventas): <b>${(+s.bonus||0).toLocaleString('es')}</b> · Gastadas: <b>${(+s.spent||0).toLocaleString('es')}</b> · ${own.length} objeto${own.length===1?'':'s'} · ${nAlb} carta${nAlb===1?'':'s'}</div></div>
+  ${sec('g','🎁 Regalos',gifts)}${sec('c','👥 Colaborador',collab)}${sec('b','🚫 Baneo',ban)}
   ${D.msg?`<div class="card" style="border-color:var(--ac)">${esc(D.msg)}</div>`:''}
-  ${D.log.length?`<div class="card"><b>Esta sesión</b>${D.log.slice(-8).reverse().map(x=>`<div class="mu" style="margin-top:6px;font-size:12.5px">${esc(x)}</div>`).join('')}</div>`:''}
-  <div class="mu" style="margin:0 2px 12px;font-size:12px">Si el usuario tiene la app abierta, que la recargue para ver el cambio (si guarda algo antes de recargar, puede pisarlo).</div>`}
+  ${D.log.length?`<div class="card"><b>Esta sesión</b>${D.log.slice(-8).reverse().map(x=>`<div class="mu" style="margin-top:6px;font-size:12.5px">${esc(x)}</div>`).join('')}</div>`:''}`}
  window.rgFind=async()=>{const D=gr(),un=String(D.q||'').trim().toLowerCase().replace(/^@/,'');if(!un){D.msg='Escribe un usuario.';return R()}
   D.msg='Buscando…';D.shop=null;R();
   try{const uid=await B.usernameOwner(un);if(!uid||uid==='?'){D.msg='No encontré al usuario «'+un+'».';return R()}
-   const d=await B.getUser(uid);D.uid=uid;D.u=(d&&d.u)||un;D.shop=(d&&d.shop&&typeof d.shop==='object')?d.shop:{own:[],spent:0};D.msg=''}catch(e){D.msg='No se pudo buscar (error de conexión).'}R()};
- async function rgApply(fn,okMsg){const D=gr();if(!isAdmin()||!D.uid||D.busy)return;D.busy=true;R();
-  try{const d=await B.getUser(D.uid),cur=(d&&d.shop&&typeof d.shop==='object')?d.shop:{own:[],spent:0},nx=fn({...cur,own:Array.isArray(cur.own)?[...cur.own]:[]});if(!nx){D.busy=false;return R()}
-   await B.updateUser(D.uid,{shop:nx});D.shop=nx;if(S.me&&S.me.uid===D.uid)S.me={...S.me,shop:nx};D.msg='✓ '+okMsg;D.log.push('@'+D.u+': '+okMsg)}catch(e){console.error('rgApply',e);D.msg='No se pudo guardar el cambio.'}
-  D.busy=false;R()}
+   const [d,adm,cd,vs]=await Promise.all([B.getUser(uid),B.getAdmin(uid),FB.fm.getDoc(FB.fm.doc(FB.db,'collabs',uid)).catch(()=>null),B.votesOfUser(uid).catch(()=>[])]);
+   D.uid=uid;D.u=(d&&d.u)||un;D.shop=(d&&d.shop&&typeof d.shop==='object')?d.shop:{own:[],spent:0};D.ban=(d&&d.ban)||null;D.adm=!!adm;D.joined=(d&&d.joined)||'';
+   D.collab=cd&&cd.exists()?{cal:!!(cd.data()||{}).cal}:null;D.votes=(vs||[]).filter(v=>v&&!v.free).length;D.msg=''}catch(e){console.error(e);D.msg='No se pudo buscar (error de conexión).'}R()};
+ const wrap=async(fn,okMsg)=>{const D=gr();if(!isAdmin()||!D.uid||D.busy)return;D.busy=true;R();
+  try{await fn(D);D.msg='✓ '+okMsg;D.log.push('@'+D.u+': '+okMsg)}catch(e){console.error('rg',e);D.msg='No se pudo hacer el cambio ('+((e&&(e.code||e.message))||'error')+').'}D.busy=false;R()};
+ async function rgApply(fn,okMsg){return wrap(async D=>{const d=await B.getUser(D.uid),cur=(d&&d.shop&&typeof d.shop==='object')?d.shop:{own:[],spent:0},nx=fn({...cur,own:Array.isArray(cur.own)?[...cur.own]:[]});if(!nx)throw new Error('sin cambios');
+   await B.updateUser(D.uid,{shop:nx});D.shop=nx;if(S.me&&S.me.uid===D.uid)S.me={...S.me,shop:nx}},okMsg)}
  window.rgCoins=()=>{const D=gr(),n=Math.floor(+((document.getElementById('rg-c')||{}).value));if(!(n>0)){D.msg='Escribe una cantidad mayor que 0.';return R()}
   if(D.mode==='take'){if(!confirm('¿Quitar '+n+' monedas a @'+D.u+'?'))return;rgApply(s=>({...s,spent:(+s.spent||0)+n}),'Quitadas '+n+' monedas')}
   else rgApply(s=>({...s,bonus:Math.max(0,+s.bonus||0)+n}),'Dadas '+n+' monedas')};
@@ -146,6 +154,13 @@
   rgApply(s=>s.own.includes(id)?null:({...s,own:[...s.own,id]}),'Objeto «'+it.n+'» entregado')};
  window.rgCard=()=>{const id=(document.getElementById('rg-a')||{}).value,n=Math.max(1,Math.min(20,Math.floor(+((document.getElementById('rg-n')||{}).value))||1)),c=ALB.find(x=>x.id===id);if(!c)return;
   rgApply(s=>{const a={...(s.alb&&typeof s.alb==='object'?s.alb:{})};a[id]=(+a[id]||0)+n;return {...s,alb:a}},n+' × «'+c.n+'» entregada'+(n===1?'':'s'))};
+ window.rgCollab=on=>{const D=gr();if(on)wrap(async D=>{const c=await B.grantCollab(D.u.toLowerCase(),S.me.uid);D.collab={cal:false};S.collabs=undefined},'@'+D.u+' ya es colaborador');
+  else{if(!confirm('¿Quitar el acceso de colaborador a @'+D.u+'?'))return;wrap(async D=>{await B.revokeCollab(D.uid);D.collab=null;S.collabs=undefined},'Acceso de colaborador quitado')}};
+ window.rgCollabCal=on=>wrap(async D=>{await FB.fm.setDoc(FB.fm.doc(FB.db,'collabs',D.uid),{cal:!!on},{merge:true});D.collab={cal:!!on};S.collabs=undefined},on?'Ahora puede editar el calendario':'Ya no puede editar el calendario');
+ window.rgBan=()=>{const D=gr(),r=String((document.getElementById('rg-br')||{}).value||'').trim();if(r.length<3){D.msg='Escribe el motivo del baneo (mínimo 3 letras).';return R()}
+  if(!confirm('¿Banear a @'+D.u+'?\n\nMotivo: '+r+'\n\nNo podrá usar la página hasta que lo desbanees.'))return;
+  wrap(async D=>{const ban={r:r.slice(0,300),ts:Date.now(),by:(S.me&&S.me.u)||'admin'};await B.updateUser(D.uid,{ban});D.ban=ban;try{usersCacheClear()}catch(e){}S.banL=undefined},'@'+D.u+' fue baneado')};
+ window.rgUnban=()=>{const D=gr();if(!confirm('¿Desbanear a @'+D.u+'?'))return;wrap(async D=>{await B.updateUser(D.uid,{ban:null});D.ban=null;try{usersCacheClear()}catch(e){}S.banL=undefined},'@'+D.u+' fue desbaneado')};
  window.regAdminV=()=>regH();
 
  /* ---------- enganches en el panel ---------- */
