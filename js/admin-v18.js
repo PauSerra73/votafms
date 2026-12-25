@@ -58,10 +58,11 @@
  const addB=(e,a,b,sa,sb)=>{a=String(a||'').trim();b=String(b||'').trim();if(!a||!b||nrm(a)===nrm(b))return 'bad';
   if((e.b||[]).some(x=>{const o=batOf(e,x);return (nrm(o.a)===nrm(a)&&nrm(o.b)===nrm(b))||(nrm(o.a)===nrm(b)&&nrm(o.b)===nrm(a))}))return 'dup';
   const o={a,b};if(sa!==''&&sa!=null&&sb!==''&&sb!=null){o.sa=+sa;o.sb=+sb}(e.b=e.b||[]).push(o);return 'ok'};
+ window.a18Cl=o=>{gcal().clO=o};
  window.a18Dr=(i,k,v)=>{const D=gcal();D.dr=D.dr||{};(D.dr[i]=D.dr[i]||{})[k]=v};
  window.a18AddB=i=>{const e=CAL[i];if(!e)return;const g=id=>document.getElementById(id),r=addB(e,g('a18-a').value,g('a18-b').value,g('a18-sa').value,g('a18-sb').value),D=gcal();
   if(r==='ok'){dirty();const d=(D.dr||{})[i];if(d){d.a=d.b=d.sa=d.sb=''}}else D.msg=r==='dup'?'Esa batalla ya está en la jornada.':'Escribe los dos MCs (distintos).';
-  R();setTimeout(()=>{const x=document.getElementById('a18-a');if(x)x.focus()},60)};
+  R();setTimeout(()=>{const x=document.getElementById('a18-a');if(x)x.focus({preventScroll:true})},60)};
  window.a18Bulk=i=>{const e=CAL[i],t=(document.getElementById('a18-bulk')||{}).value||'';if(!e)return;let ok=0,bad=0;const left=[];
   t.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(line=>{const m=line.match(/^(.+?)\s+vs\.?\s+(.+?)(?:\s+(\d)\s*[-–]\s*(\d))?$/i);if(!m){bad++;left.push(line);return}
    const r=addB(e,m[1],m[2],m[3]==null?'':m[3],m[4]==null?'':m[4]);if(r==='ok')ok++;else{bad++;left.push(line)}});
@@ -74,7 +75,7 @@
  window.a18Save=async()=>{const D=gcal();if(!canCal()||D.busy)return;D.busy=true;D.msg='Guardando…';R();
   try{await B.saveCal();D.dirty=false;D.msg='✓ Calendario guardado. Ya lo ven todos.'}catch(e){D.msg='No se pudo guardar ('+((e&&e.code)||'error')+').'}D.busy=false;R()};
  const _old=typeof calEditV==='function'?calEditV:null;
- calEditV=function(){return calH()+(_old?`<details class="card a18det" ${gcal().clO?'open':''} ontoggle="gcal().clO=this.open"><summary>Editor clásico (avanzado)</summary>${_old()}</details>`:'')};
+ calEditV=function(){return calH()+(_old?`<details class="card a18det" ${gcal().clO?'open':''} ontoggle="a18Cl(this.open)"><summary>Editor clásico (avanzado)</summary>${_old()}</details>`:'')};
 
  /* ---------- VÍDEOS: Liga → Temporada → Jornada ---------- */
  const gv=()=>S.v18=S.v18||{lg:'',season:'',j:'',val:{},msg:'',busy:false};
@@ -187,10 +188,13 @@
   document.head.appendChild(st)}
 
  /* Al volver a pintar (sondeo, cambio de pestaña…) no se pierde el cursor: se devuelve el foco al campo que se estaba escribiendo */
- {const _R=R;R=function(){const a=document.activeElement,ap=document.getElementById('app');let k=null,ss=0,se=0,st=0;
+ {let _lv=null,_lt=null;const _R=R;R=function(){const a=document.activeElement,ap=document.getElementById('app');let k=null,ss=0,se=0,st=0;const sy=window.scrollY,sx=window.scrollX,keep=S.v==='admin'&&_lv==='admin'&&_lt===S.admTab;
+   const dm={};if(keep&&ap){const c={};ap.querySelectorAll('details').forEach(d=>{const sm=d.querySelector(':scope>summary'),t=(sm?sm.textContent:'').trim().slice(0,60);c[t]=(c[t]||0)+1;dm[t+'#'+c[t]]=d.open})}
    if(a&&ap&&ap.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){const all=[...ap.querySelectorAll(a.tagName)];k={id:a.id||null,tag:a.tagName,n:all.indexOf(a),ph:a.getAttribute('placeholder')||''};try{ss=a.selectionStart;se=a.selectionEnd}catch(e){}st=a.scrollTop||0}
    const r=_R.apply(this,arguments);
    try{if(k){let n=k.id?document.getElementById(k.id):null;if(!n){n=[...document.getElementById('app').querySelectorAll(k.tag)][k.n];if(n&&(n.getAttribute('placeholder')||'')!==k.ph)n=null}
     if(n&&n!==document.activeElement){n.focus({preventScroll:true});try{if(ss!=null)n.setSelectionRange(ss,se)}catch(e){}if(st)n.scrollTop=st}}}catch(e){}
+   if(keep){try{const c={};document.getElementById('app').querySelectorAll('details').forEach(d=>{const sm=d.querySelector(':scope>summary'),t=(sm?sm.textContent:'').trim().slice(0,60);c[t]=(c[t]||0)+1;const o=dm[t+'#'+c[t]];if(o!=null&&d.open!==o)d.open=o})}catch(e){}}
+   if(keep){try{if(Math.abs(window.scrollY-sy)>2)window.scrollTo(sx,sy)}catch(e){}}_lv=S.v;_lt=S.admTab;
    return r}}
 })();
