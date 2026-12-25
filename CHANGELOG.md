@@ -2,6 +2,13 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.18.6
+
+- FMS Argentina 2024: el nombre del MC es Rife, no Rifa.
+- FMS México 2025: el MC es Terry, no Tarry, y se quita la exhibición Zticma vs Adán Cruz de las Finals.
+- FMS Colombia 2021: el MC es Big Killa (no Big Killah).
+- Se quitan Red One vs Lancer Lirical (México 2020 J6) y la exhibición doble Locura / Maquiavélico vs Artil / Mc Cupido (México 2023 J5), que no tienen vídeo.
+
 ## 0.18.5
 
 - Vídeos: los duelos que se repiten en una temporada (la revancha de la misma pareja) ahora tienen cada uno su propio vídeo, en lugar de compartir el del primero.
