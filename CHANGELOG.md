@@ -8,6 +8,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 - Panel de administración · Sistema: mantenimiento, aviso y versión mínima los puede usar cualquier administrador (antes solo una cuenta concreta). La versión mínima usa ya la versión real de la página (por ejemplo 0.18.1).
 - Ajustes: las novedades se agrupan por versión principal (0.18, 0.17…), con las actualizaciones intermedias dentro de la misma pestaña.
 - Se quitan los enlaces de directo (link por jornada y herramienta de directo con minutos); los vídeos se ponen por batalla.
+- Calendario del panel: la lista de batallas pegada (y lo escrito en MC A/MC B) ya no se pierde ni se cierra al cambiar de página; al añadir solo quedan las líneas con error.
 
 ## 0.18.0
 - Panel de administración · Calendario: crear una jornada en un paso (liga, fecha, hora, sede) y añadir batallas a mano una a una o pegando una lista, con resultado opcional. El editor anterior queda como «Editor clásico (avanzado)».
