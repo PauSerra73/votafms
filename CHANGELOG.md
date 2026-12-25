@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.18.6
+
+- FMS Argentina 2024: el nombre del MC es Rife, no Rifa.
+
 ## 0.18.5
 
 - Vídeos: los duelos que se repiten en una temporada (la revancha de la misma pareja) ahora tienen cada uno su propio vídeo, en lugar de compartir el del primero.
