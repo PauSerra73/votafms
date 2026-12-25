@@ -10,7 +10,7 @@
  const inp='width:100%;margin:0 0 8px;padding:12px;border-radius:14px;background:var(--bg2);color:var(--tx);border:1px solid var(--bd);font:inherit';
  const lgName=i=>{const l=L.find(x=>x.i===i);return l?l.n:i};
  const lgOpts=sel=>L.map(l=>`<option value="${l.i}" ${l.i===sel?'selected':''}>${esc(l.n)}</option>`).join('');
- const gcal=()=>S.a18=S.a18||{lg:'es',dt:'',tm:'',s:'',n:'',open:null,msg:'',busy:false,dirty:false};
+ const gcal=()=>S.a18=S.a18||{dr:{},lg:'es',dt:'',tm:'',s:'',n:'',open:null,msg:'',busy:false,dirty:false};
  const nextN=lg=>{let m=0;CAL.forEach(e=>{if(e.i!==lg)return;const x=String(e.n).match(/Jornada (\d+)/);if(x)m=Math.max(m,+x[1])});return m+1};
  const names=e=>{const s=new Set(((typeof LINEUP!=='undefined'&&LINEUP[e.i])||[]));(e.lu||[]).forEach(x=>s.add(x));
   CAL.filter(x=>x.i===e.i).forEach(x=>(x.b||[]).forEach(b=>{const o=batOf(x,b);if(o.a)s.add(o.a);if(o.b)s.add(o.b)}));return [...s].sort((a,b)=>a.localeCompare(b,'es'))};
@@ -21,7 +21,7 @@
  function jRow(e,i){const D=gcal(),l=L.find(x=>x.i===e.i),n=(e.b||[]).length,open=D.open===i,done=e.k==='done';
   return `<div class="card a18j${open?' open':''}" style="padding:12px 14px">
   <button class="a18h" onclick="a18Open(${i})" aria-expanded="${open}"><span class="a18lg">${l?logo(l,34):''}</span><span class="a18t"><b>${esc(e.n)}</b><small>${esc(e.d||'Sin fecha')}${e.tm?' · '+esc(e.tm):''} · ${n} batalla${n===1?'':'s'}</small></span><em class="a18p ${done?'d':e.k==='next'?'n':'x'}">${done?'Finalizada':e.k==='next'?'Próxima':'Sin fecha'}</em><i>${open?'▴':'▾'}</i></button>${open?jPanel(e,i):''}</div>`}
- function jPanel(e,i){const nm=names(e),bs=(e.b||[]).map((b,j)=>{const o=batOf(e,b);
+ function jPanel(e,i){const dr=(gcal().dr=gcal().dr||{})[i]||{},nm=names(e),bs=(e.b||[]).map((b,j)=>{const o=batOf(e,b);
    const sc=f=>`<input class="a18sc" type="number" min="0" max="9" inputmode="numeric" value="${o[f]==null?'':o[f]}" onchange="a18Sc(${i},${j},'${f}',this.value)" aria-label="Puntos">`;
    return `<div class="a18b"><span class="a18n">${esc(o.a)}</span>${sc('sa')}<b>–</b>${sc('sb')}<span class="a18n r">${esc(o.b)}</span><button class="ib" onclick="a18DelB(${i},${j})" aria-label="Quitar batalla">✕</button></div>`}).join('');
   return `<div style="margin-top:12px"><input value="${esc(e.n)}" oninput="a18Set(${i},'n',this.value)" style="${inp}font-weight:700" aria-label="Nombre de la jornada">
@@ -32,9 +32,9 @@
   <div class="a18sec">Batallas de esta jornada <span>${(e.b||[]).length}</span></div>
   ${bs||'<div class="mu" style="margin:0 0 8px">Todavía no hay batallas. Añade la primera aquí abajo.</div>'}
   <datalist id="a18mc">${nm.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
-  <div class="a18add"><input id="a18-a" list="a18mc" placeholder="MC A" autocomplete="off" onkeydown="if(event.key==='Enter'){document.getElementById('a18-b').focus()}"><b>vs</b><input id="a18-b" list="a18mc" placeholder="MC B" autocomplete="off" onkeydown="if(event.key==='Enter'){a18AddB(${i})}"></div>
-  <div class="row" style="gap:8px;align-items:center;margin:0 0 8px"><span class="mu" style="font-size:12px">Resultado (opcional)</span><input id="a18-sa" class="a18sc" type="number" min="0" max="9" inputmode="numeric"><b>–</b><input id="a18-sb" class="a18sc" type="number" min="0" max="9" inputmode="numeric"><button class="btn sm" style="width:auto;margin:0 0 0 auto" onclick="a18AddB(${i})">+ Añadir batalla</button></div>
-  <details class="a18det"><summary>Pegar una lista de batallas</summary><textarea id="a18-bulk" rows="4" placeholder="Una por línea:&#10;Sweet Pain vs Arkano&#10;Gazir vs Ibán 3-0" style="${inp}margin-top:8px"></textarea><button class="btn s sm" style="width:100%" onclick="a18Bulk(${i})">Añadir lista</button></details>
+  <div class="a18add"><input id="a18-a" list="a18mc" placeholder="MC A" autocomplete="off" value="${esc(dr.a||'')}" oninput="a18Dr(${i},'a',this.value)" onkeydown="if(event.key==='Enter'){document.getElementById('a18-b').focus()}"><b>vs</b><input id="a18-b" list="a18mc" placeholder="MC B" autocomplete="off" value="${esc(dr.b||'')}" oninput="a18Dr(${i},'b',this.value)" onkeydown="if(event.key==='Enter'){a18AddB(${i})}"></div>
+  <div class="row" style="gap:8px;align-items:center;margin:0 0 8px"><span class="mu" style="font-size:12px">Resultado (opcional)</span><input id="a18-sa" class="a18sc" type="number" min="0" max="9" inputmode="numeric" value="${esc(dr.sa||'')}" oninput="a18Dr(${i},'sa',this.value)"><b>–</b><input id="a18-sb" class="a18sc" type="number" min="0" max="9" inputmode="numeric" value="${esc(dr.sb||'')}" oninput="a18Dr(${i},'sb',this.value)"><button class="btn sm" style="width:auto;margin:0 0 0 auto" onclick="a18AddB(${i})">+ Añadir batalla</button></div>
+  <details class="a18det" ${dr.bo||dr.bulk?'open':''} ontoggle="a18Dr(${i},'bo',this.open)"><summary>Pegar una lista de batallas</summary><textarea id="a18-bulk" rows="4" placeholder="Una por línea:&#10;Sweet Pain vs Arkano&#10;Gazir vs Ibán 3-0" oninput="a18Dr(${i},'bulk',this.value)" style="${inp}margin-top:8px">${esc(dr.bulk||'')}</textarea><button class="btn s sm" style="width:100%" onclick="a18Bulk(${i})">Añadir lista</button></details>
   <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm" style="flex:1;margin:0" onclick="a18Save()" ${gcal().busy?'disabled':''}>Guardar calendario</button><button class="btn s sm" style="width:auto;margin:0;color:#FF6B7A" onclick="a18DelJ(${i})">Quitar jornada</button></div>
   <div class="mu" style="margin-top:8px;font-size:12px">Los links de vídeo de cada batalla se ponen en la pestaña Vídeos.</div></div>`}
  function calH(){const D=gcal(),ord=CAL.map((e,i)=>({e,i})).sort((x,y)=>(x.e.k==='done')-(y.e.k==='done')||(x.e.k==='done'?String(y.e.dt||'').localeCompare(String(x.e.dt||'')):String(x.e.dt||'9').localeCompare(String(y.e.dt||'9'))));
@@ -59,12 +59,14 @@
  const addB=(e,a,b,sa,sb)=>{a=String(a||'').trim();b=String(b||'').trim();if(!a||!b||nrm(a)===nrm(b))return 'bad';
   if((e.b||[]).some(x=>{const o=batOf(e,x);return (nrm(o.a)===nrm(a)&&nrm(o.b)===nrm(b))||(nrm(o.a)===nrm(b)&&nrm(o.b)===nrm(a))}))return 'dup';
   const o={a,b};if(sa!==''&&sa!=null&&sb!==''&&sb!=null){o.sa=+sa;o.sb=+sb}(e.b=e.b||[]).push(o);return 'ok'};
+ window.a18Dr=(i,k,v)=>{const D=gcal();D.dr=D.dr||{};(D.dr[i]=D.dr[i]||{})[k]=v};
  window.a18AddB=i=>{const e=CAL[i];if(!e)return;const g=id=>document.getElementById(id),r=addB(e,g('a18-a').value,g('a18-b').value,g('a18-sa').value,g('a18-sb').value),D=gcal();
-  if(r==='ok'){dirty()}else D.msg=r==='dup'?'Esa batalla ya está en la jornada.':'Escribe los dos MCs (distintos).';
+  if(r==='ok'){dirty();const d=(D.dr||{})[i];if(d){d.a=d.b=d.sa=d.sb=''}}else D.msg=r==='dup'?'Esa batalla ya está en la jornada.':'Escribe los dos MCs (distintos).';
   R();setTimeout(()=>{const x=document.getElementById('a18-a');if(x)x.focus()},60)};
- window.a18Bulk=i=>{const e=CAL[i],t=(document.getElementById('a18-bulk')||{}).value||'';if(!e)return;let ok=0,bad=0;
-  t.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(line=>{const m=line.match(/^(.+?)\s+vs\.?\s+(.+?)(?:\s+(\d)\s*[-–]\s*(\d))?$/i);if(!m){bad++;return}
-   const r=addB(e,m[1],m[2],m[3]==null?'':m[3],m[4]==null?'':m[4]);if(r==='ok')ok++;else bad++});
+ window.a18Bulk=i=>{const e=CAL[i],t=(document.getElementById('a18-bulk')||{}).value||'';if(!e)return;let ok=0,bad=0;const left=[];
+  t.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(line=>{const m=line.match(/^(.+?)\s+vs\.?\s+(.+?)(?:\s+(\d)\s*[-–]\s*(\d))?$/i);if(!m){bad++;left.push(line);return}
+   const r=addB(e,m[1],m[2],m[3]==null?'':m[3],m[4]==null?'':m[4]);if(r==='ok')ok++;else{bad++;left.push(line)}});
+  {const d=((gcal().dr=gcal().dr||{})[i]=gcal().dr[i]||{});d.bulk=left.join('\n')}
   const D=gcal();if(ok)dirty();D.msg=(ok?'Añadidas '+ok+' batallas. ':'')+(bad?bad+' líneas ignoradas (formato «MC A vs MC B» o repetidas). ':'')+(ok?'Pulsa «Guardar calendario».':'');R()};
  window.a18Sc=(i,j,f,v)=>{const e=CAL[i];if(!e||!e.b[j])return;const o=mkObj(e,j);
   if(v===''){delete o[f]}else o[f]=Math.max(0,Math.min(9,+v||0));if(o.sa==null&&o.sb==null){delete o.sa;delete o.sb}dirty();R()};
@@ -73,7 +75,7 @@
  window.a18Save=async()=>{const D=gcal();if(!canCal()||D.busy)return;D.busy=true;D.msg='Guardando…';R();
   try{await B.saveCal();D.dirty=false;D.msg='✓ Calendario guardado. Ya lo ven todos.'}catch(e){D.msg='No se pudo guardar ('+((e&&e.code)||'error')+').'}D.busy=false;R()};
  const _old=typeof calEditV==='function'?calEditV:null;
- calEditV=function(){return calH()+(_old?`<details class="card a18det"><summary>Editor clásico (avanzado)</summary>${_old()}</details>`:'')};
+ calEditV=function(){return calH()+(_old?`<details class="card a18det" ${gcal().clO?'open':''} ontoggle="gcal().clO=this.open"><summary>Editor clásico (avanzado)</summary>${_old()}</details>`:'')};
 
  /* ---------- VÍDEOS: Liga → Temporada → Jornada ---------- */
  const gv=()=>S.v18=S.v18||{lg:'',season:'',j:'',val:{},msg:'',busy:false};

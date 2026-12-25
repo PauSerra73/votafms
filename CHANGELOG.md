@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.18.2
+
+- Calendario del panel: la lista de batallas pegada (y lo escrito en MC A/MC B) ya no se pierde ni se cierra al cambiar de página; al añadir solo quedan las líneas con error.
+
 ## 0.18.1
 - Panel de administración · Usuarios (en Comunidad): la pestaña Regalos pasa a ser una ficha de usuario: regalarle monedas, objetos y cartas, darle o quitarle acceso de colaborador y banearlo o desbanearlo.
 - Panel de administración · Planillas: más corto y al día. Liga, temporada y planilla se eligen con desplegables, cada ronda se pliega y se edita al tocarla, y desaparece «Actual 0,5» (el medio punto ya es un interruptor de la planilla actual). Los votos ya guardados no se tocan.
