@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.18.3
+
+- Panel de administración: si la pantalla se repinta mientras escribes (por ejemplo al pegar la lista de batallas), el cursor y el foco se quedan donde estaban y puedes seguir escribiendo.
+
 ## 0.18.2
 
 - Calendario del panel: la lista de batallas pegada (y lo escrito en MC A/MC B) ya no se pierde ni se cierra al cambiar de página; al añadir solo quedan las líneas con error.
