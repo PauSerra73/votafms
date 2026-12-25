@@ -15,7 +15,7 @@ const r=await p.evaluate(async()=>{const o={};
  S.tbSrc={'es|2026':'comm'};S.lgComm={es:[mk('u1',3,1),mk('u2',2,1)]};R();await new Promise(r=>setTimeout(r,300));
  o.cnt=/Tabla hecha con 2 votos · 2 usuarios/.test(document.body.innerText);
  /* 3) perfil público con tablas */
- S.uid='u2';S.uProf={u:'Bob',p:'',m:'',a:'',joined:''};S.uVotes=[mk('u2',2,1)];S.v='user';R();await new Promise(r=>setTimeout(r,300));
- o.cm=uTabCombos(S.uVotes).length;o.uTab=/sus tablas/i.test(document.body.innerText)&&!!document.querySelector('.uchip.on')&&!!document.querySelector('.stbl');
- return o});
+ S.uid='u2';S.uProf={u:'Bob',p:'',m:'',a:'',joined:''};S.uVotes=[mk('u2',2,1),{...mk('u2',2,1),temp:'2025',a:'Zasko',b:'Jesús LC'}];S.v='user';R();await new Promise(r=>setTimeout(r,300));
+ o.uTab=/sus tablas/i.test(document.body.innerText)&&!!document.querySelector('.uchip.on')&&!!document.querySelector('.stbl');
+ o.lgChips=document.querySelectorAll('.uchips:not(.usx) .uchip').length;o.seasonChips=[...document.querySelectorAll('.usx .uchip')].map(x=>x.querySelector('span').textContent).join();uTabSeason('2025');await new Promise(r=>setTimeout(r,200));o.t25=/2025/.test((document.querySelector('.cnote+*')||document.body).parentNode.innerText)&&document.querySelector('.usx .uchip.on').textContent.startsWith('2025');return o});
 console.log(JSON.stringify(r));console.log(errs.length?'ERRORS: '+errs.join(' | '):'ERRORS: none');await b.close()})();

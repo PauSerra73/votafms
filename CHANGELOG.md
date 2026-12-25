@@ -2,6 +2,13 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.18.0
+- Panel de administración · Calendario: crear una jornada en un paso (liga, fecha, hora, sede) y añadir batallas a mano una a una o pegando una lista, con resultado opcional. El editor anterior queda como «Editor clásico (avanzado)».
+- Panel de administración · Vídeos: elige Liga → Temporada → Jornada y pega el link de cada batalla en su propio campo (si pegas varios links a la vez, se reparten solos).
+- Panel de administración · Regalos (en Comunidad): busca a un usuario y dale o quítale monedas, objetos de la tienda y cartas del álbum.
+- Tienda: las tarjetas recuperan la etiqueta de rareza (Común, Raro, Épico, Legendario), la marca «Tuyo» y el espaciado del nombre y el botón, que salían sin estilo.
+- Perfil de otros usuarios: «Sus tablas» muestra una pastilla por liga y, debajo, un deslizador con solo las temporadas que han votado.
+
 ## 0.17.4
 - Tabla real de la temporada 2026: ya sale con los marcadores oficiales del calendario (FMS España y el resto de ligas con resultados cargados).
 

@@ -29,3 +29,4 @@ body[data-v="vote"] #vmedia .video{max-width:min(100%,calc((100vh - 260px)*16/9)
 .uchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.uchips::-webkit-scrollbar{display:none}
 .uchip{display:flex;align-items:center;gap:6px;flex:none;border:2px solid var(--bd);background:var(--cd);color:inherit;border-radius:999px;padding:5px 11px 5px 6px;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer}
 .uchip small{opacity:.6;font-weight:800}.uchip.on{border-color:var(--ac,#7c3aed);background:color-mix(in srgb,var(--ac,#7c3aed) 16%,var(--cd))}
+.uchips.usx{padding-top:0}.uchip.us{padding:5px 12px;font-size:12px}.uchip.us.on{border-color:var(--ac,#7c3aed)}
