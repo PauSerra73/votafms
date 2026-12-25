@@ -5,7 +5,7 @@
  
  const CATS=[
   ['cont','📅','Contenido',['cal','vid','plan']],
-  ['com','👥','Comunidad',['col','com','msg','ban']],
+  ['com','👥','Comunidad',['col','reg','com','msg','ban']],
   ['sys','⚙️','Sistema',['mnt','avi','ver']]
  ];
  const lab=t=>{const m=String(t).match(/^([^\p{L}\p{N}]+)\s*(.*)$/u);return m?[m[1].trim(),m[2]]:['',String(t)]};
