@@ -4,7 +4,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 
 ## 0.18.2
 
-- Calendario del panel: la lista de batallas pegada (y lo escrito en MC A/MC B) ya no se pierde ni se cierra al cambiar de página; al añadir solo quedan las líneas con error.
+- Calendario del panel: la lista de batallas pegada (y lo escrito en MC A/MC B) ya no se pierde ni se cierra al cambiar de página; al añadir solo quedan las líneas con error. Además, si la pantalla se repinta mientras escribes, el cursor y el foco se quedan donde estaban.
 
 ## 0.18.1
 - Panel de administración · Usuarios (en Comunidad): la pestaña Regalos pasa a ser una ficha de usuario: regalarle monedas, objetos y cartas, darle o quitarle acceso de colaborador y banearlo o desbanearlo.

@@ -186,4 +186,12 @@
  +'.v18f{display:flex;align-items:center;gap:8px}.v18f input{flex:1;min-width:0;margin:0;padding:11px;border-radius:12px;background:var(--bg2);color:var(--tx);border:1px solid var(--bd);font:inherit;font-size:13px}'
  +'.v18s{width:22px;text-align:center;font-weight:900}.v18s.ok{color:#4ade80}.v18s.new{color:var(--ac)}.v18s.bad{color:#fbbf24}';
   document.head.appendChild(st)}
+
+ /* Al volver a pintar (sondeo, cambio de pestaña…) no se pierde el cursor: se devuelve el foco al campo que se estaba escribiendo */
+ {const _R=R;R=function(){const a=document.activeElement,ap=document.getElementById('app');let k=null,ss=0,se=0,st=0;
+   if(a&&ap&&ap.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){const all=[...ap.querySelectorAll(a.tagName)];k={id:a.id||null,tag:a.tagName,n:all.indexOf(a),ph:a.getAttribute('placeholder')||''};try{ss=a.selectionStart;se=a.selectionEnd}catch(e){}st=a.scrollTop||0}
+   const r=_R.apply(this,arguments);
+   try{if(k){let n=k.id?document.getElementById(k.id):null;if(!n){n=[...document.getElementById('app').querySelectorAll(k.tag)][k.n];if(n&&(n.getAttribute('placeholder')||'')!==k.ph)n=null}
+    if(n&&n!==document.activeElement){n.focus({preventScroll:true});try{if(ss!=null)n.setSelectionRange(ss,se)}catch(e){}if(st)n.scrollTop=st}}}catch(e){}
+   return r}}
 })();
