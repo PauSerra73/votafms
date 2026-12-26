@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.18.7
+- Al votar, el círculo de cada MC muestra su foto (la del cromo del álbum); sin foto, la inicial.
+- Videos por minuto de directos: Caribe 2024, Perú 2024 y Argentina 2020.
+
 ## 0.18.6
 
 - FMS Argentina 2024: el nombre del MC es Rife, no Rifa.
