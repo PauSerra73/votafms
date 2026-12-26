@@ -5,7 +5,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 ## 0.18.7
 - Al votar, el círculo de cada MC muestra su foto (la del cromo del álbum); sin foto, la inicial.
 - Vuelve el botón de diseño de planilla (paleta junto al ojo) al votar.
-- Admin · Cromos: editar foto, nombre y rareza de cualquier cromo (se guarda en `config/cards`).
+- Admin · Cromos: editar foto, nombre y rareza de cualquier cromo y crear cromos nuevos (aka, país, rareza, foto). Se guarda en `config/cards`.
 - Videos por minuto de directos: Caribe 2024, Perú 2024 y Argentina 2020.
 
 ## 0.18.6
