@@ -360,3 +360,11 @@ VIEW.album=albumV;
 .alk.k-his .alk-foil{opacity:.55;background:linear-gradient(115deg,rgba(255,255,255,.05),rgba(255,236,170,.5),rgba(190,190,180,.3),rgba(255,236,170,.5),rgba(255,255,255,.05));background-size:300% 100%;animation:alkfoil 3s linear infinite}
 .alsp .c-his{color:#cdbd86}.alk-rr{font-size:7px!important;font-weight:900!important;line-height:1!important}.alk.big .alk-rr{font-size:9px!important}.alk:not(.big) .alk-rr{padding:3px 5px}.alk-ini{text-transform:uppercase}.alk-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}.alk-ph.noimg{position:relative}.alk-fl{font-size:18px;line-height:1}.alk.big .alk-fl{font-size:28px}
 .alk-ph.noimg{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--c1),var(--c2))}.alk-ini{font:900 38px/1 inherit;color:rgba(255,255,255,.85);text-shadow:0 3px 10px rgba(0,0,0,.5)}.alk.big .alk-ini{font-size:72px}`;document.head.appendChild(st)}
+
+/* ===== Foto del MC (la misma del cromo) para el avatar al votar ===== */
+const _fn=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const ALB_FOTO_AL={eroseq:'eros',jonyb:'jonybeltran',joqerr:'joqqer',misterego:'mrego',nekro:'nekroos',newera:'vijaykesh',toylokazo:'jaze',toylokazojaze:'jaze',problema:'problemas'};
+let _albFotoMap=null;
+function mcFoto(name){if(!_albFotoMap){_albFotoMap={};ALB.forEach(c=>{const im=c.img||'img/cartas/'+c.id+'.jpg?v='+APP_VERSION;[c.id,c.n,(typeof CR!=='undefined'&&CR.orig[c.id]||{}).n].forEach(k=>{const f=_fn(k);if(f&&!_albFotoMap[f])_albFotoMap[f]=im})})}
+ const f=_fn(name);return _albFotoMap[f]||_albFotoMap[ALB_FOTO_AL[f]]||''}
+function mcAv(name,cls=''){const f=mcFoto(name);return f?`<img class="av ${cls}" src="${esc(f)}" alt="${esc(name)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;av ${cls}&quot;>${esc(String(name||'?')[0].toUpperCase())}</span>'">`:av(name,cls)}
