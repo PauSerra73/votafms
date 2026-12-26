@@ -365,6 +365,6 @@ VIEW.album=albumV;
 const _fn=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 const ALB_FOTO_AL={eroseq:'eros',jonyb:'jonybeltran',joqerr:'joqqer',misterego:'mrego',nekro:'nekroos',newera:'vijaykesh',toylokazo:'jaze',toylokazojaze:'jaze',problema:'problemas'};
 let _albFotoMap=null;
-function mcFoto(name){if(!_albFotoMap){_albFotoMap={};ALB.forEach(c=>{const im=c.img||'img/cartas/'+c.id+'.jpg?v='+APP_VERSION;[c.id,c.n].forEach(k=>{const f=_fn(k);if(f&&!_albFotoMap[f])_albFotoMap[f]=im})})}
+function mcFoto(name){if(!_albFotoMap){_albFotoMap={};ALB.forEach(c=>{const im=c.img||'img/cartas/'+c.id+'.jpg?v='+APP_VERSION;[c.id,c.n,(typeof CR!=='undefined'&&CR.orig[c.id]||{}).n].forEach(k=>{const f=_fn(k);if(f&&!_albFotoMap[f])_albFotoMap[f]=im})})}
  const f=_fn(name);return _albFotoMap[f]||_albFotoMap[ALB_FOTO_AL[f]]||''}
 function mcAv(name,cls=''){const f=mcFoto(name);return f?`<img class="av ${cls}" src="${esc(f)}" alt="${esc(name)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;av ${cls}&quot;>${esc(String(name||'?')[0].toUpperCase())}</span>'">`:av(name,cls)}

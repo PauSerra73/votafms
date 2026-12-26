@@ -4,7 +4,7 @@
  if(typeof adminV!=='function'||typeof ADM_TABS==='undefined'||typeof S==='undefined')return;
  
  const CATS=[
-  ['cont','📅','Contenido',['cal','vid','plan']],
+  ['cont','📅','Contenido',['cal','vid','plan','crm']],
   ['com','👥','Comunidad',['reg','col','ban','msg','com']],
   ['sys','⚙️','Sistema',['mnt','avi','ver']]
  ];
