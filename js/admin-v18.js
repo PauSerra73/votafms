@@ -46,7 +46,7 @@
   <div class="row" style="gap:8px"><input type="date" value="${esc(D.dt)}" onchange="gcal18('dt',this.value,1)" style="${inp}flex:1"><input type="time" value="${esc(D.tm)}" onchange="gcal18('tm',this.value,1)" style="${inp}flex:1" aria-label="Hora"></div>
   <input value="${esc(D.s)}" placeholder="Sede (opcional)" oninput="gcal18('s',this.value,1)" style="${inp}">
   <button class="btn sm" style="width:100%" onclick="a18Create()">Crear jornada</button></div>
-  ${D.msg?`<div class="card${D.dirty?'':' mu'}" style="${D.dirty?'border-color:var(--ac)':''}">${esc(D.msg)}</div>`:''}
+  ${D.msg?`<div class="card${D.dirty?'':' mu'}" style="${D.dirty?'border-color:var(--ac)':''}">${esc(D.msg)}${D.dirty?`<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${(D.undo||[]).length?`<button class="btn sm" style="margin:0;width:auto" onclick="a18Undo()">↩ Deshacer (${D.undo.length})</button>`:''}<button class="btn s sm" style="margin:0;width:auto" onclick="a18Discard()">Descartar cambios</button></div>`:''}</div>`:''}
   ${ord.map(({e,i})=>jRow(e,i)).join('')||'<div class="card mu" style="text-align:center">Aún no hay jornadas.</div>'}`}
  window.gcal18=(f,v,quiet)=>{gcal()[f]=v;if(!quiet)R()};
  window.a18Open=i=>{const D=gcal();D.open=D.open===i?null:i;R()};
@@ -76,8 +76,15 @@
  window.a18Sub=(i,j,f,v)=>{const e=CAL[i];if(!e||!e.b[j]||(f!=='xa'&&f!=='xb'))return;const o=mkObj(e,j);v=String(v||'').trim().slice(0,40);
   if(v&&(nrm(v)===nrm(o.a)||nrm(v)===nrm(o.b))){gcal().msg='El sustituto tiene que ser otro MC distinto de los dos de la batalla.';return R()}
   if(v)o[f]=v;else delete o[f];dirty();R()};
- window.a18DelB=(i,j)=>{const e=CAL[i];if(!e||!e.b[j])return;e.b.splice(j,1);dirty();R()};
- window.a18DelJ=i=>{const e=CAL[i];if(!e||!canCal())return;if(!confirm('¿Quitar «'+e.n+'» del calendario?'))return;CAL.splice(i,1);const D=gcal();D.open=null;dirty();R()};
+ window.a18DelB=(i,j)=>{const e=CAL[i];if(!e||!e.b[j])return;const b=e.b[j],o=batOf(e,b),D=gcal();(D.undo=D.undo||[]).push({t:'b',e,j,b});if(D.undo.length>30)D.undo.shift();e.b.splice(j,1);dirty();D.msg='Batalla quitada: '+nmX(o,'a')+' vs '+nmX(o,'b')+'. Todavía no está guardado: puedes deshacerlo o descartar los cambios.';R()};
+ window.a18Undo=()=>{const D=gcal(),u=(D.undo||[]).pop();if(!u)return;
+  if(u.t==='b'){if(!CAL.includes(u.e))return R();u.e.b.splice(Math.min(u.j,u.e.b.length),0,u.b);D.msg='Batalla recuperada.'}
+  else{CAL.splice(Math.min(u.idx,CAL.length),0,u.e);D.msg='Jornada recuperada.'}
+  D.dirty=true;R()};
+ window.a18Discard=async()=>{const D=gcal();if(!D.dirty||D.busy)return;if(!confirm('¿Descartar todos los cambios sin guardar y volver a la versión publicada del calendario?'))return;
+  D.busy=true;R();try{await calSync();D.dirty=false;D.undo=[];D.sb={};D.open=null;D.msg='Cambios descartados: vuelves a ver el calendario publicado.'}catch(e){D.msg='No se pudo recargar el calendario.'}D.busy=false;R()};
+ window.addEventListener('beforeunload',ev=>{if(S.a18&&S.a18.dirty){ev.preventDefault();ev.returnValue=''}});
+ window.a18DelJ=i=>{const e=CAL[i];if(!e||!canCal())return;if(!confirm('¿Quitar «'+e.n+'» del calendario?'))return;const D=gcal();(D.undo=D.undo||[]).push({t:'j',e,idx:i});CAL.splice(i,1);D.open=null;dirty();D.msg='Jornada «'+e.n+'» quitada. Todavía no está guardado: puedes deshacerlo.';R()};
  window.a18Save=async()=>{const D=gcal();if(!canCal()||D.busy)return;D.busy=true;D.msg='Guardando…';R();
   try{await B.saveCal();D.dirty=false;D.msg='✓ Calendario guardado. Ya lo ven todos.'}catch(e){D.msg='No se pudo guardar ('+((e&&e.code)||'error')+').'}D.busy=false;R()};
  const _old=typeof calEditV==='function'?calEditV:null;
