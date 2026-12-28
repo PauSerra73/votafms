@@ -1,0 +1,20 @@
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
+const root=path.resolve(__dirname,'..');
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp'};
+const srv=http.createServer((q,s)=>{let f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});s.end(d)})}).listen(0);
+(async()=>{const port=srv.address().port,b=await chromium.launch();const ctx=await b.newContext({serviceWorkers:'allow'});
+await ctx.route('**/supabase.min.js',r=>r.fulfill({contentType:'application/javascript',path:path.join(__dirname,'mock-supabase.js')}));
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:'+port+'/index.html');await p.waitForTimeout(2500);
+const m=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
+const files=m.icons.every(i=>fs.existsSync(path.join(root,i.src)));
+const ok1=await p.evaluate(async()=>{const o={};o.link=!!document.querySelector('link[rel=manifest]');o.theme=!!document.querySelector('meta[name=theme-color]');o.apple=!!document.querySelector('link[rel=apple-touch-icon]');
+ const reg=await navigator.serviceWorker.getRegistration();o.sw=!!reg;o.swv=reg&&reg.active&&new URL(reg.active.scriptURL).searchParams.get('v');o.appv=APP_VERSION;
+ const ks=await caches.keys();o.cache=ks.join(',');return o});
+const mr=await p.evaluate(async()=>{const r=await fetch(document.querySelector('link[rel=manifest]').href);return r.ok});
+/* sin conexión: debe abrir desde caché */
+await ctx.setOffline(true);const p2=await ctx.newPage();await p2.goto('http://localhost:'+port+'/index.html').catch(()=>{});await p2.waitForTimeout(1500);
+const off=await p2.evaluate(()=>typeof APP_VERSION!=='undefined'&&document.body.innerText.length>20).catch(()=>false);
+console.log(JSON.stringify({...ok1,files,mr,off,start:m.start_url,scope:m.scope}));
+const ok=ok1.link&&ok1.theme&&ok1.apple&&ok1.sw&&ok1.swv===ok1.appv&&files&&mr&&off&&ok1.cache==='votafms-'+ok1.appv;
+console.log('ERRORS:',errs.length?errs.join('|'):'none',ok?'OK':'FALLO');await b.close();srv.close()})();
