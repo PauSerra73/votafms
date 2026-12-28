@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.19.0
+- Sustitutos en batallas del calendario: botón 🔁 en el editor de jornadas (colaboradores). Se muestra «Sustituto (Titular)» y todo sigue contando para el titular.
+
 ## 0.18.7
 - Al votar, el círculo de cada MC muestra su foto (la del cromo del álbum); sin foto, la inicial.
 - Vuelve el botón de diseño de planilla (paleta junto al ojo) al votar.
