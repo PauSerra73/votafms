@@ -3,6 +3,7 @@
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
 ## 0.19.0
+- Marcadores con PTB (`pa`/`pb`, `rp` para réplica) en las batallas del calendario; la tabla real usa los PTB y desempata Puntos → Resultado directo → PTB. Editor admin con casillas de PTB. Resultados de 2026 cargados desde fms.tv.
 - Sustitutos en batallas del calendario: botón 🔁 en el editor de jornadas (colaboradores). Se muestra «Sustituto (Titular)» y todo sigue contando para el titular.
 - App instalable (PWA): manifiesto, service worker y logo nuevo (micrófono dentro de un escudo). Funciona desde Chrome y «Añadir a pantalla de inicio»; abre sin conexión lo ya cargado.
 
