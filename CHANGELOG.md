@@ -4,6 +4,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 
 ## 0.19.0
 - Sustitutos en batallas del calendario: botón 🔁 en el editor de jornadas (colaboradores). Se muestra «Sustituto (Titular)» y todo sigue contando para el titular.
+- Editor de jornadas: deshacer al quitar batallas o jornadas, botón «Descartar cambios» y aviso al salir con cambios sin guardar.
 - App instalable (PWA): manifiesto, service worker y logo nuevo (micrófono dentro de un escudo). Funciona desde Chrome y «Añadir a pantalla de inicio»; abre sin conexión lo ya cargado.
 
 ## 0.18.7
