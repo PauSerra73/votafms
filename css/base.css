@@ -1430,3 +1430,20 @@ button.lk{background:none;border:0;padding:0;color:var(--tx);text-align:left;cur
 .vdl i{font-style:normal;opacity:.75}.vdl i.w{opacity:1;color:var(--ac)}
 .bellb{position:relative}
 .bellb .bdg{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#E53935;color:#fff;font:800 10px/17px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+
+/* 0.19.6 · jornadas: cabecera simple y plegable */
+button.sec.jfold{width:100%;background:none;border:0;padding:0;font-family:inherit;cursor:pointer;text-align:left}
+button.sec.jfold>span:last-child{display:inline-flex;align-items:center;gap:8px}
+.jch{font-style:normal;display:inline-block;transition:transform .2s;transform:rotate(-90deg);font-size:15px;color:var(--mu)}
+.jch.up{transform:rotate(0)}
+.jgrp2{margin:0 0 6px}
+
+/* 0.19.7 · editar liga */
+.edbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.edbar .btn{width:auto;margin:0;flex:0 0 auto}
+.edbar .btn.on{background:var(--ac);color:var(--btx)}
+.edbar .edok{font-weight:800;color:var(--ac);font-size:13px}
+.edwrap{position:relative}
+.edpen{position:absolute;top:-6px;right:-4px;width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);background:var(--bg2);font-size:15px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;padding:0}
+.edjr{margin:-2px 0 8px}
+.edjr .btn{width:auto;margin:0}
