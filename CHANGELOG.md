@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.20.0
+- Los carteles de la tabla ya no se superponen a Ajustes ni a otras ventanas.
+- Jornadas: cabecera con la ciudad (solo ciudad) y fecha discreta debajo.
+
 ## 0.19.7
 - Editar liga desde su pantalla (admin/colaboradores de calendario): corregir nombres de MC (alias para toda la liga y todas las temporadas), sustitutos, exhibiciones y jornadas/batallas de 2026.
 - Exhibición con etiqueta EXH, sin puntuar en tablas.
