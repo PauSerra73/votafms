@@ -5,6 +5,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 ## 0.19.4
 - Likes del perfil eliminados.
 - Tabla conjunta: veredicto de cada usuario bajo cada batalla de la liga (media en el centro).
+- Tabla conjunta: barrera de réplica fija en 1 punto (diferencia de medias < 1 → réplica) en vez de la media de las barreras de los votantes.
 - Notificaciones: campana con contador y tarjeta en el perfil (reacciones recibidas).
 - Invitación a instalar la app al entrar desde el navegador (`beforeinstallprompt`; instrucciones en iOS).
 

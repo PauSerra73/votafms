@@ -20,6 +20,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  let called=0;window.__pwaEv={prompt(){called++},userChoice:Promise.resolve({outcome:'accepted'})};S.ipOpen=true;R();await w(100);
  o.ipBtn=/instalar app/i.test(document.body.innerText);await ipInstall();o.called=called===1&&!S.ipOpen;
  window.__pwaEv=null;S.ipOpen=true;R();await w(100);o.ipHelp=/Añadir a pantalla de inicio|Instalar aplicación/.test(document.body.innerText);ipClose();o.dis=ipDismissed();
+ {const mk2=(u,ta,tb)=>({l:'cl',a:'Nitro',b:'Kaiser',ta,tb,temp:'2026',uid:u,u,ts:1,fmt:'actual',dif:.5,sc:[{a:[ta],b:[tb]}],free:false});S.lgComm={cl:[mk2('a',20.5,20),mk2('b',21,20)]};S.tbSrc={'cl|2026':'comm'};S.lg='cl';S.v='lg';S.lgVotes=[];R();await w(300);const c=document.body.innerText;o.bar1=/NITRO[\s\S]{0,40}2\b/i.test(c)}
  return o});
 console.log(JSON.stringify(r));
 const ok=r.noLikes&&r.n===3&&r.avg&&r.avg[0]===28&&r.vdl&&r.bell&&r.card&&r.ipBtn&&r.called&&r.ipHelp&&r.dis;
