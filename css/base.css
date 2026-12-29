@@ -1451,3 +1451,12 @@ button.sec.jfold>span:last-child{display:inline-flex;align-items:center;gap:8px}
 /* 0.20.0 · los avisos (sheets) van por encima del desplegable «Mi tabla» y sus chips */
 .ov{z-index:60}
 .jdate{margin:-4px 2px 8px;font-size:12.5px;opacity:.8}
+
+/* 0.20.0 · Animaciones «Ligeras»: sin lo que más repinta; los sobres de cromos y las entradas se mantienen */
+@keyframes lpo{0%,100%{opacity:1}50%{opacity:.35}}
+html.lite::before{display:none}
+html.lite .top::after,html.lite .hero,html.lite .brand b,html.lite .lgrid2>.lt2{animation:none}
+html.lite body.vt .lgrid2>.lt2{animation:popin .6s var(--spring) backwards}
+html.lite .btn:not(.s)::before,html.lite .banner::before,html.lite .lt2::before,html.lite .bar i::after{animation:none;display:none}
+html.lite .pill.next::before{animation:lpo 1.5s ease-in-out infinite}
+html.lite.vhid *,html.lite.vhid *::before,html.lite.vhid *::after{animation-play-state:paused!important}

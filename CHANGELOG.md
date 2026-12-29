@@ -6,6 +6,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 - Los carteles de la tabla ya no se superponen a Ajustes ni a otras ventanas.
 - Jornadas: cabecera con la ciudad (solo ciudad) y fecha discreta debajo.
 - Sobres de cromos: 100 monedas (1) y 800 (pack de 10).
+- Animaciones «Ligeras» en Ajustes (menos repintado, conserva la apertura de sobres).
 - Panel de admin: editor de tienda (precios, nombres, ocultar artículos, precio de sobres).
 
 ## 0.19.7

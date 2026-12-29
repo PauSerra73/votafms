@@ -27,9 +27,17 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  const sd=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','shop'));o.doc=sd.exists()&&JSON.parse(sd.data().ov).frame_gold.p===90;
  S.shTab=4;go('tienda');await w(300);o.oculto=!/Marco dorado/.test(document.getElementById('app').innerText);
  TN.set('frame_gold','p','0');await TN.save();await w(200);o.invalido=it.p===90&&/no válido/.test(TN.msg);
- window.confirm=()=>true;await TN.reset();await w(300);o.reset=it.p===150&&!it.off&&ALB_P===100&&ALB_P10===800;
+ window.confirm=()=>true;await TN.reset();await w(300);o.reset=it.p===150&&!it.off&&ALB_P===100&&ALB_P10===800; /* animaciones ligeras */
+ const cnt=async v=>{S.v='home';R();await w(600);let n=0;document.getAnimations().forEach(x=>{if(x.animationName&&x.effect.getComputedTiming().iterations===Infinity)n++});return n};
+ const nFull=await cnt();vcfgSet('lite',true);const nLite=await cnt();
+ o.liteMenos=nLite<nFull&&document.documentElement.classList.contains('lite');
+ o.tapeOff=getComputedStyle(document.querySelector('.top'),'::after').animationName==='none';
+ cfgAnim('off');o.off=VCFG.noAnim===true&&VCFG.lite===false&&!document.documentElement.classList.contains('lite');
+ cfgAnim('lite');o.rich=VCFG.lite&&!VCFG.noAnim;
+ S.me.shop={own:[],spent:0,bonus:5000,alb:{}};const c0=ALBP.find(c=>c.r==='com');albReveal(c0,1);await w(300);o.sobre=!!document.querySelector('#alov.rich')&&document.getAnimations().length>0;document.getElementById('alov')&&document.getElementById('alov').remove();
+ cfgAnim('full');o.full=!VCFG.lite&&!VCFG.noAnim;
  }catch(e){o.exc=e.stack.split('\n').slice(0,4).join(' | ')}
  return o});
 console.log(JSON.stringify(r));
-console.log('ERRORS:',errs.length?errs.join('|'):'none',Object.entries(r).filter(e=>e[0]!=='dbg').every(e=>e[1])?'OK':'FALLO');
+console.log('ERRORS:',errs.length?errs.join('|'):'none',!r.exc&&Object.entries(r).filter(e=>e[0]!=='dbg').every(e=>e[1])?'OK':'FALLO');
 await b.close()})()
