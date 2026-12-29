@@ -2,6 +2,11 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.19.6
+- Importar: modos Por casilla / Por round / Global, sin selector de planilla ni medios puntos; réplica a mano alzada en empate o margen.
+- Resultados al votar: solo votos de la misma temporada (antes se mezclaban temporadas con la misma clave).
+- Jornadas: cabecera simple como antes y plegables.
+
 ## 0.19.5
 - «Importar votación» pasa a la pantalla de elegir planilla.
 - Importar votación: margen de réplica elegible y textos recortados.

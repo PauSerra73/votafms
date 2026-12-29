@@ -178,8 +178,8 @@ function impFmtSeg(){const lock=hasScores(),cur=S.fmt==='actual'?'actual':'antig
 function impFmt(f){const I=S.imp;if(!I||I.busy||!I.sc||hasScores())return;const hf=f==='actual5'?1:0,ff=hf?'actual':f;if(S.fmt===ff&&!!S.hf===!!hf)return;
  setFmt(f);
  if(I.manual||!I.res||!I.res.a){impFillGrid({a:[],b:[]});I.found=[0,0];I.doubt={}}else{try{impApply(I.res)}catch(e){impFillGrid({a:[],b:[]})}}
- I.warn='';if(I.manual)I.view='ronda';impRender()}
-function impManual(){const I=S.imp;if(!I||I.busy)return;impFillGrid({a:[],b:[]});I.res={};I.found=[0,0];I.hints=[];I.doubt={};I.manual=true;I.view='ronda';I.thumb='';I.step='edit';impRender()}
+ I.warn='';impRender()}
+function impManual(){const I=S.imp;if(!I||I.busy)return;impFillGrid({a:[],b:[]});I.res={};I.found=[0,0];I.hints=[];I.doubt={};I.manual=true;I.view='casilla';I.thumb='';I.step='edit';impRender()}
 {const st=document.createElement('style');st.textContent=`
 .arow:not(.pld *){grid-template-columns:76px 1fr 1fr;gap:6px;padding:6px;margin-bottom:6px;border-radius:14px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,0))}
 .arow:not(.pld *) .alab{font:800 10.5px/1.15 inherit;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);padding-left:8px;border-left:3px solid var(--ac)}
