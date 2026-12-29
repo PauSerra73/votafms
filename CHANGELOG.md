@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.19.5
+- «Importar votación» pasa a la pantalla de elegir planilla.
+- Importar votación: margen de réplica elegible y textos recortados.
+
 ## 0.19.4
 - Likes del perfil eliminados.
 - Tabla conjunta: veredicto de cada usuario bajo cada batalla de la liga (media en el centro).
