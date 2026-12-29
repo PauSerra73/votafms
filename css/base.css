@@ -1399,3 +1399,13 @@ html.a-focus :focus-visible{outline:3px solid #fff!important;outline-offset:2px!
 .lgrid2>.lt2{transform:none!important}
 @media (min-width:700px){.lgrid2{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}.lgrid2 .lt2 b{font-size:16px!important}}
 .cfgnov .cfgv{margin:10px 0 0;font-size:12px;font-weight:800;color:var(--ac);letter-spacing:.3px}.cfgnov .cfgv+ul{margin-top:4px}
+
+/* 0.19.2 · Modo noche: los colores oscuros de algunas ligas (azul marino de Chile, negro/rojo de Royale League) se aclaran cuando se usan como texto o en la pastilla VS */
+[style*="color:var(--ac)"]{color:color-mix(in srgb,var(--ac) 42%,#fff)!important}
+.vs,.lgwrap .vs{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 50%,#fff),color-mix(in srgb,var(--ac2) 35%,#fff));color:#14110A}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) [style*="color:var(--ac)"]{color:var(--ac)!important}}
+.std.tp3{color:color-mix(in srgb,var(--ac) 42%,#fff)}
+.stp.on{color:#fff}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .std.tp3{color:var(--ac)}}
+.pill.next,.lgwrap .pill.next,.kbhint a,.pl-card .pbt,.cmonth,.cchev,.pk-i b,.likebar.on span:last-child{color:color-mix(in srgb,var(--ac) 42%,#fff)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) :is(.pill.next,.lgwrap .pill.next,.kbhint a,.pl-card .pbt,.cmonth,.cchev,.pk-i b,.likebar.on span:last-child){color:var(--ac)}}

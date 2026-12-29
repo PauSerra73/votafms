@@ -2,6 +2,12 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.19.2
+- Tabla real 2026: columna PTB en lugar de «Marc.».
+- Perfil propio: «Mis tablas» en Inicio y aviso con «Reintentar» si no cargan los votos (antes quedaba vacío).
+- Modo noche: colores de Chile y Royale League aclarados en texto y pastilla VS.
+- Resultados de la comunidad: se agrupan los votos de la misma batalla con distinto orden o mayúsculas de los MC.
+
 ## 0.19.1
 - Marcadores con PTB (`pa`/`pb`, `rp` para réplica) en las batallas del calendario; la tabla real usa los PTB y desempata Puntos → Resultado directo → PTB. Editor admin con casillas de PTB. Resultados de 2026 cargados desde fms.tv.
 - Al subir de versión se renueva la caché de la PWA (`sw.js?v=`), para que las actualizaciones lleguen solas a quien ya la tenga instalada.
