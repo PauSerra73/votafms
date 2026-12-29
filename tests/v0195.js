@@ -6,8 +6,8 @@ await p.goto('file://'+require('path').resolve(__dirname,'..','index.html'));awa
 const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,ms));
  await B.createUser('a1','pau',{},false);S.me={uid:'a1',u:'pau',shop:{own:[],spent:0}};S.myVotes=[];
  const e=CAL.find(x=>x.i==='cl'&&(x.b||[]).length);S.lg='cl';startBat(CAL.indexOf(e),0);await w(200);
- const t=document.body.innerText;o.start=/qué planilla/i.test(t);o.imp=/votación de otro sitio/i.test(t);o.dif=/diferencia es menor que/i.test(t);o.noSub=!/Una sola tabla/i.test(t);
- const before=S.dif;setDif(3);o.set=S.dif===3&&S.difUser['cl|2026']===1;
+ const t=document.body.innerText;o.start=/qué planilla/i.test(t);o.imp=/votación de otro sitio/i.test(t);o.sub=/Una sola tabla/i.test(t);
+ impOpen();await w(300);impSetDif(3);o.set=S.dif===3&&S.difUser['cl|2026']===1;impManual();await w(300);o.chips=/diferencia es menor que/i.test(document.getElementById('impov').innerText);o.noLong=!/medio punto \(3,5\)/.test(document.getElementById('impov').innerText);impClose();
  chooseFmt('actual');await w(200);const t2=document.body.innerText;o.noImpVote=!/votación de otro sitio/i.test(t2);o.keeps=S.dif===3;
  return o});
 console.log(JSON.stringify(r));
