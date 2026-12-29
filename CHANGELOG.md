@@ -2,6 +2,12 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.19.3
+- Resultados al votar: lista de lo que votó cada usuario en la batalla (puntuaciones exactas) en vez de media y porcentaje.
+- Reacciones 🔥👍🏻😐😂💀 a esos votos, enviadas como notificación (`notifs`, `type:'react'`) a la bandeja del otro usuario.
+- Modo noche: texto de botones, totales y nombres de planilla legible en Royale League, Chile y Perú.
+- Un voto por usuario al contar los votos de una batalla (corrige el voto duplicado en Jesús LC vs Elekipo).
+
 ## 0.19.2
 - Tabla real 2026: columna PTB en lugar de «Marc.».
 - Perfil propio: «Mis tablas» en Inicio y aviso con «Reintentar» si no cargan los votos (antes quedaba vacío).

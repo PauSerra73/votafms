@@ -1409,3 +1409,15 @@ html.a-focus :focus-visible{outline:3px solid #fff!important;outline-offset:2px!
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .std.tp3{color:var(--ac)}}
 .pill.next,.lgwrap .pill.next,.kbhint a,.pl-card .pbt,.cmonth,.cchev,.pk-i b,.likebar.on span:last-child{color:color-mix(in srgb,var(--ac) 42%,#fff)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) :is(.pill.next,.lgwrap .pill.next,.kbhint a,.pl-card .pbt,.cmonth,.cchev,.pk-i b,.likebar.on span:last-child){color:var(--ac)}}
+
+/* 0.19.3 · votos de los demás y reacciones */
+button.lk{background:none;border:0;padding:0;color:var(--tx);text-align:left;cursor:pointer;font:inherit}
+.rxb{flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid var(--bd);background:var(--cd2);font-size:20px;line-height:1;cursor:pointer;padding:0}
+.rxb:active:not(:disabled){transform:scale(.94)}
+.rxb:disabled{opacity:.4;cursor:default}
+.rxb.on:disabled{opacity:1;border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 30%,transparent)}
+[style*="color:var(--ac2)"],.cdn,.dur.dt b,.sna a{color:color-mix(in srgb,var(--ac2) 40%,#fff)!important}
+.cell.sel.b{outline-color:color-mix(in srgb,var(--ac2) 45%,#fff)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) :is([style*="color:var(--ac2)"],.cdn,.dur.dt b,.sna a){color:var(--ac2)!important}:root:not([data-theme="dark"]) .cell.sel.b{outline-color:var(--ac2)}}
+.lgwrap .btn:not(.s):not(.sm){color:var(--btx,#1A1300)}
+.lgwrap .btn:not(.s):not(.sm)[disabled]{color:var(--btx,#1A1300)}
