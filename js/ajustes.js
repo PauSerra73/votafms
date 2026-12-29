@@ -2,7 +2,7 @@
 /* Ajustes de la app: sin animaciones/brillos, límite de FPS y accesibilidad (se guardan en este dispositivo) */
 (function(){
  var H=document.documentElement,D=document,KEY='vfms_cfg';
- var C={noAnim:false,perf:'mid',big:false,hc:false,font:false,focus:false,sound:true,vol:70,haptic:true,xmas:true,mvol:35,abgm:true};
+ var C={noAnim:false,lite:false,perf:'mid',big:false,hc:false,font:false,focus:false,sound:true,vol:70,haptic:true,xmas:true,mvol:35,abgm:true};
  try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in C)if(k in o)C[k]=o[k]}catch(e){}
  if(!(o&&'perf' in o))C.perf=(o&&o.fps===30)?'lo':'mid';if(['hi','mid','lo'].indexOf(C.perf)<0)C.perf='mid';if(typeof C.vol!=='number'||C.vol<0||C.vol>100)C.vol=70;
  window.VCFG=C;
@@ -40,11 +40,12 @@
  function offOff(){if(!OFF.io)return;OFF.io.disconnect();OFF.mo.disconnect();OFF.io=OFF.mo=OFF.seen=null;clearTimeout(OFF.tm);OFF.tm=0;var n=D.querySelectorAll('.vz-off');for(var i=0;i<n.length;i++)n[i].classList.remove('vz-off')}
  function apply(){
   var T=function(c,v){H.classList.toggle(c,!!v)};
-  T('noanim',C.noAnim);T('perf-hi',C.perf==='hi');T('perf-mid',C.perf==='mid');T('perf-lo',C.perf==='lo');T('a-big',C.big);T('a-hc',C.hc);T('a-font',C.font);T('a-focus',C.focus);
+  T('noanim',C.noAnim);T('lite',C.lite&&!C.noAnim);T('perf-hi',C.perf==='hi');T('perf-mid',C.perf==='mid');T('perf-lo',C.perf==='lo');T('a-big',C.big);T('a-hc',C.hc);T('a-font',C.font);T('a-focus',C.focus);
   resume();
   if(!C.noAnim&&C.perf!=='hi'){if(D.body)offOn();else D.addEventListener('DOMContentLoaded',function(){if(!C.noAnim&&C.perf!=='hi')offOn()})}else offOff();
   try{D.dispatchEvent(new Event('vcfg'))}catch(e){}}
  window.vcfgSet=function(k,v){C[k]=v;try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}apply();try{window.SFX.sync()}catch(e){}};
+ D.addEventListener('visibilitychange',function(){H.classList.toggle('vhid',D.hidden)});
  apply();
 
  /* ===== Sonidos (sintetizados con Web Audio: no hay archivos que cargar) ===== */
