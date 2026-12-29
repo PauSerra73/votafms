@@ -2,6 +2,12 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.19.4
+- Likes del perfil eliminados.
+- Tabla conjunta: veredicto de cada usuario bajo cada batalla de la liga (media en el centro).
+- Notificaciones: campana con contador y tarjeta en el perfil (reacciones recibidas).
+- Invitación a instalar la app al entrar desde el navegador (`beforeinstallprompt`; instrucciones en iOS).
+
 ## 0.19.3
 - Resultados al votar: lista de lo que votó cada usuario en la batalla (puntuaciones exactas) en vez de media y porcentaje.
 - Reacciones 🔥👍🏻😐😂💀 a esos votos, enviadas como notificación (`notifs`, `type:'react'`) a la bandeja del otro usuario.
