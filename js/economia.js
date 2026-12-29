@@ -67,7 +67,7 @@ function shopCard(it,i){const own=shopOwns(it.id)&&!isBst(it),r=shopRar(it.p);
 function shopOpen(id){S.shopSheet=id;S.shopDone=false;R()}
 function shopClose(){S.shopSheet=null;S.shopDone=false;R()}
 async function shopEq(kind,id,off){if(!S.me)return;await shopSave({...shopS(),[kind]:off?'':id},'No se pudo guardar el cambio.')}
-async function shopBuy(){const it=SHOP.find(x=>x.id===S.shopSheet);if(!it||!S.me||S.shopBusy)return;if(shopOwns(it.id)&&!isBst(it))return shopClose();
+async function shopBuy(){const it=SHOP.find(x=>x.id===S.shopSheet);if(!it||it.off||!S.me||S.shopBusy)return;if(shopOwns(it.id)&&!isBst(it))return shopClose();
  const bal=coinBal();if(bal<it.p){try{achFail('Te faltan '+(it.p-bal)+' monedas.')}catch(e){}return}
  S.shopBusy=true;const s=shopS();let ok=false,nx;
  if(isBst(it))nx={...s,spent:(s.spent||0)+it.p,...(it.k==='pboost'?{pboostLog:pbBuy(s,it)}:{boostLog:boostBuy(s,it)})};else nx={...s,own:[...(Array.isArray(s.own)?s.own:[]),it.id],spent:(s.spent||0)+it.p};
@@ -82,9 +82,9 @@ function shopHowH(){const r=[['ws','World Series',COIN_L.ws],['in','Internaciona
  return `<div class="shhow">${r.map(([i,n,c])=>`<div class="shr">${lg(i)?logo(lg(i),26):''}<span>${n}</span><b>+${c}</b></div>`).join('')}<div class="shr"><span class="shall">🌎</span><span>Las demás ligas</span><b>+${COIN_DEF}</b></div><div class="shnote" style="grid-column:1/-1;text-align:left">Con el Boost x2 (en la tienda) todo se duplica durante 1 o 3 horas. Cada batalla de liga cuenta una sola vez, con un máximo de ${COIN_DAY} batallas con monedas al día y al menos ${COIN_GAP/60} minutos entre una votación y la siguiente. No suman Batalla libre ni las votaciones importadas. Las monedas son independientes de los puntos del ranking común.</div></div>`}
 const SHOP_TABS=['boost','album','color','pack','frame','title'];
 function shopTab(d){const n=SHOP_TABS.length;S.shTab=(((S.shTab||0)+d)%n+n)%n;R()}
-function shopGrid(k){const l=SHOP.filter(x=>x.k===k).sort((a,b)=>a.p-b.p);return `<div class="shg">${l.map((it,i)=>shopCard(it,Math.min(i,8))).join('')}</div>`}
+function shopGrid(k){const l=SHOP.filter(x=>x.k===k&&!x.off).sort((a,b)=>a.p-b.p);return `<div class="shg">${l.map((it,i)=>shopCard(it,Math.min(i,8))).join('')}</div>`}
 function shopTabs(){const t=SHOP_TABS[S.shTab||0],tt={boost:'⚡ Boosts',album:'🎴 Álbum de cartas',color:SHOP_NM.color,pack:SHOP_NM.pack,frame:SHOP_NM.frame,title:SHOP_NM.title}[t];
- const own=k=>{const l=SHOP.filter(x=>x.k===k);return l.filter(x=>shopOwns(x.id)).length+'/'+l.length+' tuyos'};
+ const own=k=>{const l=SHOP.filter(x=>x.k===k&&!x.off);return l.filter(x=>shopOwns(x.id)).length+'/'+l.length+' tuyos'};
  const sub={boost:'Duplican tus monedas o tus puntos',album:'Abre sobres y colecciona',color:own('color'),pack:own('pack'),frame:own('frame'),title:own('title')}[t];
  const head=`<div class="shpg"><button class="shar" onclick="shopTab(-1)" aria-label="Apartado anterior"><i class="arl"></i></button><div class="shpt"><b>${tt}</b><em>${sub}</em><span class="shdots">${SHOP_TABS.map((x,i)=>`<i class="${i===(S.shTab||0)?'on':''}"></i>`).join('')}</span></div><button class="shar" onclick="shopTab(1)" aria-label="Apartado siguiente"><i class="arr"></i></button></div>`;
  let body='';

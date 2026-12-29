@@ -15,6 +15,20 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  const chip=[...document.querySelectorAll('.tbdd .sec')].find(x=>x.getBoundingClientRect().width>0);
  if(chip){chip.scrollIntoView({block:'center'});await w(200);const r=chip.getBoundingClientRect();S.cfgOpen=true;R();await w(300);const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);o.sheetTop=!!(el&&el.closest('.ov'));o.dbg=document.elementsFromPoint(r.left+r.width/2,r.top+r.height/2).slice(0,5).map(e=>e.tagName+'.'+e.className+':'+getComputedStyle(e).zIndex).join(' > ')}else o.sheetTop=true;
  o.z=+getComputedStyle(document.querySelector('.ov')).zIndex>46;
+ try{
+ /* precios de cromos y editor de tienda */
+ o.precio=ALB_P===100&&ALB_P10===800;
+ S.me.shop={own:[],spent:0,bonus:5000,alb:{}};S.admin=true;const b0=coinBal();await albBuyN(10);await w(400);o.pack10=b0-coinBal()===800;
+ S.adm=[];S.v='admin';S.admTab='tnd';R();await w(300);o.tab=/Tienda/.test(document.body.innerText)&&/Sobres de cromos/.test(document.body.innerText);
+ TN.tog('frame');await w(100);o.rows=document.querySelectorAll('input[aria-label=Precio]').length>=7;
+ const it=SHOP.find(x=>x.id==='frame_gold');TN.set('frame_gold','p','90');TN.off('frame_gold',true);TN.seta('p','90');TN.seta('p10','700');
+ await TN.save();await w(300);
+ o.saved=it.p===90&&it.off===true&&ALB_P===90&&ALB_P10===700;
+ const sd=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','shop'));o.doc=sd.exists()&&JSON.parse(sd.data().ov).frame_gold.p===90;
+ S.shTab=4;go('tienda');await w(300);o.oculto=!/Marco dorado/.test(document.getElementById('app').innerText);
+ TN.set('frame_gold','p','0');await TN.save();await w(200);o.invalido=it.p===90&&/no válido/.test(TN.msg);
+ window.confirm=()=>true;await TN.reset();await w(300);o.reset=it.p===150&&!it.off&&ALB_P===100&&ALB_P10===800;
+ }catch(e){o.exc=e.stack.split('\n').slice(0,4).join(' | ')}
  return o});
 console.log(JSON.stringify(r));
 console.log('ERRORS:',errs.length?errs.join('|'):'none',Object.entries(r).filter(e=>e[0]!=='dbg').every(e=>e[1])?'OK':'FALLO');
