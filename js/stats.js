@@ -27,15 +27,18 @@
  const cardTipo=c=>(c.tp&&TIPOS_ALL.includes(c.tp))?c.tp:tipoOf(cardSt(c));
  Object.assign(window,{cardSt,cardOvr,cardTipo,cardStAuto:stAuto,STATS_L:SL,TIPOS_ALL,stOk,tipoOf});
 
+ /* De momento solo lo ve el admin: el resto de jugadores no ve stats, medias, reverso ni simulador. */
+ const ADM=()=>{try{return typeof isAdmin==='function'&&!!isAdmin()}catch(e){return false}};
+ window.statsVisible=ADM;
  /* ---------- Cromo: media delante, stats detrás ---------- */
  const esc2=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
  const _ac=albCard;
- albCard=function(c,n,o){const h=_ac.apply(this,arguments);if(o&&o.locked)return h;const i=h.indexOf('<div class="alk-bar">');if(i<0)return h;
+ albCard=function(c,n,o){const h=_ac.apply(this,arguments);if(!ADM()||(o&&o.locked))return h;const i=h.indexOf('<div class="alk-bar">');if(i<0)return h;
   const s=cardSt(c),ov=cardOvr(c),tp=cardTipo(c);
   const front=`<span class="alk-ov"><b>${ov}</b><i>${TAB[tp]}</i></span>`;
   const back=`<div class="alk-back"><b class="alk-bn">${esc2(c.n)}</b><em>${tp}</em><div class="alk-bs">${SL.map((l,k)=>`<span>${l}</span><u><i style="width:${s[k]}%"></i></u><b>${s[k]}</b>`).join('')}</div><div class="alk-bo">MEDIA <b>${ov}</b></div></div>`;
   return h.slice(0,i)+front+back+h.slice(i)};
- document.addEventListener('click',e=>{const k=e.target&&e.target.closest&&e.target.closest('#algrid .alk');if(k&&!k.classList.contains('lock'))k.classList.toggle('flip')});
+ document.addEventListener('click',e=>{const k=e.target&&e.target.closest&&e.target.closest('#algrid .alk');if(k&&ADM()&&!k.classList.contains('lock'))k.classList.toggle('flip')});
 
  /* ---------- Simulador ---------- */
  const FORMS={l10:['Liga de 10',10],l12:['Formato 2023 (2 grupos de 6)',12],e8:['Eliminatoria de 8',8],e16:['Eliminatoria de 16',16]};
@@ -91,7 +94,7 @@
   if(s.R)h+=s.R.map(x=>`<div class="smt"><b>${x.t} · ${MODOS[x.m][0]}</b>${x.bat.map(b=>line(pl(b.a),pl(b.b),b)).join('')}</div>`).join('');
   return h}
  window.simSet=(k,v)=>{S[k]=v;S.simR=null;R()};
- window.simGo=()=>{S.simR=fmsSim(S.simF||'l10',{alea:S.simA||'media',estilo:S.simE!==false},Math.floor(Math.random()*4294967295),lig());R()};
+ window.simGo=()=>{if(!ADM())return;S.simR=fmsSim(S.simF||'l10',{alea:S.simA||'media',estilo:S.simE!==false},Math.floor(Math.random()*4294967295),lig());R()};
  function simH(){const ids=lig(),cs=ids.map(id=>ALB.find(c=>c.id===id)).filter(Boolean),av=cs.length?Math.round(cs.reduce((a,c)=>a+cardOvr(c),0)/cs.length):0,f=FORMS[S.simF]?S.simF:'l10',a=ALEA[S.simA]?S.simA:'media',ch=(k,v,t,on)=>`<button class="${on?'on':''}" onclick="simSet('${k}','${v}')">${t}</button>`;
   return `<div class="smw"><h3>🏟️ Simular una FMS</h3><div class="mu" style="font-size:12.5px">${cs.length?`Tu liga: ${cs.length} cartas · media <b>${av}</b>.`:'Aún no has elegido cartas.'} Si faltan para el formato, se completa con cartas al azar (🤖). Gana el que mejor encaja con el modo de cada batalla, con un punto de azar.</div>
   <div class="albar" style="flex-wrap:wrap"><span>Formato</span>${Object.keys(FORMS).map(k=>ch('simF',k,FORMS[k][0],f===k)).join('')}</div>
@@ -99,6 +102,7 @@
   <button class="btn" onclick="simGo()">${S.simR?'🔁 Repetir simulación':'▶️ Simular'}</button>${resH(S.simR)}</div>`}
  const _av=window.albumV;
  window.albumV=function(){let h=_av.apply(this,arguments);const T=S.alT||'cartas';
+  if(!ADM())return h;
   if(T==='xi'&&!S.alView)h+=simH();
   else if(T==='cartas'&&typeof h==='string')h=h.replace('<div class="albar">','<div class="mu" style="margin:0 2px 6px;font-size:12px">💡 Toca una carta para ver sus stats.</div><div class="albar">');
   return h};

@@ -48,6 +48,13 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.guardado=JSON.stringify(CR.ov[c.id].st)===JSON.stringify(cardSt({...c,st:undefined,id:c.id}).map((v,i)=>i===0||i===5?99:v))&&CR.ov[c.id].tp==='Punchilner';
  o.aplica=cardSt(c)[0]===99&&cardTipo(c)==='Punchilner';
  CR.pick(c.id);CR.stAuto();await w(100);await CR.save();await w(300);o.vuelve=!CR.ov[c.id]&&!c.st&&!c.tp;
+ /* jugadores normales: nada de stats, medias ni simulador */
+ S.admin=false;S.v='album';S.alT='cartas';R();await w(200);
+ o.jugSinStats=!document.querySelector('.alk-ov')&&!document.querySelector('.alk-back')&&!/stats/.test(document.body.innerText.toLowerCase());
+ S.alT='xi';R();await w(200);o.jugSinSim=!document.querySelector('.smw')&&!document.querySelector('.alk-ov');
+ S.simR=null;simGo();o.jugSinGo=!S.simR;
+ const k2=document.querySelector('#algrid .alk');S.alT='cartas';R();await w(150);const kk=document.querySelector('#algrid .alk:not(.lock)');kk.click();o.jugSinFlip=!kk.classList.contains('flip');
+ S.admin=true;
  return o});
 console.log(JSON.stringify(r));const bad=Object.entries(r).filter(([k,v])=>v!==true);
 console.log('FALLAN:',bad.length?bad.map(x=>x[0]).join(','):'ninguno');console.log('ERRORS:',errs.length?errs.join('|'):'none');await b.close()})();

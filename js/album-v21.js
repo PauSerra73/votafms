@@ -93,7 +93,7 @@
  window.xiAuto=async()=>{const own=albOwn(),best=ALBP.filter(c=>own[c.id]).sort((a,b)=>rank(b)-rank(a)||a.n.localeCompare(b.n,'es')).slice(0,10).map(c=>c.id);while(best.length<10)best.push(null);await xiSave(best);R()};
  window.xiClear=async()=>{if(!confirm('¿Vaciar tu liga?'))return;await xiSave(Array(10).fill(null));R()};
  function xiV(own){const ids=xiHave(own),mine=!S.alView,n=ids.filter(Boolean).length;
-  const sp={k:'xi',title:'Mi liga ideal',user:S.alView?S.alView.u:(S.me&&S.me.u)||'',ids,lg:null,avg:(()=>{try{const cs=ids.map(id=>id&&ALB.find(c=>c.id===id)).filter(Boolean);return cs.length?Math.round(cs.reduce((a,c)=>a+cardOvr(c),0)/cs.length):0}catch(e){return 0}})()};
+  const sp={k:'xi',title:'Mi liga ideal',user:S.alView?S.alView.u:(S.me&&S.me.u)||'',ids,lg:null,avg:(()=>{try{if(!statsVisible())return 0;const cs=ids.map(id=>id&&ALB.find(c=>c.id===id)).filter(Boolean);return cs.length?Math.round(cs.reduce((a,c)=>a+cardOvr(c),0)/cs.length):0}catch(e){return 0}})()};
   return `<div class="mu" style="margin:0 2px 8px">Monta tu liga ideal de 10 con las cartas que tienes.${mine?' Toca un hueco para elegir.':''}</div>
   <div class="xiw">${ids.map((id,i)=>{const c=id&&ALB.find(x=>x.id===id);return `<button class="xis${c?' on':''}" ${mine?`onclick="xiSlot(${i})"`:'disabled'} aria-label="Hueco ${i+1}">${c?albCard(c,0):'+'}</button>`}).join('')}</div>
   <div class="albb" style="flex-wrap:wrap">${mine?'<button class="btn s sm" style="flex:1" onclick="xiAuto()">✨ Mis mejores</button>':''}${mine&&n?'<button class="btn s sm" style="flex:1" onclick="xiClear()">Vaciar</button>':''}</div>
@@ -122,7 +122,7 @@
    const sh=x.createLinearGradient(0,Y+ch*.5,0,Y+ch);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.88)');x.fillStyle=sh;x.fillRect(X,Y+ch*.5,cw,ch*.5);
    x.restore();
    if(flgs[i]){const fw=46,fh=31;x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=8;impRR(x,X+14,Y+16,fw,fh,5);x.fillStyle='#000';x.fill();x.restore();x.save();impRR(x,X+14,Y+16,fw,fh,5);x.clip();x.drawImage(flgs[i],X+14,Y+16,fw,fh);x.restore()}
-   try{impTxt(x,String(cardOvr(c)),X+14+23,Y+92,60,44,900,'#fff','center',24);impTxt(x,cardTipo(c).slice(0,3).toUpperCase(),X+14+23,Y+112,60,16,800,rc,'center',10)}catch(e){}
+   try{if(!statsVisible())throw 0;impTxt(x,String(cardOvr(c)),X+14+23,Y+92,60,44,900,'#fff','center',24);impTxt(x,cardTipo(c).slice(0,3).toUpperCase(),X+14+23,Y+112,60,16,800,rc,'center',10)}catch(e){}
    impTxt(x,c.n.toUpperCase(),X+cw/2,Y+ch-36,cw-16,30,800,'#fff','center',14);});
   impTxt(x,'VotaFMS',W/2,H-52,W-P*2,30,700,'rgba(255,255,255,.45)','center',18);return cv};
 
