@@ -6,6 +6,8 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 - Clasificaciones con el aspecto de la imagen exportada (filas uniformes, podio en círculos, campeón/descenso resaltados).
 - Exportar: menú con «Descargar» y «Copiar imagen».
 - Venta de cromos repetidos proporcional al precio del sobre.
+- Editor de jornadas único en el panel (📅 Jornadas): liga + temporada, fecha y ciudad (también de temporadas pasadas), y por batalla enlace, resultado real (puntos + PTB), exhibición y sustituto; añadir/quitar batallas y renombrar MCs. Sustituye al editor de calendario, al de vídeos por jornada y al editor de la pantalla de liga.
+- Se eliminan los marcadores del jurado y la columna «Marc.».
 
 ## 0.20.0
 - Los carteles de la tabla ya no se superponen a Ajustes ni a otras ventanas.
