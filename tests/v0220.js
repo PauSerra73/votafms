@@ -66,7 +66,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.tipoAcorde=okT;o.mediaRareza=okO;
  const c1=ALBP.find(c=>c.r==='rar');setTipoCfg(null);o.sinTipoIgual=JSON.stringify(cardSt({...c1,st:undefined}))===JSON.stringify(cardSt({...c1}));
  S.admin=true;S.v='admin';S.admTab='crm';R();await w(200);CR.pick(c1.id);await w(150);
- const sel=[...document.querySelectorAll('#app select')].find(e=>[...e.options].some(x=>x.text.startsWith('Tipo: autom')));sel.value='Punchliner';sel.onchange();await w(100);
+ const sel=[...document.querySelectorAll('#app select')].find(e=>[...e.options].some(x=>x.text.startsWith('Tipo:')));sel.value='Punchliner';sel.onchange();await w(100);
  const vals=[0,1,2,3,4,5].map(i=>+document.getElementById('crsi'+i).value);o.edTipo=tipoOf(vals)==='Punchliner'&&vals[5]===Math.max(...vals);
  CR.stSet(5,'40');CR.stAuto();await w(150);const v2=[0,1,2,3,4,5].map(i=>+document.getElementById('crsi'+i).value);o.autoMantieneTipo=CR.d.tp==='Punchliner'&&tipoOf(v2)==='Punchliner';
  /* tipos nuevos */

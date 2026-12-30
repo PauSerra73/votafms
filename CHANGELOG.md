@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.22.3
+- (Solo admin de momento) Carpeta «Futuros cromos» en Admin → Cromos: MCs reales que aún no están en el álbum, para integrarlos, editarlos o descartarlos.
+- (Solo admin de momento) Tipo de MC de partida para 187 cromos, tomado de la clasificación de estilos del juego FMS CEO; las stats automáticas se generan acordes a él y el tipo asignado a mano manda sobre él.
+
 ## 0.22.2
 - (Solo admin de momento) Las stats automáticas de un cromo con tipo de MC asignado a mano se generan acordes a ese tipo.
 

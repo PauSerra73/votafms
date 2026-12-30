@@ -26,9 +26,12 @@
  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
  const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const _au={};let cfgV=0;
+ /* tipo de partida (js/tipos-base.js) si existe en los tipos actuales */
+ const baseTipo=c=>{const b=window.TIPOS_BASE&&window.TIPOS_BASE_MAP&&window.TIPOS_BASE_MAP[window.TIPOS_BASE[c.id]];return b&&TIPOS_ALL.includes(b)?b:''};
+ const effTp=c=>c.tp&&TIPOS_ALL.includes(c.tp)?c.tp:baseTipo(c);
  /* Stats automáticas. Si el cromo tiene un tipo forzado a mano (c.tp), se generan acordes a ese tipo:
     suben las stats con más peso en ese tipo (y «Completo» las deja parejas). Sin tipo, perfil aleatorio fijo por cromo. */
- function stAuto(c){const tp=c.tp&&TIPOS_ALL.includes(c.tp)?c.tp:'',k=c.id+'|'+c.r+'|'+tp+'|'+cfgV;if(_au[k])return _au[k].slice();
+ function stAuto(c){const tp=effTp(c),k=c.id+'|'+c.r+'|'+tp+'|'+cfgV;if(_au[k])return _au[k].slice();
   const base=BASE[c.r]||60,h0=hash(String(c.id));let v;
   if(!tp){const r=mul(h0),bal=r()<.14,p1=Math.floor(r()*6);let p2=Math.floor(r()*5);if(p2>=p1)p2++;
    v=SK.map((_,i)=>(r()-.5)*8+(bal?0:i===p1?13:i===p2?6:0));const tg=base+(r()-.5)*4,m=ovrOf(v);v=v.map(x=>Math.max(35,Math.min(99,Math.round(x-m+tg))))}
@@ -42,8 +45,8 @@
  const cardOvr=c=>Math.round(ovrOf(cardSt(c)));
  function tipoOf(s){const o=ovrOf(s);if(Math.max(...s)-Math.min(...s)<=CFG.comp)return 'Completo';
   let best='',bv=-1e9;Object.keys(CFG.w).forEach(t=>{const w=CFG.w[t],tot=Object.keys(w).reduce((a,k)=>a+w[k],0);let sc=0;Object.keys(w).forEach(k=>sc+=w[k]/tot*s[SK.indexOf(k)]);sc-=o;if(sc>bv){bv=sc;best=t}});return best}
- const cardTipo=c=>(c.tp&&TIPOS_ALL.includes(c.tp))?c.tp:tipoOf(cardSt(c));
- Object.assign(window,{setTipoCfg,getTipoCfg,TIPOS_DEF,COMP_DEF,STATS_K:SK,cardSt,cardOvr,cardTipo,cardStAuto:stAuto,STATS_L:SL,TIPOS_ALL,stOk,tipoOf});
+ const cardTipo=c=>(c.tp&&TIPOS_ALL.includes(c.tp))?c.tp:(!stOk(c.st)&&baseTipo(c))||tipoOf(cardSt(c));
+ Object.assign(window,{baseTipo,setTipoCfg,getTipoCfg,TIPOS_DEF,COMP_DEF,STATS_K:SK,cardSt,cardOvr,cardTipo,cardStAuto:stAuto,STATS_L:SL,TIPOS_ALL,stOk,tipoOf});
 
  /* De momento solo lo ve el admin: el resto de jugadores no ve stats, medias, reverso ni simulador. */
  const ADM=()=>{try{return typeof isAdmin==='function'&&!!isAdmin()}catch(e){return false}};
