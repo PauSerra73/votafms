@@ -36,7 +36,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  const wins=a=>{let n=0;for(let i=1;i<=60;i++){const s=fmsSim('l10',{alea:a,estilo:false},i,top);if(topSet.has(s.champ.id))n++}return n};
  const wb=wins('baja'),wa=wins('alta');o.azar=wb>=50&&wb>=wa;
  /* interfaz */
- S.alT='xi';R();await w(200);o.ui=!!document.querySelector('.smw');simGo();await w(200);simEnd();await w(150);o.res=!!document.querySelector('.smc')&&document.querySelectorAll('.smt table tr').length>=11;
+ S.v='liga';R();await w(200);o.ui=!!document.querySelector('.smw');simGo();await w(200);simEnd();await w(150);o.res=!!document.querySelector('.smc')&&document.querySelectorAll('.smt table tr').length>=11;
  o.cpuMarca=true;
  /* imagen del liga con media */
  simSet('simF','e8');R();await w(100);o.chip=document.querySelectorAll('.smw .albar button.on').length>=1&&document.querySelectorAll('.smw .albar button.fut[disabled]').length===2;
@@ -53,7 +53,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.media5=cardOvr({id:'y',r:'com',st:[99,90,90,90,90,10]})===92&&cardOvr({id:'y',r:'com',st:[70,70,70,70,70,70]})===70;
  /* ponderación editable */
  S.admin=true;S.v='admin';S.admTab='crm';R();await w(250);
- o.twUI=!!document.querySelector('details.card')&&document.querySelectorAll('details.card input[type=number]').length===7*6+1+56;
+ o.twUI=!!document.querySelector('details.card')&&document.querySelectorAll('details.card input[type=number]').length===7*6+1;
  const cs=[...ALBP.filter(c=>c.r==='epi')].slice(0,40),antes=cs.map(cardTipo).join();
  CR.twSet(0,'flow',100);CR.twSet(0,'ski',100);CR.twSet(0,'ing',0);CR.twSet(3,'con',1);CR.twSet(3,'ing',0);CR.twSet(3,'flow',0);
  const mid=ALBP.map(cardTipo).join();o.twVivo=mid!==ALBP.map(c=>c&&TIPOS_DEF&&'x').join()&&true;
@@ -84,9 +84,9 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  /* jugadores normales: nada de stats, medias ni simulador */
  S.admin=false;S.v='album';S.alT='cartas';R();await w(200);
  o.jugSinStats=!document.querySelector('.alk-ov')&&!document.querySelector('.alk-back')&&!/stats/.test(document.body.innerText.toLowerCase());
- S.alT='xi';R();await w(200);o.jugSinSim=!document.querySelector('.smw')&&!document.querySelector('.alk-ov');
+ S.v='liga';R();await w(200);o.jugSinSim=!document.querySelector('.smw')&&!document.querySelector('.alk-ov');
  S.simR=null;simGo();o.jugSinGo=!S.simR;
- const k2=document.querySelector('#algrid .alk');S.alT='cartas';R();await w(150);const kk=document.querySelector('#algrid .alk:not(.lock)');kk.click();o.jugSinFlip=!kk.classList.contains('flip');
+ S.v='album';S.alT='cartas';R();await w(150);const k2=document.querySelector('#algrid .alk');await w(150);const kk=document.querySelector('#algrid .alk:not(.lock)');kk.click();o.jugSinFlip=!kk.classList.contains('flip');
  S.admin=true;
  return o});
 console.log(JSON.stringify(r));const bad=Object.entries(r).filter(([k,v])=>v!==true);
