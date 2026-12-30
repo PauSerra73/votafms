@@ -43,8 +43,8 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  /* editor admin: stats a mano y tipo forzado */
  S.v='admin';S.admTab='crm';R();await w(200);
  const c=ALBP.find(c=>c.r==='com');CR.pick(c.id);await w(150);
- o.sliders=document.querySelectorAll('#crst0').length===1&&document.querySelectorAll('input[type=range][oninput^="CR.stSet"]').length===6;
- CR.stSet(0,99);CR.stSet(5,99);CR.set('tp','Punchliner');CR.stUp();await CR.save();await w(300);
+ o.sliders=document.querySelectorAll('#crsi0').length===1&&document.querySelectorAll('input[type=number][oninput^="CR.stSet"]').length===6&&!document.querySelector('input[type=range][oninput^="CR.stSet"]')&&[...document.querySelectorAll('#app .card')].some(e=>/ · (Métrico|Showman|Teatral|Poético|Rapero|Disónantico|Punchliner|Completo) · media \d+/.test(e.innerText));
+ CR.stSet(0,'99');CR.stSet(5,'150');CR.stSet(2,'');CR.set('tp','Punchliner');CR.stUp();await CR.save();await w(300);
  o.guardado=JSON.stringify(CR.ov[c.id].st)===JSON.stringify(cardSt({...c,st:undefined,id:c.id}).map((v,i)=>i===0||i===5?99:v))&&CR.ov[c.id].tp==='Punchliner';
  o.aplica=cardSt(c)[0]===99&&cardTipo(c)==='Punchliner';
  CR.pick(c.id);CR.stAuto();await w(100);await CR.save();await w(300);o.vuelve=!CR.ov[c.id]&&!c.st&&!c.tp;
