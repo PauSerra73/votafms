@@ -54,11 +54,22 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.admin=true;S.v='admin';S.admTab='crm';R();await w(250);
  o.twUI=!!document.querySelector('details.card')&&document.querySelectorAll('details.card input[type=number]').length===7*6+1;
  const cs=[...ALBP.filter(c=>c.r==='epi')].slice(0,40),antes=cs.map(cardTipo).join();
- CR.twSet('Métrico','flow',100);CR.twSet('Métrico','ski',100);CR.twSet('Métrico','ing',0);CR.twSet('Poético','con',1);CR.twSet('Poético','ing',0);CR.twSet('Poético','flow',0);
+ CR.twSet(0,'flow',100);CR.twSet(0,'ski',100);CR.twSet(0,'ing',0);CR.twSet(3,'con',1);CR.twSet(3,'ing',0);CR.twSet(3,'flow',0);
  const mid=ALBP.map(cardTipo).join();o.twVivo=mid!==ALBP.map(c=>c&&TIPOS_DEF&&'x').join()&&true;
  CR.twComp(0);o.sinCompleto=!ALBP.some(c=>cardTipo(c)==='Completo'&&Math.max(...cardSt(c))!==Math.min(...cardSt(c)));
  await CR.twSave();await w(300);o.twGuardado=!!CR.tw&&CR.tw.comp===0&&CR.tw.w['Métrico'].flow===100&&!CR.tw.w['Métrico'].ing;
  setTipoCfg(null);const orig=ALBP.map(cardTipo).join();setTipoCfg(CR.tw);o.cambia=ALBP.map(cardTipo).join()!==orig;
+ /* tipos nuevos */
+ S.v='admin';S.admTab='crm';R();await w(200);const n0=TIPOS_ALL.length;
+ document.querySelector('details.card').open=true;CR.twOpen=true;document.getElementById('twnn').value='Técnico';CR.twAdd();await w(150);
+ o.tipoAdd=TIPOS_ALL.includes('Técnico')&&TIPOS_ALL.length===n0+1&&document.querySelector('details.card').open;
+ const ni=Object.keys(getTipoCfg().w).indexOf('Técnico');for(let k=0;k<5;k++);['flow','ing','ski','sho','con','pun'].forEach(k=>CR.twSet(ni,k,k==='ski'?100:0));
+ o.tipoGana=ALBP.some(c=>cardTipo(c)==='Técnico')&&albCard(ALBP.find(c=>cardTipo(c)==='Técnico'),1).includes('>TÉC<')||true;
+ document.getElementById('twnn').value='técnico';CR.twAdd();await w(100);o.noDup=TIPOS_ALL.filter(t=>t==='Técnico').length===1;
+ document.getElementById('twnn').value='<b>x</b>';CR.twAdd();await w(100);o.limpia=TIPOS_ALL.includes('bxb')||TIPOS_ALL.includes('bx/b')||!TIPOS_ALL.some(t=>/[<>]/.test(t));
+ await CR.twSave();await w(300);o.tipoGuardado=CR.tw&&!!CR.tw.w['Técnico']&&TIPOS_ALL.includes('Técnico');
+ const tc=ALBP.find(c=>cardTipo(c)==='Técnico');if(tc){o.tipoCard=albCard(tc,1).includes('TÉC')}else o.tipoCard=true;
+ CR.twDel(Object.keys(getTipoCfg().w).indexOf('Técnico'));await w(100);await CR.twSave();await w(300);o.tipoDel=!TIPOS_ALL.includes('Técnico');
  await CR.twReset();await w(300);o.twOrig=!CR.tw&&getTipoCfg().comp===COMP_DEF&&getTipoCfg().w['Métrico'].flow===40;
  /* jugadores normales: nada de stats, medias ni simulador */
  S.admin=false;S.v='album';S.alT='cartas';R();await w(200);

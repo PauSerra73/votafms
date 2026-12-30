@@ -14,9 +14,11 @@
  const COMP_DEF=8;
  const cp=o=>JSON.parse(JSON.stringify(o));
  let CFG={w:cp(TIPOS_DEF),comp:COMP_DEF};
- const cfgFix=c=>{const w={};Object.keys(TIPOS_DEF).forEach(t=>{const x=c&&c.w&&c.w[t]||{};w[t]={};SK.forEach(k=>{const v=Math.round(+x[k]);if(isFinite(v)&&v>0)w[t][k]=Math.min(100,v)})
-   if(!Object.keys(w[t]).length)w[t]=cp(TIPOS_DEF[t])});const cm=Math.round(+(c&&c.comp));return {w,comp:isFinite(cm)&&cm>=0&&cm<=40&&c&&c.comp!==undefined&&c.comp!==null?cm:COMP_DEF}};
- const setTipoCfg=c=>{CFG=c?cfgFix(c):{w:cp(TIPOS_DEF),comp:COMP_DEF}};
+ const cfgFix=c=>{const src=c&&c.w&&typeof c.w==='object'?c.w:TIPOS_DEF,w={};
+  Object.keys(src).slice(0,24).forEach(t=>{const nm=String(t).replace(/[<>"'&\\]/g,'').trim().slice(0,20);if(!nm||nm==='Completo'||w[nm])return;const x=src[t]||{},o={};SK.forEach(k=>{const v=Math.round(+x[k]);if(isFinite(v)&&v>0)o[k]=Math.min(100,v)});if(Object.keys(o).length)w[nm]=o});
+  if(!Object.keys(w).length)Object.assign(w,cp(TIPOS_DEF));const cm=Math.round(+(c&&c.comp));return {w,comp:isFinite(cm)&&cm>=0&&cm<=40&&c&&c.comp!==undefined&&c.comp!==null?cm:COMP_DEF}};
+ const syncAll=()=>{TIPOS_ALL.length=0;Object.keys(CFG.w).forEach(t=>TIPOS_ALL.push(t));TIPOS_ALL.push('Completo')};
+ const setTipoCfg=c=>{CFG=c?cfgFix(c):{w:cp(TIPOS_DEF),comp:COMP_DEF};syncAll()};
  const getTipoCfg=()=>cp(CFG);
  const TIPOS_ALL=Object.keys(TIPOS_DEF).concat(['Completo']),TAB={'Métrico':'MÉT','Showman':'SHO','Teatral':'TEA','Poético':'POE','Rapero':'RAP','Disónantico':'DIS','Punchliner':'PUN','Completo':'COM'};
  const BASE={com:60,rar:68,epi:76,leg:84,his:91};
@@ -45,7 +47,7 @@
  const _ac=albCard;
  albCard=function(c,n,o){const h=_ac.apply(this,arguments);if(!ADM()||(o&&o.locked))return h;const i=h.indexOf('<div class="alk-bar">');if(i<0)return h;
   const s=cardSt(c),ov=cardOvr(c),tp=cardTipo(c);
-  const front=`<span class="alk-ov"><b>${ov}</b><i>${TAB[tp]}</i></span>`;
+  const front=`<span class="alk-ov"><b>${ov}</b><i>${TAB[tp]||String(tp).slice(0,3).toUpperCase()}</i></span>`;
   const back=`<div class="alk-back"><b class="alk-bn">${esc2(c.n)}</b><em>${tp}</em><div class="alk-bs">${SL.map((l,k)=>`<span>${l}</span><u><i style="width:${s[k]}%"></i></u><b>${s[k]}</b>`).join('')}</div><div class="alk-bo">MEDIA <b>${ov}</b></div></div>`;
   return h.slice(0,i)+front+back+h.slice(i)};
  document.addEventListener('click',e=>{const k=e.target&&e.target.closest&&e.target.closest('#algrid .alk');if(k&&ADM()&&!k.classList.contains('lock'))k.classList.toggle('flip')});
