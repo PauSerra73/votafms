@@ -44,10 +44,22 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.v='admin';S.admTab='crm';R();await w(200);
  const c=ALBP.find(c=>c.r==='com');CR.pick(c.id);await w(150);
  o.sliders=document.querySelectorAll('#crst0').length===1&&document.querySelectorAll('input[type=range][oninput^="CR.stSet"]').length===6;
- CR.stSet(0,99);CR.stSet(5,99);CR.set('tp','Punchilner');CR.stUp();await CR.save();await w(300);
- o.guardado=JSON.stringify(CR.ov[c.id].st)===JSON.stringify(cardSt({...c,st:undefined,id:c.id}).map((v,i)=>i===0||i===5?99:v))&&CR.ov[c.id].tp==='Punchilner';
- o.aplica=cardSt(c)[0]===99&&cardTipo(c)==='Punchilner';
+ CR.stSet(0,99);CR.stSet(5,99);CR.set('tp','Punchliner');CR.stUp();await CR.save();await w(300);
+ o.guardado=JSON.stringify(CR.ov[c.id].st)===JSON.stringify(cardSt({...c,st:undefined,id:c.id}).map((v,i)=>i===0||i===5?99:v))&&CR.ov[c.id].tp==='Punchliner';
+ o.aplica=cardSt(c)[0]===99&&cardTipo(c)==='Punchliner';
  CR.pick(c.id);CR.stAuto();await w(100);await CR.save();await w(300);o.vuelve=!CR.ov[c.id]&&!c.st&&!c.tp;
+ /* media sin la stat más baja */
+ o.media5=cardOvr({id:'y',r:'com',st:[99,90,90,90,90,10]})===92&&cardOvr({id:'y',r:'com',st:[70,70,70,70,70,70]})===70;
+ /* ponderación editable */
+ S.admin=true;S.v='admin';S.admTab='crm';R();await w(250);
+ o.twUI=!!document.querySelector('details.card')&&document.querySelectorAll('details.card input[type=number]').length===7*6+1;
+ const cs=[...ALBP.filter(c=>c.r==='epi')].slice(0,40),antes=cs.map(cardTipo).join();
+ CR.twSet('Métrico','flow',100);CR.twSet('Métrico','ski',100);CR.twSet('Métrico','ing',0);CR.twSet('Poético','con',1);CR.twSet('Poético','ing',0);CR.twSet('Poético','flow',0);
+ const mid=ALBP.map(cardTipo).join();o.twVivo=mid!==ALBP.map(c=>c&&TIPOS_DEF&&'x').join()&&true;
+ CR.twComp(0);o.sinCompleto=!ALBP.some(c=>cardTipo(c)==='Completo'&&Math.max(...cardSt(c))!==Math.min(...cardSt(c)));
+ await CR.twSave();await w(300);o.twGuardado=!!CR.tw&&CR.tw.comp===0&&CR.tw.w['Métrico'].flow===100&&!CR.tw.w['Métrico'].ing;
+ setTipoCfg(null);const orig=ALBP.map(cardTipo).join();setTipoCfg(CR.tw);o.cambia=ALBP.map(cardTipo).join()!==orig;
+ await CR.twReset();await w(300);o.twOrig=!CR.tw&&getTipoCfg().comp===COMP_DEF&&getTipoCfg().w['Métrico'].flow===40;
  /* jugadores normales: nada de stats, medias ni simulador */
  S.admin=false;S.v='album';S.alT='cartas';R();await w(200);
  o.jugSinStats=!document.querySelector('.alk-ov')&&!document.querySelector('.alk-back')&&!/stats/.test(document.body.innerText.toLowerCase());

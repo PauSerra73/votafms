@@ -1,16 +1,24 @@
 /* ===== 0.22.0 · Stats, media y tipo de MC por cromo + simulador de FMS en Mi Liga =====
    - 6 stats por cromo (Flow, Ingenio, Skills, Show, Contenido, Punchline). Por defecto salen de la rareza con una
      variación fija por cromo (siempre las mismas); el admin puede fijarlas a mano (c.st) desde el editor de cromos.
-   - Media (como en el FIFA) en la esquina del cromo; las stats y el tipo de MC, al tocar la carta (reverso).
+   - Media (como en el FIFA, sin contar la stat más baja) en la esquina del cromo; las stats y el tipo de MC, al tocar la carta (reverso).
    - Tipo de MC: se calcula de qué stats destacan; el admin puede forzarlo (c.tp).
    - Mi Liga: simulación de una FMS (liga de 10, formato 2023 de 12 en 2 grupos, o eliminatoria) según las stats,
      con un punto de aleatoriedad ajustable. Nada de esto toca puntos, monedas ni cartas. */
 (function(){
  if(typeof ALB==='undefined'||typeof albCard!=='function')return;
  const SK=['flow','ing','ski','sho','con','pun'],SL=['Flow','Ingenio','Skills','Show','Contenido','Punchline'];
- const TIPOS={'Métrico':{flow:.4,ski:.4,ing:.2},'Showman':{sho:.55,flow:.15,pun:.15,ski:.15},'Teatral':{sho:.5,con:.4,ing:.1},'Poético':{con:.5,ing:.3,flow:.2},
-  'Rapero':{flow:.45,sho:.25,con:.3},'Disónantico':{ing:.5,ski:.3,con:.2},'Punchilner':{pun:.6,ing:.25,sho:.15}};
- const TIPOS_ALL=Object.keys(TIPOS).concat(['Completo']),TAB={'Métrico':'MÉT','Showman':'SHO','Teatral':'TEA','Poético':'POE','Rapero':'RAP','Disónantico':'DIS','Punchilner':'PUN','Completo':'COM'};
+ /* Ponderación de cada tipo (en %, por stat). Editable desde el panel de admin (config/cards → tw). */
+ const TIPOS_DEF={'Métrico':{flow:40,ski:40,ing:20},'Showman':{sho:55,flow:15,pun:15,ski:15},'Teatral':{sho:50,con:40,ing:10},'Poético':{con:50,ing:30,flow:20},
+  'Rapero':{flow:45,con:30,sho:25},'Disónantico':{ing:50,ski:30,con:20},'Punchliner':{pun:60,ing:25,sho:15}};
+ const COMP_DEF=8;
+ const cp=o=>JSON.parse(JSON.stringify(o));
+ let CFG={w:cp(TIPOS_DEF),comp:COMP_DEF};
+ const cfgFix=c=>{const w={};Object.keys(TIPOS_DEF).forEach(t=>{const x=c&&c.w&&c.w[t]||{};w[t]={};SK.forEach(k=>{const v=Math.round(+x[k]);if(isFinite(v)&&v>0)w[t][k]=Math.min(100,v)})
+   if(!Object.keys(w[t]).length)w[t]=cp(TIPOS_DEF[t])});const cm=Math.round(+(c&&c.comp));return {w,comp:isFinite(cm)&&cm>=0&&cm<=40&&c&&c.comp!==undefined&&c.comp!==null?cm:COMP_DEF}};
+ const setTipoCfg=c=>{CFG=c?cfgFix(c):{w:cp(TIPOS_DEF),comp:COMP_DEF}};
+ const getTipoCfg=()=>cp(CFG);
+ const TIPOS_ALL=Object.keys(TIPOS_DEF).concat(['Completo']),TAB={'Métrico':'MÉT','Showman':'SHO','Teatral':'TEA','Poético':'POE','Rapero':'RAP','Disónantico':'DIS','Punchliner':'PUN','Completo':'COM'};
  const BASE={com:60,rar:68,epi:76,leg:84,his:91};
  const stOk=a=>Array.isArray(a)&&a.length===6&&a.every(v=>isFinite(+v)&&+v>=1&&+v<=99);
  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
@@ -19,13 +27,15 @@
  function stAuto(c){const k=c.id+'|'+c.r;if(_au[k])return _au[k].slice();
   const r=mul(hash(String(c.id))),base=BASE[c.r]||60,bal=r()<.14,p1=Math.floor(r()*6);let p2=Math.floor(r()*5);if(p2>=p1)p2++;
   let v=SK.map((_,i)=>(r()-.5)*8+(bal?0:i===p1?13:i===p2?6:0));
-  const tg=base+(r()-.5)*4,m=v.reduce((a,b)=>a+b,0)/6;v=v.map(x=>Math.max(35,Math.min(99,Math.round(x-m+tg))));_au[k]=v;return v.slice()}
+  const tg=base+(r()-.5)*4,m=ovrOf(v);v=v.map(x=>Math.max(35,Math.min(99,Math.round(x-m+tg))));_au[k]=v;return v.slice()}
  const cardSt=c=>stOk(c.st)?c.st.map(x=>Math.round(+x)):stAuto(c);
- const cardOvr=c=>{const s=cardSt(c);return Math.round(s.reduce((a,b)=>a+b,0)/6)};
- function tipoOf(s){const o=s.reduce((a,b)=>a+b,0)/6;if(Math.max(...s)-Math.min(...s)<=8)return 'Completo';
-  let best='',bv=-1e9;Object.keys(TIPOS).forEach(t=>{const w=TIPOS[t];let sc=0;Object.keys(w).forEach(k=>sc+=w[k]*s[SK.indexOf(k)]);sc-=o;if(sc>bv){bv=sc;best=t}});return best}
+ /* media = promedio de las 5 stats más altas (no cuenta la más baja) */
+ const ovrOf=s=>{const t=s.slice().sort((a,b)=>b-a).slice(0,5);return t.reduce((a,b)=>a+b,0)/5};
+ const cardOvr=c=>Math.round(ovrOf(cardSt(c)));
+ function tipoOf(s){const o=ovrOf(s);if(Math.max(...s)-Math.min(...s)<=CFG.comp)return 'Completo';
+  let best='',bv=-1e9;Object.keys(CFG.w).forEach(t=>{const w=CFG.w[t],tot=Object.keys(w).reduce((a,k)=>a+w[k],0);let sc=0;Object.keys(w).forEach(k=>sc+=w[k]/tot*s[SK.indexOf(k)]);sc-=o;if(sc>bv){bv=sc;best=t}});return best}
  const cardTipo=c=>(c.tp&&TIPOS_ALL.includes(c.tp))?c.tp:tipoOf(cardSt(c));
- Object.assign(window,{cardSt,cardOvr,cardTipo,cardStAuto:stAuto,STATS_L:SL,TIPOS_ALL,stOk,tipoOf});
+ Object.assign(window,{setTipoCfg,getTipoCfg,TIPOS_DEF,COMP_DEF,STATS_K:SK,cardSt,cardOvr,cardTipo,cardStAuto:stAuto,STATS_L:SL,TIPOS_ALL,stOk,tipoOf});
 
  /* De momento solo lo ve el admin: el resto de jugadores no ve stats, medias, reverso ni simulador. */
  const ADM=()=>{try{return typeof isAdmin==='function'&&!!isAdmin()}catch(e){return false}};
@@ -45,7 +55,7 @@
  const MODOS=[['Libre',{flow:.3,ski:.25,sho:.25,pun:.2}],['Temática',{con:.35,ing:.3,pun:.25,flow:.1}],['Sangre',{pun:.4,ing:.3,sho:.2,flow:.1}],
   ['Personajes',{sho:.35,ing:.3,con:.2,pun:.15}],['Objetos',{ing:.4,ski:.2,pun:.2,flow:.2}]];
  const ALEA={baja:['Baja',5],media:['Media',9],alta:['Alta',16]};
- const GRP={'Métrico':0,'Disónantico':0,'Rapero':0,'Showman':1,'Teatral':1,'Poético':2,'Punchilner':2};
+ const GRP={'Métrico':0,'Disónantico':0,'Rapero':0,'Showman':1,'Teatral':1,'Poético':2,'Punchliner':2};
  const beats=(a,b)=>GRP[a]!==undefined&&GRP[b]!==undefined&&(GRP[a]+1)%3===GRP[b];
  const gauss=r=>{let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
  const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
