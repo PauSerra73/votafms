@@ -18,18 +18,24 @@
   Object.keys(src).slice(0,24).forEach(t=>{const nm=String(t).replace(/[<>"'&\\]/g,'').trim().slice(0,20);if(!nm||nm==='Completo'||w[nm])return;const x=src[t]||{},o={};SK.forEach(k=>{const v=Math.round(+x[k]);if(isFinite(v)&&v>0)o[k]=Math.min(100,v)});if(Object.keys(o).length)w[nm]=o});
   if(!Object.keys(w).length)Object.assign(w,cp(TIPOS_DEF));const cm=Math.round(+(c&&c.comp));return {w,comp:isFinite(cm)&&cm>=0&&cm<=40&&c&&c.comp!==undefined&&c.comp!==null?cm:COMP_DEF}};
  const syncAll=()=>{TIPOS_ALL.length=0;Object.keys(CFG.w).forEach(t=>TIPOS_ALL.push(t));TIPOS_ALL.push('Completo')};
- const setTipoCfg=c=>{CFG=c?cfgFix(c):{w:cp(TIPOS_DEF),comp:COMP_DEF};syncAll()};
+ const setTipoCfg=c=>{CFG=c?cfgFix(c):{w:cp(TIPOS_DEF),comp:COMP_DEF};cfgV++;syncAll()};
  const getTipoCfg=()=>cp(CFG);
  const TIPOS_ALL=Object.keys(TIPOS_DEF).concat(['Completo']),TAB={'Métrico':'MÉT','Showman':'SHO','Teatral':'TEA','Poético':'POE','Rapero':'RAP','Disónantico':'DIS','Punchliner':'PUN','Completo':'COM'};
  const BASE={com:60,rar:68,epi:76,leg:84,his:91};
  const stOk=a=>Array.isArray(a)&&a.length===6&&a.every(v=>isFinite(+v)&&+v>=1&&+v<=99);
  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
  const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
- const _au={};
- function stAuto(c){const k=c.id+'|'+c.r;if(_au[k])return _au[k].slice();
-  const r=mul(hash(String(c.id))),base=BASE[c.r]||60,bal=r()<.14,p1=Math.floor(r()*6);let p2=Math.floor(r()*5);if(p2>=p1)p2++;
-  let v=SK.map((_,i)=>(r()-.5)*8+(bal?0:i===p1?13:i===p2?6:0));
-  const tg=base+(r()-.5)*4,m=ovrOf(v);v=v.map(x=>Math.max(35,Math.min(99,Math.round(x-m+tg))));_au[k]=v;return v.slice()}
+ const _au={};let cfgV=0;
+ /* Stats automáticas. Si el cromo tiene un tipo forzado a mano (c.tp), se generan acordes a ese tipo:
+    suben las stats con más peso en ese tipo (y «Completo» las deja parejas). Sin tipo, perfil aleatorio fijo por cromo. */
+ function stAuto(c){const tp=c.tp&&TIPOS_ALL.includes(c.tp)?c.tp:'',k=c.id+'|'+c.r+'|'+tp+'|'+cfgV;if(_au[k])return _au[k].slice();
+  const base=BASE[c.r]||60,h0=hash(String(c.id));let v;
+  if(!tp){const r=mul(h0),bal=r()<.14,p1=Math.floor(r()*6);let p2=Math.floor(r()*5);if(p2>=p1)p2++;
+   v=SK.map((_,i)=>(r()-.5)*8+(bal?0:i===p1?13:i===p2?6:0));const tg=base+(r()-.5)*4,m=ovrOf(v);v=v.map(x=>Math.max(35,Math.min(99,Math.round(x-m+tg))))}
+  else{const w=CFG.w[tp]||{},mx=Math.max(1,...SK.map(q=>w[q]||0));
+   for(let t=0;t<30&&!(t>0&&tipoOf(v)===tp);t++){const r=mul(h0+t*7919),tg=base+(r()-.5)*4,ns=tp==='Completo'?Math.min(2,CFG.comp/2):4;
+    v=SK.map(q=>(r()-.5)*2*ns+(tp==='Completo'?0:(w[q]||0)/mx*(14+t)));const m=ovrOf(v);v=v.map(x=>Math.max(35,Math.min(99,Math.round(x-m+tg))))}}
+  _au[k]=v;return v.slice()}
  const cardSt=c=>stOk(c.st)?c.st.map(x=>Math.round(+x)):stAuto(c);
  /* media = promedio de las 5 stats más altas (no cuenta la más baja) */
  const ovrOf=s=>{const t=s.slice().sort((a,b)=>b-a).slice(0,5);return t.reduce((a,b)=>a+b,0)/5};

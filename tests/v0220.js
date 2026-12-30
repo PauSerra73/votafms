@@ -45,9 +45,10 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  const c=ALBP.find(c=>c.r==='com');CR.pick(c.id);await w(150);
  o.sliders=document.querySelectorAll('#crsi0').length===1&&document.querySelectorAll('input[type=number][oninput^="CR.stSet"]').length===6&&!document.querySelector('input[type=range][oninput^="CR.stSet"]')&&[...document.querySelectorAll('#app .card')].some(e=>/ · (Métrico|Showman|Teatral|Poético|Rapero|Disónantico|Punchliner|Completo) · media \d+/.test(e.innerText));
  CR.stSet(0,'99');CR.stSet(5,'150');CR.stSet(2,'');CR.set('tp','Punchliner');CR.stUp();await CR.save();await w(300);
- o.guardado=JSON.stringify(CR.ov[c.id].st)===JSON.stringify(cardSt({...c,st:undefined,id:c.id}).map((v,i)=>i===0||i===5?99:v))&&CR.ov[c.id].tp==='Punchliner';
+ o.guardado=JSON.stringify(CR.ov[c.id].st)===JSON.stringify(cardSt({...c,st:undefined,tp:undefined,id:c.id}).map((v,i)=>i===0||i===5?99:v))&&CR.ov[c.id].tp==='Punchliner';
  o.aplica=cardSt(c)[0]===99&&cardTipo(c)==='Punchliner';
- CR.pick(c.id);CR.stAuto();await w(100);await CR.save();await w(300);o.vuelve=!CR.ov[c.id]&&!c.st&&!c.tp;
+ CR.pick(c.id);CR.stAuto();await w(100);await CR.save();await w(300);o.autoConTipo=!!CR.ov[c.id]&&!CR.ov[c.id].st&&CR.ov[c.id].tp==='Punchliner'&&!c.st&&c.tp==='Punchliner'&&tipoOf(cardSt(c))==='Punchliner';
+ CR.pick(c.id);CR.set('tp','');CR.stAuto();await w(100);await CR.save();await w(300);o.vuelve=!CR.ov[c.id]&&!c.st&&!c.tp;
  /* media sin la stat más baja */
  o.media5=cardOvr({id:'y',r:'com',st:[99,90,90,90,90,10]})===92&&cardOvr({id:'y',r:'com',st:[70,70,70,70,70,70]})===70;
  /* ponderación editable */
@@ -59,6 +60,15 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  CR.twComp(0);o.sinCompleto=!ALBP.some(c=>cardTipo(c)==='Completo'&&Math.max(...cardSt(c))!==Math.min(...cardSt(c)));
  await CR.twSave();await w(300);o.twGuardado=!!CR.tw&&CR.tw.comp===0&&CR.tw.w['Métrico'].flow===100&&!CR.tw.w['Métrico'].ing;
  setTipoCfg(null);const orig=ALBP.map(cardTipo).join();setTipoCfg(CR.tw);o.cambia=ALBP.map(cardTipo).join()!==orig;
+ /* stats automáticas acordes al tipo asignado */
+ const muestra=ALBP.filter((c,i)=>i%6===0).slice(0,30);let okT=true,okO=true;
+ TIPOS_ALL.forEach(tp=>muestra.forEach(c=>{const s=cardSt({...c,tp,st:undefined});if(tipoOf(s)!==tp)okT=false;const base={com:60,rar:68,epi:76,leg:84,his:91}[c.r];if(Math.abs(cardOvr({...c,tp,st:undefined})-base)>4)okO=false}));
+ o.tipoAcorde=okT;o.mediaRareza=okO;
+ const c1=ALBP.find(c=>c.r==='rar');setTipoCfg(null);o.sinTipoIgual=JSON.stringify(cardSt({...c1,st:undefined}))===JSON.stringify(cardSt({...c1}));
+ S.admin=true;S.v='admin';S.admTab='crm';R();await w(200);CR.pick(c1.id);await w(150);
+ const sel=[...document.querySelectorAll('#app select')].find(e=>[...e.options].some(x=>x.text.startsWith('Tipo: autom')));sel.value='Punchliner';sel.onchange();await w(100);
+ const vals=[0,1,2,3,4,5].map(i=>+document.getElementById('crsi'+i).value);o.edTipo=tipoOf(vals)==='Punchliner'&&vals[5]===Math.max(...vals);
+ CR.stSet(5,'40');CR.stAuto();await w(150);const v2=[0,1,2,3,4,5].map(i=>+document.getElementById('crsi'+i).value);o.autoMantieneTipo=CR.d.tp==='Punchliner'&&tipoOf(v2)==='Punchliner';
  /* tipos nuevos */
  S.v='admin';S.admTab='crm';R();await w(200);const n0=TIPOS_ALL.length;
  document.querySelector('details.card').open=true;CR.twOpen=true;document.getElementById('twnn').value='Técnico';CR.twAdd();await w(150);

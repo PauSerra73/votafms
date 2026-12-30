@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.22.2
+- (Solo admin de momento) Las stats automáticas de un cromo con tipo de MC asignado a mano se generan acordes a ese tipo.
+
 ## 0.22.1
 - (Solo admin de momento) La media no cuenta la stat más baja; la ponderación de los tipos de MC y el umbral de «Completo» son editables en Admin → Cromos, donde también se pueden añadir y quitar tipos.
 
