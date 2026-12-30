@@ -1,0 +1,33 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:430,height:900}});
+await ctx.addInitScript(()=>{try{localStorage.setItem('vfms_ip','1')}catch(e){}});
+await ctx.route('**/supabase.min.js',r=>r.fulfill({contentType:'application/javascript',path:__dirname+'/mock-supabase.js'}));
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));p.on('dialog',d=>d.accept());
+await p.goto('file://'+require('path').resolve(__dirname,'..','index.html'));await p.waitForTimeout(1200);
+await p.addStyleTag({content:'#lgov{display:none!important}'});
+const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,ms));
+ await B.createUser('a1','admin',{},true);
+ const al={};ALB.forEach(c=>al[c.id]=1);
+ S.me={uid:'a1',u:'admin',shop:{own:[],spent:0,bonus:5000,alb:al}};S.admin=true;S.adm=[];S.v='album';R();await w(300);
+ const k=document.querySelector('#algrid .alk:not(.lock)');
+ o.flagImg=!!k.querySelector('img.alk-fl[src*="img/flags/"]');o.noSub=!k.querySelector('.alk-sub');
+ o.allFlags=ALB.every(c=>ALB_FLG[c.p]);
+ o.flagNoCircle=getComputedStyle(k.querySelector('.alk-fl')).borderRadius.replace(/[^\d.]/g,'')!=='50';
+ /* posición */
+ const c=ALB[0],h=albCard({...c,pos:[30,40,1.5]},1);
+ o.posRender=/object-position:30% 40%/.test(h)&&/scale\(1.5\)/.test(h);
+ o.sinPos=!/object-position/.test(albCard(c,1));
+ /* editor admin */
+ S.v='admin';S.admTab='crm';R();await w(300);
+ CR.sel=c.id;CR.d={n:c.n,r:c.r,p:c.p,img:c.img||'',up:false,pos:[50,18,1]};R();await w(300);
+ o.sliders=document.querySelectorAll('.crs input[type=range]').length===3;
+ CR.posSet('d',0,20);CR.posSet('d',2,2);await w(100);
+ const im=document.querySelector('#cr-pv2 .alk-im');o.live=!!im&&/20%/.test(im.style.objectPosition)&&/scale\(2\)/.test(im.style.transform);
+ CR.save&&CR.save();await w(300);
+ o.saved=!!CR.ov[c.id]&&JSON.stringify(CR.ov[c.id].pos)==='[20,18,2]';
+ o.applied=JSON.stringify(ALB.find(x=>x.id===c.id).pos)==='[20,18,2]';
+ return o});
+console.log(JSON.stringify(r));const bad=Object.entries(r).filter(([k,v])=>v!==true);
+console.log('FALLAN:',bad.length?bad.map(x=>x[0]).join(','):'ninguno');console.log('ERRORS:',errs.length?errs.join('|'):'none');
+await p.evaluate(()=>{const ids=['segrelles','mrego','kaiser','aczino'];const d=document.createElement('div');d.id='pv4';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b0f1a;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px';d.innerHTML=ids.map(i=>{const c=ALB.find(x=>x.id===i);return `<div>${albCard(c,1,{})}</div>`}).join('');document.body.appendChild(d)});
+await p.waitForTimeout(500);await p.screenshot({path:'/tmp/cuatro2.png'});await b.close()})();

@@ -210,14 +210,19 @@ const ALB_RAT={com:.25,rar:.5,epi:1.25,leg:2.5,his:5};const ALB_SELL={},ALB_SELL
 Object.keys(ALB_RAT).forEach(k=>{Object.defineProperty(ALB_SELL,k,{enumerable:true,get:()=>Math.max(1,Math.round(ALB_P*ALB_RAT[k]))});Object.defineProperty(ALB_SELL0,k,{enumerable:true,get:()=>Math.max(1,Math.round(ALB_P0*ALB_RAT[k]))})});
 const ALB_ST={com:1,rar:2,epi:3,leg:4,his:4};
 const ALB_PAIS={'Internacional':['🌎','#475569','#1e293b'],'España':['🇪🇸','#c60b1e','#7a0610'],'Argentina':['🇦🇷','#3b9ddb','#1a5a8a'],'Chile':['🇨🇱','#d52b1e','#0039a6'],'Perú':['🇵🇪','#d91023','#7a0812'],'México':['🇲🇽','#0a8f4b','#b8101f'],'Colombia':['🇨🇴','#f2c200','#1d3f8c'],'Venezuela':['🇻🇪','#f2c200','#c8102e'],'Costa Rica':['🇨🇷','#1d3f8c','#c8102e'],'Guatemala':['🇬🇹','#4997d0','#1b5a86'],'Cuba':['🇨🇺','#1d3f8c','#c8102e'],'Rep. Dominicana':['🇩🇴','#1d3f8c','#c8102e'],'Panamá':['🇵🇦','#c8102e','#1d3f8c'],'Ecuador':['🇪🇨','#f2c200','#1d3f8c'],'El Salvador':['🇸🇻','#1d3f8c','#0b2a6b'],'Puerto Rico':['🇵🇷','#c8102e','#1d3f8c']};
+/* Banderas planas (img/flags) en vez del emoji. */
+const ALB_FLG={'España':'es','Argentina':'ar','Chile':'cl','Perú':'pe','México':'mx','Colombia':'co','Venezuela':'ve','Costa Rica':'cr','Guatemala':'gt','Cuba':'cu','Rep. Dominicana':'do','Panamá':'pa','Ecuador':'ec','El Salvador':'sv','Puerto Rico':'pr','Internacional':'int'};
+const albFlag=(p,cls)=>ALB_FLG[p]?`<img class="${cls||'flg'}" src="img/flags/${ALB_FLG[p]}.svg?v=${APP_VERSION}" alt="" loading="lazy" draggable="false">`:`<span class="${cls||'flg'}">🏳️</span>`;
 const albPs=c=>ALB_PAIS[c.p]||['🏳️','#64748b','#334155'];
 const albOwn=()=>{const a=shopS().alb;if(!a||typeof a!=='object')return {};const r={};Object.keys(a).forEach(k=>{const id=ALB.some(c=>c.id===k)?k:ALB_OLD[k.replace('es17_walls','es17_bta')];if(id)r[id]=(r[id]||0)+a[k]});return r};
 function albFix(){const s=shopS();if(!S.me||S.albFixed||!s.alb)return;if(Object.keys(s.alb).every(k=>ALB.some(c=>c.id===k)))return;S.albFixed=true;setTimeout(()=>{shopSave({...shopS(),alb:albOwn()},'No se pudo actualizar tu álbum.')},300)}
 const albFms=c=>c.p;
+function albPhoto(c){const pos=c.pos;if(Array.isArray(pos)&&pos.length===3){const src=c.img||'img/cartas/'+c.id+'.jpg?v='+APP_VERSION;return `<div class="alk-ph pos"><img class="alk-im" src="${esc(src)}" alt="" draggable="false" style="object-position:${pos[0]}% ${pos[1]}%;transform-origin:${pos[0]}% ${pos[1]}%;transform:scale(${pos[2]})" onerror="this.remove()"><i class="alk-foil"></i><i class="alk-holo"></i><i class="alk-shine"></i></div>`}
+ return `<div class="alk-ph${c.img?'':' noimg'}" ${c.img?`style="background-image:url(${c.img})"`:''}>${c.img?'':`<span class="alk-ini">${esc(c.n.slice(0,2))}</span><img class="alk-pic" src="img/cartas/${c.id}.jpg?v=${APP_VERSION}" alt="" loading="lazy" onerror="this.remove()">`}<i class="alk-foil"></i><i class="alk-holo"></i><i class="alk-shine"></i></div>`}
 function albCard(c,n,o){o=o||{};const [fl,a,b]=albPs(c);
- if(o.locked)return `<div class="alk lock" style="--c1:${a};--c2:${b}"><div class="alk-in"><div class="alk-ph"><span class="alk-q">?</span></div><div class="alk-bar"><b class="alk-nmb">???</b><span class="alk-sub">${esc(c.p)}</span></div></div></div>`;
+ if(o.locked)return `<div class="alk lock" style="--c1:${a};--c2:${b}"><div class="alk-in"><div class="alk-ph"><span class="alk-q">?</span></div>${albFlag(c.p,'alk-fl')}<div class="alk-bar"><b class="alk-nmb">???</b></div></div></div>`;
  const [rn,rc]=ALB_RAR[c.r],st=ALB_ST[c.r],stars='★'.repeat(st)+'<u>'+'★'.repeat(4-st)+'</u>';
- return `<div class="alk k-${c.r}${o.big?' big':''}" style="--c1:${a};--c2:${b};--rc:${rc}"><div class="alk-in"><div class="alk-ph${c.img?'':' noimg'}" ${c.img?`style="background-image:url(${c.img})"`:''}>${c.img?'':`<span class="alk-ini">${esc(c.n.slice(0,2))}</span><img class="alk-pic" src="img/cartas/${c.id}.jpg?v=${APP_VERSION}" alt="" loading="lazy" onerror="this.remove()">`}<i class="alk-foil"></i><i class="alk-holo"></i><i class="alk-shine"></i></div><span class="alk-fl">${fl}</span><span class="alk-rr">${rn}</span>${n>1?`<b class="alk-x">x${n}</b>`:''}<div class="alk-bar"><b class="alk-nmb">${esc(c.n)}</b><span class="alk-sub">${esc(c.p)}</span><span class="alk-st">${stars}</span></div></div></div>`}
+ return `<div class="alk k-${c.r}${o.big?' big':''}" style="--c1:${a};--c2:${b};--rc:${rc}"><div class="alk-in">${albPhoto(c)}${albFlag(c.p,'alk-fl')}<span class="alk-rr">${rn}</span>${n>1?`<b class="alk-x">x${n}</b>`:''}<div class="alk-bar"><b class="alk-nmb">${esc(c.n)}</b><span class="alk-st">${stars}</span></div></div></div>`}
 async function albSell(id,fromRev){if(!S.me||S.albBusy)return;const c=ALB.find(x=>x.id===id),s=shopS(),al={...albOwn()};if(!c||(al[id]||0)<2)return;const k=al[id]-1,pr=penAmt(ALB_SELL[c.r])*k;
  if(!confirm('¿Vender '+(k===1?'1 copia repetida':'las '+k+' copias repetidas')+' de '+c.n+' ('+albFms(c)+') por '+pr+' monedas? Te quedas con 1.'))return;
  al[id]=1;S.albBusy=true;const bal=coinBal();
@@ -279,7 +284,7 @@ function albumV(){albFix();if(!S.me)return `<div class="hero"><span class="kicke
  inS=ALB.filter(c=>f==='all'||c.p===f),have=inS.filter(c=>own[c.id]).length,chip=(k,v,t,on)=>`<button class="${on?'on':''}" onclick="albF('${k}','${v}')">${t}</button>`;
  return `<h1 class="pg">🎴 Álbum</h1>${albTile()}
  <div class="alcn"><b>${have}/${inS.length}</b> cartas${f==='all'?'':' · '+esc(f)}<span class="alpb"><i style="width:${inS.length?Math.round(have*100/inS.length):0}%"></i></span></div>
- <div class="alch">${chip('alF','all','Todos los países',f==='all')}${fl.map(p=>chip('alF',p,(ALB_PAIS[p]||[''])[0]+' '+esc(p),f===p)).join('')}</div>
+ <div class="alch">${chip('alF','all','Todos los países',f==='all')}${fl.map(p=>chip('alF',p,albFlag(p)+' '+esc(p),f===p)).join('')}</div>
 
  ${albSellBar()}
  <input class="alq" placeholder="Buscar freestyler…" value="${esc(S.alQ||'')}" oninput="S.alQ=this.value;document.getElementById('algrid').innerHTML=albGrid()">

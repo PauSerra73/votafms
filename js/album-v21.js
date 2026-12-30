@@ -39,7 +39,7 @@
  window.albPkOpen=()=>{S.alPKo=!S.alPKo;R()};
  function packsH(){const bal=coinBal(),btn=(k,on)=>{const c=pkCost(k),ok=bal>=c;return `<button class="${ok?'':'no'}" ${ok?`onclick="${on}"`:'disabled'}><b>${PK[k].n}</b><span>${PK[k].txt}</span><em><i class="coin"></i> ${c}${ok?'':' · te faltan '+(c-bal)}</em></button>`};
   const pc=pkCost('pais');
-  return `<div class="alpk3">${btn('elite',"albBuyPk('elite')")}${btn('dorado',"albBuyPk('dorado')")}<button class="${S.alPKo?'on':''}" onclick="albPkOpen()" style="grid-column:1/-1"><b>🌎 Sobre de país</b><span>${PK.pais.txt}</span><em><i class="coin"></i> ${pc}</em></button></div>${S.alPKo?`<div class="alpaises">${paisesPk().map(([p,n])=>`<button class="${bal>=pc?'':'no'}" ${bal>=pc?`onclick="albBuyPk('pais','${esc(p).replace(/'/g,"\\'")}')"`:'disabled'}>${(albPs({p})[0])} ${esc(p)} <small style="opacity:.6">${n}</small></button>`).join('')}</div>`:''}`}
+  return `<div class="alpk3">${btn('elite',"albBuyPk('elite')")}${btn('dorado',"albBuyPk('dorado')")}<button class="${S.alPKo?'on':''}" onclick="albPkOpen()" style="grid-column:1/-1"><b>🌎 Sobre de país</b><span>${PK.pais.txt}</span><em><i class="coin"></i> ${pc}</em></button></div>${S.alPKo?`<div class="alpaises">${paisesPk().map(([p,n])=>`<button class="${bal>=pc?'':'no'}" ${bal>=pc?`onclick="albBuyPk('pais','${esc(p).replace(/'/g,"\\'")}')"`:'disabled'}>${albFlag(p)} ${esc(p)} <small style="opacity:.6">${n}</small></button>`).join('')}</div>`:''}`}
 
  /* ---------- Rejilla (con modo Todos/Tengo/Faltan y álbum ajeno) ---------- */
  const mode=()=>MODES.some(m=>m[0]===S.alM)?S.alM:'todos';
@@ -105,18 +105,18 @@
   const W=1080,P=56,G=16,cw=Math.floor((W-P*2-G*4)/5),ch=Math.round(cw*1.4),H=300+ch*2+G+130,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2a1236');g.addColorStop(.5,'#12131c');g.addColorStop(1,'#0a0b12');x.fillStyle=g;x.fillRect(0,0,W,H);
   impTxt(x,'MI LIGA IDEAL',W/2,112,W-P*2,84,900,'#fff','center',40);impTxt(x,sp.user?'@'+sp.user:'VotaFMS',W/2,184,W-P*2,34,700,'rgba(255,255,255,.65)','center',22);
-  const cards=sp.ids.map(id=>id&&ALB.find(c=>c.id===id)),imgs=await Promise.all(cards.map(c=>c?impImg(c.img||'img/cartas/'+c.id+'.jpg'):null));
+  const cards=sp.ids.map(id=>id&&ALB.find(c=>c.id===id)),imgs=await Promise.all(cards.map(c=>c?impImg(c.img||'img/cartas/'+c.id+'.jpg'):null)),flgs=await Promise.all(cards.map(c=>c&&ALB_FLG[c.p]?impImg('img/flags/'+ALB_FLG[c.p]+'.svg'):null));
   cards.forEach((c,i)=>{const X=P+(i%5)*(cw+G),Y=250+Math.floor(i/5)*(ch+G);
    if(!c){impRR(x,X,Y,cw,ch,18);x.fillStyle='rgba(255,255,255,.05)';x.fill();x.setLineDash([8,8]);x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.2)';x.stroke();x.setLineDash([]);return}
    const rc=ALB_RAR[c.r][1],[fl,a1,a2]=albPs(c);
    impRR(x,X,Y,cw,ch,18);x.fillStyle=rc;x.fill();
    x.save();impRR(x,X+5,Y+5,cw-10,ch-10,14);x.clip();
    const bg=x.createLinearGradient(X,Y,X+cw,Y+ch);bg.addColorStop(0,a1);bg.addColorStop(1,a2);x.fillStyle=bg;x.fillRect(X,Y,cw,ch);
-   const im=imgs[i];if(im){const r=Math.max((cw-10)/im.width,(ch-10)/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,X+5+((cw-10)-w)/2,Y+5+((ch-10)-h)*.18,w,h)}
+   const im=imgs[i];if(im){const ps=Array.isArray(c.pos)?c.pos:[50,18,1],r=Math.max((cw-10)/im.width,(ch-10)/im.height)*ps[2],w=im.width*r,h=im.height*r;x.drawImage(im,X+5+((cw-10)-w)*ps[0]/100,Y+5+((ch-10)-h)*ps[1]/100,w,h)}
    const sh=x.createLinearGradient(0,Y+ch*.5,0,Y+ch);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.88)');x.fillStyle=sh;x.fillRect(X,Y+ch*.5,cw,ch*.5);
    x.restore();
-   x.font='28px system-ui,sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText(fl,X+14,Y+32);
-   impTxt(x,c.n.toUpperCase(),X+cw/2,Y+ch-52,cw-16,28,800,'#fff','center',14);impTxt(x,c.p.toUpperCase(),X+cw/2,Y+ch-24,cw-16,15,700,'rgba(255,255,255,.75)','center',10)});
+   if(flgs[i]){const fw=46,fh=31;x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=8;impRR(x,X+14,Y+16,fw,fh,5);x.fillStyle='#000';x.fill();x.restore();x.save();impRR(x,X+14,Y+16,fw,fh,5);x.clip();x.drawImage(flgs[i],X+14,Y+16,fw,fh);x.restore()}
+   impTxt(x,c.n.toUpperCase(),X+cw/2,Y+ch-36,cw-16,30,800,'#fff','center',14);});
   impTxt(x,'VotaFMS',W/2,H-52,W-P*2,30,700,'rgba(255,255,255,.45)','center',18);return cv};
 
  /* ---------- Pantalla ---------- */
@@ -131,7 +131,7 @@
    miss=inS.length-have;
   return `<h1 class="pg">🎴 Álbum</h1>${nav}${who}${other?'':albTile()+packsH()}
   <div class="alcn"><b>${have}/${inS.length}</b> cartas${f==='all'?'':' · '+esc(f)}<span class="alpb"><i style="width:${inS.length?Math.round(have*100/inS.length):0}%"></i></span></div>
-  <div class="alch">${chip('alF','all','Todos los países',f==='all')}${fl.map(p=>chip('alF',p,(ALB_PAIS[p]||[''])[0]+' '+esc(p),f===p)).join('')}</div>
+  <div class="alch">${chip('alF','all','Todos los países',f==='all')}${fl.map(p=>chip('alF',p,albFlag(p)+' '+esc(p),f===p)).join('')}</div>
   ${other?'':albSellBar()}
   ${other?'':'<button class="alcyc" style="margin-top:0" onclick="albWho()"><span>👥 Ver el álbum de otro usuario</span><b>›</b></button>'}
   <input class="alq" placeholder="Buscar freestyler…" value="${esc(S.alQ||'')}" oninput="S.alQ=this.value;document.getElementById('algrid').innerHTML=albGrid()">

@@ -10,12 +10,11 @@ html .alk .alk-ph:after{content:"";position:absolute;inset:0;z-index:1;pointer-e
 html .alk .alk-ph.noimg{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--c1),var(--c2))}
 html .alk .alk-ini{position:relative;z-index:0;font:400 34cqw/1 Anton,Impact,system-ui,sans-serif;color:rgba(255,255,255,.85)}
 html .alk .alk-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%}
-html .alk .alk-fl{position:absolute;z-index:4;left:4cqw;top:4cqw;width:15cqw;height:15cqw;display:flex;align-items:center;justify-content:center;font-size:9cqw;line-height:1;border-radius:50%;background:rgba(8,8,14,.62);box-shadow:0 0 0 .8cqw var(--rc),0 .8cqw 1.8cqw rgba(0,0,0,.5);flex:none;min-height:0}
+html .alk .alk-fl{position:absolute;z-index:4;left:4cqw;top:4.5cqw;width:17cqw;height:auto;aspect-ratio:3/2;display:block;object-fit:cover;border-radius:1.3cqw;box-shadow:0 0 0 .5cqw rgba(255,255,255,.85),0 .8cqw 1.8cqw rgba(0,0,0,.55);background:#222;flex:none;font-size:9cqw}
 html .alk .alk-rr{position:absolute;z-index:4;right:0;top:5cqw;font-family:inherit!important;font-weight:900!important;font-size:5.6cqw!important;line-height:1!important;letter-spacing:.06em!important;text-transform:uppercase;color:#0b0b12;padding:2cqw 4cqw 2cqw 5cqw!important;border-radius:99px 0 0 99px;background:linear-gradient(90deg,var(--f1),var(--rc));box-shadow:0 .8cqw 1.8cqw rgba(0,0,0,.45);max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html .alk .alk-x{position:absolute;z-index:4;right:3cqw;top:17cqw;font-family:inherit;font-weight:900;font-size:6.4cqw;line-height:1;padding:1.8cqw 3cqw;border-radius:99px;color:#fff;background:rgba(0,0,0,.72);border:.5cqw solid rgba(255,255,255,.5)}
 html .alk .alk-bar{position:absolute;z-index:4;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:1cqw;padding:12cqw 4cqw 4cqw;text-align:center;background:linear-gradient(0deg,rgba(0,0,0,.78) 38%,transparent)}
 html .alk .alk-nmb{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12.5cqw/1 Anton,Impact,"Arial Narrow",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#fff;text-shadow:0 .8cqw 1.6cqw rgba(0,0,0,.7)}
-html .alk .alk-sub{font-family:inherit;font-weight:800;font-size:5.4cqw;line-height:1;letter-spacing:.16em;text-transform:uppercase;color:var(--f1);opacity:.92;margin:0}
 html .alk .alk-st{font-size:7.4cqw;letter-spacing:.3cqw;color:#fde047;text-shadow:0 0 1.6cqw rgba(253,224,71,.6);line-height:1}
 html .alk .alk-st u{text-decoration:none;color:rgba(255,255,255,.22);text-shadow:none}
 html .alk .alk-shine{z-index:3;background:linear-gradient(160deg,rgba(255,255,255,.25),transparent 30%)}
@@ -25,7 +24,6 @@ html .alk.lock .alk-ph{display:flex;align-items:center;justify-content:center;ba
 html .alk.lock .alk-ph:after{display:none}
 html .alk.lock .alk-q{font:400 44cqw/1 Anton,Impact,system-ui,sans-serif;color:#4b5263}
 html .alk.lock .alk-nmb{color:#6b7385;text-shadow:none}
-html .alk.lock .alk-sub{color:#6b7385}
 html .alk.lock .alk-bar{background:linear-gradient(0deg,rgba(0,0,0,.6) 40%,transparent)}
 /* brillo al pasar el dedo/ratón */
 html .alk .alk-in:after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.3) 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;transition:background-position .9s}
@@ -41,7 +39,7 @@ html.lite .alk .alk-holo,html.noanim .alk .alk-holo,html.vhid .alk .alk-holo{ani
 html.lite .alk.k-leg .alk-holo,html.lite .alk.k-his .alk-holo,html.noanim .alk.k-leg .alk-holo,html.noanim .alk.k-his .alk-holo{display:none}
 @media (prefers-reduced-motion:reduce){html .alk .alk-holo{animation:none}}
 /* tamaños grandes: mismas proporciones */
-html .alk.big .alk-nmb{font-size:12.5cqw}html .alk.big .alk-sub{font-size:5.4cqw}html .alk.big .alk-st{font-size:7.4cqw}
+html .alk.big .alk-nmb{font-size:12.5cqw}html .alk.big .alk-st{font-size:7.4cqw}
 
 /* ----- pantalla del álbum ----- */
 .alnav{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}.alnav::-webkit-scrollbar{display:none}
@@ -76,3 +74,12 @@ html .alk.big .alk-nmb{font-size:12.5cqw}html .alk.big .alk-sub{font-size:5.4cqw
 .alpaises{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .alpaises button{padding:9px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-family:inherit;font-weight:800;font-size:13px;line-height:1;cursor:pointer}
 .alpaises button.on{background:color-mix(in srgb,var(--ac) 22%,transparent);border-color:var(--ac)}
+
+/* foto con posición ajustada desde el panel (c.pos = [x%, y%, zoom]) */
+html .alk .alk-ph.pos{overflow:hidden;background:#111}
+html .alk .alk-ph.pos .alk-im{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+html .alk .alk-ph.pos:after{z-index:1}
+.flg{display:inline-block;width:1.35em;height:auto;aspect-ratio:3/2;object-fit:cover;vertical-align:-.18em;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+/* editor de cromos del panel */
+.crp{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}.crp .alk{width:132px;touch-action:none;cursor:grab}
+.crp .crs{flex:1;min-width:0}.crp .crs label{display:block;font-size:12px;opacity:.75;margin:0 0 2px}.crp .crs input[type=range]{width:100%;margin:0 0 8px}
