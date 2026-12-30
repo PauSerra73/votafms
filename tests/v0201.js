@@ -12,8 +12,8 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  const rows=names.map((n,i)=>({n,pts:20-i*2,w:10-i,l:i,ptb:200-i*7,j:5}));
  document.getElementById('app').innerHTML='<div id="tt">'+tablaHTML(rows,l)+'</div>';await w(200);
  const cells=[...document.querySelectorAll('#tt .std.n')];const hs=cells.map(c=>Math.round(c.getBoundingClientRect().height));
- o.alturas=Math.max(...hs)-Math.min(...hs)<=2;o.pdm=document.querySelectorAll('#tt .pdm').length===3;
- o.tags=/campe/i.test(document.querySelector('#tt .stg.c').textContent)&&document.querySelectorAll('#tt .stg.d').length===2;
+ o.alturas=Math.max(...hs)-Math.min(...hs)<=2;o._hs=hs.join();o.pdm=document.querySelectorAll('#tt .pdm').length===3;
+ o.tags=/play off campeonato/i.test(document.querySelector('#tt .stg.c').textContent)&&document.querySelectorAll('#tt .stg.d').length===1&&document.querySelectorAll('#tt .stg.p').length===1;
  o.sinPildora=!document.querySelector('#tt .stag');
  /* menú exportar */
  R();await w(200);

@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.20.2
+- Clasificaciones con zonas: Play Off Campeonato (líder), Play Off (8º; 9º y 10º en 2021/2022) y Última oportunidad (último; 11º y 12º en 2021/2022). En 2023, solo 1º y último de cada grupo.
+- FMS España 2019: Chuty–Zasko y Walls–Bnet no disputadas, 3 puntos de oficio para Chuty y Walls.
+
 ## 0.20.1
 - Clasificaciones con el aspecto de la imagen exportada (filas uniformes, podio en círculos, campeón/descenso resaltados).
 - Exportar: menú con «Descargar» y «Copiar imagen».
