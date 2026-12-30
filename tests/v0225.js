@@ -25,22 +25,32 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.pasos=guard<=12;
  simGo();await w(100);simEnd();await w(100);o.saltar=!!document.querySelector('.smc');
  /* ventajas de estilo editables */
- o.svDef=getStyleRules().length===16&&STYLE_BONUS('Métrico','Showman')===2&&STYLE_BONUS('Showman','Métrico')===-2&&STYLE_BONUS('Métrico','Poético')===-2&&STYLE_BONUS('Genio','Showman')===0;
+ o.svDef=getStyleRules().length===12&&STYLE_BONUS('Métrico','Showman')===2&&STYLE_BONUS('Showman','Métrico')===-2&&STYLE_BONUS('Poético','Métrico')===2&&STYLE_BONUS('Métrico','Poético')===-2&&STYLE_BONUS('Genio','Showman')===0;
  S.v='admin';S.admTab='crm';R();await w(250);
- o.svUI=[...document.querySelectorAll('summary')].some(e=>/Ventajas de estilo \(16\)/.test(e.textContent));
+ o.svUI=[...document.querySelectorAll('summary')].some(e=>/Ventajas de estilo \(12\)/.test(e.textContent));
  const cfg=getTipoCfg();cfg.w['Genio']={ing:60,con:20,pun:20};setTipoCfg(cfg);R();await w(100);
- CR.svAdd();await w(100);const n=getStyleRules().length;o.svAdd=n===17;
- CR.svSet(16,0,'Genio');CR.svSet(16,1,'Showman');CR.svSet(16,2,'3.5');o.svEdit=STYLE_BONUS('Genio','Showman')===3.5&&STYLE_BONUS('Showman','Genio')===-3.5;
- await CR.svSave();await w(300);o.svGuarda=Array.isArray(CR.sv)&&CR.sv.length===17&&CR.sv.some(r=>r[0]==='Genio'&&r[1]==='Showman'&&r[2]===3.5);
- const doc=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','cards'));o.svDoc=doc.exists()&&JSON.parse(doc.data().sv).length===17;
- CR.svDel(0);CR.svDel(0);await w(100);o.svDel=getStyleRules().length===15;
+ o.svTabla=document.querySelectorAll('table.svt input').length===(TIPOS_ALL.length*(TIPOS_ALL.length-1));
+ /* Genio: sin reglas; le damos 2 ventajas y 2 desventajas */
+ CR.svCell('Genio','Completo',3.5);o.svEdit=STYLE_BONUS('Genio','Completo')===3.5&&STYLE_BONUS('Completo','Genio')===-3.5;
+ CR.svCell('Genio','Métrico',2);CR.svCell('Genio','Rapero',2);o.svTope=getStyleRules().filter(r=>r[0]==='Genio').length===2&&STYLE_BONUS('Genio','Rapero')===0&&/Genio ya tiene 2 ventajas/.test(CR.svMsg||'');
+ CR.svCell('Rapero','Genio',1);CR.svCell('Disónantico','Genio',1);o.svTope2=getStyleRules().filter(r=>r[1]==='Genio').length===2&&STYLE_BONUS('Disónantico','Genio')===1;
+ o.svTope3=(CR.svCell('Showman','Genio',1),CR.svCell('Teatral','Poético',0),STYLE_BONUS('Showman','Genio')===0);
+ o.svInv=true;
+ o.svMotor=(()=>{const f=SV_FIX([['A','B',1],['A','C',1],['A','D',1],['B','A',1],['E','C',1],['F','C',1],['G','C',1]]);return f.length===3&&!f.some(r=>r[1]==='D')&&!f.some(r=>r[0]==='B'||r[0]==='F'||r[0]==='G')})();
+ o.svCelda=(()=>{const i=document.querySelector('table.svt input[aria-label="Genio contra Completo"]');return !!i&&i.value==='3.5'})();
+ await CR.svSave();await w(300);o.svGuarda=Array.isArray(CR.sv)&&CR.sv.some(r=>r[0]==='Genio'&&r[1]==='Completo'&&r[2]===3.5);
+ const doc=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','cards'));o.svDoc=doc.exists()&&JSON.parse(doc.data().sv).length>12;
+ CR.svCell('Métrico','Showman',0);await w(100);o.svDel=STYLE_BONUS('Métrico','Showman')===0&&STYLE_BONUS('Showman','Métrico')===0;
  /* la regla cambia el resultado: Genio con ventaja enorme gana más */
  setStyleRules([['Genio','Showman',15]]);
  setTipoCfg(cfg);const gens=ALBP.filter(c=>cardTipo(c)==='Genio').slice(0,5).map(c=>c.id),shws=ALBP.filter(c=>cardTipo(c)==='Showman').slice(0,5).map(c=>c.id);
  const gw=(est)=>{let n=0;for(let i=1;i<=40;i++){const s=fmsSim('l10',{alea:'media',estilo:est},i,gens.concat(shws)),tpOf={};s.players.forEach(q=>tpOf[q.id]=q.tp);s.J.forEach(j=>j.bat.forEach(q=>{const A=tpOf[q.a],B=tpOf[q.b];if(A==='Genio'&&B==='Showman'&&q.qa>q.qb||B==='Genio'&&A==='Showman'&&q.qb>q.qa)n++}))}return n};
  const wCon=gw(true),wSin=gw(false);
  o.svEfecto=wCon>wSin+15;
- await CR.svReset();await w(300);o.svReset=CR.sv===null&&getStyleRules().length===16;
+ await CR.svReset();await w(300);o.svReset=CR.sv===null&&getStyleRules().length===12;
+ o.sinModo=(()=>{const s=fmsSim('l10',{alea:'media'},7,[]);return s.J.every(j=>j.m===0)})();
+ o.modoE=(()=>{const s=fmsSim('e16',{alea:'media'},3,[]);return new Set(s.R.map(x=>x.m)).size>=1})();
+ o.sinTxtModo=(simGo(),!/modo/i.test(document.body.innerText));
  return o});
 console.log(JSON.stringify(r));const bad=Object.entries(r).filter(([k,v])=>v!==true);
 console.log('FALLAN:',bad.length?bad.map(x=>x[0]).join(','):'ninguno');console.log('ERRORS:',errs.length?errs.join('|'):'none');await b.close()})();

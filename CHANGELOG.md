@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.22.6
+- (Solo admin de momento) Ventajas de estilo en tabla de todas las combinaciones, máximo 2 ventajas y 2 desventajas por tipo (nuevos valores originales).
+- (Solo admin de momento) La liga simulada ya no cambia de modalidad entre jornadas.
+
 ## 0.22.5
 - (Solo admin de momento) Ventajas de estilo editables en Admin → Cromos (reglas «A gana a B por n puntos»).
 - (Solo admin de momento) Simulador de Mi Liga jornada a jornada (cruces, resultados uno a uno o todos, clasificación tras cada jornada); solo liga de 10, el resto marcado como próximamente.

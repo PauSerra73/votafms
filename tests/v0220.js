@@ -53,7 +53,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.media5=cardOvr({id:'y',r:'com',st:[99,90,90,90,90,10]})===92&&cardOvr({id:'y',r:'com',st:[70,70,70,70,70,70]})===70;
  /* ponderación editable */
  S.admin=true;S.v='admin';S.admTab='crm';R();await w(250);
- o.twUI=!!document.querySelector('details.card')&&document.querySelectorAll('details.card input[type=number]').length===7*6+1+16;
+ o.twUI=!!document.querySelector('details.card')&&document.querySelectorAll('details.card input[type=number]').length===7*6+1+56;
  const cs=[...ALBP.filter(c=>c.r==='epi')].slice(0,40),antes=cs.map(cardTipo).join();
  CR.twSet(0,'flow',100);CR.twSet(0,'ski',100);CR.twSet(0,'ing',0);CR.twSet(3,'con',1);CR.twSet(3,'ing',0);CR.twSet(3,'flow',0);
  const mid=ALBP.map(cardTipo).join();o.twVivo=mid!==ALBP.map(c=>c&&TIPOS_DEF&&'x').join()&&true;

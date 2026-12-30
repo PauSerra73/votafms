@@ -123,3 +123,5 @@ html .alk .alk-bo b{font:400 12cqw/1 Anton,Impact,system-ui,sans-serif;color:var
 .albar button.fut{opacity:.55;cursor:not-allowed;border-style:dashed}
 .smb.fx b{opacity:.5;font-weight:700}.smcur{border:1px solid rgba(250,204,21,.45)}
 .smprog{height:5px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:8px}.smprog i{display:block;height:100%;background:linear-gradient(90deg,#facc15,#f59e0b);transition:width .3s}
+.svt{border-collapse:collapse;font-size:11px}.svt th,.svt td{padding:2px;text-align:center;white-space:nowrap}.svt td:first-child{text-align:left;font-weight:700;padding-right:6px}
+.svt input{width:42px;padding:4px 0;text-align:center;border-radius:6px;font-size:12px}.svt .pos{background:rgba(34,197,94,.25)}.svt .neg{background:rgba(239,68,68,.22)}.svt .dg{opacity:.35}
