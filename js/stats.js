@@ -21,7 +21,7 @@
  const setTipoCfg=c=>{CFG=c?cfgFix(c):{w:cp(TIPOS_DEF),comp:COMP_DEF};cfgV++;syncAll()};
  const getTipoCfg=()=>cp(CFG);
  const TIPOS_ALL=Object.keys(TIPOS_DEF).concat(['Completo']),TAB={'Métrico':'MÉT','Showman':'SHO','Teatral':'TEA','Poético':'POE','Rapero':'RAP','Disónantico':'DIS','Punchliner':'PUN','Completo':'COM'};
- const BASE={com:60,rar:68,epi:76,leg:84,his:91};
+ const BASE={com:60,rar:68,esp:72,epi:76,leg:84,his:91};
  const stOk=a=>Array.isArray(a)&&a.length===6&&a.every(v=>isFinite(+v)&&+v>=1&&+v<=99);
  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
  const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};

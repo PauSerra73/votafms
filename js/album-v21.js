@@ -15,13 +15,13 @@
 
  /* ---------- Tipos de sobre ---------- */
  const PK={
-  elite:{n:'Sobre élite',m:3.5,cards:3,min:3,txt:'3 cartas · una épica o mejor garantizada'},
+  elite:{n:'Sobre élite',m:3.5,cards:3,min:4,txt:'3 cartas · una épica o mejor garantizada'},
   pais:{n:'Sobre de país',m:3,cards:3,min:2,pais:1,txt:'3 cartas de un país a tu elección · una rara o mejor'},
-  dorado:{n:'Sobre dorado',m:5,cards:1,min:4,only:4,txt:'1 carta legendaria o histórica'}};
+  dorado:{n:'Sobre dorado',m:5,cards:1,min:5,only:5,txt:'1 carta legendaria o histórica'}};
  window.ALB_PK=PK;
  const pkCost=k=>Math.max(1,Math.round(ALB_P*PK[k].m));
  window.albPkCost=pkCost;
- const W=c=>c.r==='his'?.5:c.r==='leg'?1:c.r==='epi'?2:c.r==='rar'?4:8;
+ const W=c=>c.r==='his'?.5:c.r==='leg'?1:c.r==='epi'?2:c.r==='esp'?3:c.r==='rar'?4:8;
  const pickFrom=pool=>{const t=pool.reduce((s,c)=>s+W(c),0);let k=Math.random()*t;for(const c of pool){if((k-=W(c))<0)return c}return pool[0]};
  const paisesPk=()=>{const m={};ALBP.forEach(c=>m[c.p]=(m[c.p]||0)+1);return Object.keys(m).filter(p=>m[p]>=6).sort((a,b)=>m[b]-m[a]).map(p=>[p,m[p]])};
  function rollPk(k,pais){const d=PK[k];let pool=ALBP;if(d.pais)pool=ALBP.filter(c=>c.p===pais);if(!pool.length)return [];
@@ -83,7 +83,7 @@
    return `<div class="alg"><div class="alh"><i>${g.i}</i><div><b>${g.n}</b><span>${g.d}</span></div><div class="alt3"><u class="${k>0?'b':''}"></u><u class="${k>1?'p':''}"></u><u class="${k>2?'o':''}"></u></div></div><div class="alcn" style="margin:8px 0 0!important"><span class="alpb"><i style="width:${pr}%"></i></span><span class="mu" style="font-size:12px">${g.v}${nx?' / '+nx:' · ¡completo!'}</span></div></div>`}).join('')}</div>`}
 
  /* ---------- Mi XI ---------- */
- const rank=c=>ALB_ST[c.r]*10+({com:0,rar:1,epi:2,leg:3,his:4})[c.r];
+ const rank=c=>ALB_ST[c.r]*10+({com:0,rar:1,esp:2,epi:3,leg:4,his:5})[c.r];
  const xiIds=()=>{const a=(shopS().xi||[]).slice(0,10);while(a.length<10)a.push(null);return a};
  const xiHave=(own)=>xiIds().map(id=>id&&own[id]?id:null);
  async function xiSave(ids){await shopSave({...shopS(),xi:ids},'No se pudo guardar tu XI.')}
