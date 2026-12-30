@@ -89,9 +89,14 @@
  function robin(P,r,op){const n=P.length,arr=P.map((_,i)=>i),J=[];
   for(let j=0;j<n-1;j++){const md=0,bt=[];for(let i=0;i<n/2;i++){const x=P[arr[i]],y=P[arr[n-1-i]];bt.push(battle(x,y,md,r,op))}J.push({m:md,bat:bt});arr.splice(1,0,arr.pop())}
   return J}
- function tabla(P,J){const T={};P.forEach(p=>T[p.id]={p,pj:0,g:0,pts:0,pt:0,pc:0});
-  J.forEach(j=>j.bat.forEach(b=>{const A=T[b.a],B=T[b.b];A.pj++;B.pj++;A.pts+=b.qa;B.pts+=b.qb;A.pt+=b.pa;B.pt+=b.pb;A.pc+=b.pb;B.pc+=b.pa;if(b.qa>b.qb)A.g++;else B.g++}));
-  return Object.values(T).sort((x,y)=>y.pts-x.pts||y.g-x.g||(y.pt-y.pc)-(x.pt-x.pc)||y.p.ov-x.p.ov||x.p.n.localeCompare(y.p.n,'es'))}
+ /* Clasificación: puntos -> enfrentamiento directo (mini-liga entre los empatados) -> PTB (puntos totales de batalla) */
+ function tabla(P,J){const T={},H={};P.forEach(p=>{T[p.id]={p,pj:0,g:0,pts:0,pt:0,pc:0};H[p.id]={}});
+  J.forEach(j=>j.bat.forEach(b=>{const A=T[b.a],B=T[b.b];A.pj++;B.pj++;A.pts+=b.qa;B.pts+=b.qb;A.pt+=b.pa;B.pt+=b.pb;A.pc+=b.pb;B.pc+=b.pa;if(b.qa>b.qb)A.g++;else B.g++;H[b.a][b.b]=(H[b.a][b.b]||0)+b.qa;H[b.b][b.a]=(H[b.b][b.a]||0)+b.qb}));
+  const L=Object.values(T).sort((x,y)=>y.pts-x.pts),o=[];
+  for(let i=0;i<L.length;){let j=i;while(j<L.length&&L[j].pts===L[i].pts)j++;const g=L.slice(i,j);
+   if(g.length>1){g.forEach(x=>{x.h2h=g.reduce((s,y)=>s+(y===x?0:(H[x.p.id][y.p.id]||0)),0)});g.sort((x,y)=>y.h2h-x.h2h||y.pt-x.pt||y.p.ov-x.p.ov||x.p.n.localeCompare(y.p.n,'es'))}
+   o.push(...g);i=j}
+  return o}
  /* ids: cartas de Mi Liga; devuelve la simulación completa (determinista con la misma semilla) */
  function fmsSim(fmt,op,seed,ids){op={alea:ALEA[op&&op.alea]?op.alea:'media',estilo:!op||op.estilo!==false};if(!FORMS[fmt])fmt='l10';
   const r=mul(seed>>>0),N=FORMS[fmt][1],mine=(ids||[]).map(id=>ALB.find(c=>c.id===id)).filter(Boolean);
@@ -110,7 +115,7 @@
   let cur=shuf(sel,r);const R=[],nm={16:['Octavos','Cuartos','Semifinales','Final'],8:['Cuartos','Semifinales','Final']}[N];
   nm.forEach(t=>{const md=Math.floor(r()*MODOS.length),bat=[],nx=[];for(let i=0;i<cur.length;i+=2){const b=battle(cur[i],cur[i+1],md,r,op);bat.push(b);nx.push(b.qa>b.qb?cur[i]:cur[i+1])}R.push({t,m:md,bat});cur=nx});
   return {...S0,R,champ:cur[0]}}
- Object.assign(window,{fmsSim,SIM_FORMS:FORMS,setStyleRules,getStyleRules,SV_DEF:svDef,STYLE_BONUS:sBonus,SV_MAX,SV_FIX:svFix});
+ Object.assign(window,{fmsSim,SIM_FORMS:FORMS,setStyleRules,getStyleRules,SV_DEF:svDef,STYLE_BONUS:sBonus,SV_MAX,SV_FIX:svFix,SIM_TABLA:tabla});
 
  /* ---------- Interfaz en Mi Liga ---------- */
  const lig=()=>{const own=albOwn();return ((shopS().xi||[]).slice(0,10)).filter(id=>id&&own[id])};
@@ -140,7 +145,7 @@
   return `<div class="smt smcur"><div class="smprog"><i style="width:${Math.round((st+(done?1:K/bats.length))*100/tot)}%"></i></div><b>${title}</b><div class="mu" style="font-size:12px;margin:2px 0 6px">${done?'Resultados:':K?'Resultados a medida que los vas viendo:':'Cruces de la jornada. Pulsa para ver los resultados.'}</div>${rows}
    <div style="margin-top:10px">${done?`<button class="btn" style="margin:0" onclick="simNext()">${nxt}</button>`:`<div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="simRev(1)">Ver ${K?'siguiente ':''}resultado</button><button class="btn s" style="margin:0;width:auto" onclick="simRev(99)">Todos</button></div>`}</div>
    <button class="btn s sm" style="margin:8px 0 0" onclick="simEnd()">⏩ Saltar al final</button></div>
-  ${comp>0?tblH(tabla(s.players,s.J.slice(0,comp)),false,'l10',`Clasificación tras la jornada ${comp}`):''}
+  ${comp>0?tblH(tabla(s.players,s.J.slice(0,comp)),true,'l10',`Clasificación tras la jornada ${comp}`)+'<div class="mu smlg">Colores provisionales: <i class="zc"></i>Campeón <i class="zp"></i>Play Off <i class="zd"></i>Descenso · Desempate: puntos → enfrentamiento directo → PTB</div>':''}
   ${prev>0?`<details class="smt"><summary><b>Jornadas anteriores</b></summary>${s.J.slice(0,prev).map((j,i)=>`<div class="smj"><em>Jornada ${i+1}</em>${j.bat.map(b=>lineF(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`:''}`}
  window.simSet=(k,v)=>{if(k==='simF'&&v!=='l10')return;S[k]=v;S.simR=null;R()};
  window.simGo=()=>{if(!ADM())return;S.simR=fmsSim('l10',{alea:S.simA||'media',estilo:S.simE!==false},Math.floor(Math.random()*4294967295),lig());try{msTick('sim');if(S.simR.champ&&!S.simR.champ.cpu)msTick('win')}catch(_){}S.simJ=0;S.simK=0;R()};

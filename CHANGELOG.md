@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.23.1
+- Simulador de Mi Liga: desempate por puntos → enfrentamiento directo → PTB, y colores provisionales en la clasificación de cada jornada.
+
 ## 0.23.0
 - Mi Liga, medias, tipos, dorsos de las cartas y simulador de liga disponibles para todos los jugadores.
 - Misiones: 1 diaria nueva relacionada con Mi Liga (ahora son 4 al día) y 3 semanales de Mi Liga (cambian cada lunes).
