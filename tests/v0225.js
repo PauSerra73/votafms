@@ -16,7 +16,14 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  simGo();await w(200);
  o.cruces=document.querySelectorAll('.smcur .smb.fx').length===5&&/Jornada 1 de 9/.test(document.querySelector('.smcur').innerText)&&!document.querySelector('.smt table')&&!document.querySelector('.smc');
  o.botones=!!document.querySelector('.smcur button[onclick="simRev(1)"]')&&!!document.querySelector('.smcur button[onclick="simRev(99)"]');
- simRev(1);await w(100);o.uno=document.querySelectorAll('.smcur .smb:not(.fx)').length===1&&document.querySelectorAll('.smcur .smb.fx').length===4&&!document.querySelector('.smt table');
+ simRev(1);await w(100);o.uno=document.querySelectorAll('.smcur .smb:not(.fx)').length===1&&document.querySelectorAll('.smcur .smb.fx').length===4&&/Clasificación en directo · jornada 1 \(1\/5\)/.test(document.body.innerText)&&document.querySelectorAll('.smt table tr').length===11;
+ simRev(1);await w(100);o.directo=/\(2\/5\)/.test(document.body.innerText)&&(()=>{const ps=[...document.querySelectorAll('.smt table tr td:nth-child(5)')].map(x=>+x.innerText);return ps.reduce((a,b)=>a+b,0)>0&&ps.every((v,i)=>i===0||ps[i-1]>=v)})();
+ /* pantalla de simulación: sustituye a Mi Liga */
+ o.pantalla=!!document.querySelector('.smw button[onclick=\"simExit()\"]')&&!document.querySelector('.xislot,[onclick^=\"xiSlot\"]')&&!document.querySelector('[onclick^=\"xiSlot\"]')&&document.querySelectorAll('.smw .albar').length===0&&/Simulación en curso/.test(document.body.innerText);
+ o.ordenBat=(()=>{let ok=true;for(let sd=1;sd<=20;sd++){const s=fmsSim('l10',{alea:'media'},sd,[]),ov={};s.players.forEach(q=>ov[q.id]=q.ov);s.J.forEach(j=>{const a=j.bat.map(b=>ov[b.a]+ov[b.b]);if(a.some((v,i)=>i&&a[i-1]>v))ok=false})}return ok})();
+ o.ordenUI=(()=>{const s=S.simR,ov={};s.players.forEach(q=>ov[q.id]=q.ov);const m=s.J[0].bat.map(b=>(ov[b.a]+ov[b.b])/2);return m.every((v,i)=>!i||m[i-1]<=v)})();
+ simExit();await w(150);o.vuelve=!S.simOn&&!S.simR&&!!document.querySelector('.smw button[onclick=\"simGo()\"]')&&!document.querySelector('.smcur')&&!!document.querySelector('[onclick^=\"xiSlot\"]');
+ simGo();await w(100);
  simRev(99);await w(100);o.todos=document.querySelectorAll('.smcur .smb:not(.fx)').length===5&&!!document.querySelector('.smcur button[onclick="simNext()"]')&&/Clasificación tras la jornada 1/.test(document.body.innerText)&&document.querySelectorAll('.smt table tr').length===11;
  simNext();await w(100);o.sig=/Jornada 2 de 9/.test(document.querySelector('.smcur').innerText)&&document.querySelectorAll('.smcur .smb.fx').length===5&&/Clasificación tras la jornada 1/.test(document.body.innerText)&&!!document.querySelector('details.smt');
  /* recorrer hasta el final */
