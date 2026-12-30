@@ -5,6 +5,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 ## 0.23.1
 - Simulador de Mi Liga: desempate por puntos → enfrentamiento directo → PTB, y colores provisionales en la clasificación de cada jornada.
 - La simulación sustituye a Mi Liga en pantalla (no se puede cambiar el XI durante la simulación; se vuelve con "atrás"), las batallas de cada jornada se ordenan de menor a mayor media de medias y la clasificación se actualiza batalla a batalla.
+- Tabla sin etiquetas de zona (solo colores y leyenda) y opción de guardar la simulación a medias para continuarla después.
 
 ## 0.23.0
 - Mi Liga, medias, tipos, dorsos de las cartas y simulador de liga disponibles para todos los jugadores.
