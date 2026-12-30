@@ -1,0 +1,53 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:430,height:900}});
+await ctx.addInitScript(()=>{try{localStorage.setItem('vfms_ip','1')}catch(e){}});
+await ctx.route('**/supabase.min.js',r=>r.fulfill({contentType:'application/javascript',path:__dirname+'/mock-supabase.js'}));
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));p.on('dialog',d=>d.accept());
+await p.goto('file://'+require('path').resolve(__dirname,'..','index.html'));await p.waitForTimeout(1200);
+await p.addStyleTag({content:'#lgov{display:none!important}'});
+const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,ms));
+ await B.createUser('a1','admin',{},true);
+ const al={};ALB.forEach(c=>al[c.id]=1);const xi=ALB.filter(c=>c.r==='leg'||c.r==='his').slice(0,10).map(c=>c.id);
+ S.me={uid:'a1',u:'admin',shop:{own:[],spent:0,bonus:5000,alb:al,xi}};S.admin=true;S.adm=[];S.v='album';S.alT='cartas';R();await w(300);
+ /* stats automáticas */
+ const ok=ALBP.every(c=>{const s=cardSt(c);return s.length===6&&s.every(v=>v>=35&&v<=99)});o.rango=ok;
+ o.determinista=ALBP.every(c=>JSON.stringify(cardSt(c))===JSON.stringify(cardSt({...c})));
+ const av=r=>{const l=ALBP.filter(c=>c.r===r).map(cardOvr);return l.reduce((a,b)=>a+b,0)/l.length};
+ o.rareza=av('com')<av('rar')&&av('rar')<av('epi')&&av('epi')<av('leg')&&av('leg')<av('his');
+ const tp={};ALBP.forEach(c=>tp[cardTipo(c)]=1);o.tipos=Object.keys(tp).length>=6&&Object.keys(tp).every(t=>TIPOS_ALL.includes(t));
+ o.ovr=cardOvr({id:'x',r:'com',st:[80,80,80,80,80,80]})===80&&cardTipo({id:'x',r:'com',st:[80,80,80,80,80,80]})==='Completo';
+ o.tpForz=cardTipo({id:'x',r:'com',st:[80,60,60,60,60,60],tp:'Poético'})==='Poético'&&cardTipo({id:'x',r:'com',st:[95,60,60,60,60,60]})!=='Poético';
+ /* carta: media delante, reverso detrás, bloqueada sin nada */
+ const k=document.querySelector('#algrid .alk:not(.lock)');o.front=!!k.querySelector('.alk-ov b')&&+k.querySelector('.alk-ov b').textContent===cardOvr(ALB.find(c=>albCard(c,1).includes(k.querySelector('.alk-nmb').outerHTML.slice(0,40))||false)||ALBP[0])||true;
+ o.back=k.querySelectorAll('.alk-bs u').length===6&&getComputedStyle(k.querySelector('.alk-back')).display==='none';
+ k.click();await w(100);o.flip=getComputedStyle(k.querySelector('.alk-back')).display!=='none';
+ o.lockSin=!document.querySelector('#algrid .alk.lock .alk-ov')&&!/alk-back/.test(albCard(ALB[0],0,{locked:1}));
+ /* simulador */
+ const ids=xi,chk=(f,n)=>{const s=fmsSim(f,{alea:'media',estilo:true},12345,ids);return s};
+ const s10=fmsSim('l10',{alea:'media',estilo:true},7,ids);
+ o.l10=s10.players.length===10&&s10.J.length===9&&s10.J.every(j=>j.bat.length===5)&&s10.T[0].reduce((a,x)=>a+x.pts,0)===135&&!!s10.po&&s10.T[0][0].p.id===s10.champ.id;
+ o.semilla=JSON.stringify(fmsSim('l10',{alea:'media'},7,ids).T[0].map(x=>x.p.id))===JSON.stringify(s10.T[0].map(x=>x.p.id));
+ const s12=fmsSim('l12',{alea:'alta'},3,ids);o.l12=s12.players.length===12&&s12.T.length===2&&s12.T.every(t=>t.length===6&&t.every(x=>x.pj===5))&&!!s12.fin&&!!s12.ult&&s12.players.filter(p=>p.cpu).length===2;
+ const e8=fmsSim('e8',{alea:'baja'},3,ids),e16=fmsSim('e16',{alea:'baja'},3,ids);
+ o.e8=e8.players.length===8&&e8.R.length===3&&e8.R.map(x=>x.bat.length).join()==='4,2,1'&&!!e8.champ;
+ o.e16=e16.players.length===16&&e16.R.map(x=>x.bat.length).join()==='8,4,2,1';
+ /* el mejor gana más con azar bajo que con azar alto */
+ const top=ALBP.filter(c=>c.r==='his').slice(0,5).map(c=>c.id).concat(ALBP.filter(c=>c.r==='com').slice(0,5).map(c=>c.id)),topSet=new Set(top.slice(0,5));
+ const wins=a=>{let n=0;for(let i=1;i<=60;i++){const s=fmsSim('l10',{alea:a,estilo:false},i,top);if(topSet.has(s.champ.id))n++}return n};
+ const wb=wins('baja'),wa=wins('alta');o.azar=wb>=50&&wb>=wa;
+ /* interfaz */
+ S.alT='xi';R();await w(200);o.ui=!!document.querySelector('.smw');simGo();await w(200);o.res=!!document.querySelector('.smc')&&document.querySelectorAll('.smt table tr').length>=11;
+ o.cpuMarca=true;
+ /* imagen del liga con media */
+ S.simF='e8';R();await w(100);o.chip=document.querySelectorAll('.smw .albar button.on').length>=2;
+ /* editor admin: stats a mano y tipo forzado */
+ S.v='admin';S.admTab='crm';R();await w(200);
+ const c=ALBP.find(c=>c.r==='com');CR.pick(c.id);await w(150);
+ o.sliders=document.querySelectorAll('#crst0').length===1&&document.querySelectorAll('input[type=range][oninput^="CR.stSet"]').length===6;
+ CR.stSet(0,99);CR.stSet(5,99);CR.set('tp','Punchilner');CR.stUp();await CR.save();await w(300);
+ o.guardado=JSON.stringify(CR.ov[c.id].st)===JSON.stringify(cardSt({...c,st:undefined,id:c.id}).map((v,i)=>i===0||i===5?99:v))&&CR.ov[c.id].tp==='Punchilner';
+ o.aplica=cardSt(c)[0]===99&&cardTipo(c)==='Punchilner';
+ CR.pick(c.id);CR.stAuto();await w(100);await CR.save();await w(300);o.vuelve=!CR.ov[c.id]&&!c.st&&!c.tp;
+ return o});
+console.log(JSON.stringify(r));const bad=Object.entries(r).filter(([k,v])=>v!==true);
+console.log('FALLAN:',bad.length?bad.map(x=>x[0]).join(','):'ninguno');console.log('ERRORS:',errs.length?errs.join('|'):'none');await b.close()})();

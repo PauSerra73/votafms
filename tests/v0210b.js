@@ -20,7 +20,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  /* editor admin */
  S.v='admin';S.admTab='crm';R();await w(300);
  CR.sel=c.id;CR.d={n:c.n,r:c.r,p:c.p,img:c.img||'',up:false,pos:[50,18,1]};R();await w(300);
- o.sliders=document.querySelectorAll('.crs input[type=range]').length===3;
+ o.sliders=document.querySelectorAll('input[type=range][oninput^="CR.posSet"]').length===3;
  CR.posSet('d',0,20);CR.posSet('d',2,2);await w(100);
  const im=document.querySelector('#cr-pv2 .alk-im');o.live=!!im&&/20%/.test(im.style.objectPosition)&&/scale\(2\)/.test(im.style.transform);
  CR.save&&CR.save();await w(300);

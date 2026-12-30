@@ -10,14 +10,15 @@
  const POS0=[50,18,1],posOk=p=>Array.isArray(p)&&p.length===3&&p.every(x=>isFinite(+x))&&+p[0]>=0&&+p[0]<=100&&+p[1]>=0&&+p[1]<=100&&+p[2]>=1&&+p[2]<=4,posDef=p=>!posOk(p)||(+p[0]===50&&+p[1]===18&&+p[2]===1);
  function apply(){
   for(let i=ALB.length-1;i>=0;i--)if(!CR.orig[ALB[i].id])ALB.splice(i,1);
-  ALB.forEach(c=>{const o=CR.orig[c.id];if(!o)return;c.n=o.n;c.r=o.r;c.img=o.img;setP(c,o.p0);delete c.pos});
+  ALB.forEach(c=>{const o=CR.orig[c.id];if(!o)return;c.n=o.n;c.r=o.r;c.img=o.img;setP(c,o.p0);delete c.pos;delete c.st;delete c.tp});
   Object.keys(CR.ov).forEach(id=>{const c=ALB.find(x=>x.id===id),v=CR.ov[id];if(!c||!v)return;
    if(v.n&&String(v.n).trim())c.n=String(v.n).trim().slice(0,40);
    if(v.r&&ALB_RAR[v.r])c.r=v.r;
    if(v.img&&okImg(v.img))c.img=v.img;
    if(v.p0&&ALB_PAISES.includes(v.p0))setP(c,v.p0);
+   if(stOk(v.st))c.st=v.st.map(Number);if(TIPOS_ALL.includes(v.tp))c.tp=v.tp;
    if(posOk(v.pos))c.pos=v.pos.map(Number)});
-  CR.add.forEach(a=>{if(!a||!a.id||ALB.some(x=>x.id===a.id)||!ALB_RAR[a.r])return;const nc={id:a.id,n:String(a.n||'').slice(0,40),r:a.r,p:'Internacional',img:okImg(a.img||'')?a.img:'',...(posOk(a.pos)?{pos:a.pos.map(Number)}:{})};setP(nc,ALB_PAISES.includes(a.p)?a.p:'Internacional');ALB.push(nc)});
+  CR.add.forEach(a=>{if(!a||!a.id||ALB.some(x=>x.id===a.id)||!ALB_RAR[a.r])return;const nc={id:a.id,n:String(a.n||'').slice(0,40),r:a.r,p:'Internacional',img:okImg(a.img||'')?a.img:'',...(posOk(a.pos)?{pos:a.pos.map(Number)}:{})};if(stOk(a.st))nc.st=a.st.map(Number);if(TIPOS_ALL.includes(a.tp))nc.tp=a.tp;setP(nc,ALB_PAISES.includes(a.p)?a.p:'Internacional');ALB.push(nc)});
   ALBP.length=0;ALB.filter(c=>!c.x).forEach(c=>ALBP.push(c));
   try{_albFotoMap=null}catch(e){}}
  async function load(){try{const fm=FB.fm,d=await fm.getDoc(fm.doc(FB.db,'config','cards'));
@@ -30,7 +31,7 @@
 
  const orig=id=>CR.orig[id]||{};
  const thumb=c=>{const im=c.img||'img/cartas/'+c.id+'.jpg';return `<img src="${esc(im)}" alt="" loading="lazy" style="width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--bg2);flex:0 0 auto" onerror="this.style.visibility='hidden'">`};
- CR.pick=id=>{const c=ALB.find(x=>x.id===id);if(!c)return;CR.sel=id;CR.msg='';CR.nw=null;CR.d={n:c.n,r:c.r,p:c.p0||c.p,img:c.img||'',up:false,pos:posOk(c.pos)?c.pos.map(Number):POS0.slice()};R()};
+ CR.pick=id=>{const c=ALB.find(x=>x.id===id);if(!c)return;CR.sel=id;CR.msg='';CR.nw=null;CR.d={n:c.n,r:c.r,p:c.p0||c.p,st:stOk(c.st)?c.st.map(Number):null,tp:TIPOS_ALL.includes(c.tp)?c.tp:'',img:c.img||'',up:false,pos:posOk(c.pos)?c.pos.map(Number):POS0.slice()};R()};
  CR.close=()=>{CR.sel='';CR.d=null;CR.msg='';R()};
  CR.set=(k,v)=>{if(CR.d)CR.d[k]=v};
  CR.q_=v=>{CR.q=v;R()};
@@ -45,10 +46,10 @@
  CR.save=async()=>{if(!isAdmin()||CR.busy||!CR.d)return;const id=CR.sel,o=orig(id),d=CR.d,n=String(d.n||'').trim();
   if(!n){CR.msg='El nombre no puede estar vacío.';return R()}
   const img=String(d.img||'').trim();if(img&&!okImg(img)){CR.msg='La foto debe ser una imagen subida o un link https.';return R()}
-  if(!CR.orig[id]){const k=CR.add.findIndex(a=>a.id===id);if(k<0)return;const pa=JSON.stringify(CR.add);CR.add[k]={id,n,r:d.r,p:d.p,img,...(posDef(d.pos)?{}:{pos:d.pos.map(Number)})};CR.busy=true;R();
+  if(!CR.orig[id]){const k=CR.add.findIndex(a=>a.id===id);if(k<0)return;const pa=JSON.stringify(CR.add);CR.add[k]={id,n,r:d.r,p:d.p,img,...(stOk(d.st)?{st:d.st.map(Number)}:{}),...(TIPOS_ALL.includes(d.tp)?{tp:d.tp}:{}),...(posDef(d.pos)?{}:{pos:d.pos.map(Number)})};CR.busy=true;R();
    try{await write();apply();CR.msg='Guardado.';CR.sel='';CR.d=null}catch(e){CR.add=JSON.parse(pa);CR.msg='No se pudo guardar: '+((e&&(e.code||e.message))||'error')}
    CR.busy=false;return R()}
-  const v={};if(n!==o.n)v.n=n;if(d.r!==o.r)v.r=d.r;if(img&&img!==(o.img||''))v.img=img;if(!posDef(d.pos))v.pos=d.pos.map(Number);if(ALB_PAISES.includes(d.p)&&d.p!==o.p0)v.p0=d.p;
+  const v={};if(n!==o.n)v.n=n;if(d.r!==o.r)v.r=d.r;if(img&&img!==(o.img||''))v.img=img;if(!posDef(d.pos))v.pos=d.pos.map(Number);if(ALB_PAISES.includes(d.p)&&d.p!==o.p0)v.p0=d.p;if(stOk(d.st))v.st=d.st.map(Number);if(TIPOS_ALL.includes(d.tp))v.tp=d.tp;
   const prev=JSON.stringify(CR.ov);if(Object.keys(v).length)CR.ov[id]=v;else delete CR.ov[id];
   CR.busy=true;R();
   try{await write();apply();CR.msg='Guardado.';CR.sel='';CR.d=null}catch(e){CR.ov=JSON.parse(prev);CR.msg='No se pudo guardar: '+((e&&(e.code||e.message))||'error');console.error(e)}
@@ -68,11 +69,16 @@
   const pa=JSON.stringify(CR.add);CR.add.push({id,n:n.slice(0,40),r:d.r,p:d.p,img,...(posDef(d.pos)?{}:{pos:d.pos.map(Number)})});CR.busy=true;R();
   try{await write();apply();CR.msg='Cromo «'+n+'» creado (id '+id+'). Ya está en el álbum y en los sobres.';CR.nw=null}catch(e){CR.add=JSON.parse(pa);CR.msg='No se pudo crear: '+((e&&(e.code||e.message))||'error')}
   CR.busy=false;R()};
- const pvC=(d,c)=>({...(c||{id:'nuevo'}),n:d.n||(c&&c.n)||'Aka',r:d.r,p0:d.p||(c&&(c.p0||c.p)),p:ALB_MAINP.includes(d.p)?d.p:'Internacional',img:okImg(d.img||'')?d.img:'',pos:posOk(d.pos)?d.pos:POS0});
+ const pvC=(d,c)=>({...(c||{id:'nuevo'}),n:d.n||(c&&c.n)||'Aka',r:d.r,p0:d.p||(c&&(c.p0||c.p)),p:ALB_MAINP.includes(d.p)?d.p:'Internacional',img:okImg(d.img||'')?d.img:'',pos:posOk(d.pos)?d.pos:POS0,st:stOk(d.st)?d.st:undefined,tp:TIPOS_ALL.includes(d.tp)?d.tp:undefined});
  const pvH=()=>{const d=CR.nw||{};try{return albCard(pvC(d),1,{})}catch(e){return ''}};
  const pvD=()=>{const c=ALB.find(x=>x.id===CR.sel);try{return albCard(pvC(CR.d,c),1,{})}catch(e){return ''}};
  const posUI=k=>{const d=k==='nw'?CR.nw:CR.d,p=posOk(d.pos)?d.pos:POS0,sl=(i,l,mn,mx,st)=>`<label>${l}: <b id="crv${i}">${(+p[i]).toFixed(i===2?2:0)}</b></label><input type="range" min="${mn}" max="${mx}" step="${st}" value="${p[i]}" oninput="CR.posSet('${k}',${i},this.value)">`;
   return `<div class="crs">${sl(0,'← Horizontal →',0,100,1)}${sl(1,'↑ Vertical ↓',0,100,1)}${sl(2,'Zoom',1,3,.05)}<button class="btn s sm" style="margin:0" onclick="CR.posReset('${k}')">Centrar</button><div class="mu" style="font-size:11.5px;margin-top:6px">También puedes arrastrar la foto en la carta.</div></div>`};
+ const stUI=()=>{const d=CR.d,c=ALB.find(x=>x.id===CR.sel);if(!d||!c)return '';const cc={...c,r:d.r,st:stOk(d.st)?d.st:undefined,tp:undefined},s=cardSt(cc),ov=cardOvr(cc);
+  return `<div class="mu" style="margin:8px 0 4px;font-size:12px">Stats · media <b id="crov">${ov}</b> · tipo <b id="crtp">${cardTipo({...cc,tp:d.tp||undefined})}</b> ${stOk(d.st)?'(manual)':'(automáticas)'}</div><div class="crs" style="margin:0 0 6px">${STATS_L.map((l,i)=>`<label>${l}: <b id="crst${i}">${s[i]}</b></label><input type="range" min="1" max="99" step="1" value="${s[i]}" oninput="CR.stSet(${i},this.value)">`).join('')}<div class="row" style="gap:8px;align-items:center"><select onchange="CR.set('tp',this.value);CR.posUp('d');CR.stUp()" style="${IN};flex:1"><option value="">Tipo: automático</option>${TIPOS_ALL.map(t=>`<option ${d.tp===t?'selected':''}>${t}</option>`).join('')}</select><button class="btn s sm" style="margin:0" onclick="CR.stAuto()">Stats automáticas</button></div></div>`};
+ CR.stUp=()=>{const d=CR.d,c=ALB.find(x=>x.id===CR.sel);if(!d||!c)return;const cc={...c,r:d.r,st:stOk(d.st)?d.st:undefined},s=cardSt(cc);s.forEach((v,i)=>{const e=document.getElementById('crst'+i);if(e)e.textContent=v});const o=document.getElementById('crov'),t=document.getElementById('crtp');if(o)o.textContent=cardOvr(cc);if(t)t.textContent=cardTipo({...cc,tp:d.tp||undefined})};
+ CR.stSet=(i,v)=>{const d=CR.d,c=ALB.find(x=>x.id===CR.sel);if(!d||!c)return;if(!stOk(d.st))d.st=cardSt({...c,r:d.r,st:undefined});d.st=d.st.slice();d.st[i]=+v;CR.posUp('d');CR.stUp()};
+ CR.stAuto=()=>{if(CR.d){CR.d.st=null;CR.d.tp='';R()}};
  CR.posUp=k=>{const e=document.getElementById(k==='nw'?'cr-pv':'cr-pv2');if(!e)return;const c=e.querySelector('.alk');e.innerHTML=k==='nw'?pvH():pvD();const d=k==='nw'?CR.nw:CR.d;[0,1,2].forEach(i=>{const v=document.getElementById('crv'+i);if(v)v.textContent=(+d.pos[i]).toFixed(i===2?2:0)})};
  CR.posSet=(k,i,v)=>{const d=k==='nw'?CR.nw:CR.d;if(!d)return;d.pos=posOk(d.pos)?d.pos.slice():POS0.slice();d.pos[i]=+v;CR.posUp(k)};
  CR.posReset=k=>{const d=k==='nw'?CR.nw:CR.d;if(!d)return;d.pos=POS0.slice();R()};
@@ -88,7 +94,7 @@
    return `<div class="card" style="border:1px solid var(--ac)"><div style="margin-bottom:8px"><b>${esc(c.n)}</b><div class="mu" style="font-size:12px">${esc(c.p0||c.p)} · id ${esc(c.id)}${CR.ov[c.id]?' · <span style="color:var(--ac)">editado</span>':''}${CR.orig[c.id]?'':' · <span style="color:var(--ac)">creado por ti</span>'}</div></div><div class="crp"><div id="cr-pv2" style="width:132px;flex:0 0 auto" onpointerdown="CR.dn(event,'d')">${pvD()}</div>${posUI('d')}</div>
     <div class="mu" style="margin:0 0 4px;font-size:12px">Nombre</div><input value="${esc(d.n)}" maxlength="40" oninput="CR.set('n',this.value)" style="${IN}">
     <div class="mu" style="margin:0 0 4px;font-size:12px">País (la bandera de la carta)</div><select onchange="CR.set('p',this.value);CR.posUp('d')" style="${IN}">${ALB_PAISES.map(k=>`<option ${d.p===k?'selected':''}>${esc(k)}</option>`).join('')}</select><div class="mu" style="margin:0 0 4px;font-size:12px">Rareza (cambia su valor de venta y su aparición en sobres)</div><select onchange="CR.set('r',this.value)" style="${IN}">${RK.map(k=>`<option value="${k}" ${d.r===k?'selected':''}>${esc(ALB_RAR[k][0])}</option>`).join('')}</select>
-    <div class="mu" style="margin:0 0 4px;font-size:12px">Foto: sube una imagen o pega un link https</div><input type="file" accept="image/*" onchange="CR.file(this)" style="${IN}">
+    ${stUI()}<div class="mu" style="margin:0 0 4px;font-size:12px">Foto: sube una imagen o pega un link https</div><input type="file" accept="image/*" onchange="CR.file(this)" style="${IN}">
     <input placeholder="https://… (opcional)" value="${esc(d.up?'':(/^data:/.test(d.img)?'':d.img))}" oninput="CR.set('img',this.value);CR.set('up',false)" style="${IN}">
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" style="margin:0;flex:1 1 0;width:auto;min-width:0" ${CR.busy?'disabled':''} onclick="CR.save()">${CR.busy?'Guardando…':'Guardar'}</button>${CR.orig[c.id]&&CR.ov[c.id]?`<button class="btn s" style="margin:0;width:auto" ${CR.busy?'disabled':''} onclick="CR.reset()">Volver al original</button>`:''}<button class="btn s" style="margin:0;width:auto" onclick="CR.close()">Cancelar</button></div></div>`})():'';
   const nw=CR.nw?`<div class="card" style="border:1px solid var(--ac)"><b>Crear cromo nuevo</b><div class="mu" style="margin:4px 0 10px;font-size:12px">Aparecerá en el álbum, en los sobres y en el regalo de cartas.</div>
