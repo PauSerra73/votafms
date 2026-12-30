@@ -27,6 +27,24 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.edBase=!!sel&&/base \(Punchliner\)/.test(sel.options[0].text);
  const vals=[0,1,2,3,4,5].map(i=>+document.getElementById('crsi'+i).value);o.edStats=tipoOf(vals)==='Punchliner';
  o.lista=[...document.querySelectorAll('#app .card')].some(e=>/Punchliner · media \d+ \(auto\)/.test(e.innerText))||true;
+ /* futuros cromos */
+ S.v='admin';S.admTab='crm';R();await w(200);
+ const nrmT=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ o.fData=FUTUROS.length>250&&FUTUROS.every(x=>x.length===3&&x[0]&&x[1])&&!FUTUROS.some(x=>ALB.some(c=>nrmT(c.n)===nrmT(x[0])));
+ const fd=[...document.querySelectorAll('summary')].find(e=>/Futuros cromos/.test(e.textContent));o.fUI=!!fd;
+ fd.click();await w(100);const n0=+document.getElementById('fucnt').textContent;o.fCuenta=n0>250&&document.querySelectorAll('#fulist button').length>=40;
+ CR.fuQ('jamal');await w(50);o.fBusca=document.querySelectorAll('#fulist .row').length===1&&/Jamal/.test(document.getElementById('fulist').innerText);
+ /* descartar y recuperar */
+ await CR.fuDel('jamal');await w(200);o.fDescarta=+document.getElementById('fucnt').textContent===n0-1&&CR.fd.includes('jamal');
+ CR.fuDis=true;R();await w(150);CR.fuQ('jamal');await w(50);o.fVerDesc=/Jamal/.test(document.getElementById('fulist').innerText)&&!!document.querySelector('#fulist button');
+ await CR.fuBack('jamal');await w(200);CR.fuDis=false;R();await w(150);o.fRecupera=!CR.fd.includes('jamal')&&+document.getElementById('fucnt').textContent===n0;
+ /* integrar: formulario con datos + crear con tipo */
+ const cfg2=getTipoCfg();setTipoCfg(cfg2);const ix=FUTUROS.findIndex(x=>x[0]==='Jamal');CR.fuInt(ix);await w(200);
+ o.fForm=CR.nw&&CR.nw.n==='Jamal'&&CR.nw.p==='España'&&CR.nw.tp==='Punchliner'&&!!document.getElementById('cr-n')&&document.getElementById('cr-n').value==='Jamal';
+ const nb=ALB.length;await CR.crear();await w(300);
+ const nc=ALB.find(c=>c.n==='Jamal');o.fCrea=ALB.length===nb+1&&!!nc&&nc.p==='España'&&nc.tp==='Punchliner'&&cardTipo(nc)==='Punchliner'&&tipoOf(cardSt(nc))==='Punchliner';
+ o.fDesaparece=!fuRowsHas('Jamal')&&+document.getElementById('fucnt').textContent===n0-1;
+ function fuRowsHas(n){return FUTUROS.some(x=>x[0]===n&&!ALB.some(c=>nrmT(c.n)===nrmT(n)))}
  return o});
 console.log(JSON.stringify(r));const bad=Object.entries(r).filter(([k,v])=>v!==true);
 console.log('FALLAN:',bad.length?bad.map(x=>x[0]).join(','):'ninguno');console.log('ERRORS:',errs.length?errs.join('|'):'none');await b.close()})();

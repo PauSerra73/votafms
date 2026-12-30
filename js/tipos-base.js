@@ -1,4 +1,4 @@
-/* ===== 0.23.0 · Tipo de MC de partida para cada cromo =====
+/* ===== 0.22.3 · Tipo de MC de partida para cada cromo =====
    Clasificación de estilos de freestylers tomada del juego fan-made FMS CEO (github.com/MedsterRM/FMS_CEO, STYLE_PRESET),
    solo la etiqueta de estilo de cada MC (id de cromo → estilo). Sirve de BASE: el tipo forzado a mano en el panel manda
    sobre ella, y las stats automáticas se generan acordes a este tipo. */
