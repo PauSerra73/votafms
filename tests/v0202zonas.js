@@ -7,13 +7,13 @@ await p.goto('file://'+require('path').resolve(__dirname,'..','index.html'));awa
 const r=await p.evaluate(async()=>{const o={};
  const mk=(n,tv)=>Array.from({length:n},(_,i)=>({n:'M'+i,pts:30-i,w:3,l:1,ptb:5,j:4}));
  const zs=(n,tv,g)=>Array.from({length:n},(_,i)=>zoneOf(tv,n,i,g)||'0').join('');
- o.z10=zs(10,'2025')==='c000000p0d';
+ o.z10=zs(10,'2025')==='c000000pdd';
  o.z12=zs(12,'2021')==='c0000000ppdd';
  o.z6=zs(6,'2023',true)==='c0000d';
  const l=L.find(x=>x.i==='es');
  const h=tablaHTML(mk(10),l,{tv:'2025'}),d=document.createElement('div');d.innerHTML=h;
- o.html=/play off campeonato/i.test(d.textContent)&&/play off(?! camp)/i.test(d.textContent.replace(/play off campeonato/ig,''))&&/última oportunidad/i.test(d.textContent)&&d.querySelectorAll('.std.n.ch').length===1&&d.querySelectorAll('.std.n.pl').length===1&&d.querySelectorAll('.std.n.dn').length===1&&!/descenso|campeón/i.test(d.textContent);
- const g=document.createElement('div');g.innerHTML=tablaHTML(mk(6),l,{noTags:true,grp:1,tv:'2023'});o.grp=g.querySelectorAll('.std.n.ch').length===1&&g.querySelectorAll('.std.n.dn').length===1&&g.querySelectorAll('.std.n.pl').length===0;
+ o.html=/campeón/i.test(d.textContent)&&/play off(?! camp)/i.test(d.textContent.replace(/play off campeonato/ig,''))&&/descenso/i.test(d.textContent)&&d.querySelectorAll('.std.n.ch').length===1&&d.querySelectorAll('.std.n.pl').length===1&&d.querySelectorAll('.std.n.dn').length===2&&!/última oportunidad|play off campeonato/i.test(d.textContent);
+ const g=document.createElement('div');g.innerHTML=tablaHTML(mk(6),l,{noTags:true,grp:1,tv:'2023'});o.grp=/play off campeonato/i.test(g.textContent)&&/última oportunidad/i.test(g.textContent)&&g.querySelectorAll('.std.n.ch').length===1&&g.querySelectorAll('.std.n.dn').length===1&&g.querySelectorAll('.std.n.pl').length===0;
  const n=document.createElement('div');n.innerHTML=tablaHTML(mk(10),l,{noTags:true,tv:'2025'});o.noTags=n.querySelectorAll('.std.ch,.std.pl,.std.dn').length===0;
  /* 2019: puntos de oficio */
  const t=standings('es',[],'2019'),by=Object.fromEntries(t.map(x=>[x.n,x]));
