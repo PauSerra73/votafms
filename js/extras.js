@@ -149,7 +149,7 @@ window.actRestore=function(){if(ACT_BASE){ACT.splice(0,ACT.length,...ACT_BASE);A
 
 /* ===== Probabilidades de cartas (panel admin > Cartas): rareza y repetidas. Se guarda en config/economia (campos pk y pkTs), sin reglas nuevas de Firestore ===== */
 const PK={ts:0,c:null};
-function pkClean(c){if(!c||typeof c!=='object')return null;const r={};let s=0;for(const k of ['com','rar','epi','leg']){const v=+(c.r&&c.r[k]);if(!(v>=0&&v<=100))return null;r[k]=v;s+=v}if(!(s>0))return null;const p=c.p==null||c.p===''?null:+c.p;if(p!=null&&!(p>=0&&p<=100))return null;return {r,p}}
+function pkClean(c){if(!c||typeof c!=='object')return null;const r={};let s=0;for(const k of ['com','rar','esp','epi','leg']){const v=k==='esp'&&!(c.r&&c.r.esp!==undefined)?0:+(c.r&&c.r[k]);if(!(v>=0&&v<=100))return null;r[k]=v;s+=v}if(!(s>0))return null;const p=c.p==null||c.p===''?null:+c.p;if(p!=null&&!(p>=0&&p<=100))return null;return {r,p}}
 function pkSync(d){if(!d||d.pkTs===undefined||d.pkTs===PK.ts)return;let c=null;try{c=pkClean(JSON.parse(d.pk||'null'))}catch(e){}PK.ts=d.pkTs;PK.c=c;if(S.v==='admin')try{R()}catch(e){}}
 /* Primero se elige la rareza (según los % del admin) y dentro de esa rareza se decide si sale repetida o nueva (según el % de repetidas). Si no hay nuevas (o no tienes ninguna de esa rareza) sale de lo que haya. */
 

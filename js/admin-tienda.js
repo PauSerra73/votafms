@@ -2,7 +2,7 @@
    Se guarda en config/shop y se aplica encima del catálogo base (SHOP) y de los precios del álbum al cargar la app. */
 (function(){
  if(typeof SHOP==='undefined'||typeof ADM_TABS==='undefined'||typeof ALB_P==='undefined')return;
- const RAT0=Object.assign({},ALB_RAT),RK=['com','rar','epi','leg','his'],RN={com:'Común',rar:'Rara',epi:'Épica',leg:'Legendaria',his:'Histórica'};
+ const RAT0=Object.assign({},ALB_RAT),RK=['com','rar','esp','epi','leg','his'],RN={com:'Común',rar:'Rara',esp:'Especial',epi:'Épica',leg:'Legendaria',his:'Histórica'};
  const TN=window.TN={ov:{},alb:{},orig:{},d:{},da:{},loaded:false,busy:false,msg:'',open:{}};
  if(!ADM_TABS.some(x=>x[0]==='tnd'))ADM_TABS.push(['tnd','🛒 Tienda']);
  const num=(v,mn,mx)=>{const n=Math.round(+v);return isFinite(n)&&n>=mn&&n<=mx?n:null};
@@ -59,7 +59,7 @@
   const alb=`<div class="card"><b>🃏 Sobres de cromos</b><div class="mu" style="font-size:12px;margin:4px 0 10px">Precio de abrir 1 sobre y del pack de 10 (con épica o mejor garantizada).</div>
    <div style="display:flex;gap:10px"><label style="flex:1;font-size:12px">1 sobre<input type="number" min="1" value="${ALB_P}" onchange="TN.seta('p',this.value)" style="${IN};width:100%;margin-top:4px"></label><label style="flex:1;font-size:12px">Pack de 10<input type="number" min="1" value="${ALB_P10}" onchange="TN.seta('p10',this.value)" style="${IN};width:100%;margin-top:4px"></label></div>
    <b style="display:block;margin:14px 0 2px">Venta de repetidas</b><div class="mu" style="font-size:12px;margin:0 0 8px">Multiplicador del precio del sobre. El precio de venta se calcula solo: multiplicador × precio del sobre.</div>
-   <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${RK.map(k=>`<label style="font-size:11px;text-align:center">${RN[k]}<input type="number" step="0.05" min="0.01" max="50" value="${ALB_RAT[k]}" onchange="TN.setr('${k}',this.value)" style="${IN};width:100%;margin:4px 0 2px;padding:8px 2px;text-align:center"><span class="mu" style="font-size:11px">${ALB_SELL[k]} 🪙</span></label>`).join('')}</div>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${RK.map(k=>`<label style="font-size:11px;text-align:center">${RN[k]}<input type="number" step="0.05" min="0.01" max="50" value="${ALB_RAT[k]}" onchange="TN.setr('${k}',this.value)" style="${IN};width:100%;margin:4px 0 2px;padding:8px 2px;text-align:center"><span class="mu" style="font-size:11px">${ALB_SELL[k]} 🪙</span></label>`).join('')}</div>
    ${(()=>{const e=ev();return `<div class="mu" style="font-size:12px;margin-top:10px">Retorno medio al vender todo con el álbum completo: 1 sobre devuelve ~${Math.round(e.e1)} de ${ALB_P} (${Math.round(e.e1/ALB_P*100)}%) · pack de 10 devuelve ~${Math.round(e.e10)} de ${ALB_P10} (${Math.round(e.e10/ALB_P10*100)}%). Por encima del 100% se puede ganar monedas comprando y vendiendo.</div>`})()}</div>`;
   const secs=cats.map(k=>{const l=by(k);if(!l.length)return '';const op=!!TN.open[k];
    return `<div class="card"><button class="btn s" style="margin:0;width:100%;text-align:left" onclick="TN.tog('${k}')" aria-expanded="${op}">${esc(SHOP_NM[k])} · ${l.length} ${op?'▴':'▾'}</button>${op?l.map(row).join(''):''}</div>`}).join('');
