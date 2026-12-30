@@ -101,7 +101,6 @@ window.FUTUROS=[
 ["Exe","Argentina","Ingenio"],
 ["HDR","Argentina","Showman"],
 ["Cobe CLK","Argentina","Showman"],
-["1Tobi","Argentina","Flow"],
 ["Dyse","Argentina","Coherencia"],
 ["GW","Argentina","Punchline"],
 ["Ritter","Argentina","Métrico"],

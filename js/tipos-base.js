@@ -3,6 +3,7 @@
    solo la etiqueta de estilo de cada MC (id de cromo → estilo). Sirve de BASE: el tipo forzado a mano en el panel manda
    sobre ella, y las stats automáticas se generan acordes a este tipo. */
 window.TIPOS_BASE={
+"tobi":"Flow",
 "99":"Flow",
 "acertijo":"Ingenio",
 "aczino":"Punchline",
