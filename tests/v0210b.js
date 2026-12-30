@@ -36,7 +36,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  albCols(5);await w(100);o.c5=getComputedStyle(document.getElementById('algrid')).gridTemplateColumns.split(' ').length===5;
  albCols(2);await w(100);o.c2=getComputedStyle(document.getElementById('algrid')).gridTemplateColumns.split(' ').length===2;
  albCols(3);await w(100);o.c3=getComputedStyle(document.getElementById('algrid')).gridTemplateColumns.split(' ').length===3;
- S.alT='xi';R();await w(100);o.liga=/mi liga/i.test(document.querySelector('.alnav').innerText)&&!/mi xi/i.test(document.body.innerText.toLowerCase());
+ S.v='liga';R();await w(100);o.liga=/mi liga/i.test(document.querySelector('h1.pg').innerText)&&!document.querySelector('.alnav')&&!/mi xi/i.test(document.body.innerText.toLowerCase());
  xiSlot(0);await w(150);const tot=document.querySelectorAll('#xipick button').length;
  const nm=ALB.find(c=>c.id).n.slice(0,3);xiFind('zzzzzz');o.busca0=document.querySelectorAll('#xipick button').length===0;xiFind(ALB[0].n.slice(0,3));o.busca=document.querySelectorAll('#xipick button').length>0&&document.querySelectorAll('#xipick button').length<tot;
  /* país real editable en cualquier cromo (también Internacional) */

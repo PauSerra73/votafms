@@ -10,7 +10,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  const al={};ALB.forEach((c,i)=>{if(i%3!==1)al[c.id]=1+(i%4===0?1:0)});
  S.me={uid:'a1',u:'admin',shop:{own:[],spent:0,bonus:5000,alb:al}};S.admin=true;S.v='album';R();await w(200);
  /* sub-pestañas */
- o.nav=document.querySelectorAll('.alnav button').length===3;
+ o.nav=document.querySelectorAll('.alnav button').length===2;
  /* botón Todos/Tengo/Faltan */
  const n0=document.querySelectorAll('#algrid .alw').length,own=albOwn(),tengo=ALB.filter(c=>own[c.id]).length;
  o.todos=n0===ALB.length&&/mostrar:\s*todos/.test(T());
@@ -39,7 +39,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.alT='logros';R();await w(100);o.logros=document.querySelectorAll('.alg').length===6&&/coleccionista/.test(T());
  const bars=[...document.querySelectorAll('.alg')].map(x=>x.textContent);o.logCnt=bars[0].includes(String(ALB.filter(c=>albOwn()[c.id]).length));
  /* XI */
- S.alT='xi';R();await w(100);o.xi=document.querySelectorAll('.xis').length===10;
+ S.v='liga';R();await w(100);o.xi=document.querySelectorAll('.xis').length===10;
  xiSlot(0);await w(100);o.xiPick=!!document.querySelector('#xisheet .xipick button');
  const id=ALBP.find(c=>albOwn()[c.id]).id;await xiSet(0,id);await w(100);o.xiSet=shopS().xi[0]===id&&!document.getElementById('xisheet');
  await xiSet(3,id);await w(50);o.xiUniq=shopS().xi[0]==null&&shopS().xi[3]===id;
@@ -48,7 +48,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.xiBtn=!!document.querySelector('.impj');
  const cv=await impDraw({k:'xi',title:'Mi liga ideal',user:'admin',ids:xi,lg:null});o.xiImg=cv.width===1080&&cv.height>700;
  /* sobres */
- S.alT='cartas';R();await w(100);o.packs=document.querySelectorAll('.alpk3 button').length===3;
+ S.v='album';S.alT='cartas';R();await w(100);o.packs=document.querySelectorAll('.alpk3 button').length===3;
  o.prices=albPkCost('elite')===350&&albPkCost('pais')===300&&albPkCost('dorado')===500;
  const bal0=coinBal(),sp0=shopS().spent;await albBuyPk('elite');await w(200);
  o.elite=shopS().spent===sp0+350&&!!document.getElementById('al10s');

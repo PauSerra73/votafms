@@ -155,8 +155,9 @@
  const _av=window.albumV;
  window.albumV=function(){let h=_av.apply(this,arguments);const T=S.alT||'cartas';
   if(!ADM())return h;
-  if(T==='xi'&&!S.alView)h+=simH();
-  else if(T==='cartas'&&typeof h==='string')h=h.replace('<div class="albar">','<div class="mu" style="margin:0 2px 6px;font-size:12px">💡 Toca una carta para ver sus stats.</div><div class="albar">');
+  if(T==='cartas'&&typeof h==='string')h=h.replace('<div class="albar">','<div class="mu" style="margin:0 2px 6px;font-size:12px">💡 Toca una carta para ver sus stats.</div><div class="albar">');
   return h};
- try{VIEW.album=albumV}catch(e){}
+ const _lv=window.ligaV;
+ window.ligaV=function(){let h=_lv.apply(this,arguments);if(ADM()&&!S.alView&&S.me&&typeof h==='string'&&h.indexOf('class="pg"')>=0)h+=simH();return h};
+ try{VIEW.album=albumV;VIEW.liga=ligaV}catch(e){}
 })();

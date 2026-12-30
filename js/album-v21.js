@@ -129,9 +129,8 @@
  /* ---------- Pantalla ---------- */
  window.albumV=function(){if(!S.me)return _albumV.apply(this,arguments);albFix();
   const T=S.alT||'cartas',own=cur(),other=S.alView,
-  nav=`<div class="alnav">${[['cartas','🎴 Cartas'],['xi','⭐ Mi Liga'],['logros','🏆 Logros']].map(x=>`<button class="${T===x[0]?'on':''}" onclick="S.alT='${x[0]}';R()">${x[1]}</button>`).join('')}</div>`,
+  nav=`<div class="alnav">${[['cartas','🎴 Cartas'],['logros','🏆 Logros']].map(x=>`<button class="${T===x[0]?'on':''}" onclick="S.alT='${x[0]}';R()">${x[1]}</button>`).join('')}</div>`,
   who=other?`<div class="alwho"><span>👥</span><b>Álbum de @${esc(other.u)}</b><button onclick="albWho()">Cambiar</button><button onclick="albViewClear()">Volver al mío</button></div>`:'';
-  if(T==='xi')return `<h1 class="pg">🎴 Álbum</h1>${nav}${who}${xiV(own)}`;
   if(T==='logros')return `<h1 class="pg">🎴 Álbum</h1>${nav}${who}${logrosV(own)}`;
   const fl=[...new Set(ALB.map(c=>c.p))].sort((a,b)=>ALB.filter(c=>c.p===b).length-ALB.filter(c=>c.p===a).length),f=fl.includes(S.alF)?S.alF:'all',
    inS=ALB.filter(c=>f==='all'||c.p===f),have=inS.filter(c=>own[c.id]).length,chip=(k,v,t,on)=>`<button class="${on?'on':''}" onclick="albF('${k}','${v}')">${t}</button>`,md=mode(),
@@ -146,7 +145,8 @@
   <button class="alcyc" onclick="albCyc()"><span>Mostrar: <b>${MODES.find(m=>m[0]===md)[1]}</b></span><span>${have} tengo · ${miss} faltan</span></button>
   <div class="albar"><span>Orden</span>${Object.keys(SORTS).map(k=>`<button class="${sortM()===k?'on':''}" onclick="albSort('${k}')">${SORTS[k][0]}</button>`).join('')}<span style="margin-left:auto">Por fila</span>${[2,3,5].map(n=>`<button class="${colsN()===n?'on':''}" onclick="albCols(${n})">${n}</button>`).join('')}</div>
   <div class="algr c${colsN()}" id="algrid">${albGrid()}</div>`};
- try{VIEW.album=albumV}catch(e){}
+ window.ligaV=function(){if(!S.me)return _albumV.apply(this,arguments);albFix();const other=S.alView,who=other?`<div class="alwho"><span>👥</span><b>Liga de @${esc(other.u)}</b><button onclick="albWho()">Cambiar</button><button onclick="albViewClear()">Volver a la mía</button></div>`:'';return `<h1 class="pg">⭐ Mi Liga</h1>${who}${xiV(cur())}`};
+ try{VIEW.album=albumV;VIEW.liga=ligaV}catch(e){}
 
  /* hoja de elegir carta del XI dentro de la cadena de overlays */
  /* se añade a la cadena existente de overlays sin tocarla: se pinta como un nodo aparte tras cada render */
