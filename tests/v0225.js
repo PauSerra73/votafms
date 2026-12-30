@@ -75,6 +75,22 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
   return ok&&pares>5})();
  S.v='liga';R();await w(100);simGo();await w(100);simRev(99);await w(100);simNext();await w(150);
  o.coloresProv=document.querySelectorAll('.smt table tr.zc').length===1&&document.querySelectorAll('.smt table tr.zd').length===2&&document.querySelectorAll('.smt table tr.zp').length===1&&/Colores provisionales/.test(document.body.innerText);
+ /* sin etiquetas dentro de la tabla; leyenda debajo */
+ o.sinEtiq=document.querySelectorAll('.smt table small').length===0&&document.querySelectorAll('.smlg').length>=1;
+ /* guardar y continuar */
+ localStorage.removeItem('vfms_simsave_a1');
+ simGo();await w(100);simRev(99);await w(50);simNext();await w(50);simRev(2);await w(100);
+ const antes=JSON.stringify(S.simR),pj=S.simJ,pk=S.simK;
+ o.btnGuardar=!!document.querySelector('button[onclick="simExit(true)"]');
+ simExit(true);await w(150);
+ o.guardado=!S.simOn&&!S.simR&&!!localStorage.getItem('vfms_simsave_a1')&&/simulación guardada/i.test(document.body.innerText)&&/Jornada 2 de 9/.test(document.body.innerText);
+ simResume();await w(150);
+ o.continua=S.simOn&&S.simJ===pj&&S.simK===pk&&JSON.stringify(S.simR)===antes&&/Jornada 2 de 9/.test(document.querySelector('.smcur').innerText)&&document.querySelectorAll('.smcur .smb:not(.fx)').length===2;
+ simRev(1);await w(50);let dlg=0;window.confirm=()=>{dlg++;return false};simExit();o.confirmaSalir=dlg===1&&S.simOn===true;
+ window.confirm=()=>true;simExit();await w(100);o.sigueGuardada=!S.simOn&&!!localStorage.getItem('vfms_simsave_a1');
+ simResume();await w(100);simEnd();await w(100);o.finBorra=!localStorage.getItem('vfms_simsave_a1')&&!!document.querySelector('.smc');
+ simExit();await w(100);
+ simGo();await w(50);simRev(1);simExit(true);await w(100);simDrop();await w(100);o.descartar=!localStorage.getItem('vfms_simsave_a1')&&!/simulación guardada/i.test(document.body.innerText);
  o.sinModo=(()=>{const s=fmsSim('l10',{alea:'media'},7,[]);return s.J.every(j=>j.m===0)})();
  o.modoE=(()=>{const s=fmsSim('e16',{alea:'media'},3,[]);return new Set(s.R.map(x=>x.m)).size>=1})();
  o.sinTxtModo=await (async()=>{S.v='liga';simGo();await w(200);const c=document.querySelector('.smcur');return !!c&&!/modo/i.test(c.innerText)})();
