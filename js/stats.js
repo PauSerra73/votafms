@@ -67,10 +67,14 @@
   ['Personajes',{sho:.35,ing:.3,con:.2,pun:.15}],['Objetos',{ing:.4,ski:.2,pun:.2,flow:.2}]];
  const ALEA={baja:['Baja',5],media:['Media',9],alta:['Alta',16]};
  /* Ventajas de estilo: reglas «A gana a B por n puntos» (editables en el panel, config/cards → sv). A cobra +n y B −n. */
- const SV_FAM=[[['Métrico','Disónantico','Rapero'],['Showman','Teatral']],[['Showman','Teatral'],['Poético','Punchliner']],[['Poético','Punchliner'],['Métrico','Disónantico','Rapero']]];
- const svDef=()=>{const r=[];SV_FAM.forEach(([A,B])=>A.forEach(x=>B.forEach(y=>r.push([x,y,2]))));return r};
+ const SV_MAX=2;
+ /* Círculo técnicos > escénicos > de contenido > técnicos, con tope de 2 ventajas y 2 desventajas por tipo */
+ const svDef=()=>[['Métrico','Showman',2],['Métrico','Teatral',2],['Disónantico','Teatral',2],['Rapero','Showman',2],
+  ['Showman','Poético',2],['Showman','Punchliner',2],['Teatral','Poético',2],['Teatral','Punchliner',2],
+  ['Poético','Métrico',2],['Poético','Disónantico',2],['Punchliner','Disónantico',2],['Punchliner','Rapero',2]];
  const svBuild=a=>{const m={};a.forEach(([x,y,v])=>{(m[x]=m[x]||{})[y]=(m[x][y]||0)+v});return m};
- const svFix=a=>{const o=[];(Array.isArray(a)?a:[]).slice(0,150).forEach(r=>{if(!Array.isArray(r))return;const x=String(r[0]||'').slice(0,20),y=String(r[1]||'').slice(0,20),v=Math.round(+r[2]*2)/2;if(x&&y&&x!==y&&isFinite(v)&&v>0&&v<=15)o.push([x,y,v])});return o};
+ const svFix=a=>{const o=[],adv={},dis={},par={};(Array.isArray(a)?a:[]).slice(0,150).forEach(r=>{if(!Array.isArray(r))return;const x=String(r[0]||'').slice(0,20),y=String(r[1]||'').slice(0,20),v=Math.round(+r[2]*2)/2;
+  if(!x||!y||x===y||!isFinite(v)||v<=0||v>15)return;const k=[x,y].sort().join('|');if(par[k]||(adv[x]||0)>=SV_MAX||(dis[y]||0)>=SV_MAX)return;par[k]=1;adv[x]=(adv[x]||0)+1;dis[y]=(dis[y]||0)+1;o.push([x,y,v])});return o};
  let SVR=svDef(),SVM=svBuild(SVR);
  const setStyleRules=a=>{SVR=a===null||a===undefined?svDef():svFix(a);SVM=svBuild(SVR)};
  const getStyleRules=()=>SVR.map(r=>r.slice());
@@ -83,7 +87,7 @@
   let qa=0,qb=0,pa=0,pb=0;for(let j=0;j<3;j++){const sa=ea+fa+gauss(r)*sd,sb=eb+fb+gauss(r)*sd;pa+=Math.max(0,Math.round(sa/10));pb+=Math.max(0,Math.round(sb/10));if(sa>sb)qa++;else qb++}
   return {a:a.id,b:b.id,qa,qb,pa,pb,m:mode}}
  function robin(P,r,op){const n=P.length,arr=P.map((_,i)=>i),J=[];
-  for(let j=0;j<n-1;j++){const md=Math.floor(r()*MODOS.length),bt=[];for(let i=0;i<n/2;i++){const x=P[arr[i]],y=P[arr[n-1-i]];bt.push(battle(x,y,md,r,op))}J.push({m:md,bat:bt});arr.splice(1,0,arr.pop())}
+  for(let j=0;j<n-1;j++){const md=0,bt=[];for(let i=0;i<n/2;i++){const x=P[arr[i]],y=P[arr[n-1-i]];bt.push(battle(x,y,md,r,op))}J.push({m:md,bat:bt});arr.splice(1,0,arr.pop())}
   return J}
  function tabla(P,J){const T={};P.forEach(p=>T[p.id]={p,pj:0,g:0,pts:0,pt:0,pc:0});
   J.forEach(j=>j.bat.forEach(b=>{const A=T[b.a],B=T[b.b];A.pj++;B.pj++;A.pts+=b.qa;B.pts+=b.qb;A.pt+=b.pa;B.pt+=b.pb;A.pc+=b.pb;B.pc+=b.pa;if(b.qa>b.qb)A.g++;else B.g++}));
@@ -96,17 +100,17 @@
   while(sel.length<N&&pool.length){const c=pool.shift();sel.push(mk(c,1))}
   const S0={fmt,op,seed,N,players:sel,mine:mine.length},byId={};sel.forEach(p=>byId[p.id]=p);
   if(fmt==='l10'){const J=robin(shuf(sel,r),r,op),T=tabla(sel,J),asp=pool.shift(),po8=asp?mk(asp,1):null;
-   let po=null;if(T[7]&&po8){const md=Math.floor(r()*MODOS.length),b=battle(T[7].p,po8,md,r,op);po={a:T[7].p,b:po8,res:b,ok:b.qa>b.qb}}
+   let po=null;if(T[7]&&po8){const md=0,b=battle(T[7].p,po8,md,r,op);po={a:T[7].p,b:po8,res:b,ok:b.qa>b.qb}}
    return {...S0,J,T:[T],po,champ:T[0].p}}
   if(fmt==='l12'){const s=sel.slice().sort((a,b)=>b.ov-a.ov),A=[],B=[];[0,3,4,7,8,11].forEach(i=>A.push(s[i]));[1,2,5,6,9,10].forEach(i=>B.push(s[i]));
    const JA=robin(shuf(A,r),r,op),JB=robin(shuf(B,r),r,op),mods=JA.map(j=>j.m);JB.forEach((j,i)=>{j.m=mods[i];j.bat=j.bat.map(b=>({...b,m:mods[i]}))});
-   const TA=tabla(A,JA),TB=tabla(B,JB),fin=battle(TA[0].p,TB[0].p,Math.floor(r()*MODOS.length),r,op),ult=battle(TA[5].p,TB[5].p,Math.floor(r()*MODOS.length),r,op);
+   const TA=tabla(A,JA),TB=tabla(B,JB),fin=battle(TA[0].p,TB[0].p,0,r,op),ult=battle(TA[5].p,TB[5].p,0,r,op);
    return {...S0,J:JA.map((j,i)=>({m:j.m,bat:j.bat.concat(JB[i].bat)})),T:[TA,TB],g:['Grupo A','Grupo B'],
     fin:{a:TA[0].p,b:TB[0].p,res:fin},ult:{a:TA[5].p,b:TB[5].p,res:ult},champ:fin.qa>fin.qb?TA[0].p:TB[0].p}}
   let cur=shuf(sel,r);const R=[],nm={16:['Octavos','Cuartos','Semifinales','Final'],8:['Cuartos','Semifinales','Final']}[N];
   nm.forEach(t=>{const md=Math.floor(r()*MODOS.length),bat=[],nx=[];for(let i=0;i<cur.length;i+=2){const b=battle(cur[i],cur[i+1],md,r,op);bat.push(b);nx.push(b.qa>b.qb?cur[i]:cur[i+1])}R.push({t,m:md,bat});cur=nx});
   return {...S0,R,champ:cur[0]}}
- Object.assign(window,{fmsSim,SIM_FORMS:FORMS,setStyleRules,getStyleRules,SV_DEF:svDef,STYLE_BONUS:sBonus});
+ Object.assign(window,{fmsSim,SIM_FORMS:FORMS,setStyleRules,getStyleRules,SV_DEF:svDef,STYLE_BONUS:sBonus,SV_MAX,SV_FIX:svFix});
 
  /* ---------- Interfaz en Mi Liga ---------- */
  const lig=()=>{const own=albOwn();return ((shopS().xi||[]).slice(0,10)).filter(id=>id&&own[id])};
@@ -118,7 +122,7 @@
   if(s.T)h+=s.T.map((T,gi)=>`<div class="smt">${s.g?`<b>${s.g[gi]}</b>`:''}<table><tr><th>#</th><th>MC</th><th>PJ</th><th>G</th><th>Pts</th><th>PTB</th></tr>${T.map((x,i)=>{const z=ZT(T.length,s.fmt,i);return `<tr class="z${z[0]}"><td>${i+1}</td><td>${ne(x.p)}${z[1]?`<small>${z[1]}</small>`:''}</td><td>${x.pj}</td><td>${x.g}</td><td><b>${x.pts}</b></td><td>${x.pt}</td></tr>`}).join('')}</table></div>`).join('');
   if(s.po)h+=`<div class="smt"><b>Play Off (8º contra un aspirante)</b>${line(s.po.a,s.po.b,s.po.res)}<div class="mu" style="font-size:12px">${s.po.ok?s.po.a.n+' mantiene la categoría.':s.po.a.n+' desciende.'}</div></div>`;
   if(s.fin)h+=`<div class="smt"><b>Play Off Campeonato</b>${line(s.fin.a,s.fin.b,s.fin.res)}<b style="display:block;margin-top:8px">Última oportunidad</b>${line(s.ult.a,s.ult.b,s.ult.res)}<div class="mu" style="font-size:12px">Pierde: ${(s.ult.res.qa>s.ult.res.qb?s.ult.b:s.ult.a).n} (descenso).</div></div>`;
-  if(s.J)h+=`<details class="smt"><summary><b>Jornadas</b></summary>${s.J.map((j,i)=>`<div class="smj"><em>Jornada ${i+1} · ${MODOS[j.m][0]}</em>${j.bat.map(b=>line(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`;
+  if(s.J)h+=`<details class="smt"><summary><b>Jornadas</b></summary>${s.J.map((j,i)=>`<div class="smj"><em>Jornada ${i+1}</em>${j.bat.map(b=>line(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`;
   if(s.R)h+=s.R.map(x=>`<div class="smt"><b>${x.t} · ${MODOS[x.m][0]}</b>${x.bat.map(b=>line(pl(b.a),pl(b.b),b)).join('')}</div>`).join('');
   return h}
  const lineF=(a,b,rs)=>`<div class="smb"><span class="${rs.qa>rs.qb?'w':''}">${ne(a)}</span><b>${rs.qa}-${rs.qb}</b><span class="${rs.qb>rs.qa?'w':''}">${ne(b)}</span></div>`;
@@ -129,7 +133,7 @@
   const pl=id=>s.players.find(p=>p.id===id)||s._x[id],nJ=s.J.length,tot=nJ+(s.po?1:0),st=Math.max(0,Math.min(S.simJ||0,tot));
   if(st>=tot)return resH(s);
   const isPo=st>=nJ,bats=isPo?[s.po.res]:s.J[st].bat,K=Math.max(0,Math.min(S.simK||0,bats.length)),done=K>=bats.length;
-  const title=isPo?'Play Off · el 8º contra un aspirante':`Jornada ${st+1} de ${nJ} · modo ${MODOS[s.J[st].m][0]}`;
+  const title=isPo?'Play Off · el 8º contra un aspirante':`Jornada ${st+1} de ${nJ}`;
   const rows=bats.map((b,i)=>i<K?lineF(pl(b.a),pl(b.b),b):`<div class="smb fx"><span>${ne(pl(b.a))}</span><b>vs</b><span>${ne(pl(b.b))}</span></div>`).join('');
   const nxt=st+1>=tot?'🏆 Ver clasificación final y campeón':(st+1===nJ&&s.po)?'Siguiente: Play Off ▶':`Jornada ${st+2} ▶`;
   const comp=isPo?nJ:(done?st+1:st),prev=Math.min(st,nJ);
@@ -137,7 +141,7 @@
    <div style="margin-top:10px">${done?`<button class="btn" style="margin:0" onclick="simNext()">${nxt}</button>`:`<div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="simRev(1)">Ver ${K?'siguiente ':''}resultado</button><button class="btn s" style="margin:0;width:auto" onclick="simRev(99)">Todos</button></div>`}</div>
    <button class="btn s sm" style="margin:8px 0 0" onclick="simEnd()">⏩ Saltar al final</button></div>
   ${comp>0?tblH(tabla(s.players,s.J.slice(0,comp)),false,'l10',`Clasificación tras la jornada ${comp}`):''}
-  ${prev>0?`<details class="smt"><summary><b>Jornadas anteriores</b></summary>${s.J.slice(0,prev).map((j,i)=>`<div class="smj"><em>Jornada ${i+1} · ${MODOS[j.m][0]}</em>${j.bat.map(b=>lineF(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`:''}`}
+  ${prev>0?`<details class="smt"><summary><b>Jornadas anteriores</b></summary>${s.J.slice(0,prev).map((j,i)=>`<div class="smj"><em>Jornada ${i+1}</em>${j.bat.map(b=>lineF(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`:''}`}
  window.simSet=(k,v)=>{if(k==='simF'&&v!=='l10')return;S[k]=v;S.simR=null;R()};
  window.simGo=()=>{if(!ADM())return;S.simR=fmsSim('l10',{alea:S.simA||'media',estilo:S.simE!==false},Math.floor(Math.random()*4294967295),lig());S.simJ=0;S.simK=0;R()};
  window.simRev=n=>{S.simK=(S.simK||0)+n;R()};
