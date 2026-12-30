@@ -1,0 +1,147 @@
+/* ===== 0.21.0 · Álbum: más cómodo, logros, Mi XI y sobres de varios tipos =====
+   - Botón que rota Todos / Tengo / Faltan.
+   - «Álbum de…»: ver el álbum de otro usuario (solo lectura).
+   - Logros del álbum (se calculan con lo que tienes; no se guardan).
+   - Mi XI: tu liga ideal de 10 cartas, exportable como imagen (shop.xi).
+   - Sobres: élite (3 cartas, 1 épica o mejor), de país (3 cartas de un país, 1 rara o mejor) y dorado (1 legendaria o histórica).
+     Todos los precios son múltiplos del precio del sobre (ALB_P), así que la venta de repetidas nunca los hace rentables. */
+(function(){
+ if(typeof albumV!=='function'||typeof ALB==='undefined')return;
+ const _albumV=albumV;
+ const MODES=[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']];
+ const albNorm=a=>{const r={};if(!a||typeof a!=='object')return r;Object.keys(a).forEach(k=>{const id=ALB.some(c=>c.id===k)?k:ALB_OLD[k.replace('es17_walls','es17_bta')];if(id)r[id]=(r[id]||0)+(+a[k]||0)});return r};
+ const cur=()=>S.alView?S.alView.own:albOwn();
+ window.albCur=cur;
+
+ /* ---------- Tipos de sobre ---------- */
+ const PK={
+  elite:{n:'Sobre élite',m:3.5,cards:3,min:3,txt:'3 cartas · una épica o mejor garantizada'},
+  pais:{n:'Sobre de país',m:3,cards:3,min:2,pais:1,txt:'3 cartas de un país a tu elección · una rara o mejor'},
+  dorado:{n:'Sobre dorado',m:5,cards:1,min:4,only:4,txt:'1 carta legendaria o histórica'}};
+ window.ALB_PK=PK;
+ const pkCost=k=>Math.max(1,Math.round(ALB_P*PK[k].m));
+ window.albPkCost=pkCost;
+ const W=c=>c.r==='his'?.5:c.r==='leg'?1:c.r==='epi'?2:c.r==='rar'?4:8;
+ const pickFrom=pool=>{const t=pool.reduce((s,c)=>s+W(c),0);let k=Math.random()*t;for(const c of pool){if((k-=W(c))<0)return c}return pool[0]};
+ const paisesPk=()=>{const m={};ALBP.forEach(c=>m[c.p]=(m[c.p]||0)+1);return Object.keys(m).filter(p=>m[p]>=6).sort((a,b)=>m[b]-m[a]).map(p=>[p,m[p]])};
+ function rollPk(k,pais){const d=PK[k];let pool=ALBP;if(d.pais)pool=ALBP.filter(c=>c.p===pais);if(!pool.length)return [];
+  const base=d.only?pool.filter(c=>ALB_ST[c.r]>=d.only):pool,out=[];
+  for(let i=0;i<d.cards;i++)out.push(pickFrom(base.length?base:pool));
+  if(d.min&&!out.some(c=>ALB_ST[c.r]>=d.min)){const hp=pool.filter(c=>ALB_ST[c.r]>=d.min);if(hp.length)out[Math.floor(Math.random()*out.length)]=pickFrom(hp)}
+  return out}
+ window.albRollPk=rollPk;
+ window.albBuyPk=async(k,pais)=>{if(!S.me||S.albBusy||S.alView)return;const d=PK[k];if(!d)return;if(d.pais&&!paisesPk().some(x=>x[0]===pais))return;
+  const cost=pkCost(k),bal=coinBal();if(bal<cost){try{achFail('Te faltan '+(cost-bal)+' monedas.')}catch(e){}return}
+  const s=shopS(),al={...albOwn()},list=rollPk(k,pais);if(!list.length)return;
+  const got=list.map(c=>{const had=al[c.id]||0;al[c.id]=had+1;return {c,nw:had===0}});
+  S.albBusy=true;const ok=await shopSave({...s,alb:al,spent:(s.spent||0)+cost},'No se pudo abrir el sobre.');S.albBusy=false;
+  if(ok){S.alPKo=false;try{coinCount(bal,coinBal())}catch(e){}albReveal10(got,al,['Carta','cartas'])}};
+ window.albPkOpen=()=>{S.alPKo=!S.alPKo;R()};
+ function packsH(){const bal=coinBal(),btn=(k,on)=>{const c=pkCost(k),ok=bal>=c;return `<button class="${ok?'':'no'}" ${ok?`onclick="${on}"`:'disabled'}><b>${PK[k].n}</b><span>${PK[k].txt}</span><em><i class="coin"></i> ${c}${ok?'':' · te faltan '+(c-bal)}</em></button>`};
+  const pc=pkCost('pais');
+  return `<div class="alpk3">${btn('elite',"albBuyPk('elite')")}${btn('dorado',"albBuyPk('dorado')")}<button class="${S.alPKo?'on':''}" onclick="albPkOpen()" style="grid-column:1/-1"><b>🌎 Sobre de país</b><span>${PK.pais.txt}</span><em><i class="coin"></i> ${pc}</em></button></div>${S.alPKo?`<div class="alpaises">${paisesPk().map(([p,n])=>`<button class="${bal>=pc?'':'no'}" ${bal>=pc?`onclick="albBuyPk('pais','${esc(p).replace(/'/g,"\\'")}')"`:'disabled'}>${(albPs({p})[0])} ${esc(p)} <small style="opacity:.6">${n}</small></button>`).join('')}</div>`:''}`}
+
+ /* ---------- Rejilla (con modo Todos/Tengo/Faltan y álbum ajeno) ---------- */
+ const mode=()=>MODES.some(m=>m[0]===S.alM)?S.alM:'todos';
+ window.albCyc=()=>{const i=MODES.findIndex(m=>m[0]===mode());S.alM=MODES[(i+1)%MODES.length][0];R()};
+ window.albGrid=function(){const own=cur(),f=S.alF||'all',q=(S.alQ||'').trim().toLowerCase(),md=mode(),mine=!S.alView;
+  const l=ALB.filter(c=>f==='all'||c.p===f).filter(c=>!q||(own[c.id]&&c.n.toLowerCase().includes(q))).filter(c=>!S.alR||c.r===S.alR).filter(c=>md==='todos'||(md==='tengo'?!!own[c.id]:!own[c.id]));
+  if(S.alR)l.sort(cardSort);
+  return l.length?l.map(c=>own[c.id]?`<div class="alw">${albCard(c,own[c.id])}${mine&&own[c.id]>1?`<button class="alsell" onclick="albSell('${c.id}')">Vender ${own[c.id]>2?'repetidas ('+(own[c.id]-1)+')':'repetida'} · <i class="coin"></i>${penAmt(ALB_SELL[c.r])*(own[c.id]-1)}</button>`:''}</div>`:(q?'':`<div class="alw">${albCard(c,0,{locked:1})}</div>`)).join(''):'<div class="mu" style="grid-column:1/-1">No hay cartas con ese filtro.</div>'};
+
+ /* ---------- Álbum de otro usuario ---------- */
+ window.albWho=async()=>{if(document.getElementById('alwho'))return;
+  const el=document.createElement('div');el.id='alwho';el.className='ov';el.onclick=e=>{if(e.target===el)el.remove()};
+  el.innerHTML='<div class="sh" onclick="event.stopPropagation()"><b style="font-size:18px">Álbum de…</b><input id="alwq" class="alq" placeholder="Buscar usuario" oninput="albWhoF(this.value)" autocomplete="off"><div class="alusr" id="alusr"><div class="mu">Cargando…</div></div><button class="btn s" onclick="document.getElementById(\'alwho\').remove()">Cerrar</button></div>';
+  document.body.appendChild(el);
+  try{S._alU=(await B.listUsers()).filter(u=>u&&u.u&&(!S.me||u.uid!==S.me.uid)).sort((a,b)=>String(a.u).localeCompare(String(b.u),'es'))}catch(e){S._alU=[]}albWhoF('')};
+ window.albWhoF=q=>{const box=document.getElementById('alusr');if(!box)return;q=String(q||'').trim().toLowerCase().replace(/^@/,'');
+  const l=(S._alU||[]).filter(u=>!q||String(u.u).toLowerCase().includes(q)).slice(0,60);
+  box.innerHTML=l.length?l.map(u=>`<button data-u="${esc(u.uid)}" onclick="albViewUser(this.dataset.u)">@${esc(u.u)}</button>`).join(''):'<div class="mu">Sin resultados.</div>'};
+ window.albViewUser=async uid=>{const u=(S._alU||[]).find(x=>x.uid===uid),el=document.getElementById('alwho');
+  try{const d=await B.getUser(uid);S.alView={uid,u:(u&&u.u)||(d&&d.u)||'usuario',own:albNorm(d&&d.shop&&d.shop.alb)};S.alF='all';S.alR='';S.alQ='';S.alM='todos'}catch(e){try{achFail('No se pudo abrir ese álbum.')}catch(_){}}
+  if(el)el.remove();R();try{window.scrollTo(0,0)}catch(e){}};
+ window.albViewClear=()=>{S.alView=null;S.alM='todos';R()};
+
+ /* ---------- Logros del álbum (se calculan al momento) ---------- */
+ function logros(own){const have=c=>(own[c.id]||0)>0,n=f=>ALBP.filter(f).filter(have).length,tot=ALBP.reduce((s,c)=>s+(own[c.id]||0),0);
+  const ps={};ALBP.forEach(c=>{(ps[c.p]=ps[c.p]||[0,0]);ps[c.p][1]++;if(have(c))ps[c.p][0]++});
+  const full=Object.keys(ps).filter(p=>ps[p][1]>=5&&ps[p][0]===ps[p][1]).length;
+  const nr=r=>ALBP.filter(c=>c.r===r).length;
+  return [
+   {i:'📚',n:'Coleccionista',d:'Cartas distintas en tu álbum',v:ALBP.filter(have).length,t:[30,100,ALBP.length]},
+   {i:'🃏',n:'Acumulador',d:'Cartas conseguidas en total (con repetidas)',v:tot,t:[50,250,1000]},
+   {i:'💜',n:'Épicas',d:'Cartas épicas distintas',v:n(c=>c.r==='epi'),t:[5,15,nr('epi')]},
+   {i:'🏅',n:'Legendarias',d:'Cartas legendarias distintas',v:n(c=>c.r==='leg'),t:[1,6,nr('leg')]},
+   {i:'🏛️',n:'Históricas',d:'Cartas históricas distintas',v:n(c=>c.r==='his'),t:[1,3,nr('his')]},
+   {i:'🌍',n:'País completo',d:'Países con todas sus cartas (de 5 o más)',v:full,t:[1,2,4]}]}
+ const tier=(v,t)=>t.filter(x=>v>=x).length;
+ function logrosV(own){const L=logros(own);
+  return `<div class="allg">${L.map(g=>{const k=tier(g.v,g.t),nx=g.t[k],pr=nx?Math.min(100,Math.round(g.v*100/nx)):100;
+   return `<div class="alg"><div class="alh"><i>${g.i}</i><div><b>${g.n}</b><span>${g.d}</span></div><div class="alt3"><u class="${k>0?'b':''}"></u><u class="${k>1?'p':''}"></u><u class="${k>2?'o':''}"></u></div></div><div class="alcn" style="margin:8px 0 0!important"><span class="alpb"><i style="width:${pr}%"></i></span><span class="mu" style="font-size:12px">${g.v}${nx?' / '+nx:' · ¡completo!'}</span></div></div>`}).join('')}</div>`}
+
+ /* ---------- Mi XI ---------- */
+ const rank=c=>ALB_ST[c.r]*10+({com:0,rar:1,epi:2,leg:3,his:4})[c.r];
+ const xiIds=()=>{const a=(shopS().xi||[]).slice(0,10);while(a.length<10)a.push(null);return a};
+ const xiHave=(own)=>xiIds().map(id=>id&&own[id]?id:null);
+ async function xiSave(ids){await shopSave({...shopS(),xi:ids},'No se pudo guardar tu XI.')}
+ window.xiSlot=i=>{if(S.alView)return;S.xiPick=i;R()};
+ window.xiClose=()=>{S.xiPick=null;R()};
+ window.xiSet=async(i,id)=>{const a=xiIds();const j=a.indexOf(id);if(id&&j>=0&&j!==i)a[j]=null;a[i]=id||null;S.xiPick=null;await xiSave(a);R()};
+ window.xiAuto=async()=>{const own=albOwn(),best=ALBP.filter(c=>own[c.id]).sort((a,b)=>rank(b)-rank(a)||a.n.localeCompare(b.n,'es')).slice(0,10).map(c=>c.id);while(best.length<10)best.push(null);await xiSave(best);R()};
+ window.xiClear=async()=>{if(!confirm('¿Vaciar tu XI?'))return;await xiSave(Array(10).fill(null));R()};
+ function xiV(own){const ids=xiHave(own),mine=!S.alView,n=ids.filter(Boolean).length;
+  const sp={k:'xi',title:'Mi liga ideal',user:S.alView?S.alView.u:(S.me&&S.me.u)||'',ids,lg:null};
+  return `<div class="mu" style="margin:0 2px 8px">Monta tu liga ideal de 10 con las cartas que tienes.${mine?' Toca un hueco para elegir.':''}</div>
+  <div class="xiw">${ids.map((id,i)=>{const c=id&&ALB.find(x=>x.id===id);return `<button class="xis${c?' on':''}" ${mine?`onclick="xiSlot(${i})"`:'disabled'} aria-label="Hueco ${i+1}">${c?albCard(c,0):'+'}</button>`}).join('')}</div>
+  <div class="albb" style="flex-wrap:wrap">${mine?'<button class="btn s sm" style="flex:1" onclick="xiAuto()">✨ Mis mejores</button>':''}${mine&&n?'<button class="btn s sm" style="flex:1" onclick="xiClear()">Vaciar</button>':''}</div>
+  ${n?`<div style="margin-top:10px">${impBtn(sp,'Exportar mi XI')}</div>`:''}`}
+ function xiSheetH(){if(S.xiPick==null||S.alView)return '';const own=albOwn(),ids=xiIds(),i=S.xiPick,l=ALBP.filter(c=>own[c.id]).sort((a,b)=>rank(b)-rank(a)||a.n.localeCompare(b.n,'es'));
+  return `<div class="ov" onclick="xiClose()"><div class="sh" onclick="event.stopPropagation()" role="dialog" aria-label="Elegir carta"><b style="font-size:18px">Hueco ${i+1}</b>${l.length?`<div class="xipick">${l.map(c=>`<button class="${ids.includes(c.id)&&ids[i]!==c.id?'used':''}" onclick="xiSet(${i},'${c.id}')">${albCard(c,0)}</button>`).join('')}</div>`:'<div class="mu" style="margin:10px 0">Aún no tienes cartas.</div>'}${ids[i]?`<button class="btn s" onclick="xiSet(${i},null)">Quitar de este hueco</button>`:''}<button class="btn s" style="margin-top:8px" onclick="xiClose()">Cerrar</button></div></div>`}
+
+ /* imagen del XI */
+ const _impDraw=impDraw;
+ impDraw=async function(sp){if(!sp||sp.k!=='xi')return _impDraw.apply(this,arguments);
+  const W=1080,P=56,G=16,cw=Math.floor((W-P*2-G*4)/5),ch=Math.round(cw*1.4),H=300+ch*2+G+130,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2a1236');g.addColorStop(.5,'#12131c');g.addColorStop(1,'#0a0b12');x.fillStyle=g;x.fillRect(0,0,W,H);
+  impTxt(x,'MI LIGA IDEAL',W/2,112,W-P*2,84,900,'#fff','center',40);impTxt(x,sp.user?'@'+sp.user:'VotaFMS',W/2,184,W-P*2,34,700,'rgba(255,255,255,.65)','center',22);
+  const cards=sp.ids.map(id=>id&&ALB.find(c=>c.id===id)),imgs=await Promise.all(cards.map(c=>c?impImg(c.img||'img/cartas/'+c.id+'.jpg'):null));
+  cards.forEach((c,i)=>{const X=P+(i%5)*(cw+G),Y=250+Math.floor(i/5)*(ch+G);
+   if(!c){impRR(x,X,Y,cw,ch,18);x.fillStyle='rgba(255,255,255,.05)';x.fill();x.setLineDash([8,8]);x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.2)';x.stroke();x.setLineDash([]);return}
+   const rc=ALB_RAR[c.r][1],[fl,a1,a2]=albPs(c);
+   impRR(x,X,Y,cw,ch,18);x.fillStyle=rc;x.fill();
+   x.save();impRR(x,X+5,Y+5,cw-10,ch-10,14);x.clip();
+   const bg=x.createLinearGradient(X,Y,X+cw,Y+ch);bg.addColorStop(0,a1);bg.addColorStop(1,a2);x.fillStyle=bg;x.fillRect(X,Y,cw,ch);
+   const im=imgs[i];if(im){const r=Math.max((cw-10)/im.width,(ch-10)/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,X+5+((cw-10)-w)/2,Y+5+((ch-10)-h)*.18,w,h)}
+   const sh=x.createLinearGradient(0,Y+ch*.5,0,Y+ch);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.88)');x.fillStyle=sh;x.fillRect(X,Y+ch*.5,cw,ch*.5);
+   x.restore();
+   x.font='28px system-ui,sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText(fl,X+14,Y+32);
+   impTxt(x,c.n.toUpperCase(),X+cw/2,Y+ch-52,cw-16,28,800,'#fff','center',14);impTxt(x,c.p.toUpperCase(),X+cw/2,Y+ch-24,cw-16,15,700,'rgba(255,255,255,.75)','center',10)});
+  impTxt(x,'VotaFMS',W/2,H-52,W-P*2,30,700,'rgba(255,255,255,.45)','center',18);return cv};
+
+ /* ---------- Pantalla ---------- */
+ window.albumV=function(){if(!S.me)return _albumV.apply(this,arguments);albFix();
+  const T=S.alT||'cartas',own=cur(),other=S.alView,
+  nav=`<div class="alnav">${[['cartas','🎴 Cartas'],['xi','⭐ Mi XI'],['logros','🏆 Logros']].map(x=>`<button class="${T===x[0]?'on':''}" onclick="S.alT='${x[0]}';R()">${x[1]}</button>`).join('')}</div>`,
+  who=other?`<div class="alwho"><span>👥</span><b>Álbum de @${esc(other.u)}</b><button onclick="albWho()">Cambiar</button><button onclick="albViewClear()">Volver al mío</button></div>`:'';
+  if(T==='xi')return `<h1 class="pg">🎴 Álbum</h1>${nav}${who}${xiV(own)}`;
+  if(T==='logros')return `<h1 class="pg">🎴 Álbum</h1>${nav}${who}${logrosV(own)}`;
+  const fl=[...new Set(ALB.map(c=>c.p))].sort((a,b)=>ALB.filter(c=>c.p===b).length-ALB.filter(c=>c.p===a).length),f=fl.includes(S.alF)?S.alF:'all',
+   inS=ALB.filter(c=>f==='all'||c.p===f),have=inS.filter(c=>own[c.id]).length,chip=(k,v,t,on)=>`<button class="${on?'on':''}" onclick="albF('${k}','${v}')">${t}</button>`,md=mode(),
+   miss=inS.length-have;
+  return `<h1 class="pg">🎴 Álbum</h1>${nav}${who}${other?'':albTile()+packsH()}
+  <div class="alcn"><b>${have}/${inS.length}</b> cartas${f==='all'?'':' · '+esc(f)}<span class="alpb"><i style="width:${inS.length?Math.round(have*100/inS.length):0}%"></i></span></div>
+  <div class="alch">${chip('alF','all','Todos los países',f==='all')}${fl.map(p=>chip('alF',p,(ALB_PAIS[p]||[''])[0]+' '+esc(p),f===p)).join('')}</div>
+  ${other?'':albSellBar()}
+  ${other?'':'<button class="alcyc" style="margin-top:0" onclick="albWho()"><span>👥 Ver el álbum de otro usuario</span><b>›</b></button>'}
+  <input class="alq" placeholder="Buscar freestyler…" value="${esc(S.alQ||'')}" oninput="S.alQ=this.value;document.getElementById('algrid').innerHTML=albGrid()">
+  ${rarH(S.alR,S.alRo,'S.alRo=!S.alRo;R()',k=>`S.alR='${k}';S.alRo=false;R()`)}
+  <button class="alcyc" onclick="albCyc()"><span>Mostrar: <b>${MODES.find(m=>m[0]===md)[1]}</b></span><span>${have} tengo · ${miss} faltan</span></button>
+  <div class="algr" id="algrid">${albGrid()}</div>`};
+ try{VIEW.album=albumV}catch(e){}
+
+ /* hoja de elegir carta del XI dentro de la cadena de overlays */
+ /* se añade a la cadena existente de overlays sin tocarla: se pinta como un nodo aparte tras cada render */
+ const _rr=R;
+ R=function(){const r=_rr.apply(this,arguments);try{const old=document.getElementById('xisheet');if(old)old.remove();const h=xiSheetH();if(h){const d=document.createElement('div');d.id='xisheet';d.innerHTML=h;document.body.appendChild(d)}}catch(e){console.error('xi',e)}return r};
+})();

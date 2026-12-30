@@ -1,0 +1,78 @@
+/* ===== 0.21.0 · Estilo de cromos (inspirado en los de Le Porré) =====
+   Foto a sangre, escudo/bandera en círculo, cinta de rareza, barra inferior con el nombre en mayúsculas y
+   tamaños en cqw (la carta se ve igual de proporcionada en la rejilla, en el sobre y en grande).
+   Holográfico para Legendario e Histórico: se apaga en «Ligeras» y «Apagadas». */
+html .alk{container-type:inline-size;--f1:#cbd5e1;--f2:#475569}
+html .alk .alk-in{display:block;padding:0;gap:0;border-radius:calc(2.5cqw + 6px);background:#0b0b12;isolation:isolate}
+html .alk .alk-in:before{z-index:1;opacity:.7;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 3cqw,transparent 3cqw 7cqw)}
+html .alk .alk-ph{position:absolute;inset:0;flex:none;border-radius:0;box-shadow:none;background-size:cover;background-position:center 18%;z-index:0}
+html .alk .alk-ph:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 24%,transparent 48%,rgba(0,0,0,.55) 78%,rgba(0,0,0,.9)),linear-gradient(0deg,color-mix(in srgb,var(--c2) 55%,transparent),transparent 40%)}
+html .alk .alk-ph.noimg{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--c1),var(--c2))}
+html .alk .alk-ini{position:relative;z-index:0;font:400 34cqw/1 Anton,Impact,system-ui,sans-serif;color:rgba(255,255,255,.85)}
+html .alk .alk-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%}
+html .alk .alk-fl{position:absolute;z-index:4;left:4cqw;top:4cqw;width:15cqw;height:15cqw;display:flex;align-items:center;justify-content:center;font-size:9cqw;line-height:1;border-radius:50%;background:rgba(8,8,14,.62);box-shadow:0 0 0 .8cqw var(--rc),0 .8cqw 1.8cqw rgba(0,0,0,.5);flex:none;min-height:0}
+html .alk .alk-rr{position:absolute;z-index:4;right:0;top:5cqw;font-family:inherit!important;font-weight:900!important;font-size:5.6cqw!important;line-height:1!important;letter-spacing:.06em!important;text-transform:uppercase;color:#0b0b12;padding:2cqw 4cqw 2cqw 5cqw!important;border-radius:99px 0 0 99px;background:linear-gradient(90deg,var(--f1),var(--rc));box-shadow:0 .8cqw 1.8cqw rgba(0,0,0,.45);max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html .alk .alk-x{position:absolute;z-index:4;right:3cqw;top:17cqw;font-family:inherit;font-weight:900;font-size:6.4cqw;line-height:1;padding:1.8cqw 3cqw;border-radius:99px;color:#fff;background:rgba(0,0,0,.72);border:.5cqw solid rgba(255,255,255,.5)}
+html .alk .alk-bar{position:absolute;z-index:4;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:1cqw;padding:12cqw 4cqw 4cqw;text-align:center;background:linear-gradient(0deg,rgba(0,0,0,.78) 38%,transparent)}
+html .alk .alk-nmb{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12.5cqw/1 Anton,Impact,"Arial Narrow",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#fff;text-shadow:0 .8cqw 1.6cqw rgba(0,0,0,.7)}
+html .alk .alk-sub{font-family:inherit;font-weight:800;font-size:5.4cqw;line-height:1;letter-spacing:.16em;text-transform:uppercase;color:var(--f1);opacity:.92;margin:0}
+html .alk .alk-st{font-size:7.4cqw;letter-spacing:.3cqw;color:#fde047;text-shadow:0 0 1.6cqw rgba(253,224,71,.6);line-height:1}
+html .alk .alk-st u{text-decoration:none;color:rgba(255,255,255,.22);text-shadow:none}
+html .alk .alk-shine{z-index:3;background:linear-gradient(160deg,rgba(255,255,255,.25),transparent 30%)}
+html .alk .alk-foil{z-index:2}
+html .alk.lock .alk-in{background:#14161c}
+html .alk.lock .alk-ph{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#1c1f27 0 3cqw,#171a21 3cqw 6cqw)}
+html .alk.lock .alk-ph:after{display:none}
+html .alk.lock .alk-q{font:400 44cqw/1 Anton,Impact,system-ui,sans-serif;color:#4b5263}
+html .alk.lock .alk-nmb{color:#6b7385;text-shadow:none}
+html .alk.lock .alk-sub{color:#6b7385}
+html .alk.lock .alk-bar{background:linear-gradient(0deg,rgba(0,0,0,.6) 40%,transparent)}
+/* brillo al pasar el dedo/ratón */
+html .alk .alk-in:after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.3) 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;transition:background-position .9s}
+html .alk:hover .alk-in:after,html .alk:active .alk-in:after{background-position:-30% 0}
+/* Holográfico: Legendario e Histórico */
+html .alk .alk-holo{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;mix-blend-mode:screen}
+html .alk.k-leg .alk-holo,html .alk.k-his .alk-holo{opacity:.55;
+ background:conic-gradient(from 20deg at 50% 38%,rgba(255,255,255,.3),transparent 12%,rgba(255,255,255,.22) 25%,transparent 37%,rgba(255,255,255,.3) 50%,transparent 62%,rgba(255,255,255,.22) 75%,transparent 87%,rgba(255,255,255,.3)),
+ linear-gradient(125deg,rgba(255,0,128,0),rgba(255,0,128,.4),rgba(255,220,0,.4),rgba(0,255,200,.4),rgba(120,80,255,.4),rgba(255,0,128,0));background-size:100% 100%,320% 100%;animation:alkholo 5s ease-in-out infinite}
+html .alk.k-his .alk-holo{opacity:.45;filter:saturate(.35) sepia(.5)}
+@keyframes alkholo{0%,100%{background-position:0 0,0% 0}50%{background-position:0 0,100% 0}}
+html.lite .alk .alk-holo,html.noanim .alk .alk-holo,html.vhid .alk .alk-holo{animation:none}
+html.lite .alk.k-leg .alk-holo,html.lite .alk.k-his .alk-holo,html.noanim .alk.k-leg .alk-holo,html.noanim .alk.k-his .alk-holo{display:none}
+@media (prefers-reduced-motion:reduce){html .alk .alk-holo{animation:none}}
+/* tamaños grandes: mismas proporciones */
+html .alk.big .alk-nmb{font-size:12.5cqw}html .alk.big .alk-sub{font-size:5.4cqw}html .alk.big .alk-st{font-size:7.4cqw}
+
+/* ----- pantalla del álbum ----- */
+.alnav{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}.alnav::-webkit-scrollbar{display:none}
+.alnav button{flex:1;white-space:nowrap;padding:11px 10px;border-radius:999px;border:1px solid var(--bd);background:transparent;color:var(--tx);font-family:inherit;font-weight:800;font-size:13px;line-height:1;cursor:pointer}
+.alnav button.on{background:color-mix(in srgb,var(--ac) 22%,transparent);border-color:var(--ac)}
+.alcyc{display:flex;align-items:center;justify-content:space-between;width:100%;margin:8px 0 12px;padding:12px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-family:inherit;font-weight:800;font-size:14px;line-height:1;cursor:pointer}
+.alcyc b{color:var(--ac)}.alcyc span{opacity:.6;font-size:12px;font-weight:700}
+.alwho{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:var(--bg2);border:1px solid var(--bd);font-family:inherit;font-weight:700;font-size:13px;line-height:1.2}
+.alwho b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alwho button{border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:999px;padding:8px 12px;font-family:inherit;font-weight:800;font-size:12px;line-height:1;cursor:pointer}
+.alusr{max-height:46vh;overflow-y:auto;margin:8px 0;display:flex;flex-direction:column;gap:4px}
+.alusr button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-family:inherit;font-weight:700;font-size:14px;line-height:1;text-align:left;cursor:pointer}
+/* logros */
+.allg{display:flex;flex-direction:column;gap:8px}
+.alg{padding:12px 14px;border-radius:16px;border:1px solid var(--bd);background:var(--cd)}
+.alg .alh{display:flex;align-items:center;gap:10px}.alg .alh i{font-style:normal;font-size:24px}.alg .alh div{flex:1;min-width:0}.alg .alh b{display:block;font-size:14.5px}.alg .alh span{font-size:12px;opacity:.7}
+.alg .alt3{display:flex;gap:4px}.alg .alt3 u{width:14px;height:14px;border-radius:50%;background:rgba(148,163,184,.3);text-decoration:none}
+.alg .alt3 u.b{background:#cd7f32}.alg .alt3 u.p{background:#cbd5e1}.alg .alt3 u.o{background:#f5b301}
+.alg .alpb{margin-top:10px}
+/* XI */
+.xiw{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 12px}
+.xis{position:relative;aspect-ratio:5/7;border-radius:10px;border:2px dashed var(--bd);background:var(--bg2);display:flex;align-items:center;justify-content:center;padding:0;color:var(--mu);font-family:inherit;font-weight:900;font-size:22px;line-height:1;cursor:pointer;overflow:hidden}
+.xis .alk{width:100%}.xis.on{border-style:solid;border-color:var(--ac)}
+.xipick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:52vh;overflow-y:auto;margin:8px 0}
+.xipick button{background:none;border:0;padding:0;cursor:pointer;color:inherit}
+.xipick button.used{opacity:.35}
+/* sobres */
+.alpk3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.alpk3 button{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);text-align:left;font:inherit;cursor:pointer}
+.alpk3 button b{font-size:14px}.alpk3 button span{font-size:11.5px;opacity:.7;line-height:1.3}.alpk3 button em{font-style:normal;font-weight:900;color:var(--ac);font-size:13px}
+.alpk3 button.no{opacity:.5;cursor:default}
+.alpaises{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.alpaises button{padding:9px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-family:inherit;font-weight:800;font-size:13px;line-height:1;cursor:pointer}
+.alpaises button.on{background:color-mix(in srgb,var(--ac) 22%,transparent);border-color:var(--ac)}
