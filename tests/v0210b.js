@@ -39,6 +39,14 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.alT='xi';R();await w(100);o.liga=/mi liga/i.test(document.querySelector('.alnav').innerText)&&!/mi xi/i.test(document.body.innerText.toLowerCase());
  xiSlot(0);await w(150);const tot=document.querySelectorAll('#xipick button').length;
  const nm=ALB.find(c=>c.id).n.slice(0,3);xiFind('zzzzzz');o.busca0=document.querySelectorAll('#xipick button').length===0;xiFind(ALB[0].n.slice(0,3));o.busca=document.querySelectorAll('#xipick button').length>0&&document.querySelectorAll('#xipick button').length<tot;
+ /* país real editable en cualquier cromo (también Internacional) */
+ S.admin=true;S.adm=[];S.v='admin';S.admTab='crm';R();await w(200);
+ const ic=ALB.find(c=>c.p==='Internacional'&&c.p0==='Panamá');CR.pick(ic.id);await w(150);
+ o.selPais=[...document.querySelectorAll('#app select')].some(e=>[...e.options].some(x=>x.text==='Panamá')&&e.value==='Panamá');
+ CR.set('p','Chile');CR.posUp('d');await CR.save();await w(300);
+ o.chile=ic.p==='Chile'&&ic.p0==='Chile'&&CR.ov[ic.id].p0==='Chile';
+ CR.pick(ic.id);CR.set('p','Cuba');await CR.save();await w(300);o.cuba=ic.p==='Internacional'&&ic.p0==='Cuba'&&albCard(ic,1).includes('/cu.svg');
+ CR.pick(ic.id);CR.set('p','Panamá');await CR.save();await w(300);o.vuelve=!CR.ov[ic.id]&&ic.p0==='Panamá'&&ic.p==='Internacional';
  return o});
 console.log(JSON.stringify(r));const bad=Object.entries(r).filter(([k,v])=>v!==true);
 console.log('FALLAN:',bad.length?bad.map(x=>x[0]).join(','):'ninguno');console.log('ERRORS:',errs.length?errs.join('|'):'none');
