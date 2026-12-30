@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.22.1
+- (Solo admin de momento) La media no cuenta la stat más baja; la ponderación de los tipos de MC y el umbral de «Completo» son editables en Admin → Cromos, donde también se pueden añadir y quitar tipos.
+
 ## 0.22.0
 - (Solo admin de momento) Cromos con stats y media (esquina de la carta), reverso con las 6 stats y el tipo de MC; todo editable en el editor de cromos.
 - Mi Liga: simulador de FMS (liga de 10, formato 2023, eliminatoria de 8 o 16) con azar ajustable; la imagen exportada incluye la media.
