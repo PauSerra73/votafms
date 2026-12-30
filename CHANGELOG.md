@@ -5,6 +5,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 ## 0.20.1
 - Clasificaciones con el aspecto de la imagen exportada (filas uniformes, podio en círculos, campeón/descenso resaltados).
 - Exportar: menú con «Descargar» y «Copiar imagen».
+- Venta de cromos repetidos proporcional al precio del sobre.
 
 ## 0.20.0
 - Los carteles de la tabla ya no se superponen a Ajustes ni a otras ventanas.

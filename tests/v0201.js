@@ -28,6 +28,10 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.impMenu=null;
  /* descarga cierra el menú */
  impMenu(k);const orig=window.impGo;let called=0;window.impGo=async()=>{called++};impDl(k);o.dl=called===1&&!S.impMenu;
+ /* venta de repetidas ligada al sobre */
+ o.venta=ALB_P===100&&ALB_SELL.com===25&&ALB_SELL.rar===50&&ALB_SELL.epi===125&&ALB_SELL.leg===250&&ALB_SELL.his===500;
+ const pp=ALB_P;ALB_P=60;o.ventaDin=ALB_SELL.com===15&&ALB_SELL.his===300;ALB_P=pp;
+ S.me.shop={own:[],spent:0,bonus:0,alb:{[ALB[0].id]:3}};const rr=albReps();o.reps=rr.k===2&&rr.pr===2*ALB_SELL[ALB[0].r];
  return o});
 console.log(JSON.stringify(r));
 console.log('ERRORS:',errs.length?errs.join('|'):'none',Object.values(r).every(Boolean)?'OK':'FALLO');
