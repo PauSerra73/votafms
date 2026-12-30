@@ -16,7 +16,14 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  simGo();await w(200);
  o.cruces=document.querySelectorAll('.smcur .smb.fx').length===5&&/Jornada 1 de 9/.test(document.querySelector('.smcur').innerText)&&!document.querySelector('.smt table')&&!document.querySelector('.smc');
  o.botones=!!document.querySelector('.smcur button[onclick="simRev(1)"]')&&!!document.querySelector('.smcur button[onclick="simRev(99)"]');
- simRev(1);await w(100);o.uno=document.querySelectorAll('.smcur .smb:not(.fx)').length===1&&document.querySelectorAll('.smcur .smb.fx').length===4&&!document.querySelector('.smt table');
+ simRev(1);await w(100);o.uno=document.querySelectorAll('.smcur .smb:not(.fx)').length===1&&document.querySelectorAll('.smcur .smb.fx').length===4&&/Clasificación en directo · jornada 1 \(1\/5\)/.test(document.body.innerText)&&document.querySelectorAll('.smt table tr').length===11;
+ simRev(1);await w(100);o.directo=/\(2\/5\)/.test(document.body.innerText)&&(()=>{const ps=[...document.querySelectorAll('.smt table tr td:nth-child(5)')].map(x=>+x.innerText);return ps.reduce((a,b)=>a+b,0)>0&&ps.every((v,i)=>i===0||ps[i-1]>=v)})();
+ /* pantalla de simulación: sustituye a Mi Liga */
+ o.pantalla=!!document.querySelector('.smw button[onclick=\"simExit()\"]')&&!document.querySelector('.xislot,[onclick^=\"xiSlot\"]')&&!document.querySelector('[onclick^=\"xiSlot\"]')&&document.querySelectorAll('.smw .albar').length===0&&/Simulación en curso/.test(document.body.innerText);
+ o.ordenBat=(()=>{let ok=true;for(let sd=1;sd<=20;sd++){const s=fmsSim('l10',{alea:'media'},sd,[]),ov={};s.players.forEach(q=>ov[q.id]=q.ov);s.J.forEach(j=>{const a=j.bat.map(b=>ov[b.a]+ov[b.b]);if(a.some((v,i)=>i&&a[i-1]>v))ok=false})}return ok})();
+ o.ordenUI=(()=>{const s=S.simR,ov={};s.players.forEach(q=>ov[q.id]=q.ov);const m=s.J[0].bat.map(b=>(ov[b.a]+ov[b.b])/2);return m.every((v,i)=>!i||m[i-1]<=v)})();
+ simExit();await w(150);o.vuelve=!S.simOn&&!S.simR&&!!document.querySelector('.smw button[onclick=\"simGo()\"]')&&!document.querySelector('.smcur')&&!!document.querySelector('[onclick^=\"xiSlot\"]');
+ simGo();await w(100);
  simRev(99);await w(100);o.todos=document.querySelectorAll('.smcur .smb:not(.fx)').length===5&&!!document.querySelector('.smcur button[onclick="simNext()"]')&&/Clasificación tras la jornada 1/.test(document.body.innerText)&&document.querySelectorAll('.smt table tr').length===11;
  simNext();await w(100);o.sig=/Jornada 2 de 9/.test(document.querySelector('.smcur').innerText)&&document.querySelectorAll('.smcur .smb.fx').length===5&&/Clasificación tras la jornada 1/.test(document.body.innerText)&&!!document.querySelector('details.smt');
  /* recorrer hasta el final */
@@ -60,6 +67,14 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  const cards=[...document.querySelectorAll('.hm-acts .card b[style*="font-size:16px"]')].map(b=>b.textContent);o.menu=cards.slice(0,4).join()==='Tienda,Álbum,Calendario,Comunidad';
  S.v='album';R();await w(100);o.albSinLiga=!/Mi Liga/.test(document.querySelector('.alnav').innerText);
  go('liga');await w(150);o.ligaNav=document.querySelector('#nav .on').getAttribute('aria-label')==='Mi Liga'&&!!document.querySelector('.xis,.xi,.smw');
+ /* clasificación: puntos -> enfrentamiento directo -> PTB */
+ o.orden=(()=>{let ok=true,pares=0;for(let sd=1;sd<=40;sd++){const s=fmsSim('l10',{alea:'alta'},sd,[]),T=SIM_TABLA(s.players,s.J);
+  const dir=(a,b)=>{let n=0;s.J.forEach(j=>j.bat.forEach(x=>{if(x.a===a&&x.b===b)n+=x.qa;if(x.b===a&&x.a===b)n+=x.qb}));return n};
+  for(let i=0;i<T.length-1;i++){const x=T[i],y=T[i+1];if(x.pts<y.pts){ok=false;break}
+   const prev=T[i-1],next=T[i+2];if(x.pts===y.pts&&(!prev||prev.pts!==x.pts)&&(!next||next.pts!==x.pts)){pares++;const dx=dir(x.p.id,y.p.id),dy=dir(y.p.id,x.p.id);if(dx<dy||(dx===dy&&x.pt<y.pt)){ok=false;break}}}}
+  return ok&&pares>5})();
+ S.v='liga';R();await w(100);simGo();await w(100);simRev(99);await w(100);simNext();await w(150);
+ o.coloresProv=document.querySelectorAll('.smt table tr.zc').length===1&&document.querySelectorAll('.smt table tr.zd').length===2&&document.querySelectorAll('.smt table tr.zp').length===1&&/Colores provisionales/.test(document.body.innerText);
  o.sinModo=(()=>{const s=fmsSim('l10',{alea:'media'},7,[]);return s.J.every(j=>j.m===0)})();
  o.modoE=(()=>{const s=fmsSim('e16',{alea:'media'},3,[]);return new Set(s.R.map(x=>x.m)).size>=1})();
  o.sinTxtModo=await (async()=>{S.v='liga';simGo();await w(200);const c=document.querySelector('.smcur');return !!c&&!/modo/i.test(c.innerText)})();
