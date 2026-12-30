@@ -1557,7 +1557,7 @@ async function syncNow(){if(!S.me||S.syncBusy)return;
   S.myVotes=await cleanMine();S.syncAt=Date.now();S.syncMsg='✓ Listo: tus votos están al día ('+(S.myVotes||[]).length+').'}
  catch(e){S.syncMsg='No se pudo sincronizar. Revisa tu conexión e inténtalo de nuevo.'}
  S.syncBusy=false;R()}
-const APP_VERSION='0.21.2';
+const APP_VERSION='0.21.3';
 /* Novedades (se ven en Ajustes). Mantener igual que CHANGELOG.md.
    En Ajustes se agrupan por versión principal: 0.17, 0.17.1, 0.17.2… salen juntas en «Versión 0.17». */
 function changelogH(){const gs=[];CHANGELOG.forEach(c=>{const m=/^(0\.\d+)(?:\.\d+)?$/.exec(c[0]),k=m?m[1]:c[0];let g=gs.find(x=>x.k===k);if(!g)gs.push(g={k,es:[]});g.es.push(c)});

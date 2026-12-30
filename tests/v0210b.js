@@ -47,6 +47,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.chile=ic.p==='Chile'&&ic.p0==='Chile'&&CR.ov[ic.id].p0==='Chile';
  CR.pick(ic.id);CR.set('p','Cuba');await CR.save();await w(300);o.cuba=ic.p==='Internacional'&&ic.p0==='Cuba'&&albCard(ic,1).includes('/cu.svg');
  CR.pick(ic.id);CR.set('p','Panamá');await CR.save();await w(300);o.vuelve=!CR.ov[ic.id]&&ic.p0==='Panamá'&&ic.p==='Internacional';
+ o.nuevos=['Bolivia','Uruguay','Paraguay','Honduras','Nicaragua','Guinea Ecuatorial'].every(k=>ALB_PAIS[k]&&ALB_FLG[k]);
  return o});
 console.log(JSON.stringify(r));const bad=Object.entries(r).filter(([k,v])=>v!==true);
 console.log('FALLAN:',bad.length?bad.map(x=>x[0]).join(','):'ninguno');console.log('ERRORS:',errs.length?errs.join('|'):'none');
