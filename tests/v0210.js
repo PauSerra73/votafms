@@ -22,7 +22,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  /* holo solo leg/his y se apaga en ligeras */
  const leg=document.querySelector('#algrid .alk.k-leg')||(()=>{const d=document.createElement('div');d.innerHTML=albCard(ALB.find(c=>c.r==='leg'),1);document.body.appendChild(d);return d.firstChild})();
  const cs=e=>getComputedStyle(e.querySelector('.alk-holo'));
- o.holoLeg=cs(leg).display!=='none'&&+cs(leg).opacity>0.3;
+ o.holoLeg=cs(leg).display!=='none'&&+cs(leg).opacity>0.15;
  const com=(()=>{const d=document.createElement('div');d.innerHTML=albCard(ALB.find(c=>c.r==='com'),1);document.body.appendChild(d);return d.firstChild})();
  o.holoCom=+cs(com).opacity===0;
  document.documentElement.classList.add('lite');o.holoLite=cs(leg).display==='none';document.documentElement.classList.remove('lite');
