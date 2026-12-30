@@ -81,12 +81,12 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  const tc=ALBP.find(c=>cardTipo(c)==='Técnico');if(tc){o.tipoCard=albCard(tc,1).includes('TÉC')}else o.tipoCard=true;
  CR.twDel(Object.keys(getTipoCfg().w).indexOf('Técnico'));await w(100);await CR.twSave();await w(300);o.tipoDel=!TIPOS_ALL.includes('Técnico');
  await CR.twReset();await w(300);o.twOrig=!CR.tw&&getTipoCfg().comp===COMP_DEF&&getTipoCfg().w['Métrico'].flow===40;
- /* jugadores normales: nada de stats, medias ni simulador */
+ /* desde la 0.23 los jugadores normales también ven stats, dorsos y simulador */
  S.admin=false;S.v='album';S.alT='cartas';R();await w(200);
- o.jugSinStats=!document.querySelector('.alk-ov')&&!document.querySelector('.alk-back')&&!/stats/.test(document.body.innerText.toLowerCase());
- S.v='liga';R();await w(200);o.jugSinSim=!document.querySelector('.smw')&&!document.querySelector('.alk-ov');
- S.simR=null;simGo();o.jugSinGo=!S.simR;
- S.v='album';S.alT='cartas';R();await w(150);const k2=document.querySelector('#algrid .alk');await w(150);const kk=document.querySelector('#algrid .alk:not(.lock)');kk.click();o.jugSinFlip=!kk.classList.contains('flip');
+ o.jugStats=!!document.querySelector('.alk-ov')&&!!document.querySelector('.alk-back');
+ S.v='liga';R();await w(200);o.jugSim=!!document.querySelector('.smw');
+ S.simR=null;simGo();o.jugGo=!!S.simR;
+ S.v='album';S.alT='cartas';R();await w(150);const k2=document.querySelector('#algrid .alk');await w(150);const kk=document.querySelector('#algrid .alk:not(.lock)');kk.click();o.jugFlip=kk.classList.contains('flip');
  S.admin=true;
  return o});
 console.log(JSON.stringify(r));const bad=Object.entries(r).filter(([k,v])=>v!==true);

@@ -5,13 +5,20 @@ const MS_POOL=[
  {id:'libre',g:'a',ic:'🎤',t:'Entra a Batalla libre',ev:'v_libre',n:1,r:200},{id:'vote2',g:'a',ic:'🗳️',t:'Vota 2 batallas',ev:'vote',n:2,r:220},
  {id:'comu',g:'v',ic:'🌐',t:'Entra a Comunidad',ev:'v_comunidad',n:1,r:150},{id:'tienda',g:'v',ic:'🛍️',t:'Visita la Tienda',ev:'v_tienda',n:1,r:150},
  {id:'cal',g:'v',ic:'📅',t:'Revisa el Calendario',ev:'v_cal',n:1,r:150},{id:'album',g:'v',ic:'🎴',t:'Abre tu Álbum',ev:'v_album',n:1,r:150},
- {id:'search',g:'v',ic:'🔎',t:'Busca a un usuario',ev:'v_search',n:1,r:150}];
+ {id:'search',g:'v',ic:'🔎',t:'Busca a un usuario',ev:'v_search',n:1,r:150},
+ {id:'dliga',g:'l',ic:'⭐',t:'Abre Mi Liga',ev:'v_liga',n:1,r:150},{id:'dsim',g:'l',ic:'🏟️',t:'Simula una liga',ev:'sim',n:1,r:200},{id:'dsim2',g:'l',ic:'🏟️',t:'Simula 2 ligas',ev:'sim',n:2,r:260},
+ {id:'dflip',g:'l',ic:'🔄',t:'Gira 3 cartas para ver su dorso',ev:'flip',n:3,r:180},{id:'dxi',g:'l',ic:'🧩',t:'Cambia una carta de tu Mi Liga',ev:'xiset',n:1,r:180}];
+/* semanales de Mi Liga: 3 por semana (lunes a domingo) */
+const MW_POOL=[{id:'wsim',ic:'🏟️',t:'Simula 5 ligas',ev:'sim',n:5,r:500},{id:'wflip',ic:'🔄',t:'Gira 15 cartas para ver su dorso',ev:'flip',n:15,r:400},{id:'wwin',ic:'🏆',t:'Gana una liga simulada con tus cartas',ev:'win',n:1,r:600},{id:'wxi',ic:'⭐',t:'Completa los 10 huecos de Mi Liga',ev:'xi10',n:1,r:500},{id:'wset',ic:'🧩',t:'Cambia 5 cartas de tu Mi Liga',ev:'xiset',n:5,r:350}];
 function msRnd(seed){let a=0;for(const c of seed)a=(a*31+c.charCodeAt(0))>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function msToday(){const r=msRnd('fms'+dKey()),sh=a=>a.map(x=>[r(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
- const A=sh(MS_POOL.filter(x=>x.g==='a')),V=sh(MS_POOL.filter(x=>x.g==='v'));return [A[0],V[0],V[1]]}
+ const A=sh(MS_POOL.filter(x=>x.g==='a')),V=sh(MS_POOL.filter(x=>x.g==='v')),G=sh(MS_POOL.filter(x=>x.g==='l'));return [A[0],V[0],V[1],G[0]]}
+function mwToday(){const r=msRnd('mw'+wkKey());return MW_POOL.map(x=>[r(),x]).sort((p,q)=>p[0]-q[0]).slice(0,3).map(x=>x[1])}
+const mwLS=()=>'vfms_mw_'+(S.me&&S.me.uid);
+function mwProg(){try{const o=JSON.parse(localStorage.getItem(mwLS())||'null');if(o&&o.k===wkKey())return o}catch(e){}return {k:wkKey(),p:{}}}
 const msLS=()=>'vfms_ms_'+(S.me&&S.me.uid);
 function msProg(){try{const o=JSON.parse(localStorage.getItem(msLS())||'null');if(o&&o.k===dKey())return o}catch(e){}return {k:dKey(),p:{}}}
-function msTick(ev,n){if(!S.me||!S.me.uid)return;try{const o=msProg();o.p[ev]=(o.p[ev]||0)+(n||1);localStorage.setItem(msLS(),JSON.stringify(o))}catch(e){}}
+function msTick(ev,n){if(!S.me||!S.me.uid)return;try{const o=msProg();o.p[ev]=(o.p[ev]||0)+(n||1);localStorage.setItem(msLS(),JSON.stringify(o))}catch(e){}try{const w=mwProg();w.p[ev]=(w.p[ev]||0)+(n||1);localStorage.setItem(mwLS(),JSON.stringify(w))}catch(e){}}
 {const _go=go;go=function(v){const r=_go.apply(this,arguments);try{if(v!=='home'&&v!=='lg'&&v!=='vote')msTick('v_'+v)}catch(e){}return r};
  const _av=B.addVote;B.addVote=async function(v){const r=await _av.apply(this,arguments);try{if(!(v&&v.imp))msTick('vote')}catch(e){}return r};
  }
@@ -20,6 +27,11 @@ async function msClaim(id){if(!S.me||S.msBusy)return;const m=msToday().find(x=>x
  S.msBusy=true;const bal=coinBal(),pr=penAmt(m.r);
  const ok=await shopSave({...s,bonus:Math.max(0,+s.bonus||0)+pr,ms:{k,c:[...cl,id]}},'No se pudo reclamar la misión. Revisa tu conexión.');
  S.msBusy=false;if(ok){try{SFX.coin()}catch(e){}try{coinCount(bal,coinBal())}catch(e){}}}
+function mwDone(){const s=shopS();return (s.mw&&s.mw.k===wkKey())?(s.mw.c||[]):[]}
+async function mwClaim(id){if(!S.me||S.msBusy)return;const m=mwToday().find(x=>x.id===id);if(!m)return;const k=wkKey(),s=shopS(),cl=mwDone();if((mwProg().p[m.ev]||0)<m.n||cl.includes(id))return;
+ S.msBusy=true;const bal=coinBal(),pr=penAmt(m.r);
+ const ok=await shopSave({...s,bonus:Math.max(0,+s.bonus||0)+pr,mw:{k,c:[...cl,id]}},'No se pudo reclamar la misión. Revisa tu conexión.');
+ S.msBusy=false;if(ok){try{SFX.coin()}catch(e){}try{coinCount(bal,coinBal())}catch(e){}}}
 const FOLDK='vfms_fold';
 function foldOf(k){try{return !!(JSON.parse(localStorage.getItem(FOLDK)||'{}')[k])}catch(e){return false}}
 function foldTog(k){try{const o=JSON.parse(localStorage.getItem(FOLDK)||'{}');o[k]=o[k]?0:1;localStorage.setItem(FOLDK,JSON.stringify(o))}catch(e){}R()}
@@ -27,8 +39,13 @@ function msBox(){if(!S.me)return '';const pg=msProg().p,cl=msDone(),L=msToday(),
  const rows=L.map(m=>{const v=Math.min(m.n,pg[m.ev]||0),ok=v>=m.n,got=cl.includes(m.id);
   return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="msClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
  const fo=foldOf('ms'),rdy=L.some(x=>(pg[x.ev]||0)>=x.n&&!cl.includes(x.id));
- return `<div class="msbox"><button class="mshd foldh" onclick="foldTog('ms')" aria-expanded="${!fo}"${fo?' style="margin-bottom:0"':''}><b>🎯 Misiones diarias</b><span>${n}/3${rdy?' · 🎁 ¡Reclama!':fo?'':' · cambian cada día'}</span><em class="fch${fo?'':' open'}">▾</em></button>${fo?'':rows}</div>`}
-{const _h=VIEW.home;VIEW.home=function(){const h=_h();try{const b=msBox();if(!b)return h;let i=h.indexOf('<div class="sec"><span>Monedas y cartas</span>');if(i<0)i=h.indexOf('<div class="sec"><span>Ligas</span>');return i<0?h+b:h.slice(0,i)+b+h.slice(i)}catch(e){return h}}}
+ return `<div class="msbox"><button class="mshd foldh" onclick="foldTog('ms')" aria-expanded="${!fo}"${fo?' style="margin-bottom:0"':''}><b>🎯 Misiones diarias</b><span>${n}/${L.length}${rdy?' · 🎁 ¡Reclama!':fo?'':' · cambian cada día'}</span><em class="fch${fo?'':' open'}">▾</em></button>${fo?'':rows}</div>`}
+function mwBox(){if(!S.me)return '';const pg=mwProg().p,cl=mwDone(),L=mwToday(),n=L.filter(m=>cl.includes(m.id)).length;
+ const rows=L.map(m=>{const v=Math.min(m.n,pg[m.ev]||0),ok=v>=m.n,got=cl.includes(m.id);
+  return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="mwClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
+ const fo=foldOf('mw'),rdy=L.some(x=>(pg[x.ev]||0)>=x.n&&!cl.includes(x.id));
+ return `<div class="msbox"><button class="mshd foldh" onclick="foldTog('mw')" aria-expanded="${!fo}"${fo?' style="margin-bottom:0"':''}><b>⭐ Misiones semanales de Mi Liga</b><span>${n}/${L.length}${rdy?' · 🎁 ¡Reclama!':fo?'':' · cambian cada lunes'}</span><em class="fch${fo?'':' open'}">▾</em></button>${fo?'':rows}</div>`}
+{const _h=VIEW.home;VIEW.home=function(){const h=_h();try{const b=msBox()+mwBox();if(!b)return h;let i=h.indexOf('<div class="sec"><span>Monedas y cartas</span>');if(i<0)i=h.indexOf('<div class="sec"><span>Ligas</span>');return i<0?h+b:h.slice(0,i)+b+h.slice(i)}catch(e){return h}}}
 {const st=document.createElement('style');st.textContent=`.msbox{margin:12px 0;padding:12px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--ac,#22c55e) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--ac,#22c55e) 12%,var(--cd,#14110a)),var(--cd,#14110a))}
 .mshd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}.foldh{width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.foldh span{margin-left:auto}.fch{font-style:normal;font-size:14px;opacity:.7;transition:transform .2s;transform:rotate(-90deg)}.fch.open{transform:none}.msbox .foldh:has(+*){}.mshd b{font-size:15px}.mshd span{font-size:11px;opacity:.7}
 .msr{display:flex;align-items:center;gap:10px;padding:8px 6px;border-top:1px solid rgba(127,127,127,.18)}.msi{font-size:22px;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(127,127,127,.14)}

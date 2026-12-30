@@ -49,7 +49,7 @@
  Object.assign(window,{baseTipo,setTipoCfg,getTipoCfg,TIPOS_DEF,COMP_DEF,STATS_K:SK,cardSt,cardOvr,cardTipo,cardStAuto:stAuto,STATS_L:SL,TIPOS_ALL,stOk,tipoOf});
 
  /* De momento solo lo ve el admin: el resto de jugadores no ve stats, medias, reverso ni simulador. */
- const ADM=()=>{try{return typeof isAdmin==='function'&&!!isAdmin()}catch(e){return false}};
+ const ADM=()=>true; /* desde la 0.23: stats, dorsos, Mi Liga y simulador son para todos */
  window.statsVisible=ADM;
  /* ---------- Cromo: media delante, stats detrás ---------- */
  const esc2=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -59,7 +59,7 @@
   const front=`<span class="alk-ov"><b>${ov}</b><i>${TAB[tp]||String(tp).slice(0,3).toUpperCase()}</i></span>`;
   const back=`<div class="alk-back"><b class="alk-bn">${esc2(c.n)}</b><em>${tp}</em><div class="alk-bs">${SL.map((l,k)=>`<span>${l}</span><u><i style="width:${s[k]}%"></i></u><b>${s[k]}</b>`).join('')}</div><div class="alk-bo">MEDIA <b>${ov}</b></div></div>`;
   return h.slice(0,i)+front+back+h.slice(i)};
- document.addEventListener('click',e=>{const k=e.target&&e.target.closest&&e.target.closest('#algrid .alk');if(k&&ADM()&&!k.classList.contains('lock'))k.classList.toggle('flip')});
+ document.addEventListener('click',e=>{const k=e.target&&e.target.closest&&e.target.closest('#algrid .alk');if(k&&ADM()&&!k.classList.contains('lock')){k.classList.toggle('flip');if(k.classList.contains('flip'))try{msTick('flip')}catch(_){}}});
 
  /* ---------- Simulador ---------- */
  const FORMS={l10:['Liga de 10',10],l12:['Formato 2023 (2 grupos de 6)',12],e8:['Eliminatoria de 8',8],e16:['Eliminatoria de 16',16]};
@@ -143,7 +143,7 @@
   ${comp>0?tblH(tabla(s.players,s.J.slice(0,comp)),false,'l10',`Clasificación tras la jornada ${comp}`):''}
   ${prev>0?`<details class="smt"><summary><b>Jornadas anteriores</b></summary>${s.J.slice(0,prev).map((j,i)=>`<div class="smj"><em>Jornada ${i+1}</em>${j.bat.map(b=>lineF(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`:''}`}
  window.simSet=(k,v)=>{if(k==='simF'&&v!=='l10')return;S[k]=v;S.simR=null;R()};
- window.simGo=()=>{if(!ADM())return;S.simR=fmsSim('l10',{alea:S.simA||'media',estilo:S.simE!==false},Math.floor(Math.random()*4294967295),lig());S.simJ=0;S.simK=0;R()};
+ window.simGo=()=>{if(!ADM())return;S.simR=fmsSim('l10',{alea:S.simA||'media',estilo:S.simE!==false},Math.floor(Math.random()*4294967295),lig());try{msTick('sim');if(S.simR.champ&&!S.simR.champ.cpu)msTick('win')}catch(_){}S.simJ=0;S.simK=0;R()};
  window.simRev=n=>{S.simK=(S.simK||0)+n;R()};
  window.simNext=()=>{S.simJ=(S.simJ||0)+1;S.simK=0;R();setTimeout(()=>{const e=document.querySelector('.smw h3');if(e)e.scrollIntoView({block:'start'})},40)};
  window.simEnd=()=>{S.simJ=999;S.simK=0;R()};

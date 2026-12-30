@@ -89,7 +89,7 @@
  async function xiSave(ids){await shopSave({...shopS(),xi:ids},'No se pudo guardar tu XI.')}
  window.xiSlot=i=>{if(S.alView)return;S.xiPick=i;S.xiQ='';R()};
  window.xiClose=()=>{S.xiPick=null;R()};
- window.xiSet=async(i,id)=>{const a=xiIds();const j=a.indexOf(id);if(id&&j>=0&&j!==i)a[j]=null;a[i]=id||null;S.xiPick=null;await xiSave(a);R()};
+ window.xiSet=async(i,id)=>{const a=xiIds();const j=a.indexOf(id);if(id&&j>=0&&j!==i)a[j]=null;a[i]=id||null;S.xiPick=null;await xiSave(a);try{if(id){msTick('xiset');if(a.filter(Boolean).length>=10)msTick('xi10')}}catch(_){}R()};
  window.xiAuto=async()=>{const own=albOwn(),best=ALBP.filter(c=>own[c.id]).sort((a,b)=>rank(b)-rank(a)||a.n.localeCompare(b.n,'es')).slice(0,10).map(c=>c.id);while(best.length<10)best.push(null);await xiSave(best);R()};
  window.xiClear=async()=>{if(!confirm('¿Vaciar tu liga?'))return;await xiSave(Array(10).fill(null));R()};
  function xiV(own){const ids=xiHave(own),mine=!S.alView,n=ids.filter(Boolean).length;

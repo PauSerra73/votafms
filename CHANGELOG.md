@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.23.0
+- Mi Liga, medias, tipos, dorsos de las cartas y simulador de liga disponibles para todos los jugadores.
+- Misiones: 1 diaria nueva relacionada con Mi Liga (ahora son 4 al día) y 3 semanales de Mi Liga (cambian cada lunes).
+
 ## 0.22.7
 - Barra superior: monedas a la izquierda de notificaciones y ajustes, con nuevo fondo.
 - Barra principal: Álbum · Mi Liga · Menú · Tienda · Perfil. Calendario y Comunidad pasan al Menú (bajo Tienda y Álbum). Mi Liga sale del Álbum y tiene su propia pantalla.
