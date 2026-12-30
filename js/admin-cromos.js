@@ -2,14 +2,14 @@
    Los cambios se guardan en config/cards y se aplican encima de la lista base (ALB) al cargar la app. */
 (function(){
  if(typeof ALB==='undefined'||typeof ADM_TABS==='undefined')return;
- const CR=window.CR={fd:[],fq:'',tw:null,ov:{},add:[],nw:null,ts:0,orig:{},sel:'',q:'',d:null,busy:false,msg:'',loaded:false};
+ const CR=window.CR={sv:null,fd:[],fq:'',tw:null,ov:{},add:[],nw:null,ts:0,orig:{},sel:'',q:'',d:null,busy:false,msg:'',loaded:false};
  const RK=Object.keys(ALB_RAR),ALB_PAISES=Object.keys(ALB_PAIS).filter(k=>k!=='Internacional'),setP=(c,k)=>{c.p0=k;c.p=ALB_MAINP.includes(k)?k:'Internacional'};
  ALB.forEach(c=>{CR.orig[c.id]={n:c.n,r:c.r,img:c.img,p0:c.p0||c.p}});
  if(!ADM_TABS.some(x=>x[0]==='crm'))ADM_TABS.push(['crm','🃏 Cromos']);
  const okImg=u=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^(https:\/\/|img\/)[^\s"'()<>]+$/.test(u);
  const POS0=[50,18,1],posOk=p=>Array.isArray(p)&&p.length===3&&p.every(x=>isFinite(+x))&&+p[0]>=0&&+p[0]<=100&&+p[1]>=0&&+p[1]<=100&&+p[2]>=1&&+p[2]<=4,posDef=p=>!posOk(p)||(+p[0]===50&&+p[1]===18&&+p[2]===1);
  function apply(){
-  try{setTipoCfg(CR.tw)}catch(e){}
+  try{setTipoCfg(CR.tw);setStyleRules(CR.sv)}catch(e){}
   for(let i=ALB.length-1;i>=0;i--)if(!CR.orig[ALB[i].id])ALB.splice(i,1);
   ALB.forEach(c=>{const o=CR.orig[c.id];if(!o)return;c.n=o.n;c.r=o.r;c.img=o.img;setP(c,o.p0);delete c.pos;delete c.st;delete c.tp});
   Object.keys(CR.ov).forEach(id=>{const c=ALB.find(x=>x.id===id),v=CR.ov[id];if(!c||!v)return;
@@ -23,8 +23,8 @@
   ALBP.length=0;ALB.filter(c=>!c.x).forEach(c=>ALBP.push(c));
   try{_albFotoMap=null}catch(e){}}
  async function load(){try{const fm=FB.fm,d=await fm.getDoc(fm.doc(FB.db,'config','cards'));
-   if(d.exists()){const x=d.data();CR.ov=JSON.parse(x.ov||'{}')||{};CR.add=JSON.parse(x.add||'[]')||[];CR.ts=+x.ts||0;try{CR.fd=JSON.parse(x.fd||'[]')||[]}catch(e){CR.fd=[]}try{CR.tw=x.tw&&x.tw!=='null'?JSON.parse(x.tw):null}catch(e){CR.tw=null}}
-   CR.twd=null;CR.loaded=true;apply();R()}catch(e){console.error('cromos',e)}}
+   if(d.exists()){const x=d.data();CR.ov=JSON.parse(x.ov||'{}')||{};CR.add=JSON.parse(x.add||'[]')||[];CR.ts=+x.ts||0;try{CR.fd=JSON.parse(x.fd||'[]')||[]}catch(e){CR.fd=[]}try{CR.sv=x.sv&&x.sv!=='null'?JSON.parse(x.sv):null}catch(e){CR.sv=null}try{CR.tw=x.tw&&x.tw!=='null'?JSON.parse(x.tw):null}catch(e){CR.tw=null}}
+   CR.twd=null;CR.svd=null;CR.loaded=true;apply();R()}catch(e){console.error('cromos',e)}}
  CR.load=load;
  if(typeof albFix==='function'){const _af=albFix;albFix=function(){if(!CR.loaded)return;return _af.apply(this,arguments)}}
  if(typeof calSync==='function'){const _cs=calSync;calSync=async function(){const r=await _cs.apply(this,arguments);load();return r}}
@@ -43,7 +43,7 @@
    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);
    D.img=cv.toDataURL('image/jpeg',.82);D.up=true;D.pos=POS0.slice();CR.msg='Foto lista. Ajusta el encuadre con los controles y toca Guardar.';R()};
   im.onerror=()=>{URL.revokeObjectURL(u);CR.msg='No se pudo leer la imagen.';R()};im.src=u};
- async function write(){const fm=FB.fm;await fm.setDoc(fm.doc(FB.db,'config','cards'),{ov:JSON.stringify(CR.ov),add:JSON.stringify(CR.add),tw:JSON.stringify(CR.tw||null),fd:JSON.stringify(CR.fd||[]),ts:Date.now(),by:(S.me&&S.me.uid)||null})}
+ async function write(){const fm=FB.fm;await fm.setDoc(fm.doc(FB.db,'config','cards'),{ov:JSON.stringify(CR.ov),add:JSON.stringify(CR.add),tw:JSON.stringify(CR.tw||null),fd:JSON.stringify(CR.fd||[]),sv:JSON.stringify(CR.sv===null||CR.sv===undefined?null:CR.sv),ts:Date.now(),by:(S.me&&S.me.uid)||null})}
  CR.save=async()=>{if(!isAdmin()||CR.busy||!CR.d)return;const id=CR.sel,o=orig(id),d=CR.d,n=String(d.n||'').trim();
   if(!n){CR.msg='El nombre no puede estar vacío.';return R()}
   const img=String(d.img||'').trim();if(img&&!okImg(img)){CR.msg='La foto debe ser una imagen subida o un link https.';return R()}
@@ -89,6 +89,15 @@
  CR.fuInt=i=>{const x=(window.FUTUROS||[])[i];if(!x)return;CR.sel='';CR.d=null;CR.msg='«'+x[0]+'» listo para integrar: elige la rareza, sube su foto y pulsa «Crear cromo».';CR.nw={n:x[0],p:ALB_PAISES.includes(x[1])?x[1]:'Internacional',r:'com',img:'',up:false,pos:POS0.slice(),tp:fuTipo({st:x[2]})};CR.fuOpen=false;R();setTimeout(()=>{const e=document.getElementById('cr-n');if(e)e.scrollIntoView({block:'center'})},60)};
  CR.fuDel=async k=>{if(!isAdmin()||CR.busy)return;const prev=CR.fd||[];CR.fd=prev.concat([k]);CR.fuOpen=true;CR.busy=true;try{await write()}catch(e){CR.fd=prev;CR.msg='No se pudo descartar.'}CR.busy=false;R()};
  CR.fuBack=async k=>{if(!isAdmin()||CR.busy)return;const prev=CR.fd||[];CR.fd=prev.filter(x=>x!==k);CR.fuOpen=true;CR.busy=true;try{await write()}catch(e){CR.fd=prev;CR.msg='No se pudo recuperar.'}CR.busy=false;R()};
+ /* ---------- Ventajas de estilo (reglas «A gana a B por n») ---------- */
+ const svD=()=>CR.svd||(CR.svd=getStyleRules());
+ const svOpt=(v)=>(TIPOS_ALL.includes(v)?'':`<option selected>${esc(v)}</option>`)+TIPOS_ALL.map(t=>`<option ${t===v?'selected':''}>${esc(t)}</option>`).join('');
+ const svUI=()=>{const d=svD();return `<details class="card" style="margin-bottom:8px" ${CR.svOpen?'open':''}><summary style="cursor:pointer;font-weight:800" onclick="CR.svOpen=!this.parentNode.open">⚔️ Ventajas de estilo (${d.length})</summary><div class="mu" style="margin:8px 0;font-size:12px">Cada regla dice que un tipo de MC <b>gana</b> a otro por unos puntos en la puntuación de la batalla simulada (el rival pierde esos mismos puntos). Si hay reglas en los dos sentidos, se compensan. Se aplican cuando el simulador tiene activada la «Ventaja de estilo».</div><div id="svrows">${d.map((r,i)=>`<div class="row" style="gap:6px;align-items:center;margin-bottom:6px"><select onchange="CR.svSet(${i},0,this.value)" style="${IN};flex:1;min-width:0;margin:0">${svOpt(r[0])}</select><span style="font-size:11px">gana a</span><select onchange="CR.svSet(${i},1,this.value)" style="${IN};flex:1;min-width:0;margin:0">${svOpt(r[1])}</select><input type="number" min="0.5" max="15" step="0.5" value="${r[2]}" oninput="CR.svSet(${i},2,this.value)" style="width:58px;padding:6px 2px;text-align:center;border-radius:8px" aria-label="Puntos"><button class="btn s sm" style="margin:0;padding:4px 8px" onclick="CR.svDel(${i})" aria-label="Quitar regla">✕</button></div>`).join('')||'<div class="mu" style="font-size:12px">Sin reglas: ningún tipo tiene ventaja.</div>'}</div><button class="btn s sm" style="margin:4px 0 10px" onclick="CR.svAdd()">➕ Añadir regla</button><div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" ${CR.busy?'disabled':''} onclick="CR.svSave()">Guardar ventajas</button><button class="btn s" style="margin:0;width:auto" ${CR.busy?'disabled':''} onclick="CR.svReset()">Valores originales</button></div></details>`};
+ CR.svSet=(i,k,v)=>{const d=svD();if(!d[i])return;if(k===2){v=Math.round((+v)*2)/2;if(!isFinite(v)||v<=0)return;d[i][2]=Math.min(15,v)}else d[i][k]=String(v);setStyleRules(d)};
+ CR.svAdd=()=>{const d=svD(),t=TIPOS_ALL;d.push([t[0],t[1]||t[0],2]);CR.svOpen=true;setStyleRules(d);R()};
+ CR.svDel=i=>{const d=svD();d.splice(i,1);CR.svOpen=true;setStyleRules(d);R()};
+ CR.svSave=async()=>{if(!isAdmin()||CR.busy)return;const d=svD().filter(r=>TIPOS_ALL.includes(r[0])&&TIPOS_ALL.includes(r[1])&&r[0]!==r[1]);const prev=CR.sv;CR.sv=d;CR.busy=true;R();try{await write();apply();CR.svd=null;CR.msg='Ventajas de estilo guardadas.'}catch(e){CR.sv=prev;apply();CR.msg='No se pudo guardar: '+((e&&(e.code||e.message))||'error')}CR.busy=false;R()};
+ CR.svReset=async()=>{if(!isAdmin()||CR.busy||!confirm('¿Volver a las ventajas originales?'))return;const prev=CR.sv;CR.sv=null;CR.svd=null;CR.busy=true;R();try{await write();apply();CR.msg='Ventajas originales restauradas.'}catch(e){CR.sv=prev;apply();CR.msg='No se pudo guardar.'}CR.busy=false;CR.svd=null;R()};
  const twUI=()=>{const d=twD(),ks=STATS_K,ts=Object.keys(d.w);return `<details class="card" style="margin-bottom:8px" ${CR.twOpen?'open':''} ><summary style="cursor:pointer;font-weight:800" onclick="CR.twOpen=!this.parentNode.open">⚖️ Ponderación de los tipos de MC</summary><div class="mu" style="margin:8px 0;font-size:12px">Cada tipo puntúa según el peso de cada stat (0 = no cuenta; se reparte en proporción). Gana el tipo que más destaca respecto a la media del cromo. Si la diferencia entre su stat más alta y la más baja es pequeña, es «Completo». Puedes añadir tipos nuevos o quitar los que no quieras.</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><tr><th></th>${ks.map(k=>`<th style="padding:2px">${TWN[k]}</th>`).join('')}<th></th></tr>${ts.map((t,i)=>`<tr><td style="padding:3px 4px;font-weight:700;white-space:nowrap">${esc(t)}</td>${ks.map(k=>`<td style="padding:2px"><input type="number" min="0" max="100" value="${d.w[t][k]||0}" oninput="CR.twSet(${i},'${k}',this.value)" style="width:100%;min-width:44px;padding:6px 2px;text-align:center;border-radius:8px"></td>`).join('')}<td><button class="btn s sm" style="margin:0;padding:4px 8px" ${ts.length<2?'disabled':''} onclick="CR.twDel(${i})" aria-label="Quitar ${esc(t)}">✕</button></td></tr>`).join('')}</table></div>
   <div class="row" style="gap:8px;align-items:center;margin:8px 0"><input id="twnn" maxlength="20" placeholder="Nuevo tipo (ej: Técnico)" style="flex:1;min-width:0;padding:8px;border-radius:8px"><button class="btn s sm" style="margin:0" onclick="CR.twAdd()">➕ Añadir tipo</button></div>
   <div class="row" style="gap:8px;align-items:center;margin:8px 0"><span style="font-size:12px;flex:1">Completo si máx − mín ≤</span><input type="number" min="0" max="40" value="${d.comp}" oninput="CR.twComp(this.value)" style="width:70px;padding:6px;text-align:center;border-radius:8px"></div>
@@ -137,7 +146,7 @@
     <input placeholder="https://… (opcional)" value="${esc(CR.nw.up||/^data:/.test(CR.nw.img)?'':CR.nw.img)}" oninput="CR.nwSet('img',this.value);CR.nw.up=false" style="${IN}">
     <div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1 1 0;width:auto;min-width:0" ${CR.busy?'disabled':''} onclick="CR.crear()">${CR.busy?'Creando…':'Crear cromo'}</button><button class="btn s" style="margin:0;width:auto" onclick="CR.nwClose()">Cancelar</button></div></div>`:`<button class="btn" style="margin:0 0 10px" onclick="CR.nuevo()">➕ Crear cromo nuevo</button>`;
   return `<div class="sec"><span>Cromos</span></div><div class="mu" style="margin:0 0 8px">Cambia la foto, el nombre o la rareza de un cromo, o crea uno nuevo. Se aplica a todo el mundo al guardar. ${ALB.length} cromos${Object.keys(CR.ov).length?' · '+Object.keys(CR.ov).length+' editados':''}.</div>
-   ${CR.msg?`<div class="card" style="padding:10px 12px;margin-bottom:8px">${esc(CR.msg)}</div>`:''}${twUI()}${fuUI()}${nw}${ed}
+   ${CR.msg?`<div class="card" style="padding:10px 12px;margin-bottom:8px">${esc(CR.msg)}</div>`:''}${twUI()}${svUI()}${fuUI()}${nw}${ed}
    <input id="cr-q" placeholder="Buscar por nombre, país o id…" value="${esc(CR.q)}" oninput="CR.q=this.value;clearTimeout(CR._t);CR._t=setTimeout(()=>R(),250)" style="${IN}">
    ${list.slice(0,60).map(c=>`<div class="card" style="padding:8px 12px;margin-bottom:6px;cursor:pointer" onclick="CR.pick('${esc(c.id)}')"><div class="row" style="gap:10px;align-items:center">${thumb(c)}<div style="flex:1;min-width:0"><b>${esc(c.n)}</b>${CR.ov[c.id]?' <span style="color:var(--ac);font-size:11px">editado</span>':''}<div class="mu" style="font-size:12px">${esc(c.p0||c.p)} · ${esc(cardTipo(c))} · media ${cardOvr(c)}${stOk(c.st)?'':' (auto)'}</div></div><span style="font-size:12px;font-weight:800;color:${ALB_RAR[c.r]?ALB_RAR[c.r][1]:'inherit'}">${esc(ALB_RAR[c.r]?ALB_RAR[c.r][0]:c.r)}</span></div></div>`).join('')}${list.length>60?`<div class="mu" style="text-align:center">Mostrando 60 de ${list.length}. Afina la búsqueda.</div>`:''}${list.length?'':'<div class="mu" style="text-align:center">Sin resultados.</div>'}`};
 })();

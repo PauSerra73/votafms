@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.22.5
+- (Solo admin de momento) Ventajas de estilo editables en Admin → Cromos (reglas «A gana a B por n puntos»).
+- (Solo admin de momento) Simulador de Mi Liga jornada a jornada (cruces, resultados uno a uno o todos, clasificación tras cada jornada); solo liga de 10, el resto marcado como próximamente.
+
 ## 0.22.4
 - Nueva rareza «Especial» entre Rara y Épica (3 estrellas; las estrellas pasan a escala de 5). Se asigna desde el editor de cromos; en la Tienda tiene su multiplicador de venta.
 
