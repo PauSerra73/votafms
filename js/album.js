@@ -205,7 +205,9 @@ const ALB_OLD={"cl20_acertijo": "acertijo", "cl19_acertijo": "acertijo", "mx19_a
 const ALBP=ALB.filter(c=>!c.x);
 const ALB_RAR={com:['Común','#9aa4b2'],rar:['Raro','#3b82f6'],epi:['Épico','#a855f7'],leg:['Legendario','#f5b301'],his:['Histórico','#cdbd86']};
 let ALB_P=100,ALB_P10=800;const ALB_P0=100,ALB_P10_0=800;const albCost=n=>n===10?ALB_P10:ALB_P*n;
-const ALB_SELL={com:50,rar:100,epi:250,leg:500,his:1000};const ALB_SELL0={com:50,rar:100,epi:250,leg:500,his:1000};
+/* Precio de venta de repetidas: siempre proporcional al precio del sobre (ALB_P). Con el sobre a 100: 25 · 50 · 125 · 250 · 500 */
+const ALB_RAT={com:.25,rar:.5,epi:1.25,leg:2.5,his:5};const ALB_SELL={},ALB_SELL0={};
+Object.keys(ALB_RAT).forEach(k=>{Object.defineProperty(ALB_SELL,k,{enumerable:true,get:()=>Math.max(1,Math.round(ALB_P*ALB_RAT[k]))});Object.defineProperty(ALB_SELL0,k,{enumerable:true,get:()=>Math.max(1,Math.round(ALB_P0*ALB_RAT[k]))})});
 const ALB_ST={com:1,rar:2,epi:3,leg:4,his:4};
 const ALB_PAIS={'Internacional':['🌎','#475569','#1e293b'],'España':['🇪🇸','#c60b1e','#7a0610'],'Argentina':['🇦🇷','#3b9ddb','#1a5a8a'],'Chile':['🇨🇱','#d52b1e','#0039a6'],'Perú':['🇵🇪','#d91023','#7a0812'],'México':['🇲🇽','#0a8f4b','#b8101f'],'Colombia':['🇨🇴','#f2c200','#1d3f8c'],'Venezuela':['🇻🇪','#f2c200','#c8102e'],'Costa Rica':['🇨🇷','#1d3f8c','#c8102e'],'Guatemala':['🇬🇹','#4997d0','#1b5a86'],'Cuba':['🇨🇺','#1d3f8c','#c8102e'],'Rep. Dominicana':['🇩🇴','#1d3f8c','#c8102e'],'Panamá':['🇵🇦','#c8102e','#1d3f8c'],'Ecuador':['🇪🇨','#f2c200','#1d3f8c'],'El Salvador':['🇸🇻','#1d3f8c','#0b2a6b'],'Puerto Rico':['🇵🇷','#c8102e','#1d3f8c']};
 const albPs=c=>ALB_PAIS[c.p]||['🏳️','#64748b','#334155'];

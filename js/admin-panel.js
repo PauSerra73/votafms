@@ -4,7 +4,7 @@
  if(typeof adminV!=='function'||typeof ADM_TABS==='undefined'||typeof S==='undefined')return;
  
  const CATS=[
-  ['cont','📅','Contenido',['cal','vid','plan','crm','tnd']],
+  ['cont','📅','Contenido',['jor','plan','crm','tnd']],
   ['com','👥','Comunidad',['reg','col','ban','msg','com']],
   ['sys','⚙️','Sistema',['mnt','avi','ver']]
  ];
@@ -41,7 +41,7 @@
   const tp=document.createElement('template');tp.innerHTML=h;const kids=[...tp.content.children];
   const bi=kids.findIndex(k=>k.classList&&k.classList.contains('seg')&&String(k.innerHTML).indexOf('admTab(')>=0);
   if(bi<0)return h;
-  const tab=ADM_TABS.some(x=>x[0]===real)?real:'cal';
+  const tab=ADM_TABS.some(x=>x[0]===real)?real:'jor';
   return kids.slice(0,bi).map(k=>k.outerHTML).join('')+nav(tab)+kids.slice(bi+1).map(k=>k.outerHTML).join('')};
  try{VIEW.admin=adminV}catch(e){}
 })();

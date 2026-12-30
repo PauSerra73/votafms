@@ -27,7 +27,12 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  const sd=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','shop'));o.doc=sd.exists()&&JSON.parse(sd.data().ov).frame_gold.p===90;
  S.shTab=4;go('tienda');await w(300);o.oculto=!/Marco dorado/.test(document.getElementById('app').innerText);
  TN.set('frame_gold','p','0');await TN.save();await w(200);o.invalido=it.p===90&&/no válido/.test(TN.msg);
- window.confirm=()=>true;await TN.reset();await w(300);o.reset=it.p===150&&!it.off&&ALB_P===100&&ALB_P10===800; /* animaciones ligeras */
+TN.d={};TN.da={};TN.setr('com','0.1');TN.setr('his','2');await TN.save();await w(300);
+ o.rat=ALB_RAT.com===0.1&&ALB_RAT.his===2&&ALB_SELL.com===9&&ALB_SELL.his===180;
+ const sd2=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','shop'));o.ratDoc=JSON.parse(sd2.data().alb).rat.com===0.1;
+S.v='admin';S.admTab='tnd';R();await w(400);o.ev=/Retorno medio/.test(document.body.innerText)&&/%/.test(document.body.innerText);
+ TN.setr('rar','0');await TN.save();await w(150);o.ratMal=/Multiplicador/.test(TN.msg)&&ALB_RAT.rar===0.5;TN.da={};
+ window.confirm=()=>true;await TN.reset();await w(300);o.reset=it.p===150&&!it.off&&ALB_P===100&&ALB_P10===800&&ALB_RAT.com===0.25&&ALB_RAT.his===5; /* animaciones ligeras */
  const cnt=async v=>{S.v='home';R();await w(600);let n=0;document.getAnimations().forEach(x=>{if(x.animationName&&x.effect.getComputedTiming().iterations===Infinity)n++});return n};
  const nFull=await cnt();vcfgSet('lite',true);const nLite=await cnt();
  o.liteMenos=nLite<nFull&&document.documentElement.classList.contains('lite');
