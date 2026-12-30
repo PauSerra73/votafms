@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.21.2
+- Editor de cromos: elegir el país real de cualquier cromo, también los de «Internacional» (cambia su bandera).
+
 ## 0.21.1
 - Álbum: orden A-Z por defecto (o por país / rareza) y 2, 3 o 5 cartas por fila; «Mi XI» → «Mi Liga» con buscador en los huecos; banderas reales en Internacionales; sin diagonales sobre las fotos.
 
