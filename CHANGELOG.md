@@ -2,6 +2,12 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.21.0
+- Cromos con estilo nuevo (foto a sangre, bandera plana, sin el país bajo el nombre, cinta de rareza, barra con el nombre) y brillo holográfico en Legendarias e Históricas (se apaga en Ligeras/Apagadas).
+- Editor de cromos del panel: mover y hacer zoom a la foto (sliders o arrastrando) para encuadrarla; funciona también en las cartas nuevas y en el XI.
+- Álbum: botón Todos/Tengo/Faltan, ver el álbum de otro usuario, logros del álbum y Mi XI exportable como imagen.
+- Sobres élite, de país y dorado (precios = múltiplos del precio del sobre).
+
 ## 0.20.2
 - Clasificaciones: zona Play Off (morado rosado) en el 8º de las ligas de 10 y en el 9º y 10º de 2021/2022; Campeón y Descenso (dos últimos) como siempre. En 2023, por grupo: «Play Off Campeonato» (1º) y «Última oportunidad» (último).
 - FMS España 2019: Chuty–Zasko y Walls–Bnet no disputadas, 3 puntos de oficio para Chuty y Walls.
