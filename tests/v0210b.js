@@ -26,6 +26,19 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  CR.save&&CR.save();await w(300);
  o.saved=!!CR.ov[c.id]&&JSON.stringify(CR.ov[c.id].pos)==='[20,18,2]';
  o.applied=JSON.stringify(ALB.find(x=>x.id===c.id).pos)==='[20,18,2]';
+ /* 0.21.0b: internacionales con su bandera, orden, columnas, Mi Liga con búsqueda */
+ const inter=ALB.find(c=>c.p==='Internacional'&&c.p0&&c.p0!=='Internacional');o.p0=!!inter&&ALB_FLG[inter.p0]&&albCard(inter,1).includes('img/flags/'+ALB_FLG[inter.p0]+'.svg');
+ S.v='album';S.alT='cartas';S.me.shop.alb=al;S.admin=false;R();await w(200);
+ const names=[...document.querySelectorAll('#algrid .alk:not(.lock) .alk-nmb')].map(e=>e.textContent);
+ const sorted=[...names].sort((a,b)=>a.localeCompare(b,'es'));o.az=names.length>5&&JSON.stringify(names)===JSON.stringify(sorted);
+ albSort('rar');await w(100);o.rar=document.querySelector('#algrid .alk .alk-rr').textContent.toLowerCase().startsWith('hist');
+ albSort('pais');await w(100);o.pais=document.querySelector('#algrid .alk .alk-fl').src.includes('/es.svg');
+ albCols(5);await w(100);o.c5=getComputedStyle(document.getElementById('algrid')).gridTemplateColumns.split(' ').length===5;
+ albCols(2);await w(100);o.c2=getComputedStyle(document.getElementById('algrid')).gridTemplateColumns.split(' ').length===2;
+ albCols(3);await w(100);o.c3=getComputedStyle(document.getElementById('algrid')).gridTemplateColumns.split(' ').length===3;
+ S.alT='xi';R();await w(100);o.liga=/mi liga/i.test(document.querySelector('.alnav').innerText)&&!/mi xi/i.test(document.body.innerText.toLowerCase());
+ xiSlot(0);await w(150);const tot=document.querySelectorAll('#xipick button').length;
+ const nm=ALB.find(c=>c.id).n.slice(0,3);xiFind('zzzzzz');o.busca0=document.querySelectorAll('#xipick button').length===0;xiFind(ALB[0].n.slice(0,3));o.busca=document.querySelectorAll('#xipick button').length>0&&document.querySelectorAll('#xipick button').length<tot;
  return o});
 console.log(JSON.stringify(r));const bad=Object.entries(r).filter(([k,v])=>v!==true);
 console.log('FALLAN:',bad.length?bad.map(x=>x[0]).join(','):'ninguno');console.log('ERRORS:',errs.length?errs.join('|'):'none');

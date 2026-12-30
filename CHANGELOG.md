@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.21.1
+- Álbum: orden A-Z por defecto (o por país / rareza) y 2, 3 o 5 cartas por fila; «Mi XI» → «Mi Liga» con buscador en los huecos; banderas reales en Internacionales; sin diagonales sobre las fotos.
+
 ## 0.21.0
 - Cromos con estilo nuevo (foto a sangre, bandera plana, sin el país bajo el nombre, cinta de rareza, barra con el nombre) y brillo holográfico en Legendarias e Históricas (se apaga en Ligeras/Apagadas).
 - Editor de cromos del panel: mover y hacer zoom a la foto (sliders o arrastrando) para encuadrarla; funciona también en las cartas nuevas y en el XI.
