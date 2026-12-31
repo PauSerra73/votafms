@@ -94,8 +94,8 @@
   const oth=lg&&id?nlgWhere(id,lg.i):null;
   if(oth){const cd=ALB.find(c=>c.id===id),od=nlgDef(oth);if(!confirm(`${cd?cd.n:'Este MC'} está en el line up de ${od?od.n:'otra liga'}. ¿Quieres traspasarlo a ${lg.n}?`)){R();return}
    const sh=shopS(),lx={...(sh.lgx||{})};lx[oth]=nlgLineup(oth).map(x=>x===id?null:x);lx[lg.i]=a;await shopSave({...sh,lgx:lx},'No se pudo traspasar el MC.')}
-  else await xiSave(a);try{msMax('maxvir',vlOfIds(xiIds()).v)}catch(_){}try{if(id){msTick('xiset');if(a.filter(Boolean).length>=10)msTick('xi10')}}catch(_){}R()};
- window.xiAuto=async()=>{const own=albOwn(),lg=xiLg(),srt=ALBP.filter(c=>own[c.id]).sort((a,b)=>rank(b)-rank(a)||a.n.localeCompare(b.n,'es')),best=lg?nlgBest(lg,srt.filter(c=>!nlgWhere(c.id,lg.i))):srt.slice(0,10).map(c=>c.id);while(best.length<10)best.push(null);await xiSave(best);try{msMax('maxvir',vlOfIds(xiIds()).v)}catch(_){}R()};
+  else await xiSave(a);try{vlMissionTick(xiIds())}catch(_){}try{if(id){msTick('xiset');if(a.filter(Boolean).length>=10)msTick('xi10')}}catch(_){}R()};
+ window.xiAuto=async()=>{const own=albOwn(),lg=xiLg(),srt=ALBP.filter(c=>own[c.id]).sort((a,b)=>rank(b)-rank(a)||a.n.localeCompare(b.n,'es')),best=lg?nlgBest(lg,srt.filter(c=>!nlgWhere(c.id,lg.i))):srt.slice(0,10).map(c=>c.id);while(best.length<10)best.push(null);await xiSave(best);try{vlMissionTick(xiIds())}catch(_){}R()};
  window.xiClear=async()=>{if(!confirm('¿Vaciar tu liga?'))return;await xiSave(Array(10).fill(null));R()};
  function xiV(own){const ids=xiHave(own),mine=!S.alView,n=ids.filter(Boolean).length;
   const sp={k:'xi',title:xiLg()?xiLg().n:'Cajón Desastre',user:S.alView?S.alView.u:(S.me&&S.me.u)||'',ids,lg:null,avg:(()=>{try{if(!statsVisible())return 0;const cs=ids.map(id=>id&&ALB.find(c=>c.id===id)).filter(Boolean);return cs.length?Math.round(cs.reduce((a,c)=>a+cardOvr(c),0)/cs.length):0}catch(e){return 0}})()};

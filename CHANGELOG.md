@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.23.11
+- Misiones semanales de Mi Liga rehechas (ya no piden girar 15 dorsos ni simular 5 ligas): viralidad 80, 1 M de visitas en una batalla, line up de 10 con 7 tipos distintos, line up con media 85, ganar 3 ligas, ganar una liga con 60 de viralidad, cobrar visitas en 2 ligas distintas y llegar a 10 M de visitas totales. Recompensas de 550 a 800 monedas.
+- Las diarias siguen siendo las sencillas (girar cartas, simular una liga, etc.).
+
 ## 0.23.10
 - Simulaciones más limpias: sin estrellas ni posiciones en los cruces; el corte internacional muestra solo la sede (una liga distinta en cada jornada) y tiene más viralidad (+15) por defecto.
 - Sedes en las ligas nacionales: cada jornada (y el Play Off) se disputa en una ciudad distinta de ese país.

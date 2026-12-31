@@ -10,7 +10,15 @@ const MS_POOL=[
  {id:'dvir',g:'l',ic:'📈',t:'Alcanza 50 de viralidad en tu liga',ev:'maxvir',n:50,r:200},{id:'dview',g:'l',ic:'▶️',t:'Obtén 100 K visitas en una batalla',ev:'maxview',n:100,u:' K',r:220},
  {id:'dflip',g:'l',ic:'🔄',t:'Gira 3 cartas para ver su dorso',ev:'flip',n:3,r:180},{id:'dxi',g:'l',ic:'🧩',t:'Cambia una carta de tu Cajón Desastre',ev:'xiset',n:1,r:180}];
 /* semanales de Cajón Desastre: 3 por semana (lunes a domingo) */
-const MW_POOL=[{id:'wvir',ic:'📈',t:'Alcanza 75 de viralidad en tu liga',ev:'maxvir',n:75,r:550},{id:'wview',ic:'▶️',t:'Obtén 500 K visitas en una batalla',ev:'maxview',n:500,u:' K',r:600},{id:'wsim',ic:'🏟️',t:'Simula 5 ligas',ev:'sim',n:5,r:500},{id:'wflip',ic:'🔄',t:'Gira 15 cartas para ver su dorso',ev:'flip',n:15,r:400},{id:'wwin',ic:'🏆',t:'Gana una liga simulada con tus cartas',ev:'win',n:1,r:600},{id:'wxi',ic:'⭐',t:'Completa los 10 huecos de Cajón Desastre',ev:'xi10',n:1,r:500},{id:'wset',ic:'🧩',t:'Cambia 5 cartas de tu Cajón Desastre',ev:'xiset',n:5,r:350}];
+const MW_POOL=[
+ {id:'wvir',ic:'📈',t:'Alcanza 80 de viralidad en tu liga',ev:'maxvir',n:80,r:650},
+ {id:'wview',ic:'▶️',t:'Consigue 1 M de visitas en una sola batalla',ev:'maxview',n:1000,u:' K',r:700},
+ {id:'wtipos',ic:'🎭',t:'Monta un line up de 10 con 7 tipos de MC distintos',ev:'maxtipos',n:7,r:650},
+ {id:'wmed',ic:'💪',t:'Monta un line up de 10 con media 85 o más',ev:'maxmedia',n:85,r:650},
+ {id:'wwin3',ic:'🏆',t:'Gana 3 ligas simuladas',ev:'win',n:3,r:700},
+ {id:'wwinvir',ic:'🔥',t:'Gana una liga con 60 o más de viralidad',ev:'winvir',n:1,r:800},
+ {id:'wcobro',ic:'💰',t:'Cobra monedas por visitas en 2 ligas distintas',ev:'vrpaid',n:2,r:550},
+ {id:'wtot',ic:'🌍',t:'Llega a 10 M de visitas totales en una liga',ev:'maxtot',n:10,u:' M',r:750}];
 function msRnd(seed){let a=0;for(const c of seed)a=(a*31+c.charCodeAt(0))>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function msToday(){const r=msRnd('fms'+dKey()),sh=a=>a.map(x=>[r(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
  const A=sh(MS_POOL.filter(x=>x.g==='a')),V=sh(MS_POOL.filter(x=>x.g==='v')),G=sh(MS_POOL.filter(x=>x.g==='l'));return [A[0],V[0],V[1],G[0]]}
