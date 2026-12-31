@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.23.4
+- Simulador: batallas decididas por 3 jurados con ptb (voto directo si el ptb difiere en 2 o más, réplica con 1 o menos). 2 de 3 votos = victoria 3-0; sin mayoría = réplica sin reparto de ptb y marcador 2-1.
+- Botón para exportar la tabla final de la simulación (descargar o copiar imagen).
+
 ## 0.23.3
 - Álbum: zoom del cromo al tocarlo, con flechas para navegar entre tus cartas y giro para ver el dorso.
 - Simulador: puntos entre 11 y 36, réplica solo con 1 punto de diferencia (~15%), resultado coherente con los puntos, textos más limpios y «Saltar al final» discreto.
