@@ -17,9 +17,10 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.v='liga';R();await w(200);o.vJugador=!!document.querySelector('.smw');
  simGo();simGo();await w(100);
  let dp=msProg().p,wp=mwProg().p;o.simTick=dp.sim===2&&wp.sim===2&&dp.v_liga===undefined;
- S.v='album';S.alT='cartas';R();await w(200);const ks=[...document.querySelectorAll('#algrid .alk:not(.lock)')].slice(0,3);ks.forEach(k=>k.click());
+ S.v='album';S.alT='cartas';R();await w(200);document.querySelector('#algrid .alk:not(.lock)').click();await w(100);
+ albZoomFlip();albZoomFlip();albZoomFlip();albZoomFlip();albZoomFlip();await w(100);
  dp=msProg().p;wp=mwProg().p;o.flipTick=dp.flip===3&&wp.flip===3;
- ks[0].click();o.unflipNo=msProg().p.flip===3;
+ albZoomFlip();o.unflipNo=msProg().p.flip===3;albZoomClose();await w(50);
  const ids=ALBP.slice(0,10).map(c=>c.id);S.me.shop.xi=ids.slice(0,9).concat([null]);
  S.v='liga';R();await w(100);await xiSet(9,ids[9]);await w(200);dp=msProg().p;wp=mwProg().p;o.xiTick=dp.xiset===1&&wp.xiset===1&&wp.xi10===1;
  go('home');await w(100);go('liga');await w(100);o.visitTick=msProg().p.v_liga>=1;

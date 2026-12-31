@@ -2,6 +2,11 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.23.3
+- Álbum: zoom del cromo al tocarlo, con flechas para navegar entre tus cartas y giro para ver el dorso.
+- Simulador: puntos entre 11 y 36, réplica solo con 1 punto de diferencia (~15%), resultado coherente con los puntos, textos más limpios y «Saltar al final» discreto.
+- Botón central del menú más grande.
+
 ## 0.23.2
 - Simulador de Mi Liga: tabla sin etiquetas de zona (solo colores y leyenda) y opción de guardar la simulación a medias para continuarla después (en este dispositivo).
 

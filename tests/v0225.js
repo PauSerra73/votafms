@@ -91,6 +91,23 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  simResume();await w(100);simEnd();await w(100);o.finBorra=!localStorage.getItem('vfms_simsave_a1')&&!!document.querySelector('.smc');
  simExit();await w(100);
  simGo();await w(50);simRev(1);simExit(true);await w(100);simDrop();await w(100);o.descartar=!localStorage.getItem('vfms_simsave_a1')&&!/simulación guardada/i.test(document.body.innerText);
+ /* puntos 11-36, réplica solo con 1 punto de diferencia y ~15% de las batallas */
+ o.puntos=(()=>{let n=0,rep=0,ok=true;for(let sd=1;sd<=150;sd++){const s=fmsSim('l10',{alea:'media',estilo:true},sd,[]);s.J.forEach(j=>j.bat.forEach(b=>{n++;if(b.rep)rep++;if(b.pa<11||b.pa>36||b.pb<11||b.pb>36||b.pa===b.pb)ok=false;if((b.qa>b.qb)!==(b.pa>b.pb))ok=false;if(b.rep&&b.qa+b.qb!==3)ok=false;if(!b.rep&&Math.abs(b.pa-b.pb)<1)ok=false}))}const q=rep/n;return ok&&q>.11&&q<.19})();
+ o.replicaSolo1=(()=>{let ok=true,hay=0;for(let sd=1;sd<=100;sd++){const s=fmsSim('l10',{alea:'media'},sd,[]);s.J.forEach(j=>j.bat.forEach(b=>{if(b.rep){hay++}}))}return hay>20})();
+ S.v='liga';R();await w(100);simGo();await w(100);
+ o.textoLineUp=/Line Up queda bloqueado/.test(document.body.innerText)&&!/Cruces de menor/.test(document.body.innerText);
+ o.skipDiscreto=!!document.querySelector('.smskip')&&!/⏩/.test(document.querySelector('.smcur').innerText);
+ simRev(1);await w(100);o.puntosUI=/\d+-\d+/.test(document.querySelector('.smcur .smb b small').innerText);
+ simExit();await w(100);
+ /* zoom del álbum con flechas */
+ S.v='album';S.alT='cartas';R();await w(200);
+ const ls=()=>S._zl.length;document.querySelector('#algrid .alk:not(.lock)').click();await w(100);
+ const id0=S.alZ,n=ls();o.zoomAbre=!!document.querySelector('.alzoom')&&n>2&&S._zl[0]===id0;
+ albZoomGo(1);await w(50);o.zoomSig=S.alZ===S._zl[1];albZoomGo(-1);albZoomGo(-1);await w(50);o.zoomEnvuelve=S.alZ===S._zl[n-1];
+ document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));await w(50);o.zoomTecla=S.alZ===S._zl[0];
+ albZoomFlip();await w(50);o.zoomGira=!!document.querySelector('.alz-card .alk.flip');albZoomGo(1);await w(50);o.zoomResetGiro=!S.alZf;
+ albZoomClose();await w(50);o.zoomCierra=!document.querySelector('.alzoom');
+ S.v='home';R();await w(100);o.navMedio=document.querySelectorAll('#nav button.nmid').length===1&&document.querySelector('#nav button.nmid').getAttribute('aria-label')==='Menú';
  o.sinModo=(()=>{const s=fmsSim('l10',{alea:'media'},7,[]);return s.J.every(j=>j.m===0)})();
  o.modoE=(()=>{const s=fmsSim('e16',{alea:'media'},3,[]);return new Set(s.R.map(x=>x.m)).size>=1})();
  o.sinTxtModo=await (async()=>{S.v='liga';simGo();await w(200);const c=document.querySelector('.smcur');return !!c&&!/modo/i.test(c.innerText)})();

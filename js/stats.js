@@ -54,12 +54,25 @@
  /* ---------- Cromo: media delante, stats detrás ---------- */
  const esc2=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
  const _ac=albCard;
- albCard=function(c,n,o){const h=_ac.apply(this,arguments);if(!ADM()||(o&&o.locked))return h;const i=h.indexOf('<div class="alk-bar">');if(i<0)return h;
+ albCard=function(c,n,o){let h=_ac.apply(this,arguments);if(c&&c.id&&!(o&&o.locked))h=h.replace('<div class="alk ','<div data-id="'+c.id+'" class="alk ');if(!ADM()||(o&&o.locked))return h;const i=h.indexOf('<div class="alk-bar">');if(i<0)return h;
   const s=cardSt(c),ov=cardOvr(c),tp=cardTipo(c);
   const front=`<span class="alk-ov"><b>${ov}</b><i>${TAB[tp]||String(tp).slice(0,3).toUpperCase()}</i></span>`;
   const back=`<div class="alk-back"><b class="alk-bn">${esc2(c.n)}</b><em>${tp}</em><div class="alk-bs">${SL.map((l,k)=>`<span>${l}</span><u><i style="width:${s[k]}%"></i></u><b>${s[k]}</b>`).join('')}</div><div class="alk-bo">MEDIA <b>${ov}</b></div></div>`;
   return h.slice(0,i)+front+back+h.slice(i)};
- document.addEventListener('click',e=>{const k=e.target&&e.target.closest&&e.target.closest('#algrid .alk');if(k&&ADM()&&!k.classList.contains('lock')){k.classList.toggle('flip');if(k.classList.contains('flip'))try{msTick('flip')}catch(_){}}});
+ /* ---------- Zoom de cromo: al tocar una carta del álbum se ve grande y centrada, con flechas para pasar a las demás; ahí se gira para ver el dorso ---------- */
+ document.addEventListener('click',e=>{const k=e.target&&e.target.closest&&e.target.closest('#algrid .alk:not(.lock)');if(k&&k.dataset.id){S.alZ=k.dataset.id;S.alZf=false;R()}});
+ window.albZoomClose=()=>{S.alZ=null;S.alZf=false;R()};
+ window.albZoomGo=d=>{const l=S._zl||[],i=l.indexOf(S.alZ);if(i<0||!l.length)return;S.alZ=l[(i+d+l.length)%l.length];S.alZf=false;R()};
+ window.albZoomFlip=()=>{S.alZf=!S.alZf;if(S.alZf)try{msTick('flip')}catch(_){}R()};
+ function zoomH(){const id=S.alZ;if(!id)return '';const c=ALB.find(x=>x.id===id),own=albOwnV();if(!c||!own[id])return '';const l=S._zl||[id],i=Math.max(0,l.indexOf(id)),many=l.length>1;
+  let card=albCard(c,own[id],{big:1});if(S.alZf)card=card.replace('class="alk ','class="alk flip ');
+  return `<div class="alzoom" onclick="albZoomClose()" role="dialog" aria-label="${esc2(c.n)}"><div class="alz-in" onclick="event.stopPropagation()"><button class="alz-x" onclick="albZoomClose()" aria-label="Cerrar">✕</button>
+   <div class="alz-row">${many?'<button class="alz-arr" onclick="albZoomGo(-1)" aria-label="Carta anterior">‹</button>':''}<div class="alz-card" onclick="albZoomFlip()">${card}</div>${many?'<button class="alz-arr" onclick="albZoomGo(1)" aria-label="Carta siguiente">›</button>':''}</div>
+   <div class="alz-i">${i+1} / ${l.length} · toca la carta para girarla</div></div></div>`}
+ const albOwnV=()=>{try{return typeof cur==='function'?cur():albOwn()}catch(e){return albOwn()}};
+ document.addEventListener('keydown',e=>{if(!S.alZ)return;if(e.key==='ArrowLeft')albZoomGo(-1);else if(e.key==='ArrowRight')albZoomGo(1);else if(e.key==='Escape')albZoomClose()});
+ {let tx=null;document.addEventListener('touchstart',e=>{tx=S.alZ&&e.target.closest&&e.target.closest('.alz-in')?e.touches[0].clientX:null},{passive:true});
+  document.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>60)albZoomGo(dx<0?1:-1)},{passive:true})}
 
  /* ---------- Simulador ---------- */
  const FORMS={l10:['Liga de 10',10],l12:['Formato 2023 (2 grupos de 6)',12],e8:['Eliminatoria de 8',8],e16:['Eliminatoria de 16',16]};
@@ -82,10 +95,19 @@
  const gauss=r=>{let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
  const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const mk=(c,cpu)=>({id:c.id,n:c.n,p:c.p0||c.p,ov:cardOvr(c),tp:cardTipo(c),st:cardSt(c),cpu:!!cpu});
- function battle(a,b,mode,r,op){const w=MODOS[mode][1],sd=ALEA[op.alea][1],ef=x=>SK.reduce((s,k,i)=>s+(w[k]||0)*x.st[i],0);
-  const ea=ef(a)+(op.estilo?sBonus(a.tp,b.tp):0),eb=ef(b)+(op.estilo?sBonus(b.tp,a.tp):0),fa=gauss(r)*sd*.5,fb=gauss(r)*sd*.5;
-  let qa=0,qb=0,pa=0,pb=0;for(let j=0;j<3;j++){const sa=ea+fa+gauss(r)*sd,sb=eb+fb+gauss(r)*sd;pa+=Math.max(0,Math.round(sa/10));pb+=Math.max(0,Math.round(sb/10));if(sa>sb)qa++;else qb++}
-  return {a:a.id,b:b.id,qa,qb,pa,pb,m:mode}}
+ /* Puntos de cada MC en una batalla: entre 11 y 36 (normal centrada según su nivel). Réplica solo si hay 1 punto de diferencia. */
+ const PSD={baja:2,media:3,alta:5},PREP=.92;
+ function battle(a,b,mode,r,op){const w=MODOS[mode][1],ef=x=>SK.reduce((s,k,i)=>s+(w[k]||0)*x.st[i],0);
+  const ea=ef(a)+(op.estilo?sBonus(a.tp,b.tp):0),eb=ef(b)+(op.estilo?sBonus(b.tp,a.tp):0),sd=PSD[op.alea]||3;
+  const pts=e=>Math.max(11,Math.min(36,Math.round(11+(e-45)*.5+gauss(r)*sd)));
+  let pa=pts(ea),pb=pts(eb),rep=false;
+  if(pa===pb){if(r()<.5){if(pa<36)pa++;else pb--}else{if(pb<36)pb++;else pa--}}
+  if(Math.abs(pa-pb)===1&&r()<PREP){rep=true;const d=(ea-eb)/25;let ra,rb,g=0;
+   do{ra=Math.max(0,Math.min(4,Math.round(2+gauss(r)*1.2+d)));rb=Math.max(0,Math.min(4,Math.round(2+gauss(r)*1.2-d)))}while(ra===rb&&++g<20);
+   if(ra===rb){if(r()<.5)ra++;else rb++}
+   pa=Math.min(36,pa+ra);pb=Math.min(36,pb+rb);if(pa===pb){if(ra>rb)pb=pa-1;else pa=pb-1}}
+  const df=Math.abs(pa-pb),big=rep?false:df>=5?r()<.8:df>=3?r()<.4:false,qw=big?3:2,ql=big?0:1;
+  return {a:a.id,b:b.id,qa:pa>pb?qw:ql,qb:pb>pa?qw:ql,pa,pb,rep,m:mode}}
  function robin(P,r,op){const n=P.length,arr=P.map((_,i)=>i),J=[];
   for(let j=0;j<n-1;j++){const md=0,bt=[];for(let i=0;i<n/2;i++){const x=P[arr[i]],y=P[arr[n-1-i]];bt.push(battle(x,y,md,r,op))}{const ov={};P.forEach(q=>ov[q.id]=q.ov);const av=b=>ov[b.a]+ov[b.b];bt.sort((u,v)=>av(u)-av(v)||(u.a<v.a?-1:1))}J.push({m:md,bat:bt});arr.splice(1,0,arr.pop())}
   return J}
@@ -121,9 +143,10 @@
  const lig=()=>{const own=albOwn();return ((shopS().xi||[]).slice(0,10)).filter(id=>id&&own[id])};
  const ne=p=>`<span class="smn${p.cpu?' cpu':' mi'}">${albFlag(p.p)} <b>${esc2(p.n)}</b> <i>${p.ov}</i>${p.cpu?' 🤖':''}</span>`;
  const ZT=(n,f,i)=>f==='l10'?(i===0?['c','Campeón']:i===7?['p','Play Off']:i>=n-2?['d','Descenso']:['','']):(i===0?['c','Play Off Campeonato']:i===n-1?['d','Última oportunidad']:['','']);
+ const mid=rs=>`<b>${rs.qa}-${rs.qb}<small>${rs.pa}-${rs.pb}${rs.rep?' · R':''}</small></b>`;
  const legH=prov=>`<div class="mu smlg">${prov?'Colores provisionales: ':'Colores: '}<i class="zc"></i>Campeón <i class="zp"></i>Play Off <i class="zd"></i>Descenso · Desempate: puntos → enfrentamiento directo → PTB</div>`;
  function resH(s){if(!s)return '';s._x={};[s.po&&s.po.b,s.fin&&s.fin.b].forEach(p=>{if(p)s._x[p.id]=p});
-  const pl=id=>s.players.find(p=>p.id===id)||s._x[id],line=(a,b,rs)=>`<div class="smb"><span class="${rs.qa>rs.qb?'w':''}">${ne(a)}</span><b>${rs.qa}-${rs.qb}</b><span class="${rs.qb>rs.qa?'w':''}">${ne(b)}</span></div>`;
+  const pl=id=>s.players.find(p=>p.id===id)||s._x[id],line=(a,b,rs)=>`<div class="smb"><span class="${rs.qa>rs.qb?'w':''}">${ne(a)}</span>${mid(rs)}<span class="${rs.qb>rs.qa?'w':''}">${ne(b)}</span></div>`;
   let h=`<div class="smc"><div class="smcm">🏆 Campeón</div>${ne(s.champ)}</div>`;
   if(s.T)h+=s.T.map((T,gi)=>`<div class="smt">${s.g?`<b>${s.g[gi]}</b>`:''}<table><tr><th>#</th><th>MC</th><th>PJ</th><th>G</th><th>Pts</th><th>PTB</th></tr>${T.map((x,i)=>{const z=ZT(T.length,s.fmt,i);return `<tr class="z${z[0]}"><td>${i+1}</td><td>${ne(x.p)}</td><td>${x.pj}</td><td>${x.g}</td><td><b>${x.pts}</b></td><td>${x.pt}</td></tr>`}).join('')}</table></div>${s.fmt==='l10'?legH(false):''}`).join('');
   if(s.po)h+=`<div class="smt"><b>Play Off (8º contra un aspirante)</b>${line(s.po.a,s.po.b,s.po.res)}<div class="mu" style="font-size:12px">${s.po.ok?s.po.a.n+' mantiene la categoría.':s.po.a.n+' desciende.'}</div></div>`;
@@ -131,7 +154,7 @@
   if(s.J)h+=`<details class="smt"><summary><b>Jornadas</b></summary>${s.J.map((j,i)=>`<div class="smj"><em>Jornada ${i+1}</em>${j.bat.map(b=>line(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`;
   if(s.R)h+=s.R.map(x=>`<div class="smt"><b>${x.t} · ${MODOS[x.m][0]}</b>${x.bat.map(b=>line(pl(b.a),pl(b.b),b)).join('')}</div>`).join('');
   return h}
- const lineF=(a,b,rs)=>`<div class="smb"><span class="${rs.qa>rs.qb?'w':''}">${ne(a)}</span><b>${rs.qa}-${rs.qb}</b><span class="${rs.qb>rs.qa?'w':''}">${ne(b)}</span></div>`;
+ const lineF=(a,b,rs)=>`<div class="smb"><span class="${rs.qa>rs.qb?'w':''}">${ne(a)}</span>${mid(rs)}<span class="${rs.qb>rs.qa?'w':''}">${ne(b)}</span></div>`;
  const tblH=(T,zones,fmt,tit)=>`<div class="smt">${tit?`<b>${tit}</b>`:''}<table><tr><th>#</th><th>MC</th><th>PJ</th><th>G</th><th>Pts</th><th>PTB</th></tr>${T.map((x,i)=>{const z=zones?ZT(T.length,fmt,i):['',''];return `<tr class="z${z[0]}"><td>${i+1}</td><td>${ne(x.p)}</td><td>${x.pj}</td><td>${x.g}</td><td><b>${x.pts}</b></td><td>${x.pt}</td></tr>`}).join('')}</table></div>`;
  /* Liga de 10 jornada a jornada: primero los cruces, luego los resultados (uno a uno o todos), y a la siguiente */
  function stepH(s){if(s.fmt!=='l10'||!s.J)return resH(s);
@@ -144,9 +167,9 @@
   const nxt=st+1>=tot?'🏆 Ver clasificación final y campeón':(st+1===nJ&&s.po)?'Siguiente: Play Off ▶':`Jornada ${st+2} ▶`;
   const comp=isPo?nJ:(done?st+1:st),prev=Math.min(st,nJ);
   const live=!isPo&&K>0&&!done,JL=live?s.J.slice(0,st).concat([{bat:bats.slice(0,K)}]):s.J.slice(0,comp);
-  return `<div class="smt smcur"><div class="smprog"><i style="width:${Math.round((st+(done?1:K/bats.length))*100/tot)}%"></i></div><b>${title}</b><div class="mu" style="font-size:12px;margin:2px 0 6px">${done?'Resultados:':K?'Resultados a medida que los vas viendo:':'Cruces de menor a mayor nivel (media de medias). Pulsa para ver los resultados.'}</div>${rows}
+  return `<div class="smt smcur"><div class="smprog"><i style="width:${Math.round((st+(done?1:K/bats.length))*100/tot)}%"></i></div><b>${title}</b>${rows}
    <div style="margin-top:10px">${done?`<button class="btn" style="margin:0" onclick="simNext()">${nxt}</button>`:`<div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="simRev(1)">Ver ${K?'siguiente ':''}resultado</button><button class="btn s" style="margin:0;width:auto" onclick="simRev(99)">Todos</button></div>`}</div>
-   <button class="btn s sm" style="margin:8px 0 0" onclick="simEnd()">⏩ Saltar al final</button></div>
+   <div style="text-align:center;margin-top:10px"><button class="smskip" onclick="simEnd()">Saltar al final</button></div></div>
   ${comp>0||live?tblH(tabla(s.players,JL),true,'l10',live?`Clasificación en directo · jornada ${st+1} (${K}/${bats.length})`:`Clasificación tras la jornada ${comp}`)+legH(true):''}
   ${prev>0?`<details class="smt"><summary><b>Jornadas anteriores</b></summary>${s.J.slice(0,prev).map((j,i)=>`<div class="smj"><em>Jornada ${i+1}</em>${j.bat.map(b=>lineF(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`:''}`}
  window.simSet=(k,v)=>{if(k==='simF'&&v!=='l10')return;S[k]=v;S.simR=null;R()};
@@ -172,11 +195,12 @@
   <div class="albar"><span>Azar</span>${Object.keys(ALEA).map(k=>ch('simA',k,ALEA[k][0],a===k)).join('')}<button class="${S.simE===false?'':'on'}" style="margin-left:auto" onclick="S.simE=${S.simE===false};S.simR=null;R()">Ventaja de estilo</button></div>
   ${(()=>{const o=simLoad();if(!o)return '';const t=simTot(o.r),jn=o.j>=o.r.J.length?'Play Off':`Jornada ${o.j+1} de ${o.r.J.length}`;return `<div class="smt" style="margin-top:10px"><b>💾 Simulación guardada</b><div class="mu" style="font-size:12px;margin:2px 0 8px">${jn} · ${new Date(o.ts).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div><div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="simResume()">▶️ Continuar</button><button class="btn s" style="margin:0;width:auto" onclick="simDrop()">Descartar</button></div></div>`})()}<button class="btn" style="margin-top:10px" onclick="simGo()">▶️ Simular</button></div>`}
  window.addEventListener('popstate',()=>{if(!S.simOn)return;if(simUnsaved()){try{history.pushState({vsim:1},'')}catch(_){}if(!confirm('¿Salir sin guardar? Se perderá la simulación en curso.'))return;simClose();R();return}simClose();R()});
- function simPantalla(){return `<div class="smw"><div class="row" style="gap:8px;margin-bottom:8px"><button class="btn s sm" style="margin:0" onclick="simExit()">← Volver a Mi Liga</button>${(S.simJ||0)<simTot(S.simR)?`<button class="btn sm" style="margin:0" onclick="simExit(true)">💾 Guardar y salir</button>`:''}</div><h3>🏟️ Simulación en curso</h3><div class="mu" style="font-size:12px;margin-bottom:8px">Tu Mi Liga queda bloqueada hasta que vuelvas atrás.</div>${stepH(S.simR)}<button class="btn s" style="margin-top:12px" onclick="simGo()">🔁 Repetir simulación</button></div>`}
+ function simPantalla(){return `<div class="smw"><div class="row" style="gap:8px;margin-bottom:8px"><button class="btn s sm" style="margin:0" onclick="simExit()">← Volver a Mi Liga</button>${(S.simJ||0)<simTot(S.simR)?`<button class="btn sm" style="margin:0" onclick="simExit(true)">💾 Guardar y salir</button>`:''}</div><h3>🏟️ Simulación en curso</h3><div class="mu" style="font-size:12px;margin-bottom:8px">Tu Line Up queda bloqueado hasta que vuelvas atrás.</div>${stepH(S.simR)}<button class="btn s" style="margin-top:12px" onclick="simGo()">🔁 Repetir simulación</button></div>`}
  const _av=window.albumV;
  window.albumV=function(){let h=_av.apply(this,arguments);const T=S.alT||'cartas';
   if(!ADM())return h;
-  if(T==='cartas'&&typeof h==='string')h=h.replace('<div class="albar">','<div class="mu" style="margin:0 2px 6px;font-size:12px">💡 Toca una carta para ver sus stats.</div><div class="albar">');
+  if(T==='cartas'&&typeof h==='string')h=h.replace('<div class="albar">','<div class="mu" style="margin:0 2px 6px;font-size:12px">💡 Toca una carta para verla en grande y girarla.</div><div class="albar">');
+  if(T==='cartas'&&typeof h==='string')h+=zoomH();
   return h};
  const _lv=window.ligaV;
  window.ligaV=function(){if(S.simOn&&S.simR&&S.me&&!S.alView)return simPantalla();S.simOn=false;let h=_lv.apply(this,arguments);if(ADM()&&!S.alView&&S.me&&typeof h==='string'&&h.indexOf('class="pg"')>=0)h+=simH();return h};
