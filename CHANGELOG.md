@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.23.6
+- Batalla libre compartida: se guardan en la base de datos (colecciones `libres` y `comps`), con competición (país, logo), año, ronda y link; cualquiera puede votarlas.
+- Planillas libres: 2 rounds + «+ Round»; planilla antigua con 6 casillas por round.
+
 ## 0.23.5
 - Ajustes: botón «Limpiar caché» (borra caché y service worker y recarga, sin perder sesión ni datos).
 - El vídeo de YouTube se retoma desde el último punto visto al volver a una batalla.

@@ -4,7 +4,7 @@
 /* ===== Duelo: video solo del anfitrión · planilla 0,5 · borradores · nombres en el chat ===== */
 
 const drId=k=>String(k).replace(/[^a-z0-9|]/gi,'_').slice(0,120);
-const drKeyNow=()=>bkey({free:!!S.libre,l:S.lg,temp:S.temp,a:S.bt.a,b:S.bt.b,lx:S.bt.lx});
+const drKeyNow=()=>bkey({free:!!S.libre,l:S.lg,temp:S.temp,a:S.bt.a,b:S.bt.b,lx:S.bt.lx,lb:S.bt.lb});
 function drToast(t){try{const el=document.createElement('div');el.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99999;background:var(--cd);color:var(--tx);border:1px solid var(--ac);border-radius:14px;padding:10px 16px;font:700 13px/1.3 inherit;box-shadow:var(--sh);max-width:86vw;text-align:center';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),3800)}catch(e){}}
 const DR_TTL=18e5; /* 30 min */
 function drPurge(){const D=S.dr;if(!D)return false;let ch=false;Object.keys(D.m).forEach(k=>{const d=D.m[k];if(!d||!(Date.now()-(d.ts||0)<=DR_TTL)){delete D.m[k];ch=true}});if(ch)drStore();return ch}
@@ -13,11 +13,11 @@ async function drSync(){const D=S.dr;if(!D||D.sync||!FB||!S.me)return;D.sync=1;t
 function drStore(localOnly){const D=S.dr;if(!D)return;try{localStorage.setItem('vfms_dr_'+D.uid,JSON.stringify(D.m))}catch(e){}if(localOnly)return;try{FB.fm.updateDoc(FB.fm.doc(FB.db,'users',D.uid),{drafts:D.m}).catch(()=>{})}catch(e){}}
 const drList=()=>Object.values(drMap()).sort((x,y)=>(y.ts||0)-(x.ts||0));
 function saveDraft(){if(!S.me)return openAuth('create');if(!S.bt||S.fmt!=='actual'||!hasScores()||S.duelOn)return;const m=drMap(),k=drKeyNow();
- m[drId(k)]={k,l:S.lg,free:!!S.libre,temp:S.temp||'2026',a:S.bt.a,b:S.bt.b,j:S.bt.j||'',y:S.bt.y||null,sc:JSON.stringify(S.sc),rep:S.rep||null,hf:S.hf?1:0,dif:S.dif||null,first:S.first||0,fmt:'actual',ri:S.ri||0,pi:S.pi||0,ts:Date.now()};
+ m[drId(k)]={k,l:S.lg,free:!!S.libre,lb:(S.bt&&S.bt.lb)||'',temp:S.temp||'2026',a:S.bt.a,b:S.bt.b,j:S.bt.j||'',y:S.bt.y||null,sc:JSON.stringify(S.sc),rep:S.rep||null,hf:S.hf?1:0,dif:S.dif||null,first:S.first||0,fmt:'actual',ri:S.ri||0,pi:S.pi||0,ts:Date.now()};
  drStore();S.drOn=false;drToast('Votación guardada ⏸ Tienes 30 minutos para retomarla desde Inicio o abriendo esa batalla');go('home')}
 function drApply(){S.drOn=false;if(S.v!=='vote'||S.editId||S.duelOn||!S.me||!S.bt)return;const k=drKeyNow(),d=drMap()[drId(k)];if(!d||d.k!==k)return;
  let sc;try{sc=JSON.parse(d.sc)}catch(e){return}if(!Array.isArray(sc)||!sc[0])return;
- const l=curL();
+ if(S.libre&&d.fmt!=='antigua')S.lrN=Math.max(1,sc[0][0].length);const l=curL();
  if(d.fmt==='antigua'){
   const rds=fmtRounds('antigua',l);let n=rds.length;
   if(d.rep==='voted'&&sc.length===n+1){rds.push(REP);n++}
@@ -31,7 +31,7 @@ function drApply(){S.drOn=false;if(S.v!=='vote'||S.editId||S.duelOn||!S.me||!S.b
  if(S.fmt!=='actual'&&S.rounds[S.ri]&&S.pi>=S.rounds[S.ri].p.length)S.pi=0;
  S.sheet=null;S.selA=null;S.selB=null;S.drOn=true;S.drDone=null;VKEY=null;R();drToast('Retomaste tu votación donde la dejaste ▶')}
 function drDiscard(){if(!confirm('¿Descartar lo que llevabas y empezar de cero?'))return;const m=drMap();delete m[drId(drKeyNow())];drStore();S.drOn=false;start(S.bt)}
-function drResume(i){const d=drList()[i];if(!d)return;S.lg=d.l;S.err='';start({a:d.a,b:d.b,j:d.j,y:d.y,libre:!!d.free,temp:d.temp,first:d.first})}
+function drResume(i){const d=drList()[i];if(!d)return;S.lg=d.l;S.err='';start({a:d.a,b:d.b,j:d.j,y:d.y,libre:!!d.free,temp:d.temp,first:d.first,lb:d.lb||''})}
 const _start0=start;start=function(b){S.drDone=null;_start0(b);try{drApply()}catch(e){}};
 const _pv0=pushVote;pushVote=async function(v){await _pv0(v);try{if(S.last===v){const m=drMap(),i=drId(bkey(v));S.drDone=i;if(m[i]){delete m[i];drStore()}}}catch(e){}};
 const _rm0=refreshMine;refreshMine=async function(){await _rm0.apply(this,arguments);try{S.dr=null;drMap()}catch(e){}};
@@ -135,6 +135,7 @@ function actSync(l,t){let rows=null;const base=ACT_BASE||ACT.map(x=>({...x}));
  else if(l&&l.i==='in'&&t==='2020'&&!S.libre&&!S.duelOn&&S.bt&&/Fase de grupos/.test(S.bt.j||''))rows=A10('INCREMENTAL','8X8');
  else if(!S.libre&&!S.duelOn&&ACT_OLD[t])rows=ACT_OLD[t];
  {const po=window.plAct&&window.plAct(l,t);if(po)rows=po}
+ if(S.libre&&S.lrN)rows=libreActRows();
  const ov=window.__actOvr;
  if(ov&&ov.join('|')!==(rows||base).map(x=>x.k).join('|'))rows=ov.map(k=>({k:String(k),max:/^ACAPELLA/i.test(k)?4:10}));
  if(rows){if(!ACT_BASE)ACT_BASE=base;ACT.splice(0,ACT.length,...rows.map(x=>({...x})))}
