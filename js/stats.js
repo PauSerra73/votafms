@@ -111,7 +111,7 @@
   let aw,rep=false;if(na>=2||nb>=2)aw=na>=2;else{rep=true;aw=(ea-eb)+gauss(r)*A>0}
   const qw=rep?2:3,ql=rep?1:0;
   /* visitas de la batalla: se revelan junto a los puntos */
-  const W=aw?a:b,Lo=aw?b:a,vw=window.vlViews&&op.vir!=null?vlViews(a,b,op.vir,{rep,up:W.ov<=Lo.ov-6},gauss(r)):0;
+  const W=aw?a:b,Lo=aw?b:a,vw=window.vlViews&&op.vir!=null?Math.round(vlViews(a,b,op.vir,{rep,up:W.ov<=Lo.ov-6},gauss(r))*(op.vmul||1)):0;
   return {a:a.id,b:b.id,qa:aw?qw:ql,qb:aw?ql:qw,pa,pb,rep,jv,jp,m:mode,vw}}
  function robin(P,r,op){const n=P.length,arr=P.map((_,i)=>i),J=[];
   for(let j=0;j<n-1;j++){const md=0,bt=[];for(let i=0;i<n/2;i++){const x=P[arr[i]],y=P[arr[n-1-i]];bt.push(battle(x,y,md,r,op))}{const ov={};P.forEach(q=>ov[q.id]=q.ov);const av=b=>ov[b.a]+ov[b.b];bt.sort((u,v)=>av(u)-av(v)||(u.a<v.a?-1:1))}J.push({m:md,bat:bt});arr.splice(1,0,arr.pop())}
@@ -125,16 +125,17 @@
    o.push(...g);i=j}
   return o}
  /* ids: cartas de Cajón Desastre; devuelve la simulación completa (determinista con la misma semilla) */
- function fmsSim(fmt,op,seed,ids,lgid){const NL=lgid&&window.nlgDef?nlgDef(lgid):null;op={alea:ALEA[op&&op.alea]?op.alea:'media',estilo:!op||op.estilo!==false};if(!FORMS[fmt])fmt='l10';
+ function fmsSim(fmt,op,seed,ids,lgid){const NL=lgid&&window.nlgDef?nlgDef(lgid):null;op={alea:ALEA[op&&op.alea]?op.alea:'media',estilo:!op||op.estilo!==false,nopo:!!(op&&op.nopo),vmul:op&&+op.vmul>0?+op.vmul:1,angry:op&&Array.isArray(op.angry)?op.angry:[]};if(!FORMS[fmt])fmt='l10';
   const r=mul(seed>>>0),N=FORMS[fmt][1],mine=(ids||[]).map(id=>ALB.find(c=>c.id===id)).filter(Boolean);
   let sel=mine.map(c=>mk(c,0));if(sel.length>N)sel=sel.sort((a,b)=>b.ov-a.ov).slice(0,N);
+  if(op.angry.length)sel.forEach(p=>{if(op.angry.includes(p.id)){p.ov=Math.round(p.ov*.93);p.st=p.st.map(x=>Math.round(x*.93))}});
   const used=new Set(sel.map(p=>p.id));let pool=shuf(ALBP.filter(c=>!used.has(c.id)),r);
   if(NL)pool=pool.filter(c=>!nlgForeign(NL,c))
   else while(sel.length<N&&pool.length){const c=pool.shift();sel.push(mk(c,1))}
   const vir=window.vlVir?vlVir(sel):null;op.vir=vir?vir.v:null;
   const S0={fmt,op,seed,N,players:sel,vir,mine:mine.length,lg:NL?NL.i:null,lgn:NL?NL.n:null,sedes:NL&&window.nlgSedes?nlgSedes(NL.i,seed,10):null},byId={};sel.forEach(p=>byId[p.id]=p);
   if(fmt==='l10'){const J=robin(shuf(sel,r),r,op),T=tabla(sel,J),asp=pool.shift(),po8=asp?mk(asp,1):null;
-   let po=null;if(T[7]&&po8){const md=0,b=battle(T[7].p,po8,md,r,op);po={a:T[7].p,b:po8,res:b,ok:b.qa>b.qb}}
+   let po=null;if(T[7]&&po8&&!op.nopo){const md=0,b=battle(T[7].p,po8,md,r,op);po={a:T[7].p,b:po8,res:b,ok:b.qa>b.qb}}
    return {...S0,J,T:[T],po,champ:T[0].p}}
   if(fmt==='l12'){const s=sel.slice().sort((a,b)=>b.ov-a.ov),A=[],B=[];[0,3,4,7,8,11].forEach(i=>A.push(s[i]));[1,2,5,6,9,10].forEach(i=>B.push(s[i]));
    const JA=robin(shuf(A,r),r,op),JB=robin(shuf(B,r),r,op),mods=JA.map(j=>j.m);JB.forEach((j,i)=>{j.m=mods[i];j.bat=j.bat.map(b=>({...b,m:mods[i]}))});
@@ -144,6 +145,7 @@
   let cur=shuf(sel,r);const R=[],nm={16:['Octavos','Cuartos','Semifinales','Final'],8:['Cuartos','Semifinales','Final']}[N];
   nm.forEach(t=>{const md=Math.floor(r()*MODOS.length),bat=[],nx=[];for(let i=0;i<cur.length;i+=2){const b=battle(cur[i],cur[i+1],md,r,op);bat.push(b);nx.push(b.qa>b.qb?cur[i]:cur[i+1])}R.push({t,m:md,bat});cur=nx});
   return {...S0,R,champ:cur[0]}}
+ window.simPlayoff=(ida,idb,seed)=>{const ca=ALB.find(c=>c.id===ida),cb=ALB.find(c=>c.id===idb);if(!ca||!cb)return null;const a=mk(ca,0),b=mk(cb,0),res=battle(a,b,0,mul(seed>>>0),{alea:S.simA||'media',estilo:S.simE!==false,vir:null,vmul:1,angry:[]});return {a,b,res,ok:res.qa>res.qb}};
  Object.assign(window,{fmsSim,SIM_FORMS:FORMS,setStyleRules,getStyleRules,SV_DEF:svDef,STYLE_BONUS:sBonus,SV_MAX,SV_FIX:svFix,SIM_TABLA:tabla});
 
  /* ---------- Interfaz en Cajón Desastre ---------- */
@@ -228,7 +230,7 @@
   simClose();try{if(history.state&&history.state.vsim)history.back()}catch(_){}R();window.scrollTo(0,0)};
  window.simResume=()=>{const o=simLoad();if(!o)return;S.simR=o.r;S.simJ=o.j;S.simK=o.k;S.simSig=simSig();S.simFromSave=true;if(!S.simOn){S.simOn=true;try{history.pushState({vsim:1},'')}catch(_){}}R();window.scrollTo(0,0)};
  window.simDrop=()=>{try{localStorage.removeItem(SVK())}catch(e){}R()};
- window.simGo=()=>{if(!ADM())return;if(S.lgSel&&!S.alView&&lig().length<10){try{achFail('Completa las 10 cartas de la liga para simular.')}catch(e){}return}S.simSig=null;S.simFromSave=false;if(!S.simOn){S.simOn=true;try{history.pushState({vsim:1},'')}catch(_){}}S.simR=fmsSim('l10',{alea:S.simA||'media',estilo:S.simE!==false},Math.floor(Math.random()*4294967295),lig(),S.lgSel&&!S.alView?S.lgSel:null);try{msTick('sim');if(S.simR.champ&&!S.simR.champ.cpu)msTick('win')}catch(_){}S.simJ=0;S.simK=0;try{if(S.simR.vir)msMax('maxvir',S.simR.vir.v);if(S.simR.mine>=10)vlMissionTick(lig());if(S.simR.champ&&!S.simR.champ.cpu&&S.simR.vir&&S.simR.vir.v>=60)msTick('winvir')}catch(_){}R();window.scrollTo(0,0)};
+ window.simGo=()=>{if(!ADM())return;if(S.lgSel&&!S.alView&&lig().length<10){try{achFail('Completa las 10 cartas de la liga para simular.')}catch(e){}return}S.simSig=null;S.simFromSave=false;if(!S.simOn){S.simOn=true;try{history.pushState({vsim:1},'')}catch(_){}}S.simR=fmsSim('l10',{alea:S.simA||'media',estilo:S.simE!==false,...(window.plgOpt&&S.lgSel&&!S.alView?plgOpt(S.lgSel):{})},Math.floor(Math.random()*4294967295),lig(),S.lgSel&&!S.alView?S.lgSel:null);try{msTick('sim');if(S.simR.champ&&!S.simR.champ.cpu)msTick('win')}catch(_){}S.simJ=0;S.simK=0;try{if(S.simR.vir)msMax('maxvir',S.simR.vir.v);if(S.simR.mine>=10)vlMissionTick(lig());if(S.simR.champ&&!S.simR.champ.cpu&&S.simR.vir&&S.simR.vir.v>=60)msTick('winvir')}catch(_){}R();window.scrollTo(0,0)};
  /* misión «visitas en una batalla»: cuenta el máximo de las batallas ya reveladas (en K) */
  const simViewTick=()=>{try{const s=S.simR;if(!s||!s.J)return;const tot=simTot(s),st=S.simJ||0;let b=[];
    if(st>=tot)b=s.J.flatMap(j=>j.bat).concat(s.po?[s.po.res]:[]);else{const isPo=st>=s.J.length,bs=isPo?[s.po.res]:s.J[st].bat;b=bs.slice(0,Math.min(S.simK||0,bs.length))}

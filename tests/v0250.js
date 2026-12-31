@@ -38,7 +38,7 @@ const o=await p.evaluate(async()=>{const o={};const w=ms=>new Promise(r=>setTime
  const fill=nat('es',usedA).filter(c=>!desc.includes(c.id));nl.forEach((x,k)=>{if(!x){const c=fill.shift();nl[k]=c.id}});
  await shopSave({...shopS(),pl:{...shopS().pl,lx:{...shopS().pl.lx,es:nl}}});
  S.lgSel=null;R();await w(50);
- mlGo();await w(150);mlEnd();await w(500);o.mlBtn=/Cerrar temporada 2/i.test(T());
+ for(const lg of Object.keys(shopS().pl.po||{}))await plgPlay(lg);await w(100);mlGo();await w(150);mlEnd();await w(500);o.mlBtn=/Cerrar temporada 2/i.test(T());
  await plgClose();await w(300);const p2=shopS().pl;
  o.t3=p2.t===3;o.vetCaduca=desc.every(id=>!(p2.vet.es&&p2.vet.es[id]));o.dosLigas=Object.keys(p2.h[1].r).sort().join()==='ar,es';
  o.vet2=Object.keys(p2.vet.es).length===2&&Object.keys(p2.vet.ar).length===2;

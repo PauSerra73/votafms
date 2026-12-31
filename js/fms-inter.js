@@ -25,7 +25,7 @@
  const cl=(p,lg,lgi,rank,sfx)=>({...p,id:lg+':'+p.id+(sfx||''),oid:p.id,lg,lgi,rank});
  function build(opt){
   const ids=readyIds(),seed0=Math.floor(Math.random()*4294967295),r=C().mul(seed0^0x9e3779b9),ev=[],byId={},won=new Set();
-  const Ls=ids.map((id,i)=>{const d=nlgDef(id),s=fmsSim('l10',opt,(seed0+i*7919)>>>0,ids10(id),id);s.players.forEach(p=>byId[id+':'+p.id]=cl(p,id,i,0));return {id,n:d.n,s}});
+  const Ls=ids.map((id,i)=>{const d=nlgDef(id),s=fmsSim('l10',{...opt,...(window.plgOpt?plgOpt(id):{})},(seed0+i*7919)>>>0,ids10(id),id);s.players.forEach(p=>byId[id+':'+p.id]=cl(p,id,i,0));return {id,n:d.n,s}});
   const inter=Ls.length>=4,I=Ls.slice(0,4),virOf=lg=>{const l=Ls.find(x=>x.id===lg);return l&&l.s.vir?l.s.vir.v:null};
   const fight=(a,b)=>{const va=virOf(a.lg),vb=virOf(b.lg),op={...opt,vir:va==null||vb==null?null:INTV(va,vb)};return C().battle(a,b,Math.floor(r()*C().MODOS.length),r,op)};
   const tag={},hosts=C().shuf(Ls.map(l=>l.id),r);let hi=0;
