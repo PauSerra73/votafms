@@ -31,7 +31,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.sim=r1.vir&&r1.vir.v===vBest.v&&r1.op.vir===vBest.v&&bats.every(x=>x.vw>=1000)&&JSON.stringify(r1.J)===JSON.stringify(r2.J);
  const lo=fmsSim('l10',{alea:'media'},99,worst.slice(0,10).map(c=>c.id)),med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
  o.masViral=med(bats.map(x=>x.vw))>med(lo.J.flatMap(j=>j.bat).map(x=>x.vw))*20;
- // pantalla de Sandbox con el medidor
+ // pantalla de Modo CEO con el medidor
  S.v='liga';S.lgMode='sandbox';S.lgSel='es';R();await w(100);
  o.cajaSb=/viralidad de la liga/i.test(T())&&/0<small>\/100|0\s*\/100/.test(document.body.innerHTML.replace(/\s+/g,' '))||/viralidad de la liga/i.test(T());
  const es=nlgDef('es');await xiAuto();await w(100);

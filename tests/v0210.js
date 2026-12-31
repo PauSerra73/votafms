@@ -46,7 +46,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  await xiAuto();await w(100);const xi=shopS().xi;o.xiAuto=xi.filter(Boolean).length===10&&new Set(xi).size===10;
  const ranks=xi.map(i=>ALB_ST[ALB.find(c=>c.id===i).r]);o.xiBest=ranks.every((v,i)=>i===0||ranks[i-1]>=v);
  o.xiBtn=!!document.querySelector('.impj');
- const cv=await impDraw({k:'xi',title:'Mi liga ideal',user:'admin',ids:xi,lg:null});o.xiImg=cv.width===1080&&cv.height>700;
+ const cv=await impDraw({k:'xi',title:'Cajón Desastre',user:'admin',ids:xi,lg:null});o.xiImg=cv.width===1080&&cv.height>700;
  /* sobres */
  S.v='album';S.alT='cartas';R();await w(100);o.packs=document.querySelectorAll('.alpk3 button').length===3;
  o.prices=albPkCost('elite')===350&&albPkCost('pais')===300&&albPkCost('dorado')===500;

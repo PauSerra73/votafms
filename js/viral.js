@@ -1,4 +1,4 @@
-/* VotaFMS · viralidad de la liga (0-100) y visitas por batalla. Para Sandbox y Simulación rápida.
+/* VotaFMS · viralidad de la liga (0-100) y visitas por batalla. Para Modo CEO y Simulación rápida.
    Basado en FMS CEO: las visitas dependen de la fama de los dos MCs (aquí, la rareza de la carta), del hype (aquí, la viralidad de la liga) y del nivel (la media).
    La viralidad sube con medias altas, cartas de más rareza y variedad de estilos; repetir mucho un mismo estilo la penaliza. */
 (function(){

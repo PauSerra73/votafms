@@ -1,6 +1,6 @@
-/* VotaFMS · Mi Liga con modos.
+/* VotaFMS · Cajón Desastre con modos.
    - Modo carrera: empiezas con una sola carta y el resto son bots (próximamente).
-   - Sandbox: ligas nacionales con todas las cartas que quieras (máx. 2 extranjeros por liga). La primera es gratis y el resto se desbloquea con monedas.
+   - Modo CEO: ligas nacionales con todas las cartas que quieras (máx. 2 extranjeros por liga). La primera es gratis y el resto se desbloquea con monedas.
    - Simulación rápida: la liga de 10 de siempre, sin cupos. */
 (function(){
  const _lv=window.ligaV,E=s=>esc(s);
@@ -8,9 +8,9 @@
  const back=(to,t)=>`<button class="back" onclick="${to}">${ico('back',18)} ${t}</button>`;
  const modeCard=(ic,t,d,tag,on,dis)=>`<button class="card libre sm mlc${dis?' dis':''}" ${dis?'disabled':`onclick="${on}"`}><div class="row"><div class="lbi">${ic}</div><div style="flex:1;min-width:0;text-align:left"><b style="font-size:16px">${t}</b><div class="mu">${d}</div></div>${tag?`<span class="mlt${dis?' fu':''}">${tag}</span>`:''}</div></button>`;
  function homeH(){const n=nlgUnlocked().length;
-  return `<h1 class="pg">⭐ Mi Liga</h1><div class="mu" style="margin:-8px 2px 14px">Elige cómo quieres jugar.</div>
+  return `<h1 class="pg">⭐ Cajón Desastre</h1><div class="mu" style="margin:-8px 2px 14px">Elige cómo quieres jugar.</div>
   ${modeCard('🏁','Modo carrera','Empiezas con una sola carta y el resto de la liga son bots. Escala hasta lo más alto.','Próximamente','',true)}
-  ${modeCard('🧪','Sandbox','Monta tu liga nacional con todas las cartas que quieras. Máximo 2 extranjeros por liga.',`${n}/${nlgList().length} ligas`,"S.lgMode='sandbox';S.lgSel=null;R();window.scrollTo(0,0)")}
+  ${modeCard('🧪','Modo CEO','Monta tu liga nacional con todas las cartas que quieras. Máximo 2 extranjeros por liga.',`${n}/${nlgList().length} ligas`,"S.lgMode='sandbox';S.lgSel=null;R();window.scrollTo(0,0)")}
   ${modeCard('⚡','Simulación rápida','Tu liga de 10 con cualquier carta, sin cupos ni ligas. Simula una FMS al momento.','',"S.lgMode='rapida';S.lgSel=null;R();window.scrollTo(0,0)")}`}
  const rule=d=>d.i==='ca'?'Caribe: caben sin límite todos los MCs de países sin liga propia; los limitados son los de las otras 6 ligas.':d.i==='ar'?'Los uruguayos no cuentan como extranjeros.':d.i==='co'?'Los venezolanos no cuentan como extranjeros.':'';
  function sandboxH(){const un=nlgUnlocked(),first=un.length===0,price=nlgPrice(),bal=coinBal(),can=nlgList().length>un.length;
@@ -19,7 +19,7 @@
     ${has?`<button class="btn sm" style="margin:0;width:auto" onclick="S.lgSel='${d.i}';R();window.scrollTo(0,0)">Jugar</button>`:`<button class="btn s sm${ok?'':' no'}" style="margin:0;width:auto" ${ok?`onclick="nlgUnlock('${d.i}')"`:'disabled'}>${first?'Elegir gratis':`${coinI()} ${price}`}</button>`}</div>
     ${has&&r?`<div class="mu" style="font-size:11.5px;margin-top:6px">${E(r)}</div>`:''}${!has&&!first&&!ok?`<div class="mu" style="font-size:11.5px;margin-top:6px">Te faltan ${price-bal} monedas.</div>`:''}</div>`};
   const inter=un.length>=NLG_INTER_MIN;
-  return `${back("S.lgMode=null;R()",'Mi Liga')}<h1 class="pg">🧪 Sandbox</h1>
+  return `${back("S.lgMode=null;R()",'Cajón Desastre')}<h1 class="pg">🧪 Modo CEO</h1>
   <div class="mu" style="margin:-8px 2px 12px">${first?'<b>Elige tu liga gratuita.</b> Las demás se desbloquean con monedas, cada una más cara que la anterior.':'Cada liga tiene su propia alineación de 10. Máximo '+NLG_MAXF+' extranjeros por liga.'}</div>
   <div class="mlbal"><span>Tu saldo</span><b>${coinI()} ${bal}</b>${!first&&can?`<span style="margin-left:auto">Próxima liga: <b>${coinI()} ${price}</b></span>`:''}</div>
   ${window.mlCardH?mlCardH():''}
@@ -46,9 +46,9 @@
   const m=S.lgMode;
   if(m==='sandbox'&&S.lgSel){const d=nlgDef(S.lgSel);if(d&&nlgHas(d.i)){const h=_lv.apply(this,arguments);return typeof h==='string'?withVl(h.replace(/<h1 class="pg">[^<]*<\/h1>/,leagueHead(d))):h}S.lgSel=null}
   if(m==='sandbox')return sandboxH();
-  if(m==='rapida'){S.lgSel=null;const h=_lv.apply(this,arguments);return typeof h==='string'?withVl(h.replace(/<h1 class="pg">[^<]*<\/h1>/,`${back("S.lgMode=null;R();window.scrollTo(0,0)",'Mi Liga')}<h1 class="pg">⚡ Simulación rápida</h1>`)):h}
+  if(m==='rapida'){S.lgSel=null;const h=_lv.apply(this,arguments);return typeof h==='string'?withVl(h.replace(/<h1 class="pg">[^<]*<\/h1>/,`${back("S.lgMode=null;R();window.scrollTo(0,0)",'Cajón Desastre')}<h1 class="pg">⚡ Simulación rápida</h1>`)):h}
   S.lgSel=null;return homeH()};
  try{VIEW.liga=ligaV}catch(e){}
- /* tocar «Mi Liga» en la barra estando ya dentro vuelve al menú de modos */
+ /* tocar «Cajón Desastre» en la barra estando ya dentro vuelve al menú de modos */
  const _go=go;go=function(v){if(v==='liga'&&S.v==='liga'&&!S.simOn){S.lgMode=null;S.lgSel=null}return _go.apply(this,arguments)};
 })();

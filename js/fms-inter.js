@@ -1,4 +1,4 @@
-/* VotaFMS · Temporada multiliga y FMS Inter (Sandbox).
+/* VotaFMS · Temporada multiliga y FMS Inter (Modo CEO).
    - Con 2 o más ligas listas (10 cartas), las jornadas van intercaladas: España J1 · Argentina J1 · México J1 · España J2 ...
    - Con 4 ligas hay cortes internacionales: tras la J4 y tras la J9, los 4 primeros de cada liga juegan 2 jornadas internacionales
      (4 batallas cada una; 1º vs 4º y 2º vs 3º, nunca del mismo país, 2 MCs de cada país por jornada). El ganador de cada batalla se clasifica.
@@ -8,7 +8,7 @@
 (function(){
  const ILG=sz=>typeof logo==='function'?logo(L.find(l=>l.i==='in'),sz||22):'🌎',INTV=(a,b)=>Math.min(100,Math.round((a+b)/2+15)),CUTS=[3,8],NJ=9,SHORT=id=>{const l=L.find(x=>x.i===id);return l&&l.t?l.t:String(id).toUpperCase()},E=s=>esc(s);
  const C=()=>window.SIM_CORE,UI=()=>window.SIM_UI;
- const readyIds=()=>{const own=albOwn();return nlgUnlocked().filter(id=>nlgLineup(id).filter(x=>x&&own[x]).length===10)};
+ const readyIds=()=>{const own=albOwn(),used=new Set(),o=[];nlgUnlocked().forEach(id=>{const l=nlgLineup(id).filter(x=>x&&own[x]);if(l.length===10&&!l.some(x=>used.has(x))){o.push(id);l.forEach(x=>used.add(x))}});return o};
  const ids10=id=>{const own=albOwn();return nlgLineup(id).filter(x=>x&&own[x])};
  /* sorteo de un corte: E[c][k] = MC con puesto k+1 de la liga c (4x4). Devuelve 2 jornadas de 4 cruces [a,b] */
  function derange(n,r){for(;;){const a=C().shuf([...Array(n).keys()],r);if(a.every((x,i)=>x!==i))return a}}
@@ -94,8 +94,8 @@
   return `<div class="smt smcur"><div class="smprog"><i style="width:${Math.round((st+(done?1:K/bats.length))*100/ev.length)}%"></i></div><b>${title}</b>${sub?`<div class="mu" style="font-size:12px">${sub}</div>`:''}${rows}${K>0?U.vwLine(bats.slice(0,K),done?'Visitas de la jornada:':'Visitas hasta ahora:'):''}${after}
    <div style="margin-top:10px">${done?`<button class="btn" style="margin:0" onclick="mlNext()">${nxt}</button>`:`<div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="mlRev(1)">Ver ${K?'siguiente ':''}resultado</button><button class="btn s" style="margin:0;width:auto" onclick="mlRev(99)">Todos</button></div>`}</div>
    <div style="text-align:center;margin-top:10px"><button class="smskip" onclick="mlEnd()">Saltar al final</button></div></div>`}
- window.mlPantalla=()=>{const M=S.mlR;return `<div class="smw"><div class="row" style="gap:8px;margin-bottom:8px"><button class="btn s sm" style="margin:0" onclick="mlExit()">← Volver a Sandbox</button></div><h3>🗓️ Temporada multiliga · ${M.n} ligas</h3><div class="mu" style="font-size:12px;margin-bottom:8px">Las jornadas van intercaladas entre ligas${M.inter?'; cortes internacionales tras la J4 y la J9 y FMS Inter con los 16 clasificados':''}. Tus line ups quedan bloqueados hasta que salgas.</div>${stepI(M)}</div>`};
- /* tarjeta en Sandbox */
+ window.mlPantalla=()=>{const M=S.mlR;return `<div class="smw"><div class="row" style="gap:8px;margin-bottom:8px"><button class="btn s sm" style="margin:0" onclick="mlExit()">← Volver a Modo CEO</button></div><h3>🗓️ Temporada multiliga · ${M.n} ligas</h3><div class="mu" style="font-size:12px;margin-bottom:8px">Las jornadas van intercaladas entre ligas${M.inter?'; cortes internacionales tras la J4 y la J9 y FMS Inter con los 16 clasificados':''}. Tus line ups quedan bloqueados hasta que salgas.</div>${stepI(M)}</div>`};
+ /* tarjeta en Modo CEO */
  window.mlCardH=()=>{const rd=readyIds(),un=nlgUnlocked(),n=rd.length,ok=n>=2;
   const names=rd.map(id=>E(nlgDef(id).n)).join(', ');
   const t=ok?`Ligas listas (10 cartas): ${names}.${n>=4?` Con ${n>4?'las 4 primeras':'las 4'} habrá cortes internacionales y FMS Inter.`:` Con 4 ligas listas se abren los cortes internacionales y la FMS Inter (${n}/4).`}${n>4?' Las ligas 5+ solo juegan su liga por ahora.':''}`:

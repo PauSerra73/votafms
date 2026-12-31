@@ -18,7 +18,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.botones=!!document.querySelector('.smcur button[onclick="simRev(1)"]')&&!!document.querySelector('.smcur button[onclick="simRev(99)"]');
  simRev(1);await w(100);o.uno=document.querySelectorAll('.smcur .smb:not(.fx)').length===1&&document.querySelectorAll('.smcur .smb.fx').length===4&&/Clasificación en directo · jornada 1 \(1\/5\)/.test(document.body.innerText)&&document.querySelectorAll('.smt table tr').length===11;
  simRev(1);await w(100);o.directo=/\(2\/5\)/.test(document.body.innerText)&&(()=>{const ps=[...document.querySelectorAll('.smt table tr td:nth-child(5)')].map(x=>+x.innerText);return ps.reduce((a,b)=>a+b,0)>0&&ps.every((v,i)=>i===0||ps[i-1]>=v)})();
- /* pantalla de simulación: sustituye a Mi Liga */
+ /* pantalla de simulación: sustituye a Cajón Desastre */
  o.pantalla=!!document.querySelector('.smw button[onclick=\"simExit()\"]')&&!document.querySelector('.xislot,[onclick^=\"xiSlot\"]')&&!document.querySelector('[onclick^=\"xiSlot\"]')&&document.querySelectorAll('.smw .albar').length===0&&/Simulación en curso/.test(document.body.innerText);
  o.ordenBat=(()=>{let ok=true;for(let sd=1;sd<=20;sd++){const s=fmsSim('l10',{alea:'media'},sd,[]),ov={};s.players.forEach(q=>ov[q.id]=q.ov);s.J.forEach(j=>{const a=j.bat.map(b=>ov[b.a]+ov[b.b]);if(a.some((v,i)=>i&&a[i-1]>v))ok=false})}return ok})();
  o.ordenUI=(()=>{const s=S.simR,ov={};s.players.forEach(q=>ov[q.id]=q.ov);const m=s.J[0].bat.map(b=>(ov[b.a]+ov[b.b])/2);return m.every((v,i)=>!i||m[i-1]<=v)})();
@@ -62,11 +62,11 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  CR.svRestore();await w(100);o.svReset=getStyleRules().length>12&&CR.sv!==null;
  const bots=[...document.querySelector('table.svt').closest('details').querySelectorAll('button:not(.svc)')].map(b=>b.textContent.trim());o.svBotones=['Vaciar','Restablecer','🎲 Randomizar','Guardar'].every(x=>bots.includes(x))&&!bots.includes('Valores originales');
  /* barra principal y cabecera */
- S.v='home';R();await w(150);const nv=[...document.querySelectorAll('#nav button')].map(b=>b.getAttribute('aria-label'));o.nav=nv.join()==='Álbum,Mi Liga,Menú,Tienda,Perfil';
+ S.v='home';R();await w(150);const nv=[...document.querySelectorAll('#nav button')].map(b=>b.getAttribute('aria-label'));o.nav=nv.join()==='Álbum,Cajón Desastre,Menú,Tienda,Perfil';
  const tp=[...document.querySelectorAll('#top > *')].map(e=>e.id||e.className);const ci=tp.indexOf('coinb'),bi=tp.indexOf('bellb'),gi=tp.indexOf('cfgb');o.topOrden=ci>=0&&ci<bi&&bi+1===gi;
  const cards=[...document.querySelectorAll('.hm-acts .card b[style*="font-size:16px"]')].map(b=>b.textContent);o.menu=cards.slice(0,4).join()==='Tienda,Álbum,Calendario,Comunidad';
- S.v='album';R();await w(100);o.albSinLiga=!/Mi Liga/.test(document.querySelector('.alnav').innerText);
- go('liga');S.lgMode='rapida';R();await w(150);o.ligaNav=document.querySelector('#nav .on').getAttribute('aria-label')==='Mi Liga'&&!!document.querySelector('.xis,.xi,.smw');
+ S.v='album';R();await w(100);o.albSinLiga=!/Cajón Desastre/.test(document.querySelector('.alnav').innerText);
+ go('liga');S.lgMode='rapida';R();await w(150);o.ligaNav=document.querySelector('#nav .on').getAttribute('aria-label')==='Cajón Desastre'&&!!document.querySelector('.xis,.xi,.smw');
  /* clasificación: puntos -> enfrentamiento directo -> PTB */
  o.orden=(()=>{let ok=true,pares=0;for(let sd=1;sd<=40;sd++){const s=fmsSim('l10',{alea:'alta'},sd,[]),T=SIM_TABLA(s.players,s.J);
   const dir=(a,b)=>{let n=0;s.J.forEach(j=>j.bat.forEach(x=>{if(x.a===a&&x.b===b)n+=x.qa;if(x.b===a&&x.a===b)n+=x.qb}));return n};
