@@ -5,6 +5,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 ## 0.24.1
 - Sobres del álbum rediseñados al estilo de Le Porré: cuadrícula de 4 (Pack de 10, élite, dorado y de país) con «⋯» para la información. Se quita el sobre de una sola carta.
 - Las cartas se ordenan por nombre por defecto (los números primero: 99 antes que Acertijo), también en el editor de cartas.
+- Precios de los sobres ajustados a la calidad del pack de 10: élite 360, dorado 490 y de país 240 (antes 350, 500 y 300).
 
 ## 0.24.0
 - Los logros pasan a Cajón Desastre (pestaña «Logros» del menú): los 6 de colección de siempre y 17 nuevos del Modo CEO y las simulaciones, todos con 3 niveles (bronce, plata, oro). El Álbum se queda solo con las cartas.

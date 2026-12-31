@@ -15,9 +15,9 @@
 
  /* ---------- Tipos de sobre ---------- */
  const PK={
-  elite:{n:'Sobre élite',m:3.5,cards:3,min:4,txt:'3 cartas · una épica o mejor garantizada'},
-  pais:{n:'Sobre de país',m:3,cards:3,min:2,pais:1,txt:'3 cartas de un país a tu elección · una rara o mejor'},
-  dorado:{n:'Sobre dorado',m:5,cards:1,min:5,only:5,txt:'1 carta legendaria o histórica'}};
+  elite:{n:'Sobre élite',m:3.6,cards:3,min:4,txt:'3 cartas · una épica o mejor garantizada'},
+  pais:{n:'Sobre de país',m:2.4,cards:3,min:2,pais:1,txt:'3 cartas de un país a tu elección · una rara o mejor'},
+  dorado:{n:'Sobre dorado',m:4.9,cards:1,min:5,only:5,txt:'1 carta legendaria o histórica'}};
  window.ALB_PK=PK;
  const pkCost=k=>Math.max(1,Math.round(ALB_P*PK[k].m));
  window.albPkCost=pkCost;
