@@ -171,3 +171,20 @@ html .alz-card .alk{width:100%!important;min-width:0!important;max-width:100%!im
 .lbsel{display:flex;align-items:center;gap:10px}
 .lbnew{display:block}
 .lbnew select{width:100%}
+
+/* Mi Liga: modos y ligas nacionales */
+.mlc{width:100%;display:block;margin-bottom:10px;cursor:pointer}
+.mlc.dis{opacity:.62;cursor:default}
+.mlt{flex:0 0 auto;font-size:11.5px;font-weight:900;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.mlt.fu{color:#64748b;background:rgba(100,116,139,.16)}
+.mls{background:var(--cd);border-radius:18px;padding:12px;margin-bottom:8px;border:2px solid transparent}
+.mls.on{border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
+.mls.lk{opacity:.7}
+.mlbal{display:flex;align-items:center;gap:8px;background:var(--cd);border-radius:14px;padding:9px 12px;margin-bottom:10px;font-size:13px}
+.mlbal b{display:inline-flex;align-items:center;gap:4px}
+.mlh{display:flex;align-items:center;gap:12px;margin:2px 0 10px}
+.mlf{display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:var(--cd);border-radius:14px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+.mlf b{font-weight:900}.mlf.full b{color:#ef4444}
+.mlf em{font-style:normal;font-size:12px;opacity:.8;background:rgba(100,116,139,.14);border-radius:999px;padding:2px 8px}
+button.blk{opacity:.3;filter:grayscale(1);position:relative}
+button.blk::after{content:'Cupo';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);background:#ef4444;color:#fff;font-size:11px;font-weight:900;border-radius:6px;padding:2px 7px}

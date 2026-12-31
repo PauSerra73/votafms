@@ -84,23 +84,24 @@
 
  /* ---------- Mi XI ---------- */
  const rank=c=>ALB_ST[c.r]*10+({com:0,rar:1,esp:2,epi:3,leg:4,his:5})[c.r];
- const xiIds=()=>{const a=(shopS().xi||[]).slice(0,10);while(a.length<10)a.push(null);return a};
+ const xiLg=()=>S.lgSel&&!S.alView?nlgDef(S.lgSel):null;
+ const xiIds=()=>{const lg=xiLg(),a=(lg?((shopS().lgx||{})[lg.i]||[]):(shopS().xi||[])).slice(0,10);while(a.length<10)a.push(null);return a};
  const xiHave=(own)=>xiIds().map(id=>id&&own[id]?id:null);
- async function xiSave(ids){await shopSave({...shopS(),xi:ids},'No se pudo guardar tu XI.')}
+ async function xiSave(ids){const lg=xiLg();await shopSave(lg?{...shopS(),lgx:{...(shopS().lgx||{}),[lg.i]:ids}}:{...shopS(),xi:ids},'No se pudo guardar tu XI.')}
  window.xiSlot=i=>{if(S.alView)return;S.xiPick=i;S.xiQ='';R()};
  window.xiClose=()=>{S.xiPick=null;R()};
- window.xiSet=async(i,id)=>{const a=xiIds();const j=a.indexOf(id);if(id&&j>=0&&j!==i)a[j]=null;a[i]=id||null;S.xiPick=null;await xiSave(a);try{if(id){msTick('xiset');if(a.filter(Boolean).length>=10)msTick('xi10')}}catch(_){}R()};
- window.xiAuto=async()=>{const own=albOwn(),best=ALBP.filter(c=>own[c.id]).sort((a,b)=>rank(b)-rank(a)||a.n.localeCompare(b.n,'es')).slice(0,10).map(c=>c.id);while(best.length<10)best.push(null);await xiSave(best);R()};
+ window.xiSet=async(i,id)=>{const a=xiIds(),lg=xiLg();if(lg&&id&&!nlgCan(lg,a,i,id)){try{achFail('Solo puede haber '+NLG_MAXF+' extranjeros en '+lg.n+'.')}catch(e){}return}const j=a.indexOf(id);if(id&&j>=0&&j!==i)a[j]=null;a[i]=id||null;S.xiPick=null;await xiSave(a);try{if(id){msTick('xiset');if(a.filter(Boolean).length>=10)msTick('xi10')}}catch(_){}R()};
+ window.xiAuto=async()=>{const own=albOwn(),lg=xiLg(),srt=ALBP.filter(c=>own[c.id]).sort((a,b)=>rank(b)-rank(a)||a.n.localeCompare(b.n,'es')),best=(lg?nlgBest(lg,srt,10):srt.slice(0,10)).map(c=>c.id);while(best.length<10)best.push(null);await xiSave(best);R()};
  window.xiClear=async()=>{if(!confirm('¿Vaciar tu liga?'))return;await xiSave(Array(10).fill(null));R()};
  function xiV(own){const ids=xiHave(own),mine=!S.alView,n=ids.filter(Boolean).length;
-  const sp={k:'xi',title:'Mi liga ideal',user:S.alView?S.alView.u:(S.me&&S.me.u)||'',ids,lg:null,avg:(()=>{try{if(!statsVisible())return 0;const cs=ids.map(id=>id&&ALB.find(c=>c.id===id)).filter(Boolean);return cs.length?Math.round(cs.reduce((a,c)=>a+cardOvr(c),0)/cs.length):0}catch(e){return 0}})()};
+  const sp={k:'xi',title:xiLg()?xiLg().n:'Mi liga ideal',user:S.alView?S.alView.u:(S.me&&S.me.u)||'',ids,lg:null,avg:(()=>{try{if(!statsVisible())return 0;const cs=ids.map(id=>id&&ALB.find(c=>c.id===id)).filter(Boolean);return cs.length?Math.round(cs.reduce((a,c)=>a+cardOvr(c),0)/cs.length):0}catch(e){return 0}})()};
   return `<div class="mu" style="margin:0 2px 8px">Monta tu liga ideal de 10 con las cartas que tienes.${mine?' Toca un hueco para elegir.':''}</div>
   <div class="xiw">${ids.map((id,i)=>{const c=id&&ALB.find(x=>x.id===id);return `<button class="xis${c?' on':''}" ${mine?`onclick="xiSlot(${i})"`:'disabled'} aria-label="Hueco ${i+1}">${c?albCard(c,0):'+'}</button>`}).join('')}</div>
   <div class="albb" style="flex-wrap:wrap">${mine?'<button class="btn s sm" style="flex:1" onclick="xiAuto()">✨ Mis mejores</button>':''}${mine&&n?'<button class="btn s sm" style="flex:1" onclick="xiClear()">Vaciar</button>':''}</div>
   ${n?`<div style="margin-top:10px">${impBtn(sp,'Exportar mi liga')}</div>`:''}`}
  const nq=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  function xiListH(q){const own=albOwn(),ids=xiIds(),i=S.xiPick;q=nq(q);const l=ALBP.filter(c=>own[c.id]&&(!q||nq(c.n).includes(q))).sort((a,b)=>rank(b)-rank(a)||a.n.localeCompare(b.n,'es'));
-  return l.length?l.map(c=>`<button class="${ids.includes(c.id)&&ids[i]!==c.id?'used':''}" onclick="xiSet(${i},'${c.id}')">${albCard(c,0)}</button>`).join(''):'<div class="mu" style="grid-column:1/-1;margin:10px 0">'+(q?'Ninguna carta tuya coincide.':'Aún no tienes cartas.')+'</div>'}
+  const lg=xiLg();return l.length?l.map(c=>{const bl=lg&&!nlgCan(lg,ids,i,c.id);return `<button class="${ids.includes(c.id)&&ids[i]!==c.id?'used':''}${bl?' blk':''}" ${bl?'disabled':`onclick="xiSet(${i},'${c.id}')"`}>${albCard(c,0)}</button>`}).join(''):'<div class="mu" style="grid-column:1/-1;margin:10px 0">'+(q?'Ninguna carta tuya coincide.':'Aún no tienes cartas.')+'</div>'}
  window.xiFind=v=>{S.xiQ=v;const e=document.getElementById('xipick');if(e)e.innerHTML=xiListH(v)};
  function xiSheetH(){if(S.xiPick==null||S.alView)return '';const ids=xiIds(),i=S.xiPick;
   return `<div class="ov" onclick="xiClose()"><div class="sh" onclick="event.stopPropagation()" role="dialog" aria-label="Elegir carta"><b style="font-size:18px">Hueco ${i+1}</b><input class="alq" id="xiq" placeholder="Escribe para buscar…" value="${esc(S.xiQ||'')}" oninput="xiFind(this.value)" autocomplete="off"><div class="xipick" id="xipick">${xiListH(S.xiQ)}</div>${ids[i]?`<button class="btn s" onclick="xiSet(${i},null)">Quitar de este hueco</button>`:''}<button class="btn s" style="margin-top:8px" onclick="xiClose()">Cerrar</button></div></div>`}
@@ -110,7 +111,7 @@
  impDraw=async function(sp){if(!sp||sp.k!=='xi')return _impDraw.apply(this,arguments);
   const W=1080,P=56,G=16,cw=Math.floor((W-P*2-G*4)/5),ch=Math.round(cw*1.4),H=300+ch*2+G+130,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2a1236');g.addColorStop(.5,'#12131c');g.addColorStop(1,'#0a0b12');x.fillStyle=g;x.fillRect(0,0,W,H);
-  impTxt(x,'MI LIGA IDEAL',W/2,112,W-P*2,84,900,'#fff','center',40);impTxt(x,(sp.user?'@'+sp.user:'VotaFMS')+(sp.avg?'  ·  Media '+sp.avg:''),W/2,184,W-P*2,34,700,'rgba(255,255,255,.65)','center',22);
+  impTxt(x,(sp.title||'Mi liga ideal').toUpperCase(),W/2,112,W-P*2,84,900,'#fff','center',40);impTxt(x,(sp.user?'@'+sp.user:'VotaFMS')+(sp.avg?'  ·  Media '+sp.avg:''),W/2,184,W-P*2,34,700,'rgba(255,255,255,.65)','center',22);
   const cards=sp.ids.map(id=>id&&ALB.find(c=>c.id===id)),imgs=await Promise.all(cards.map(c=>c?impImg(c.img||'img/cartas/'+c.id+'.jpg'):null)),flgs=await Promise.all(cards.map(c=>c&&ALB_FLG[c.p0||c.p]?impImg('img/flags/'+ALB_FLG[c.p0||c.p]+'.svg'):null));
   cards.forEach((c,i)=>{const X=P+(i%5)*(cw+G),Y=250+Math.floor(i/5)*(ch+G);
    if(!c){impRR(x,X,Y,cw,ch,18);x.fillStyle='rgba(255,255,255,.05)';x.fill();x.setLineDash([8,8]);x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.2)';x.stroke();x.setLineDash([]);return}

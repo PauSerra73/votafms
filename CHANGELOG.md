@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.23.7
+- Mi Liga con modos: Modo carrera (próximamente), Sandbox (ligas nacionales con cupo de 2 extranjeros, desbloqueo con monedas) y Simulación rápida.
+- Bots de cada liga de su misma nacionalidad; la FMS Inter se abre con 4 ligas (próximamente).
+
 ## 0.23.6
 - Batalla libre compartida: se guardan en la base de datos (colecciones `libres` y `comps`), con competición (país, logo), año, ronda y link; cualquiera puede votarlas.
 - Planillas libres: 2 rounds + «+ Round»; planilla antigua con 6 casillas por round.

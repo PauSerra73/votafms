@@ -120,12 +120,14 @@
    o.push(...g);i=j}
   return o}
  /* ids: cartas de Mi Liga; devuelve la simulación completa (determinista con la misma semilla) */
- function fmsSim(fmt,op,seed,ids){op={alea:ALEA[op&&op.alea]?op.alea:'media',estilo:!op||op.estilo!==false};if(!FORMS[fmt])fmt='l10';
+ function fmsSim(fmt,op,seed,ids,lgid){const NL=lgid&&window.nlgDef?nlgDef(lgid):null;op={alea:ALEA[op&&op.alea]?op.alea:'media',estilo:!op||op.estilo!==false};if(!FORMS[fmt])fmt='l10';
   const r=mul(seed>>>0),N=FORMS[fmt][1],mine=(ids||[]).map(id=>ALB.find(c=>c.id===id)).filter(Boolean);
   let sel=mine.map(c=>mk(c,0));if(sel.length>N)sel=sel.sort((a,b)=>b.ov-a.ov).slice(0,N);
-  const used=new Set(sel.map(p=>p.id)),pool=shuf(ALBP.filter(c=>!used.has(c.id)),r);
-  while(sel.length<N&&pool.length){const c=pool.shift();sel.push(mk(c,1))}
-  const S0={fmt,op,seed,N,players:sel,mine:mine.length},byId={};sel.forEach(p=>byId[p.id]=p);
+  const used=new Set(sel.map(p=>p.id));let pool=shuf(ALBP.filter(c=>!used.has(c.id)),r);
+  if(NL){let f=mine.filter(c=>nlgForeign(NL,c)).length;const nat=pool.filter(c=>!nlgForeign(NL,c)),ext=pool.filter(c=>nlgForeign(NL,c));pool=nat.concat(ext);const take=()=>{const i=pool.findIndex(c=>!nlgForeign(NL,c)||f<NLG_MAXF);if(i<0)return null;const c=pool.splice(i,1)[0];if(nlgForeign(NL,c))f++;return c};
+   while(sel.length<N){const c=take();if(!c)break;sel.push(mk(c,1))}pool=pool.filter(c=>!nlgForeign(NL,c)||f<NLG_MAXF)}
+  else while(sel.length<N&&pool.length){const c=pool.shift();sel.push(mk(c,1))}
+  const S0={fmt,op,seed,N,players:sel,mine:mine.length,lg:NL?NL.i:null,lgn:NL?NL.n:null},byId={};sel.forEach(p=>byId[p.id]=p);
   if(fmt==='l10'){const J=robin(shuf(sel,r),r,op),T=tabla(sel,J),asp=pool.shift(),po8=asp?mk(asp,1):null;
    let po=null;if(T[7]&&po8){const md=0,b=battle(T[7].p,po8,md,r,op);po={a:T[7].p,b:po8,res:b,ok:b.qa>b.qb}}
    return {...S0,J,T:[T],po,champ:T[0].p}}
@@ -140,18 +142,18 @@
  Object.assign(window,{fmsSim,SIM_FORMS:FORMS,setStyleRules,getStyleRules,SV_DEF:svDef,STYLE_BONUS:sBonus,SV_MAX,SV_FIX:svFix,SIM_TABLA:tabla});
 
  /* ---------- Interfaz en Mi Liga ---------- */
- const lig=()=>{const own=albOwn();return ((shopS().xi||[]).slice(0,10)).filter(id=>id&&own[id])};
+ const lig=()=>{const own=albOwn(),d=S.lgSel&&!S.alView?nlgDef(S.lgSel):null;return ((d?((shopS().lgx||{})[d.i]||[]):(shopS().xi||[])).slice(0,10)).filter(id=>id&&own[id])};
  const ne=p=>`<span class="smn${p.cpu?' cpu':' mi'}">${albFlag(p.p)} <b>${esc2(p.n)}</b> <i>${p.ov}</i>${p.cpu?' 🤖':''}</span>`;
  const ZT=(n,f,i)=>f==='l10'?(i===0?['c','Campeón']:i===7?['p','Play Off']:i>=n-2?['d','Descenso']:['','']):(i===0?['c','Play Off Campeonato']:i===n-1?['d','Última oportunidad']:['','']);
  const mid=rs=>`<b>${rs.qa}-${rs.qb}<small>${rs.pa}-${rs.pb}${rs.rep?' · R':''}</small></b>`;
- function simExpSp(s){const T=s.T[0];return {k:'simt',title:'Liga simulada',user:S.me&&S.me.u||'',champ:s.champ&&s.champ.n||'',po:s.po?{n:s.po.a.n,ok:!!s.po.ok}:null,
+ function simExpSp(s){const T=s.T[0];return {k:'simt',title:s.lgn||'Liga simulada',user:S.me&&S.me.u||'',champ:s.champ&&s.champ.n||'',po:s.po?{n:s.po.a.n,ok:!!s.po.ok}:null,
    rows:T.map((x,i)=>({n:x.p.n,p:x.p.p,ov:x.p.ov,cpu:x.p.cpu,pj:x.pj,g:x.g,pts:x.pts,pt:x.pt,z:ZT(T.length,'l10',i)[0]}))}}
  window.simExpSp=simExpSp;
  const _impDraw=impDraw;
  impDraw=async function(sp){if(!sp||sp.k!=='simt')return _impDraw.apply(this,arguments);
   const W=1080,P=48,RH=84,n=sp.rows.length,top=330,H=top+n*RH+(sp.po?60:0)+200,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2a2208');g.addColorStop(.5,'#12131c');g.addColorStop(1,'#0a0b12');x.fillStyle=g;x.fillRect(0,0,W,H);
-  impTxt(x,'LIGA SIMULADA',W/2,112,W-P*2,84,900,'#FDE047','center',40);
+  impTxt(x,(sp.title||'Liga simulada').toUpperCase(),W/2,112,W-P*2,84,900,'#FDE047','center',40);
   impTxt(x,(sp.user?'@'+sp.user+'  ·  ':'')+(sp.champ?'Campeón: '+sp.champ:'VotaFMS'),W/2,176,W-P*2,34,700,'rgba(255,255,255,.7)','center',22);
   const flgs=await Promise.all(sp.rows.map(r=>ALB_FLG[r.p]?impImg('img/flags/'+ALB_FLG[r.p]+'.svg'):null)),ZC={c:'#facc15',p:'#d946ef',d:'#ef4444'},CX={pj:620,g:700,pts:800,pt:930,ov:1030};
   const hy=top-32;[['MC',150,'left'],['MED',CX.ov,'right'],['PJ',CX.pj,'right'],['G',CX.g,'right'],['PTS',CX.pts,'right'],['PTB',CX.pt,'right']].forEach(([t,X,al])=>impTxt(x,t,X,hy,200,22,800,'rgba(255,255,255,.5)',al,14));
@@ -209,17 +211,17 @@
   simClose();try{if(history.state&&history.state.vsim)history.back()}catch(_){}R();window.scrollTo(0,0)};
  window.simResume=()=>{const o=simLoad();if(!o)return;S.simR=o.r;S.simJ=o.j;S.simK=o.k;S.simSig=simSig();S.simFromSave=true;if(!S.simOn){S.simOn=true;try{history.pushState({vsim:1},'')}catch(_){}}R();window.scrollTo(0,0)};
  window.simDrop=()=>{try{localStorage.removeItem(SVK())}catch(e){}R()};
- window.simGo=()=>{if(!ADM())return;S.simSig=null;S.simFromSave=false;if(!S.simOn){S.simOn=true;try{history.pushState({vsim:1},'')}catch(_){}}S.simR=fmsSim('l10',{alea:S.simA||'media',estilo:S.simE!==false},Math.floor(Math.random()*4294967295),lig());try{msTick('sim');if(S.simR.champ&&!S.simR.champ.cpu)msTick('win')}catch(_){}S.simJ=0;S.simK=0;R();window.scrollTo(0,0)};
+ window.simGo=()=>{if(!ADM())return;S.simSig=null;S.simFromSave=false;if(!S.simOn){S.simOn=true;try{history.pushState({vsim:1},'')}catch(_){}}S.simR=fmsSim('l10',{alea:S.simA||'media',estilo:S.simE!==false},Math.floor(Math.random()*4294967295),lig(),S.lgSel&&!S.alView?S.lgSel:null);try{msTick('sim');if(S.simR.champ&&!S.simR.champ.cpu)msTick('win')}catch(_){}S.simJ=0;S.simK=0;R();window.scrollTo(0,0)};
  window.simRev=n=>{S.simK=(S.simK||0)+n;R()};
  window.simNext=()=>{S.simJ=(S.simJ||0)+1;if(S.simFromSave&&S.simR&&S.simJ>=simTot(S.simR)){try{localStorage.removeItem(SVK())}catch(e){}S.simFromSave=false}S.simK=0;R();setTimeout(()=>{const e=document.querySelector('.smw h3');if(e)e.scrollIntoView({block:'start'})},40)};
  window.simEnd=()=>{S.simJ=999;if(S.simFromSave){try{localStorage.removeItem(SVK())}catch(e){}S.simFromSave=false}S.simK=0;R()};
  function simH(){const ids=lig(),cs=ids.map(id=>ALB.find(c=>c.id===id)).filter(Boolean),av=cs.length?Math.round(cs.reduce((a,c)=>a+cardOvr(c),0)/cs.length):0,a=ALEA[S.simA]?S.simA:'media',ch=(k,v,t,on)=>`<button class="${on?'on':''}" onclick="simSet('${k}','${v}')">${t}</button>`;
-  return `<div class="smw"><h3>🏟️ Simular una FMS</h3><div class="mu" style="font-size:12.5px">${cs.length?`Tu liga: ${cs.length} cartas · media <b>${av}</b>.`:'Aún no has elegido cartas.'} Si faltan para los 10, se completa con cartas al azar (🤖). Gana el que mejor encaja con el modo de cada batalla, con un punto de azar.</div>
+  return `<div class="smw"><h3>🏟️ Simular una FMS</h3><div class="mu" style="font-size:12.5px">${cs.length?`Tu liga: ${cs.length} cartas · media <b>${av}</b>.`:'Aún no has elegido cartas.'} Si faltan para los 10, se completa con ${S.lgSel&&!S.alView?'bots de esa liga (🤖)':'cartas al azar (🤖)'}. Gana el que mejor encaja con el modo de cada batalla, con un punto de azar.</div>
   <div class="albar" style="flex-wrap:wrap"><span>Formato</span><button class="on">Liga de 10</button>${['Formato 2023 (12)','Eliminatoria'].map(t=>`<button disabled class="fut" title="Próxima actualización">${t} · 🚧 próximamente</button>`).join('')}</div>
   <div class="albar"><span>Azar</span>${Object.keys(ALEA).map(k=>ch('simA',k,ALEA[k][0],a===k)).join('')}<button class="${S.simE===false?'':'on'}" style="margin-left:auto" onclick="S.simE=${S.simE===false};S.simR=null;R()">Ventaja de estilo</button></div>
   ${(()=>{const o=simLoad();if(!o)return '';const t=simTot(o.r),jn=o.j>=o.r.J.length?'Play Off':`Jornada ${o.j+1} de ${o.r.J.length}`;return `<div class="smt" style="margin-top:10px"><b>💾 Simulación guardada</b><div class="mu" style="font-size:12px;margin:2px 0 8px">${jn} · ${new Date(o.ts).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div><div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="simResume()">▶️ Continuar</button><button class="btn s" style="margin:0;width:auto" onclick="simDrop()">Descartar</button></div></div>`})()}<button class="btn" style="margin-top:10px" onclick="simGo()">▶️ Simular</button></div>`}
  window.addEventListener('popstate',()=>{if(!S.simOn)return;if(simUnsaved()){try{history.pushState({vsim:1},'')}catch(_){}if(!confirm('¿Salir sin guardar? Se perderá la simulación en curso.'))return;simClose();R();return}simClose();R()});
- function simPantalla(){return `<div class="smw"><div class="row" style="gap:8px;margin-bottom:8px"><button class="btn s sm" style="margin:0" onclick="simExit()">← Volver a Mi Liga</button>${(S.simJ||0)<simTot(S.simR)?`<button class="btn sm" style="margin:0" onclick="simExit(true)">💾 Guardar y salir</button>`:''}</div><h3>🏟️ Simulación en curso</h3><div class="mu" style="font-size:12px;margin-bottom:8px">Tu Line Up queda bloqueado hasta que vuelvas atrás.</div>${stepH(S.simR)}<button class="btn s" style="margin-top:12px" onclick="simGo()">🔁 Repetir simulación</button></div>`}
+ function simPantalla(){return `<div class="smw"><div class="row" style="gap:8px;margin-bottom:8px"><button class="btn s sm" style="margin:0" onclick="simExit()">← Volver a Mi Liga</button>${(S.simJ||0)<simTot(S.simR)?`<button class="btn sm" style="margin:0" onclick="simExit(true)">💾 Guardar y salir</button>`:''}</div><h3>🏟️ Simulación en curso${S.simR&&S.simR.lgn?' · '+esc2(S.simR.lgn):''}</h3><div class="mu" style="font-size:12px;margin-bottom:8px">Tu Line Up queda bloqueado hasta que vuelvas atrás.</div>${stepH(S.simR)}<button class="btn s" style="margin-top:12px" onclick="simGo()">🔁 Repetir simulación</button></div>`}
  const _av=window.albumV;
  window.albumV=function(){let h=_av.apply(this,arguments);const T=S.alT||'cartas';
   if(!ADM())return h;

@@ -1,0 +1,37 @@
+/* VotaFMS · ligas nacionales de Mi Liga (modo Sandbox).
+   - 7 ligas: España, Argentina, México, Chile, Perú, Colombia y Caribe.
+   - En cada liga solo caben 2 extranjeros. Excepciones: en Argentina los uruguayos no cuentan, en Colombia los venezolanos tampoco,
+     y en Caribe cuentan como nacionales todos los MCs cuyo país no tiene liga propia (los limitados son los de las otras 6 ligas).
+   - La primera liga es gratis (la eliges tú); el resto se desbloquea con monedas, cada una más cara que la anterior.
+   - Con 4 ligas desbloqueadas se abrirá la FMS Inter (próximamente).
+   Se guarda en shop: lgu (ligas desbloqueadas) y lgx (alineación de 10 de cada liga). La alineación libre de siempre sigue en shop.xi. */
+(function(){
+ const SIX=['España','Argentina','México','Chile','Perú','Colombia'];
+ const DEF=[{i:'es',h:['España']},{i:'ar',h:['Argentina','Uruguay']},{i:'mx',h:['México']},{i:'cl',h:['Chile']},{i:'pe',h:['Perú']},{i:'co',h:['Colombia','Venezuela']},{i:'ca',h:null}];
+ const MAXF=2,PRECIOS=[0,500,1000,1500,2000,2500,3000],INTER_MIN=4;
+ const ctry=c=>c.p0||c.p;
+ window.NLG_MAXF=MAXF;window.NLG_INTER_MIN=INTER_MIN;
+ window.nlgList=()=>DEF.map(d=>Object.assign({n:(L.find(l=>l.i===d.i)||{n:d.i}).n,home:d.h},d));
+ window.nlgDef=id=>nlgList().find(x=>x.i===id)||null;
+ /* país de la carta que no cuenta como extranjero en esa liga */
+ window.nlgForeign=(lg,c)=>{if(!lg||!c)return false;const k=ctry(c);return lg.h===null?SIX.includes(k):!lg.h.includes(k)};
+ window.nlgNative=(lg,c)=>!nlgForeign(lg,c);
+ const cardOf=id=>id&&ALB.find(c=>c.id===id);
+ window.nlgFcount=(lg,ids)=>ids.filter(Boolean).reduce((n,id)=>n+(nlgForeign(lg,cardOf(id))?1:0),0);
+ /* ¿se puede poner esa carta en el hueco i sin pasar del cupo? */
+ window.nlgCan=(lg,ids,i,id)=>{const a=ids.slice();const j=a.indexOf(id);if(j>=0&&j!==i)a[j]=null;a[i]=id;return nlgFcount(lg,a)<=MAXF};
+ window.nlgUnlocked=()=>{const u=shopS().lgu;return Array.isArray(u)?u.filter(i=>DEF.some(d=>d.i===i)):[]};
+ window.nlgHas=id=>nlgUnlocked().includes(id);
+ window.nlgPrice=()=>{const n=nlgUnlocked().length;return PRECIOS[Math.min(n,PRECIOS.length-1)]};
+ window.nlgLineup=id=>{const a=((shopS().lgx||{})[id]||[]).slice(0,10);while(a.length<10)a.push(null);return a};
+ /* desbloquear: la primera es gratis, las demás cuestan monedas */
+ window.nlgUnlock=async id=>{if(!S.me||S.alView||S.lgBusy)return;const d=nlgDef(id);if(!d||nlgHas(id))return;
+  const price=nlgPrice(),bal=coinBal(),first=nlgUnlocked().length===0;
+  if(!first&&bal<price){try{achFail('Te faltan '+(price-bal)+' monedas.')}catch(e){}return}
+  if(!confirm(first?`Esta será tu liga gratuita: ${d.n}. Las demás se desbloquean con monedas. ¿Elegirla?`:`¿Desbloquear ${d.n} por ${price} monedas?`))return;
+  S.lgBusy=true;const s=shopS(),nx={...s,lgu:[...nlgUnlocked(),id],spent:(s.spent||0)+(first?0:price)};let ok=false;
+  try{ok=await shopSave(nx,'No se pudo desbloquear la liga.')}catch(e){console.error('nlgUnlock',e)}
+  S.lgBusy=false;if(ok){try{coinCount(bal,coinBal())}catch(e){}}R()};
+ /* mejores cartas respetando el cupo de extranjeros */
+ window.nlgBest=(lg,cards,n)=>{const out=[];let f=0;for(const c of cards){if(out.length>=n)break;if(nlgForeign(lg,c)){if(f>=MAXF)continue;f++}out.push(c)}return out};
+})();

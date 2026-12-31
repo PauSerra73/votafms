@@ -1,0 +1,68 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:430,height:900}});
+await ctx.addInitScript(()=>{try{localStorage.setItem('vfms_ip','1')}catch(e){}});
+await ctx.route('**/supabase.min.js',r=>r.fulfill({contentType:'application/javascript',path:__dirname+'/mock-supabase.js'}));
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));p.on('dialog',d=>d.accept());
+await p.goto('file://'+require('path').resolve(__dirname,'..','index.html'));await p.waitForTimeout(1200);
+await p.addStyleTag({content:'#lgov{display:none!important}'});
+const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,ms)),T=()=>document.body.innerText;
+ await B.createUser('a1','gerard',{},true);const al={};ALB.forEach(c=>al[c.id]=1);
+ S.me={uid:'a1',u:'gerard',shop:{own:[],spent:0,bonus:0,alb:al,xi:[]}};
+ // reglas de cupos
+ const es=nlgDef('es'),ar=nlgDef('ar'),co=nlgDef('co'),ca=nlgDef('ca'),cl=nlgDef('cl');
+ const by=p=>ALB.filter(c=>(c.p0||c.p)===p);
+ const aES=by('España'),aAR=by('Argentina'),aCO=by('Colombia'),aVE=by('Venezuela'),aCL=by('Chile'),aCu=by('Cuba'),aMX=by('México');
+ o.reglas=!nlgForeign(es,aES[0])&&nlgForeign(es,aAR[0])&&nlgForeign(es,aCu[0])&&!nlgForeign(ar,aAR[0])&&nlgForeign(ar,aES[0])&&!nlgForeign(co,aVE[0])&&nlgForeign(co,aAR[0])&&nlgForeign(cl,aVE[0]);
+ o.caribe=!nlgForeign(ca,aCu[0])&&!nlgForeign(ca,aVE[0])&&nlgForeign(ca,aES[0])&&nlgForeign(ca,aMX[0])&&nlgForeign(ca,aCL[0]);
+ const ids=Array(10).fill(null);ids[0]=aAR[0].id;ids[1]=aMX[0].id;
+ o.cupoOk=nlgFcount(es,ids)===2&&!nlgCan(es,ids,2,aCL[0].id)&&nlgCan(es,ids,2,aES[0].id)&&nlgCan(es,ids,0,aCL[0].id)/* reemplaza un extranjero */;
+ o.precios=nlgPrice()===0;
+ // menú de modos
+ S.v='liga';S.lgMode=null;R();await w(100);
+ o.menu=/modo carrera/i.test(T())&&/próximamente/i.test(T())&&/sandbox/i.test(T())&&/simulación rápida/i.test(T())&&!/simular una fms/i.test(T());
+ // Sandbox: elegir liga gratis
+ S.lgMode='sandbox';R();await w(100);
+ o.sbLista=/elige tu liga gratuita/i.test(T())&&/FMS Caribe/i.test(T())&&/FMS Inter/i.test(T())&&/Elegir gratis/i.test(T())&&/Desbloquea 4 ligas/i.test(T());
+ await nlgUnlock('es');await w(100);
+ o.gratis=JSON.stringify(nlgUnlocked())==='["es"]'&&(S.me.shop.spent||0)===0&&nlgPrice()===500;
+ R();await w(50);o.sbDesp=/500/.test(T())&&/Jugar/i.test(T());
+ // desbloquear con monedas: sin saldo no deja
+ S.me.shop.bonus=0;await nlgUnlock('ar');o.sinSaldo=!nlgHas('ar');
+ S.me.shop.bonus=5000;await nlgUnlock('ar');o.compra=nlgHas('ar')&&S.me.shop.spent===500&&nlgPrice()===1000;
+ await nlgUnlock('ar');o.noRepite=S.me.shop.spent===500&&nlgUnlocked().length===2;
+ await nlgUnlock('mx');await nlgUnlock('cl');o.cuatro=nlgUnlocked().length===4&&S.me.shop.spent===500+1000+1500;
+ R();await w(50);o.interAbre=/próximamente/i.test(T())&&!/desbloquea 4 ligas/i.test(T());
+ // dentro de una liga
+ S.lgSel='es';R();await w(100);
+ o.cabecera=/FMS España/i.test(T())&&/Extranjeros/i.test(T())&&/0\/2/.test(T());
+ // poner cartas: 2 extranjeros ok, el tercero se bloquea
+ await xiSet(0,aES[0].id);await xiSet(1,aAR[0].id);await xiSet(2,aMX[0].id);await xiSet(3,aCL[0].id);
+ let lu=nlgLineup('es');o.cupo=lu[0]===aES[0].id&&lu[1]===aAR[0].id&&lu[2]===aMX[0].id&&lu[3]===null;
+ o.separada=(S.me.shop.xi||[]).length===0&&!!S.me.shop.lgx.es;
+ xiSlot(3);R();await w(100);
+ o.bloqueada=document.querySelectorAll('#xipick button.blk').length>0&&document.querySelectorAll('#xipick button:not(.blk)').length>0;
+ xiClose();
+ // mis mejores respeta cupo
+ await xiAuto();lu=nlgLineup('es');o.auto=lu.filter(Boolean).length===10&&nlgFcount(es,lu)<=2;
+ // simulación de liga con bots de la nacionalidad
+ simGo();await w(100);const r=S.simR;
+ const pl=r.players,fo=pl.filter(x=>nlgForeign(es,ALB.find(c=>c.id===x.id)));
+ o.sim=r.lg==='es'&&r.lgn==='FMS España'&&pl.length===10&&fo.length<=2;
+ o.botsNac=pl.filter(x=>x.cpu).every(x=>!nlgForeign(es,ALB.find(c=>c.id===x.id))||fo.length<=2)&&pl.filter(x=>x.cpu&&!nlgForeign(es,ALB.find(c=>c.id===x.id))).length>=pl.filter(x=>x.cpu).length-2;
+ simEnd();await w(100);o.exporta=/exportar tabla/i.test(T())&&/FMS España/i.test(T());
+ simExit();await w(100);o.vuelve=S.v==='liga'&&S.lgSel==='es'&&/Extranjeros/i.test(T());
+ // un voto de otra liga sin desbloquear no se puede abrir
+ S.lgSel='co';R();await w(50);o.cerrada=S.lgSel===null&&/sandbox/i.test(T());
+ // sim en liga con pocos cartas: completa con bots y cupo
+ S.me.shop.lgx.es=[aES[0].id];S.lgSel='es';const r2=fmsSim('l10',{alea:'media'},123,[aES[0].id],'es');o.pocos=r2.players.length===10&&r2.players.filter(x=>nlgForeign(es,ALB.find(c=>c.id===x.id))).length<=2;
+ const rc=fmsSim('l10',{alea:'media'},7,[],'ca');o.caribeBots=rc.players.length===10&&rc.players.filter(x=>nlgForeign(ca,ALB.find(c=>c.id===x.id))).length<=2;
+ // simulación rápida: sin cupos
+ S.lgSel=null;S.lgMode='rapida';S.me.shop.xi=[aES[0].id,aAR[0].id,aMX[0].id,aCL[0].id,aCO[0].id];R();await w(100);
+ o.rapida=/simulación rápida/i.test(T())&&/simular una fms/i.test(T())&&document.querySelectorAll('.xis.on').length===5;
+ simGo();await w(100);o.rapSim=!S.simR.lg&&S.simR.players.filter(x=>!x.cpu).length===5;simExit();
+ // volver al menú tocando la pestaña
+ S.simOn=false;S.simR=null;go('liga');await w(100);o.alMenu=S.lgMode===null&&/modo carrera/i.test(T());
+ // otro usuario viendo mi liga no pasa por los modos
+ return o});
+const bad=Object.keys(o).filter(k=>!o[k]);
+console.log('FALLAN:',bad.length?bad.join(','):'ninguno');console.log('ERRORS:',errs.length?errs.join('|'):'none');await b.close()})();
