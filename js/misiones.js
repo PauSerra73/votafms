@@ -4,7 +4,7 @@ const MS_POOL=[
  {id:'vote1',g:'a',ic:'🗳️',t:'Vota 1 batalla',ev:'vote',n:1,r:180},{id:'vote3',g:'a',ic:'🗳️',t:'Vota 3 batallas',ev:'vote',n:3,r:260},
  {id:'libre',g:'a',ic:'🎤',t:'Entra a Batalla libre',ev:'v_libre',n:1,r:200},{id:'vote2',g:'a',ic:'🗳️',t:'Vota 2 batallas',ev:'vote',n:2,r:220},
  {id:'comu',g:'v',ic:'🌐',t:'Entra a Comunidad',ev:'v_comunidad',n:1,r:150},{id:'tienda',g:'v',ic:'🛍️',t:'Visita la Tienda',ev:'v_tienda',n:1,r:150},
- {id:'cal',g:'v',ic:'📅',t:'Revisa el Calendario',ev:'v_cal',n:1,r:150},{id:'album',g:'v',ic:'🎴',t:'Abre tu Álbum',ev:'v_album',n:1,r:150},
+ {id:'cal',g:'v',ic:'📅',t:'Revisa el Calendario',ev:'v_cal',n:1,r:150},{id:'album',g:'v',ic:'{alb}',t:'Abre tu Álbum',ev:'v_album',n:1,r:150},
  {id:'search',g:'v',ic:'🔎',t:'Busca a un usuario',ev:'v_search',n:1,r:150},
  {id:'dliga',g:'l',ic:'⭐',t:'Abre Cajón Desastre',ev:'v_liga',n:1,r:150},{id:'dsim',g:'l',ic:'🏟️',t:'Simula una liga',ev:'sim',n:1,r:200},{id:'dsim2',g:'l',ic:'🏟️',t:'Simula 2 ligas',ev:'sim',n:2,r:260},
  {id:'dvir',g:'l',ic:'📈',t:'Alcanza 50 de viralidad en tu liga',ev:'maxvir',n:50,r:200},{id:'dview',g:'l',ic:'▶️',t:'Obtén 100 K visitas en una batalla',ev:'maxview',n:100,u:' K',r:220},
@@ -48,12 +48,12 @@ function foldOf(k){try{return !!(JSON.parse(localStorage.getItem(FOLDK)||'{}')[k
 function foldTog(k){try{const o=JSON.parse(localStorage.getItem(FOLDK)||'{}');o[k]=o[k]?0:1;localStorage.setItem(FOLDK,JSON.stringify(o))}catch(e){}R()}
 function msBox(){if(!S.me)return '';const pg=msProg().p,cl=msDone(),L=msToday(),n=L.filter(m=>cl.includes(m.id)).length;
  const rows=L.map(m=>{const v=Math.min(m.n,pg[m.ev]||0),ok=v>=m.n,got=cl.includes(m.id);
-  return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}${m.u||''}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="msClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
+  return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic==='{alb}'?ALBIC(22):m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}${m.u||''}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="msClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
  const fo=foldOf('ms'),rdy=L.some(x=>(pg[x.ev]||0)>=x.n&&!cl.includes(x.id));
  return `<div class="msbox"><button class="mshd foldh" onclick="foldTog('ms')" aria-expanded="${!fo}"${fo?' style="margin-bottom:0"':''}><b>🎯 Misiones diarias</b><span>${n}/${L.length}${rdy?' · 🎁 ¡Reclama!':fo?'':' · cambian cada día'}</span><em class="fch${fo?'':' open'}">▾</em></button>${fo?'':rows}</div>`}
 function mwBox(){if(!S.me)return '';const pg=mwProg().p,cl=mwDone(),L=mwToday(),n=L.filter(m=>cl.includes(m.id)).length;
  const rows=L.map(m=>{const v=Math.min(m.n,pg[m.ev]||0),ok=v>=m.n,got=cl.includes(m.id);
-  return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}${m.u||''}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="mwClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
+  return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic==='{alb}'?ALBIC(22):m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}${m.u||''}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="mwClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
  const fo=foldOf('mw'),rdy=L.some(x=>(pg[x.ev]||0)>=x.n&&!cl.includes(x.id));
  return `<div class="msbox"><button class="mshd foldh" onclick="foldTog('mw')" aria-expanded="${!fo}"${fo?' style="margin-bottom:0"':''}><b>⭐ Misiones semanales de Cajón Desastre</b><span>${n}/${L.length}${rdy?' · 🎁 ¡Reclama!':fo?'':' · cambian cada lunes'}</span><em class="fch${fo?'':' open'}">▾</em></button>${fo?'':rows}</div>`}
 {const _h=VIEW.home;VIEW.home=function(){const h=_h();try{const b=msBox()+mwBox();if(!b)return h;let i=h.indexOf('<div class="sec"><span>Monedas y cartas</span>');if(i<0)i=h.indexOf('<div class="sec"><span>Ligas</span>');return i<0?h+b:h.slice(0,i)+b+h.slice(i)}catch(e){return h}}}

@@ -217,3 +217,7 @@ button.svi{flex:none;width:28px;height:28px;border-radius:50%;padding:0;margin-l
 .svr.ok{background:rgba(34,197,94,.14)}.svr.ok>span{color:#16a34a}.svr.no{background:rgba(239,68,68,.13)}.svr.no>span{color:#dc2626}.svr i{font-style:normal;font-weight:800;opacity:.75}
 .svn{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.svn span{font-size:12.5px;opacity:.65;font-weight:700}.svn button{width:42px;height:34px;border-radius:12px;border:2px solid var(--ac);background:var(--cd);font-size:20px;font-weight:900;color:inherit;cursor:pointer}
 .vrp{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:rgba(250,204,21,.18);font-size:13.5px;font-weight:600}.vrp.off{background:rgba(127,127,127,.14);font-weight:500;opacity:.85}.vrp b{font-weight:900;color:#b45309}
+/* sobre del álbum: dorado y negro en vez de rojo */
+html .alt .altp{background:linear-gradient(150deg,#3a2f0a,#0d0e16 70%)!important;border:2px solid #FACC15!important;box-shadow:0 8px 20px rgba(250,204,21,.38)!important;color:#FDE047!important}
+html .alt .altp i{background:linear-gradient(150deg,#3a2f0a,#0d0e16)!important;border:2px solid #FACC15!important}
+html .alt .altp span{text-shadow:0 2px 8px rgba(250,204,21,.45)!important}

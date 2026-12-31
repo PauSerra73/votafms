@@ -58,7 +58,9 @@
   try{history.pushState({vml:1},'')}catch(_){}
   try{msTick('sim');msTick('win',M.Ls.length);M.Ls.forEach(l=>{vlMissionTick(ids10(l.id));if(l.s.vir&&l.s.vir.v>=60)msTick('winvir')})}catch(_){}R();window.scrollTo(0,0)};
  window.mlRev=n=>{S.mlK=(S.mlK||0)+n;tickViews(S.mlR,S.mlE||0);R()};
- const mlPayCheck=()=>{const M=S.mlR;if(!M||M.pay||(S.mlE||0)<M.ev.length)return;M.pay={busy:1};vrPay(M.Ls.map(l=>({k:l.id,v:SIM_VW(l.s)}))).then(r=>{if(S.mlR===M){M.pay=r;R()}})};
+ /* estadísticas de la temporada para los logros: cada liga cuenta como una simulación y la FMS Inter suma aparte */
+ const mlRec=M=>{let r={};M.Ls.forEach(l=>{r=lgStMerge(r,lgRec(l.s))});r.seasons=1;if(M.champ){r.inter=1;const c=ALB.find(x=>x.id===M.champ.oid),d=nlgDef(M.champ.lg);if(c&&d&&nlgForeign(d,c))r.interExt=1}return r};
+ const mlPayCheck=()=>{const M=S.mlR;if(!M||M.pay||(S.mlE||0)<M.ev.length)return;M.pay={busy:1};vrPay(M.Ls.map(l=>({k:l.id,v:SIM_VW(l.s)})),mlRec(M)).then(r=>{if(S.mlR===M){M.pay=r;R()}})};
  window.mlNext=()=>{S.mlE=(S.mlE||0)+1;S.mlK=0;mlPayCheck();R();setTimeout(()=>{const e=document.querySelector('.smw h3');if(e)e.scrollIntoView({block:'start'})},40)};
  window.mlEnd=()=>{const M=S.mlR;S.mlE=M.ev.length;S.mlK=0;tickViews(M,M.ev.length);mlPayCheck();R();window.scrollTo(0,0)};
  const mlClose=()=>{S.mlOn=false;S.mlR=null;S.mlE=0;S.mlK=0};
