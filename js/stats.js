@@ -1,9 +1,9 @@
-/* ===== 0.22.0 · Stats, media y tipo de MC por cromo + simulador de FMS en Mi Liga =====
+/* ===== 0.22.0 · Stats, media y tipo de MC por cromo + simulador de FMS en Cajón Desastre =====
    - 6 stats por cromo (Flow, Ingenio, Skills, Show, Contenido, Punchline). Por defecto salen de la rareza con una
      variación fija por cromo (siempre las mismas); el admin puede fijarlas a mano (c.st) desde el editor de cromos.
    - Media (como en el FIFA, sin contar la stat más baja) en la esquina del cromo; las stats y el tipo de MC, al tocar la carta (reverso).
    - Tipo de MC: se calcula de qué stats destacan; el admin puede forzarlo (c.tp).
-   - Mi Liga: simulación de una FMS (liga de 10, formato 2023 de 12 en 2 grupos, o eliminatoria) según las stats,
+   - Cajón Desastre: simulación de una FMS (liga de 10, formato 2023 de 12 en 2 grupos, o eliminatoria) según las stats,
      con un punto de aleatoriedad ajustable. Nada de esto toca puntos, monedas ni cartas. */
 (function(){
  if(typeof ALB==='undefined'||typeof albCard!=='function')return;
@@ -49,7 +49,7 @@
  Object.assign(window,{baseTipo,setTipoCfg,getTipoCfg,TIPOS_DEF,COMP_DEF,STATS_K:SK,cardSt,cardOvr,cardTipo,cardStAuto:stAuto,STATS_L:SL,TIPOS_ALL,stOk,tipoOf});
 
  /* De momento solo lo ve el admin: el resto de jugadores no ve stats, medias, reverso ni simulador. */
- const ADM=()=>true; /* desde la 0.23: stats, dorsos, Mi Liga y simulador son para todos */
+ const ADM=()=>true; /* desde la 0.23: stats, dorsos, Cajón Desastre y simulador son para todos */
  window.statsVisible=ADM;
  /* ---------- Cromo: media delante, stats detrás ---------- */
  const esc2=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -124,7 +124,7 @@
    if(g.length>1){g.forEach(x=>{x.h2h=g.reduce((s,y)=>s+(y===x?0:(H[x.p.id][y.p.id]||0)),0)});g.sort((x,y)=>y.h2h-x.h2h||y.pt-x.pt||y.p.ov-x.p.ov||x.p.n.localeCompare(y.p.n,'es'))}
    o.push(...g);i=j}
   return o}
- /* ids: cartas de Mi Liga; devuelve la simulación completa (determinista con la misma semilla) */
+ /* ids: cartas de Cajón Desastre; devuelve la simulación completa (determinista con la misma semilla) */
  function fmsSim(fmt,op,seed,ids,lgid){const NL=lgid&&window.nlgDef?nlgDef(lgid):null;op={alea:ALEA[op&&op.alea]?op.alea:'media',estilo:!op||op.estilo!==false};if(!FORMS[fmt])fmt='l10';
   const r=mul(seed>>>0),N=FORMS[fmt][1],mine=(ids||[]).map(id=>ALB.find(c=>c.id===id)).filter(Boolean);
   let sel=mine.map(c=>mk(c,0));if(sel.length>N)sel=sel.sort((a,b)=>b.ov-a.ov).slice(0,N);
@@ -146,7 +146,7 @@
   return {...S0,R,champ:cur[0]}}
  Object.assign(window,{fmsSim,SIM_FORMS:FORMS,setStyleRules,getStyleRules,SV_DEF:svDef,STYLE_BONUS:sBonus,SV_MAX,SV_FIX:svFix,SIM_TABLA:tabla});
 
- /* ---------- Interfaz en Mi Liga ---------- */
+ /* ---------- Interfaz en Cajón Desastre ---------- */
  const lig=()=>{const own=albOwn(),d=S.lgSel&&!S.alView?nlgDef(S.lgSel):null;return ((d?((shopS().lgx||{})[d.i]||[]):(shopS().xi||[])).slice(0,10)).filter(id=>id&&own[id])};
  const ne=p=>`<span class="smn${p.cpu?' cpu':' mi'}">${albFlag(p.p)} <b>${esc2(p.n)}</b> <i>${p.ov}</i>${p.cpu?' 🤖':''}</span>`;
  const ZT=(n,f,i)=>f==='l10'?(i===0?['c','Campeón']:i===7?['p','Play Off']:i>=n-2?['d','Descenso']:['','']):(i===0?['c','Play Off Campeonato']:i===n-1?['d','Última oportunidad']:['','']);
@@ -253,7 +253,7 @@
   <div class="albar"><span>Azar</span>${Object.keys(ALEA).map(k=>ch('simA',k,ALEA[k][0],a===k)).join('')}<button class="${S.simE===false?'':'on'}" style="margin-left:auto" onclick="S.simE=${S.simE===false};S.simR=null;R()">Ventaja de estilo</button><button class="svi" aria-label="Información sobre las ventajas de estilo" onclick="svInfo(0)">i</button></div>
   ${(()=>{const o=simLoad();if(!o)return '';const t=simTot(o.r),jn=o.j>=o.r.J.length?'Play Off':`Jornada ${o.j+1} de ${o.r.J.length}`;return `<div class="smt" style="margin-top:10px"><b>💾 Simulación guardada</b><div class="mu" style="font-size:12px;margin:2px 0 8px">${jn} · ${new Date(o.ts).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div><div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="simResume()">▶️ Continuar</button><button class="btn s" style="margin:0;width:auto" onclick="simDrop()">Descartar</button></div></div>`})()}<button class="btn${S.lgSel&&!S.alView&&cs.length<10?' no':''}" style="margin-top:10px" onclick="simGo()">▶️ Simular</button></div>`}
  window.addEventListener('popstate',()=>{if(!S.simOn)return;if(simUnsaved()){try{history.pushState({vsim:1},'')}catch(_){}if(!confirm('¿Salir sin guardar? Se perderá la simulación en curso.'))return;simClose();R();return}simClose();R()});
- function simPantalla(){return `<div class="smw"><div class="row" style="gap:8px;margin-bottom:8px"><button class="btn s sm" style="margin:0" onclick="simExit()">← Volver a Mi Liga</button>${(S.simJ||0)<simTot(S.simR)?`<button class="btn sm" style="margin:0" onclick="simExit(true)">💾 Guardar y salir</button>`:''}</div><h3>🏟️ Simulación en curso${S.simR&&S.simR.lgn?' · '+esc2(S.simR.lgn):''}</h3><div class="mu" style="font-size:12px;margin-bottom:8px">Tu Line Up queda bloqueado hasta que vuelvas atrás.</div>${stepH(S.simR)}<button class="btn s" style="margin-top:12px" onclick="simGo()">🔁 Repetir simulación</button></div>`}
+ function simPantalla(){return `<div class="smw"><div class="row" style="gap:8px;margin-bottom:8px"><button class="btn s sm" style="margin:0" onclick="simExit()">← Volver a Cajón Desastre</button>${(S.simJ||0)<simTot(S.simR)?`<button class="btn sm" style="margin:0" onclick="simExit(true)">💾 Guardar y salir</button>`:''}</div><h3>🏟️ Simulación en curso${S.simR&&S.simR.lgn?' · '+esc2(S.simR.lgn):''}</h3><div class="mu" style="font-size:12px;margin-bottom:8px">Tu Line Up queda bloqueado hasta que vuelvas atrás.</div>${stepH(S.simR)}<button class="btn s" style="margin-top:12px" onclick="simGo()">🔁 Repetir simulación</button></div>`}
  const _av=window.albumV;
  window.albumV=function(){let h=_av.apply(this,arguments);const T=S.alT||'cartas';
   if(!ADM())return h;

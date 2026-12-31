@@ -172,7 +172,7 @@ html .alz-card .alk{width:100%!important;min-width:0!important;max-width:100%!im
 .lbnew{display:block}
 .lbnew select{width:100%}
 
-/* Mi Liga: modos y ligas nacionales */
+/* Cajón Desastre: modos y ligas nacionales */
 .mlc{width:100%;display:block;margin-bottom:10px;cursor:pointer}
 .mlc.dis{opacity:.62;cursor:default}
 .mlt{flex:0 0 auto;font-size:11.5px;font-weight:900;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);border-radius:999px;padding:4px 10px;white-space:nowrap}

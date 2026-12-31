@@ -1,4 +1,4 @@
-/* VotaFMS · ligas nacionales de Mi Liga (modo Sandbox).
+/* VotaFMS · ligas nacionales de Cajón Desastre (modo Modo CEO).
    - 7 ligas: España, Argentina, México, Chile, Perú, Colombia y Caribe.
    - En cada liga solo caben 2 extranjeros. Excepciones: en Argentina los uruguayos no cuentan, en Colombia los venezolanos tampoco,
      y en Caribe cuentan como nacionales todos los MCs cuyo país no tiene liga propia (los limitados son los de las otras 6 ligas).
@@ -29,6 +29,8 @@
  window.nlgUnlocked=()=>{const u=shopS().lgu;return Array.isArray(u)?u.filter(i=>DEF.some(d=>d.i===i)):[]};
  window.nlgHas=id=>nlgUnlocked().includes(id);
  window.nlgPrice=()=>{const n=nlgUnlocked().length;return PRECIOS[Math.min(n,PRECIOS.length-1)]};
+ /* un MC solo puede estar en la alineación de una liga: devuelve la otra liga que lo tiene (o null) */
+ window.nlgWhere=(cid,except)=>{if(!cid)return null;for(const id of nlgUnlocked()){if(id!==except&&nlgLineup(id).includes(cid))return id}return null};
  window.nlgLineup=id=>nlgNorm(nlgDef(id),(shopS().lgx||{})[id]||[]);
  /* desbloquear: la primera es gratis, las demás cuestan monedas */
  window.nlgUnlock=async id=>{if(!S.me||S.alView||S.lgBusy)return;const d=nlgDef(id);if(!d||nlgHas(id))return;

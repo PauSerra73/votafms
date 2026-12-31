@@ -19,8 +19,8 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.precios=nlgPrice()===0;
  // menú de modos
  S.v='liga';S.lgMode=null;R();await w(100);
- o.menu=/modo carrera/i.test(T())&&/próximamente/i.test(T())&&/sandbox/i.test(T())&&/simulación rápida/i.test(T())&&!/simular una fms/i.test(T());
- // Sandbox: elegir liga gratis
+ o.menu=/modo carrera/i.test(T())&&/próximamente/i.test(T())&&/modo ceo/i.test(T())&&/simulación rápida/i.test(T())&&!/simular una fms/i.test(T());
+ // Modo CEO: elegir liga gratis
  S.lgMode='sandbox';R();await w(100);
  o.sbLista=/elige tu liga gratuita/i.test(T())&&/FMS Caribe/i.test(T())&&/FMS Inter/i.test(T())&&/Elegir gratis/i.test(T())&&/Desbloquea 4 ligas/i.test(T());
  await nlgUnlock('es');await w(100);
@@ -56,8 +56,8 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  simEnd();await w(100);o.exporta=/exportar tabla/i.test(T())&&/FMS España/i.test(T());
  simExit();await w(100);o.vuelve=S.v==='liga'&&S.lgSel==='es'&&/Extranjeros/i.test(T());
  // un voto de otra liga sin desbloquear no se puede abrir
- S.lgSel='co';R();await w(50);o.cerrada=S.lgSel===null&&/sandbox/i.test(T());
- // con menos de 10 cartas no se puede simular en Sandbox
+ S.lgSel='co';R();await w(50);o.cerrada=S.lgSel===null&&/modo ceo/i.test(T());
+ // con menos de 10 cartas no se puede simular en Modo CEO
  S.me.shop.lgx.es=[aES[0].id,aES[1].id];S.lgSel='es';S.simOn=false;S.simR=null;R();await w(100);
  o.faltan=/te faltan 8/i.test(T());simGo();await w(50);o.pocos=!S.simOn&&!S.simR;
  // Caribe con 10 cartas: 8 caribeñas + 2 de otras ligas
