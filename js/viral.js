@@ -20,5 +20,7 @@
  window.vlViews=function(a,b,V,o,z){o=o||{};const sc=.55*(fama(a)+fama(b))/2+.30*V+.15*(a.ov+b.ov)/2,lvl=(a.ov+b.ov)/2,lf=clamp(.5+(lvl-64)/36,.5,1.1);
   let v=VBASE*Math.pow(10,clamp((sc-25)/70,0,1.25)*KEXP)*Math.exp((z||0)*.35)*lf;
   [a,b].forEach(x=>{if(x.tp==='Showman')v*=1.15});if(o.rep)v*=1.15;if(o.up)v*=1.25;return Math.max(1000,Math.round(v))};
+ /* misiones de line up: viralidad siempre; tipos distintos y media solo con las 10 cartas */
+ window.vlMissionTick=ids=>{try{const r=vlOfIds(ids);if(!r)return;msMax('maxvir',r.v);if(r.n>=10){msMax('maxtipos',r.nst);const cs=ids.map(id=>ALB.find(c=>c.id===id)).filter(Boolean);if(cs.length>=10)msMax('maxmedia',Math.round(cs.reduce((t,c)=>t+cardOvr(c),0)/cs.length))}}catch(_){}};
  window.fmtViews=n=>n>=1e6?(n/1e6).toLocaleString('es-ES',{maximumFractionDigits:1})+' M':n>=1e3?Math.round(n/1e3).toLocaleString('es-ES')+' K':String(n);
 })();
