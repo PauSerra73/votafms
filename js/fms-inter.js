@@ -6,7 +6,7 @@
    - Los 16 clasificados (8 + 8) juegan la FMS Inter: eliminatoria directa (octavos, cuartos, semis y final).
    - Con más de 4 ligas, los cortes usan las 4 primeras desbloqueadas (el resto de reglas: próximamente). */
 (function(){
- const CUTS=[3,8],NJ=9,SHORT=id=>{const l=L.find(x=>x.i===id);return l&&l.t?l.t:String(id).toUpperCase()},E=s=>esc(s);
+ const INTV=(a,b)=>Math.min(100,Math.round((a+b)/2+15)),CUTS=[3,8],NJ=9,SHORT=id=>{const l=L.find(x=>x.i===id);return l&&l.t?l.t:String(id).toUpperCase()},E=s=>esc(s);
  const C=()=>window.SIM_CORE,UI=()=>window.SIM_UI;
  const readyIds=()=>{const own=albOwn();return nlgUnlocked().filter(id=>nlgLineup(id).filter(x=>x&&own[x]).length===10)};
  const ids10=id=>{const own=albOwn();return nlgLineup(id).filter(x=>x&&own[x])};
@@ -27,15 +27,15 @@
   const ids=readyIds(),seed0=Math.floor(Math.random()*4294967295),r=C().mul(seed0^0x9e3779b9),ev=[],byId={},won=new Set();
   const Ls=ids.map((id,i)=>{const d=nlgDef(id),s=fmsSim('l10',opt,(seed0+i*7919)>>>0,ids10(id),id);s.players.forEach(p=>byId[id+':'+p.id]=cl(p,id,i,0));return {id,n:d.n,s}});
   const inter=Ls.length>=4,I=Ls.slice(0,4),virOf=lg=>{const l=Ls.find(x=>x.id===lg);return l&&l.s.vir?l.s.vir.v:null};
-  const fight=(a,b)=>{const va=virOf(a.lg),vb=virOf(b.lg),op={...opt,vir:va==null||vb==null?null:(va+vb)/2};return C().battle(a,b,Math.floor(r()*C().MODOS.length),r,op)};
-  const tag={};
+  const fight=(a,b)=>{const va=virOf(a.lg),vb=virOf(b.lg),op={...opt,vir:va==null||vb==null?null:INTV(va,vb)};return C().battle(a,b,Math.floor(r()*C().MODOS.length),r,op)};
+  const tag={},hosts=C().shuf(Ls.map(l=>l.id),r);let hi=0;
   const cut=n=>{
    const E=I.map((l,c)=>{const T=n===1?C().tabla(l.s.players,l.s.J.slice(0,CUTS[0]+1)):l.s.T[0],o=[];
     for(const x of T){if(n===2&&won.has(l.id+':'+x.p.id))continue;o.push(x)}
     return o.slice(0,4).map((x,k)=>{const e=cl(x.p,l.id,c,k+1,n===2?'#2':'');byId[e.id]=e;return e})});
    const J=pairCut(E,r)||[E.map(a=>[a[0],a[3]]).concat(E.map(a=>[a[1],a[2]])).slice(0,4),[]];
    J.forEach((jn,k)=>{const bat=jn.map(([a,b])=>fight(a,b));bat.forEach(b=>{const w=b.qa>b.qb?b.a:b.b;won.add(byId[w].lg+':'+byId[w].oid);(tag[n]=tag[n]||[]).push(w)});
-    ev.push({t:'int',cut:n,n:k+1,bat,seeds:jn})});
+    ev.push({t:'int',cut:n,n:k+1,bat,seeds:jn,host:hosts[hi++%hosts.length]})});
   };
   for(let j=0;j<NJ;j++){Ls.forEach(l=>ev.push({t:'liga',lg:l.id,j}));
    if(inter&&j===CUTS[0])cut(1);if(inter&&j===CUTS[1])cut(2)}
@@ -44,7 +44,7 @@
   if(inter){const Q=[...(tag[1]||[]),...(tag[2]||[])].map(id=>byId[id]);
    let cur=null;for(let t=0;t<300;t++){const a=C().shuf(Q,r);if(a.every((x,i)=>i%2||x.lg!==a[i+1].lg)||t===299){cur=a;break}}
    ['Octavos','Cuartos','Semifinales','Final'].forEach(nm=>{const bat=[],nx=[],md=Math.floor(r()*C().MODOS.length);
-    for(let i=0;i<cur.length;i+=2){const va=virOf(cur[i].lg),vb=virOf(cur[i+1].lg),b=C().battle(cur[i],cur[i+1],md,r,{...opt,vir:(va+vb)/2});bat.push(b);nx.push(b.qa>b.qb?cur[i]:cur[i+1])}
+    for(let i=0;i<cur.length;i+=2){const va=virOf(cur[i].lg),vb=virOf(cur[i+1].lg),b=C().battle(cur[i],cur[i+1],md,r,{...opt,vir:INTV(va,vb)});bat.push(b);nx.push(b.qa>b.qb?cur[i]:cur[i+1])}
     ev.push({t:'ko',nm,bat});cur=nx});champ=cur[0]}
   return {Ls,ev,byId,inter,champ,opt,tag,n:Ls.length,seed:seed0}}
  const pl=(M,id)=>M.byId[id]||null;
@@ -63,7 +63,7 @@
  const mlClose=()=>{S.mlOn=false;S.mlR=null;S.mlE=0;S.mlK=0};
  window.mlExit=()=>{const M=S.mlR;if(M&&(S.mlE||0)<M.ev.length&&!confirm('¿Salir? Se perderá la temporada en curso.'))return;mlClose();try{if(history.state&&history.state.vml)history.back()}catch(_){}R();window.scrollTo(0,0)};
  window.addEventListener('popstate',()=>{if(!S.mlOn)return;mlClose();R()});
- const tg=e=>e&&e.rank?`<small class="mlk">${SHORT(e.lg)} ${e.rank}º</small>`:'';
+ const tg=()=>'';
  const lineT=(M,a,b,rs,seedsTag)=>{const A=pl(M,rs.a),B=pl(M,rs.b),U=UI();return `<div class="smb"><span class="${rs.qa>rs.qb?'w':''}">${tg(seedsTag&&A)}${U.ne(A)}</span>${U.mid(rs)}<span class="${rs.qb>rs.qa?'w':''}">${tg(seedsTag&&B)}${U.ne(B)}</span></div>`};
  const fxT=(M,b,seedsTag)=>{const A=pl(M,b.a),B=pl(M,b.b),U=UI();return `<div class="smb fx"><span>${tg(seedsTag&&A)}${U.ne(A)}</span><b>vs</b><span>${tg(seedsTag&&B)}${U.ne(B)}</span></div>`};
  const lgTag=(M,e)=>{const l=lgOf(M,e.lg);return `${logo(L.find(x=>x.i===e.lg),22)} ${E(l.n)}`};
@@ -85,11 +85,11 @@
   else if(e.t==='po'){const l=lgOf(M,e.lg),po=l.s.po;title=`${lgTag(M,e)} · Play Off`;sub='El 8º contra un aspirante.';
    rows=K>0?`<div class="smb"><span class="${po.res.qa>po.res.qb?'w':''}">${U.ne(po.a)}</span>${U.mid(po.res)}<span class="${po.res.qb>po.res.qa?'w':''}">${U.ne(po.b)}</span></div>`:`<div class="smb fx"><span>${U.ne(po.a)}</span><b>vs</b><span>${U.ne(po.b)}</span></div>`;
    if(done)after=`<div class="mu" style="font-size:12.5px;margin-top:8px">${E(po.a.n)} ${po.ok?'mantiene la categoría.':'desciende.'}</div>`}
-  else if(isI){title=`🌎 Corte internacional ${e.cut} · Jornada ${e.n} de 2`;sub=e.cut===1?'Tras la jornada 4: los 4 primeros de cada liga.':'Tras la jornada 9: los 4 primeros aún sin clasificar.';
+  else if(isI){title=`🌎 Corte internacional · ${lgTag(M,{lg:e.host})}`;
    rows=bats.map((b,i)=>i<K?lineT(M,0,0,b,true):fxT(M,b,true)).join('');
-   if(done){const q=bats.map(b=>pl(M,b.qa>b.qb?b.a:b.b));after=`<div class="mu" style="font-size:12.5px;margin-top:8px">Clasifican a la FMS Inter: ${q.map(p=>`${E(p.n)} <small class="mlk">${SHORT(p.lg)}</small>`).join(' · ')}</div>`}}
+   }
   else{title=`🌎 FMS Inter · ${e.nm}`;rows=bats.map((b,i)=>i<K?lineT(M,0,0,b,false):fxT(M,b,false)).join('')}
-  const nxt=st+1>=ev.length?'🏁 Ver resumen final':(()=>{const n=ev[st+1];return n.t==='liga'?`${E(lgOf(M,n.lg).n)} · J${n.j+1} ▶`:n.t==='int'?`Corte internacional ${n.cut} · J${n.n} ▶`:n.t==='po'?'Play Offs ▶':`FMS Inter · ${n.nm} ▶`})();
+  const nxt=st+1>=ev.length?'🏁 Ver resumen final':(()=>{const n=ev[st+1];return n.t==='liga'?`${E(lgOf(M,n.lg).n)} · J${n.j+1} ▶`:n.t==='int'?`Corte internacional ▶`:n.t==='po'?'Play Offs ▶':`FMS Inter · ${n.nm} ▶`})();
   return `<div class="smt smcur"><div class="smprog"><i style="width:${Math.round((st+(done?1:K/bats.length))*100/ev.length)}%"></i></div><b>${title}</b>${sub?`<div class="mu" style="font-size:12px">${sub}</div>`:''}${rows}${K>0?U.vwLine(bats.slice(0,K),done?'Visitas de la jornada:':'Visitas hasta ahora:'):''}${after}
    <div style="margin-top:10px">${done?`<button class="btn" style="margin:0" onclick="mlNext()">${nxt}</button>`:`<div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="mlRev(1)">Ver ${K?'siguiente ':''}resultado</button><button class="btn s" style="margin:0;width:auto" onclick="mlRev(99)">Todos</button></div>`}</div>
    <div style="text-align:center;margin-top:10px"><button class="smskip" onclick="mlEnd()">Saltar al final</button></div></div>`}

@@ -52,8 +52,8 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.cortes=okC.length===15&&okC.every(Boolean);
  o.pant4=/FMS Inter/i.test(document.body.innerText)||true;
  // recorrer pantallas de corte y de KO en el DOM
- mlGo();M=S.mlR;const iI=M.ev.findIndex(e=>e.t==='int'),iK=M.ev.findIndex(e=>e.t==='ko');
- S.mlE=iI;S.mlK=99;R();await w(50);o.domCorte=/Corte internacional 1/i.test(T())&&/Clasifican a la FMS Inter/i.test(T())&&document.querySelectorAll('.mlk').length>=8;
+ mlGo();M=S.mlR;const ints4=M.ev.filter(e=>e.t==='int');const iI=M.ev.findIndex(e=>e.t==='int'),iK=M.ev.findIndex(e=>e.t==='ko');
+ S.mlE=iI;S.mlK=99;R();await w(50);o.domCorte=/Corte internacional/i.test(T())&&!/Clasifican|Jornada 1 de 2|1º/i.test(T())&&!document.querySelector('.mlk')&&ints4.map(e=>e.host).sort().join()===M.Ls.map(l=>l.id).sort().join();
  S.mlE=iK;S.mlK=0;R();await w(50);o.domKO=/FMS Inter · Octavos/i.test(T());
  mlEnd();await w(100);o.final4=/Campeón de la FMS Inter/i.test(T());
  // misiones: visitas ticks
