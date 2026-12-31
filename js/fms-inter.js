@@ -58,8 +58,9 @@
   try{history.pushState({vml:1},'')}catch(_){}
   try{msTick('sim');msTick('win');msMax('maxvir',Math.max(...M.Ls.map(l=>l.s.vir?l.s.vir.v:0)))}catch(_){}R();window.scrollTo(0,0)};
  window.mlRev=n=>{S.mlK=(S.mlK||0)+n;tickViews(S.mlR,S.mlE||0);R()};
- window.mlNext=()=>{S.mlE=(S.mlE||0)+1;S.mlK=0;R();setTimeout(()=>{const e=document.querySelector('.smw h3');if(e)e.scrollIntoView({block:'start'})},40)};
- window.mlEnd=()=>{const M=S.mlR;S.mlE=M.ev.length;S.mlK=0;tickViews(M,M.ev.length);R();window.scrollTo(0,0)};
+ const mlPayCheck=()=>{const M=S.mlR;if(!M||M.pay||(S.mlE||0)<M.ev.length)return;M.pay={busy:1};vrPay(M.Ls.map(l=>({k:l.id,v:SIM_VW(l.s)}))).then(r=>{if(S.mlR===M){M.pay=r;R()}})};
+ window.mlNext=()=>{S.mlE=(S.mlE||0)+1;S.mlK=0;mlPayCheck();R();setTimeout(()=>{const e=document.querySelector('.smw h3');if(e)e.scrollIntoView({block:'start'})},40)};
+ window.mlEnd=()=>{const M=S.mlR;S.mlE=M.ev.length;S.mlK=0;tickViews(M,M.ev.length);mlPayCheck();R();window.scrollTo(0,0)};
  const mlClose=()=>{S.mlOn=false;S.mlR=null;S.mlE=0;S.mlK=0};
  window.mlExit=()=>{const M=S.mlR;if(M&&(S.mlE||0)<M.ev.length&&!confirm('¿Salir? Se perderá la temporada en curso.'))return;mlClose();try{if(history.state&&history.state.vml)history.back()}catch(_){}R();window.scrollTo(0,0)};
  window.addEventListener('popstate',()=>{if(!S.mlOn)return;mlClose();R()});
@@ -71,7 +72,7 @@
   const nm=id=>{const p=M.byId[id]||(M.Ls.flatMap(l=>l.s.players).find(x=>x.id===id));return p?p.n:''};
   let h=`<div class="smc"><div class="smcm">${ILG()} ${M.champ?'Campeón de la FMS Inter':'Temporada terminada'}</div>${M.champ?U.ne(M.champ)+` <small class="mlk">${E(nlgDef(M.champ.lg).n)}</small>`:'<div class="mu">Con 4 ligas listas se juegan los cortes internacionales y la FMS Inter.</div>'}</div>`;
   h+=`<div class="vlr"><div><small>Visitas totales</small><b>${fmtViews(U.vwSum(bs))}</b></div><div><small>Batallas</small><b>${bs.length}</b></div>${top&&top.vw?`<div class="vlt"><small>Batalla más vista</small><b>${E(nm(top.a))} vs ${E(nm(top.b))}</b><em>▶ ${fmtViews(top.vw)}</em></div>`:''}</div>`;
-  h+=M.Ls.map(l=>`<div class="smt"><b>${logo(L.find(x=>x.i===l.id),22)} ${E(l.n)} · campeón: ${E(l.s.champ.n)}</b> <span class="mu" style="font-size:12px">viralidad ${l.s.vir?l.s.vir.v:'–'}</span>${l.s.po?`<div class="mu" style="font-size:12px">Play Off: ${E(l.s.po.a.n)} ${l.s.po.ok?'mantiene la categoría':'desciende'}.</div>`:''}</div>`).join('');
+  h+=M.Ls.map(l=>`<div class="smt"><b>${logo(L.find(x=>x.i===l.id),22)} ${E(l.n)} · campeón: ${E(l.s.champ.n)}</b> <span class="mu" style="font-size:12px">viralidad ${l.s.vir?l.s.vir.v:'–'}</span>${(()=>{const q=Array.isArray(M.pay)&&M.pay.find(x=>x.k===l.id);return q&&q.coins>0?`<div class="vrp${q.paid?'':' off'}">${q.paid?`💰 <b>+${q.coins}</b> monedas por ${fmtViews(q.v)} visitas`:`💰 Ya cobrado hoy (${q.coins})`}</div>`:''})()}${l.s.po?`<div class="mu" style="font-size:12px">Play Off: ${E(l.s.po.a.n)} ${l.s.po.ok?'mantiene la categoría':'desciende'}.</div>`:''}</div>`).join('');
   h+=M.Ls.map(l=>U.tblH(l.s.T[0],true,'l10',E(l.n)+' · clasificación final')).join('');
   return h}
  function stepI(M){const U=UI(),ev=M.ev,st=Math.max(0,Math.min(S.mlE||0,ev.length));

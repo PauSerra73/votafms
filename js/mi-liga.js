@@ -39,7 +39,7 @@
   const lvl=r.v>=75?'🔥 Liga viral':r.v>=50?'📈 Liga con tirón':r.v>=25?'🙂 Liga normal':'😴 Liga fría';
   return `<div class="vlb"><div class="vlh"><b>📈 Viralidad de la liga</b><span class="vln">${r.v}<small>/100</small></span></div><div class="vlbar"><i style="width:${r.v}%"></i></div><div class="vlq">${lvl}${typ?` · visitas típicas por batalla ≈ <b>${fmtViews(typ)}</b>`:''}</div>
   ${m('Nivel',r.niv)}${m('Fama',r.fam)}${m('Variedad',r.va)}
-  <div class="mu" style="font-size:12px;margin-top:8px">Más viralidad, más visitas: se revelan junto a los puntos de cada batalla.${tips.length?'<br>'+tips.join('<br>'):''}</div></div>`}
+  <div class="mu" style="font-size:12px;margin-top:8px">Más viralidad, más visitas: se revelan junto a los puntos de cada batalla, y al acabar cada liga cobras monedas según las visitas totales (una vez al día por liga).${tips.length?'<br>'+tips.join('<br>'):''}</div></div>`}
  const withVl=h=>typeof h==='string'&&h.indexOf('<div class="smw">')>=0?h.replace('<div class="smw">',vlBoxH()+'<div class="smw">'):h;
  window.ligaV=function(){
   if(!S.me||S.alView||(S.simOn&&S.simR))return _lv.apply(this,arguments);

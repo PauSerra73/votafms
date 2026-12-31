@@ -183,6 +183,7 @@
   {const all=[...(s.J||[]).flatMap(j=>j.bat),s.po&&s.po.res,s.fin&&s.fin.res,s.ult&&s.ult.res,...(s.R||[]).flatMap(x=>x.bat)].filter(b=>b&&b.vw);
    if(all.length){const top=all.reduce((m,b)=>b.vw>m.vw?b:m,all[0]),A=pl(top.a),B=pl(top.b);
     h+=`<div class="vlr"><div><small>Viralidad</small><b>${s.vir?s.vir.v:'–'}<i>/100</i></b></div><div><small>Visitas totales</small><b>${fmtViews(vwSum(all))}</b></div><div class="vlt"><small>Batalla más vista</small><b>${A?esc2(A.n):''} vs ${B?esc2(B.n):''}</b><em>▶ ${fmtViews(top.vw)}</em></div></div>`}}
+  if(s.pay&&!s.pay.busy&&s.pay.coins>0)h+=`<div class="vrp${s.pay.paid?'':' off'}">${s.pay.paid?`💰 <b>+${s.pay.coins}</b> monedas por las visitas de la liga`:`💰 Hoy ya has cobrado por esta liga (te habrían dado ${s.pay.coins}). Vuelve mañana.`}</div>`;
   if(s.fmt==='l10'&&s.T&&s.T[0])h+=`<div style="margin:0 0 10px">${impBtn(simExpSp(s),'Exportar tabla','btn s')}</div>`;
   if(s.T)h+=s.T.map((T,gi)=>`<div class="smt">${s.g?`<b>${s.g[gi]}</b>`:''}<table><tr><th>#</th><th>MC</th><th>PJ</th><th>G</th><th>Pts</th><th>PTB</th></tr>${T.map((x,i)=>{const z=ZT(T.length,s.fmt,i);return `<tr class="z${z[0]}"><td>${i+1}</td><td>${ne(x.p)}</td><td>${x.pj}</td><td>${x.g}</td><td><b>${x.pts}</b></td><td>${x.pt}</td></tr>`}).join('')}</table></div>${s.fmt==='l10'?legH(false):''}`).join('');
   if(s.po)h+=`<div class="smt"><b>Play Off (8º contra un aspirante)</b>${line(s.po.a,s.po.b,s.po.res)}<div class="mu" style="font-size:12px">${s.po.ok?s.po.a.n+' mantiene la categoría.':s.po.a.n+' desciende.'}</div></div>`;
@@ -232,9 +233,20 @@
  const simViewTick=()=>{try{const s=S.simR;if(!s||!s.J)return;const tot=simTot(s),st=S.simJ||0;let b=[];
    if(st>=tot)b=s.J.flatMap(j=>j.bat).concat(s.po?[s.po.res]:[]);else{const isPo=st>=s.J.length,bs=isPo?[s.po.res]:s.J[st].bat;b=bs.slice(0,Math.min(S.simK||0,bs.length))}
    const m=Math.max(0,...b.map(x=>x.vw||0));if(m>=1000)msMax('maxview',Math.floor(m/1000))}catch(_){}};
+ /* monedas por visitas: cada liga paga una vez al día según las visitas totales de su simulación (sube con la raíz de las visitas, tope 800) */
+ window.vrCoins=v=>Math.max(0,Math.min(800,Math.round(25*Math.sqrt(Math.max(0,v)/1e5))));
+ window.vrPay=async list=>{const s=shopS(),d=typeof dKey==='function'?dKey():new Date().toISOString().slice(0,10),done=s.vr&&s.vr.d===d&&Array.isArray(s.vr.l)?s.vr.l:[],res=[],pay=[];
+  list.forEach(x=>{const c=vrCoins(x.v),al=done.includes(x.k)||pay.includes(x.k);res.push({k:x.k,v:x.v,coins:c,already:al,paid:false});if(!al&&c>0)pay.push(x.k)});
+  if(!pay.length||!S.me||S.alView)return res;
+  const sum=res.filter(r=>pay.includes(r.k)).reduce((t,r)=>t+r.coins,0),bal=coinBal();
+  let ok=false;try{ok=await shopSave({...s,bonus:Math.max(0,+(s.bonus)||0)+sum,vr:{d,l:[...done,...pay]}},'No se pudieron cobrar las monedas por visitas.')}catch(e){console.error('vrPay',e)}
+  if(ok){res.forEach(r=>{if(pay.includes(r.k))r.paid=true});try{coinCount(bal,coinBal())}catch(e){}try{SFX.coin()}catch(e){}}
+  return res};
+ const vwAll=s=>(s.J||[]).flatMap(j=>j.bat).concat(s.po?[s.po.res]:[]).reduce((t,b)=>t+(b.vw||0),0);
+ const simPayCheck=()=>{const s=S.simR;if(!s||!s.J||s.pay||(S.simJ||0)<simTot(s))return;s.pay={busy:1};const k=s.lg||'rapida',v=vwAll(s);vrPay([{k,v}]).then(r=>{if(S.simR===s){s.pay=r[0];R()}})};
  window.simRev=n=>{S.simK=(S.simK||0)+n;simViewTick();R()};
- window.simNext=()=>{S.simJ=(S.simJ||0)+1;if(S.simFromSave&&S.simR&&S.simJ>=simTot(S.simR)){try{localStorage.removeItem(SVK())}catch(e){}S.simFromSave=false}S.simK=0;R();setTimeout(()=>{const e=document.querySelector('.smw h3');if(e)e.scrollIntoView({block:'start'})},40)};
- window.simEnd=()=>{S.simJ=999;simViewTick();if(S.simFromSave){try{localStorage.removeItem(SVK())}catch(e){}S.simFromSave=false}S.simK=0;R()};
+ window.simNext=()=>{S.simJ=(S.simJ||0)+1;simPayCheck();if(S.simFromSave&&S.simR&&S.simJ>=simTot(S.simR)){try{localStorage.removeItem(SVK())}catch(e){}S.simFromSave=false}S.simK=0;R();setTimeout(()=>{const e=document.querySelector('.smw h3');if(e)e.scrollIntoView({block:'start'})},40)};
+ window.simEnd=()=>{S.simJ=999;simViewTick();simPayCheck();if(S.simFromSave){try{localStorage.removeItem(SVK())}catch(e){}S.simFromSave=false}S.simK=0;R()};
  function simH(){const ids=lig(),cs=ids.map(id=>ALB.find(c=>c.id===id)).filter(Boolean),av=cs.length?Math.round(cs.reduce((a,c)=>a+cardOvr(c),0)/cs.length):0,a=ALEA[S.simA]?S.simA:'media',ch=(k,v,t,on)=>`<button class="${on?'on':''}" onclick="simSet('${k}','${v}')">${t}</button>`;
   return `<div class="smw"><h3>🏟️ Simular una FMS</h3><div class="mu" style="font-size:12.5px">${cs.length?`Tu liga: ${cs.length} cartas · media <b>${av}</b>.`:'Aún no has elegido cartas.'} ${S.lgSel&&!S.alView?(cs.length<10?`Necesitas las 10 cartas de la liga para simular (te faltan ${10-cs.length}).`:'La liga la formas tú con tus 10 cartas.'):'Si faltan para los 10, se completa con cartas al azar (🤖).'} Gana el que mejor encaja con el modo de cada batalla, con un punto de azar.</div>
   <div class="albar" style="flex-wrap:wrap"><span>Formato</span><button class="on">Liga de 10</button>${['Formato 2023 (12)','Eliminatoria'].map(t=>`<button disabled class="fut" title="Próxima actualización">${t} · 🚧 próximamente</button>`).join('')}</div>
@@ -250,6 +262,6 @@
   return h};
  const _lv=window.ligaV;
  window.ligaV=function(){if(S.simOn&&S.simR&&S.me&&!S.alView)return simPantalla();S.simOn=false;let h=_lv.apply(this,arguments);if(ADM()&&!S.alView&&S.me&&typeof h==='string'&&h.indexOf('class="pg"')>=0)h+=simH();return h};
- Object.assign(window,{SIM_CORE:{battle,mul,shuf,MODOS,tabla},SIM_UI:{ne,lineF,tblH,vwLine,vwSum,legH,mid}});
+ Object.assign(window,{SIM_VW:vwAll,SIM_CORE:{battle,mul,shuf,MODOS,tabla},SIM_UI:{ne,lineF,tblH,vwLine,vwSum,legH,mid}});
  try{VIEW.album=albumV;VIEW.liga=ligaV}catch(e){}
 })();
