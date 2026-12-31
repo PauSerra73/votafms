@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.23.5
+- Ajustes: botón «Limpiar caché» (borra caché y service worker y recarga, sin perder sesión ni datos).
+- El vídeo de YouTube se retoma desde el último punto visto al volver a una batalla.
+
 ## 0.23.4
 - Simulador: batallas decididas por 3 jurados con ptb (voto directo si el ptb difiere en 2 o más, réplica con 1 o menos). 2 de 3 votos = victoria 3-0; sin mayoría = réplica sin reparto de ptb y marcador 2-1.
 - Botón para exportar la tabla final de la simulación (descargar o copiar imagen).
