@@ -6,7 +6,7 @@
    - Los 16 clasificados (8 + 8) juegan la FMS Inter: eliminatoria directa (octavos, cuartos, semis y final).
    - Con más de 4 ligas, los cortes usan las 4 primeras desbloqueadas (el resto de reglas: próximamente). */
 (function(){
- const INTV=(a,b)=>Math.min(100,Math.round((a+b)/2+15)),CUTS=[3,8],NJ=9,SHORT=id=>{const l=L.find(x=>x.i===id);return l&&l.t?l.t:String(id).toUpperCase()},E=s=>esc(s);
+ const ILG=sz=>typeof logo==='function'?logo(L.find(l=>l.i==='in'),sz||22):'🌎',INTV=(a,b)=>Math.min(100,Math.round((a+b)/2+15)),CUTS=[3,8],NJ=9,SHORT=id=>{const l=L.find(x=>x.i===id);return l&&l.t?l.t:String(id).toUpperCase()},E=s=>esc(s);
  const C=()=>window.SIM_CORE,UI=()=>window.SIM_UI;
  const readyIds=()=>{const own=albOwn();return nlgUnlocked().filter(id=>nlgLineup(id).filter(x=>x&&own[x]).length===10)};
  const ids10=id=>{const own=albOwn();return nlgLineup(id).filter(x=>x&&own[x])};
@@ -69,7 +69,7 @@
  const lgTag=(M,e)=>{const l=lgOf(M,e.lg);return `${logo(L.find(x=>x.i===e.lg),22)} ${E(l.n)}`};
  function summaryH(M){const U=UI(),bs=allBat(M).filter(b=>b.vw),top=bs.reduce((m,b)=>b.vw>m.vw?b:m,bs[0]||{vw:0});
   const nm=id=>{const p=M.byId[id]||(M.Ls.flatMap(l=>l.s.players).find(x=>x.id===id));return p?p.n:''};
-  let h=`<div class="smc"><div class="smcm">🌎 ${M.champ?'Campeón de la FMS Inter':'Temporada terminada'}</div>${M.champ?U.ne(M.champ)+` <small class="mlk">${E(nlgDef(M.champ.lg).n)}</small>`:'<div class="mu">Con 4 ligas listas se juegan los cortes internacionales y la FMS Inter.</div>'}</div>`;
+  let h=`<div class="smc"><div class="smcm">${ILG()} ${M.champ?'Campeón de la FMS Inter':'Temporada terminada'}</div>${M.champ?U.ne(M.champ)+` <small class="mlk">${E(nlgDef(M.champ.lg).n)}</small>`:'<div class="mu">Con 4 ligas listas se juegan los cortes internacionales y la FMS Inter.</div>'}</div>`;
   h+=`<div class="vlr"><div><small>Visitas totales</small><b>${fmtViews(U.vwSum(bs))}</b></div><div><small>Batallas</small><b>${bs.length}</b></div>${top&&top.vw?`<div class="vlt"><small>Batalla más vista</small><b>${E(nm(top.a))} vs ${E(nm(top.b))}</b><em>▶ ${fmtViews(top.vw)}</em></div>`:''}</div>`;
   h+=M.Ls.map(l=>`<div class="smt"><b>${logo(L.find(x=>x.i===l.id),22)} ${E(l.n)} · campeón: ${E(l.s.champ.n)}</b> <span class="mu" style="font-size:12px">viralidad ${l.s.vir?l.s.vir.v:'–'}</span>${l.s.po?`<div class="mu" style="font-size:12px">Play Off: ${E(l.s.po.a.n)} ${l.s.po.ok?'mantiene la categoría':'desciende'}.</div>`:''}</div>`).join('');
   h+=M.Ls.map(l=>U.tblH(l.s.T[0],true,'l10',E(l.n)+' · clasificación final')).join('');
@@ -85,10 +85,10 @@
   else if(e.t==='po'){const l=lgOf(M,e.lg),po=l.s.po;title=`${lgTag(M,e)} · Play Off${l.s.sedes&&l.s.sedes[NJ]?' · 📍 '+E(l.s.sedes[NJ]):''}`;sub='El 8º contra un aspirante.';
    rows=K>0?`<div class="smb"><span class="${po.res.qa>po.res.qb?'w':''}">${U.ne(po.a)}</span>${U.mid(po.res)}<span class="${po.res.qb>po.res.qa?'w':''}">${U.ne(po.b)}</span></div>`:`<div class="smb fx"><span>${U.ne(po.a)}</span><b>vs</b><span>${U.ne(po.b)}</span></div>`;
    if(done)after=`<div class="mu" style="font-size:12.5px;margin-top:8px">${E(po.a.n)} ${po.ok?'mantiene la categoría.':'desciende.'}</div>`}
-  else if(isI){title=`🌎 Corte internacional · ${lgTag(M,{lg:e.host})}`;
+  else if(isI){title=`${ILG()} Corte internacional · ${lgTag(M,{lg:e.host})}`;
    rows=bats.map((b,i)=>i<K?lineT(M,0,0,b,true):fxT(M,b,true)).join('');
    }
-  else{title=`🌎 FMS Inter · ${e.nm}`;rows=bats.map((b,i)=>i<K?lineT(M,0,0,b,false):fxT(M,b,false)).join('')}
+  else{title=`${ILG()} FMS Inter · ${e.nm}`;rows=bats.map((b,i)=>i<K?lineT(M,0,0,b,false):fxT(M,b,false)).join('')}
   const nxt=st+1>=ev.length?'🏁 Ver resumen final':(()=>{const n=ev[st+1];return n.t==='liga'?`${E(lgOf(M,n.lg).n)} · J${n.j+1} ▶`:n.t==='int'?`Corte internacional ▶`:n.t==='po'?'Play Offs ▶':`FMS Inter · ${n.nm} ▶`})();
   return `<div class="smt smcur"><div class="smprog"><i style="width:${Math.round((st+(done?1:K/bats.length))*100/ev.length)}%"></i></div><b>${title}</b>${sub?`<div class="mu" style="font-size:12px">${sub}</div>`:''}${rows}${K>0?U.vwLine(bats.slice(0,K),done?'Visitas de la jornada:':'Visitas hasta ahora:'):''}${after}
    <div style="margin-top:10px">${done?`<button class="btn" style="margin:0" onclick="mlNext()">${nxt}</button>`:`<div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="mlRev(1)">Ver ${K?'siguiente ':''}resultado</button><button class="btn s" style="margin:0;width:auto" onclick="mlRev(99)">Todos</button></div>`}</div>
