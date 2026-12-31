@@ -8,6 +8,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 - FMS Inter: los 16 clasificados (8 + 8) juegan una eliminatoria directa (octavos, cuartos, semis y final). Con más de 4 ligas los cortes usan las 4 primeras.
 - Simulaciones más limpias: sin estrellas ni posiciones en los cruces; el corte internacional muestra solo la sede (una liga distinta en cada jornada) y tiene más viralidad (+15) por defecto.
 - Sedes en las ligas nacionales: cada jornada (y el Play Off) se disputa en una ciudad distinta de ese país.
+- Cromos: el tipo de MC se ve más grande, entre el nombre y las estrellas.
 
 ## 0.23.8
 - Viralidad de la liga (0–100) en Sandbox y Simulación rápida: nivel 40 %, fama por rareza 30 %, variedad de estilos 30 %; 4 o más cartas del mismo estilo restan 20.

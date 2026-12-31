@@ -58,7 +58,7 @@
   const s=cardSt(c),ov=cardOvr(c),tp=cardTipo(c);
   const front=`<span class="alk-ov"><b>${ov}</b><i>${TAB[tp]||String(tp).slice(0,3).toUpperCase()}</i></span>`;
   const back=`<div class="alk-back"><b class="alk-bn">${esc2(c.n)}</b><em>${tp}</em><div class="alk-bs">${SL.map((l,k)=>`<span>${l}</span><u><i style="width:${s[k]}%"></i></u><b>${s[k]}</b>`).join('')}</div><div class="alk-bo">MEDIA <b>${ov}</b></div></div>`;
-  return h.slice(0,i)+front+back+h.slice(i)};
+  h=h.replace('<span class="alk-st">',`<span class="alk-tpn">${esc2(tp)}</span><span class="alk-st">`);return h.slice(0,i)+front+back+h.slice(i)};
  /* ---------- Zoom de cromo: al tocar una carta del álbum se ve grande y centrada, con flechas para pasar a las demás; ahí se gira para ver el dorso ---------- */
  document.addEventListener('click',e=>{const k=e.target&&e.target.closest&&e.target.closest('#algrid .alk:not(.lock)');if(k&&k.dataset.id){S.alZ=k.dataset.id;S.alZf=false;R()}});
  window.albZoomClose=()=>{S.alZ=null;S.alZf=false;R()};
