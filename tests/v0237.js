@@ -48,14 +48,17 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  simGo();await w(100);const r=S.simR;
  const pl=r.players,fo=pl.filter(x=>nlgForeign(es,ALB.find(c=>c.id===x.id)));
  o.sim=r.lg==='es'&&r.lgn==='FMS España'&&pl.length===10&&fo.length<=2;
- o.botsNac=pl.filter(x=>x.cpu).every(x=>!nlgForeign(es,ALB.find(c=>c.id===x.id))||fo.length<=2)&&pl.filter(x=>x.cpu&&!nlgForeign(es,ALB.find(c=>c.id===x.id))).length>=pl.filter(x=>x.cpu).length-2;
+ o.sinBots=pl.every(x=>!x.cpu)&&r.po&&r.po.b.cpu&&!nlgForeign(es,ALB.find(c=>c.id===r.po.b.id));
  simEnd();await w(100);o.exporta=/exportar tabla/i.test(T())&&/FMS España/i.test(T());
  simExit();await w(100);o.vuelve=S.v==='liga'&&S.lgSel==='es'&&/Extranjeros/i.test(T());
  // un voto de otra liga sin desbloquear no se puede abrir
  S.lgSel='co';R();await w(50);o.cerrada=S.lgSel===null&&/sandbox/i.test(T());
- // sim en liga con pocos cartas: completa con bots y cupo
- S.me.shop.lgx.es=[aES[0].id];S.lgSel='es';const r2=fmsSim('l10',{alea:'media'},123,[aES[0].id],'es');o.pocos=r2.players.length===10&&r2.players.filter(x=>nlgForeign(es,ALB.find(c=>c.id===x.id))).length<=2;
- const rc=fmsSim('l10',{alea:'media'},7,[],'ca');o.caribeBots=rc.players.length===10&&rc.players.filter(x=>nlgForeign(ca,ALB.find(c=>c.id===x.id))).length<=2;
+ // con menos de 10 cartas no se puede simular en Sandbox
+ S.me.shop.lgx.es=[aES[0].id,aES[1].id];S.lgSel='es';S.simOn=false;S.simR=null;R();await w(100);
+ o.faltan=/te faltan 8/i.test(T());simGo();await w(50);o.pocos=!S.simOn&&!S.simR;
+ // Caribe con 10 cartas: 8 caribeñas + 2 de otras ligas
+ const nat=ALB.filter(c=>!nlgForeign(ca,c)).slice(0,8),ext=[aES[0],aMX[0]];S.me.shop.lgx.ca=nat.concat(ext).map(c=>c.id);S.me.shop.lgu=[...S.me.shop.lgu,'ca'];S.lgSel='ca';R();await w(100);
+ simGo();await w(100);const rc=S.simR;o.caribe10=!!rc&&rc.lg==='ca'&&rc.players.length===10&&rc.players.every(x=>!x.cpu)&&rc.po.b.cpu;simExit();
  // simulación rápida: sin cupos
  S.lgSel=null;S.lgMode='rapida';S.me.shop.xi=[aES[0].id,aAR[0].id,aMX[0].id,aCL[0].id,aCO[0].id];R();await w(100);
  o.rapida=/simulación rápida/i.test(T())&&/simular una fms/i.test(T())&&document.querySelectorAll('.xis.on').length===5;

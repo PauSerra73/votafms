@@ -4,7 +4,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 
 ## 0.23.7
 - Mi Liga con modos: Modo carrera (próximamente), Sandbox (ligas nacionales con cupo de 2 extranjeros, desbloqueo con monedas) y Simulación rápida.
-- Bots de cada liga de su misma nacionalidad; la FMS Inter se abre con 4 ligas (próximamente).
+- En Sandbox no hay bots: la liga la forman tus 10 cartas (los bots serán del Modo carrera). La FMS Inter se abre con 4 ligas (próximamente).
 
 ## 0.23.6
 - Batalla libre compartida: se guardan en la base de datos (colecciones `libres` y `comps`), con competición (país, logo), año, ronda y link; cualquiera puede votarlas.
