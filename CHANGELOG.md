@@ -2,6 +2,12 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.26.0
+- Partida larga: el play-off se juega al inicio de la temporada siguiente, antes de la primera batalla (8º contra un aspirante elegido por ti; el ganador se queda el puesto, el perdedor desciende y queda vetado). Los ascensos los eliges tú.
+- Público: hype, rechazo o cansancio según tus cambios de alineación (visitas entre −20% y +15%), y arrastre por un buen año anterior.
+- Enfados: al echar a un MC que se mantuvo puede negarse y rendir menos esa temporada (según su fama; menos probable si lo traspasas).
+- En la partida larga «Mis mejores» solo rellena huecos y no se puede vaciar la liga.
+
 ## 0.25.0
 - Modo CEO: partida larga con una ranura de guardado y alineaciones propias (al empezar copia las de la corta; después son independientes). En la larga no se puede repetir la simulación de una temporada. Al cerrar la temporada descienden los 2 últimos de cada liga: salen de la alineación y quedan vetados en esa liga la temporada siguiente. Los huecos se rellenan a mano. La partida corta no cambia.
 - Pendiente de las siguientes fases: play-off al inicio de la temporada, ascensos, público (hype/rechazo/cansancio) y enfados.
