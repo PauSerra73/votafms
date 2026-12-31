@@ -91,10 +91,10 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  simResume();await w(100);simEnd();await w(100);o.finBorra=!localStorage.getItem('vfms_simsave_a1')&&!!document.querySelector('.smc');
  simExit();await w(100);
  simGo();await w(50);simRev(1);simExit(true);await w(100);simDrop();await w(100);o.descartar=!localStorage.getItem('vfms_simsave_a1')&&!/simulación guardada/i.test(document.body.innerText);
- /* puntos 11-36, réplica solo con 1 punto de diferencia y ~15% de las batallas */
+ /* puntos 40-120 (3 jurados), réplica solo con 1 punto de diferencia y ~15% de las batallas */
  o.puntos=(()=>{let n=0,rep=0,ok=true;for(let sd=1;sd<=150;sd++){const s=fmsSim('l10',{alea:'media',estilo:true},sd,[]);s.J.forEach(j=>j.bat.forEach(b=>{n++;if(b.rep)rep++;
-   if(b.pa<11||b.pa>36||b.pb<11||b.pb>36)ok=false;if(b.jp.length!==3||b.jp.reduce((t,x)=>t+x[0],0)!==b.pa||b.jp.reduce((t,x)=>t+x[1],0)!==b.pb)ok=false;
-   const jv=b.jp.map(x=>x[0]-x[1]>=2?'a':x[1]-x[0]>=2?'b':'r'),na=jv.filter(v=>v==='a').length,nb=jv.filter(v=>v==='b').length;
+   if(b.pa<40||b.pa>120||b.pb<40||b.pb>120)ok=false;if(b.jp.length!==3||b.jp.reduce((t,x)=>t+x[0],0)!==b.pa||b.jp.reduce((t,x)=>t+x[1],0)!==b.pb)ok=false;
+   const jv=b.jp.map(x=>x[0]-x[1]>=4?'a':x[1]-x[0]>=4?'b':'r'),na=jv.filter(v=>v==='a').length,nb=jv.filter(v=>v==='b').length;
    if(jv.join()!==b.jv.join())ok=false;
    if(b.rep){if(na>=2||nb>=2||b.qa+b.qb!==3||Math.max(b.qa,b.qb)!==2)ok=false}
    else{const aw=na>=2;if(!(na>=2||nb>=2)||(aw?b.qa!==3||b.qb!==0:b.qb!==3||b.qa!==0))ok=false}}))}const q=rep/n;return ok&&q>.11&&q<.19})();

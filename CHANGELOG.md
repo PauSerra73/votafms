@@ -10,6 +10,8 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 - Sedes en las ligas nacionales: cada jornada (y el Play Off) se disputa en una ciudad distinta de ese país.
 - Cromos: el tipo de MC se ve más grande, entre el nombre y las estrellas.
 - Sandbox: la temporada multiliga va arriba y la FMS Inter usa su escudo.
+- Botón «i» junto a «Ventaja de estilo»: una ventana con una página por tipo (descripción, ventajas y desventajas).
+- Los PTB se escalan como si hubiera 3 jurados (totales entre 40 y 120); el azar sigue actuando sobre el resultado de la batalla y los puntos se derivan de él.
 
 ## 0.23.8
 - Viralidad de la liga (0–100) en Sandbox y Simulación rápida: nivel 40 %, fama por rareza 30 %, variedad de estilos 30 %; 4 o más cartas del mismo estilo restan 20.
