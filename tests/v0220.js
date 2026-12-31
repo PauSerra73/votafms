@@ -36,7 +36,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  const wins=a=>{let n=0;for(let i=1;i<=60;i++){const s=fmsSim('l10',{alea:a,estilo:false},i,top);if(topSet.has(s.champ.id))n++}return n};
  const wb=wins('baja'),wa=wins('alta');o.azar=wb>=50&&wb>=wa;
  /* interfaz */
- S.v='liga';R();await w(200);o.ui=!!document.querySelector('.smw');simGo();await w(200);simEnd();await w(150);o.res=!!document.querySelector('.smc')&&document.querySelectorAll('.smt table tr').length>=11;
+ S.v='liga';S.lgMode='rapida';R();await w(200);o.ui=!!document.querySelector('.smw');simGo();await w(200);simEnd();await w(150);o.res=!!document.querySelector('.smc')&&document.querySelectorAll('.smt table tr').length>=11;
  o.cpuMarca=true;
  /* imagen del liga con media */
  simExit();await w(100);simSet('simF','e8');R();await w(100);o.chip=document.querySelectorAll('.smw .albar button.on').length>=1&&document.querySelectorAll('.smw .albar button.fut[disabled]').length===2;
@@ -84,7 +84,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  /* desde la 0.23 los jugadores normales también ven stats, dorsos y simulador */
  S.admin=false;S.v='album';S.alT='cartas';R();await w(200);
  o.jugStats=!!document.querySelector('.alk-ov')&&!!document.querySelector('.alk-back');
- S.v='liga';R();await w(200);o.jugSim=!!document.querySelector('.smw');
+ S.v='liga';S.lgMode='rapida';R();await w(200);o.jugSim=!!document.querySelector('.smw');
  S.simR=null;simGo();o.jugGo=!!S.simR;
  S.v='album';S.alT='cartas';R();await w(150);const k2=document.querySelector('#algrid .alk');await w(150);const kk=document.querySelector('#algrid .alk:not(.lock)');kk.click();await w(150);o.jugZoom=!!document.querySelector('.alzoom .alz-card .alk')&&S.alZ===kk.dataset.id;albZoomFlip();await w(100);o.jugFlip=!!document.querySelector('.alz-card .alk.flip .alk-back');albZoomClose();await w(100);
  S.admin=true;

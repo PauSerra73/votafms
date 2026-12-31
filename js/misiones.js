@@ -7,9 +7,10 @@ const MS_POOL=[
  {id:'cal',g:'v',ic:'📅',t:'Revisa el Calendario',ev:'v_cal',n:1,r:150},{id:'album',g:'v',ic:'🎴',t:'Abre tu Álbum',ev:'v_album',n:1,r:150},
  {id:'search',g:'v',ic:'🔎',t:'Busca a un usuario',ev:'v_search',n:1,r:150},
  {id:'dliga',g:'l',ic:'⭐',t:'Abre Mi Liga',ev:'v_liga',n:1,r:150},{id:'dsim',g:'l',ic:'🏟️',t:'Simula una liga',ev:'sim',n:1,r:200},{id:'dsim2',g:'l',ic:'🏟️',t:'Simula 2 ligas',ev:'sim',n:2,r:260},
+ {id:'dvir',g:'l',ic:'📈',t:'Alcanza 50 de viralidad en tu liga',ev:'maxvir',n:50,r:200},{id:'dview',g:'l',ic:'▶️',t:'Obtén 100 K visitas en una batalla',ev:'maxview',n:100,u:' K',r:220},
  {id:'dflip',g:'l',ic:'🔄',t:'Gira 3 cartas para ver su dorso',ev:'flip',n:3,r:180},{id:'dxi',g:'l',ic:'🧩',t:'Cambia una carta de tu Mi Liga',ev:'xiset',n:1,r:180}];
 /* semanales de Mi Liga: 3 por semana (lunes a domingo) */
-const MW_POOL=[{id:'wsim',ic:'🏟️',t:'Simula 5 ligas',ev:'sim',n:5,r:500},{id:'wflip',ic:'🔄',t:'Gira 15 cartas para ver su dorso',ev:'flip',n:15,r:400},{id:'wwin',ic:'🏆',t:'Gana una liga simulada con tus cartas',ev:'win',n:1,r:600},{id:'wxi',ic:'⭐',t:'Completa los 10 huecos de Mi Liga',ev:'xi10',n:1,r:500},{id:'wset',ic:'🧩',t:'Cambia 5 cartas de tu Mi Liga',ev:'xiset',n:5,r:350}];
+const MW_POOL=[{id:'wvir',ic:'📈',t:'Alcanza 75 de viralidad en tu liga',ev:'maxvir',n:75,r:550},{id:'wview',ic:'▶️',t:'Obtén 500 K visitas en una batalla',ev:'maxview',n:500,u:' K',r:600},{id:'wsim',ic:'🏟️',t:'Simula 5 ligas',ev:'sim',n:5,r:500},{id:'wflip',ic:'🔄',t:'Gira 15 cartas para ver su dorso',ev:'flip',n:15,r:400},{id:'wwin',ic:'🏆',t:'Gana una liga simulada con tus cartas',ev:'win',n:1,r:600},{id:'wxi',ic:'⭐',t:'Completa los 10 huecos de Mi Liga',ev:'xi10',n:1,r:500},{id:'wset',ic:'🧩',t:'Cambia 5 cartas de tu Mi Liga',ev:'xiset',n:5,r:350}];
 function msRnd(seed){let a=0;for(const c of seed)a=(a*31+c.charCodeAt(0))>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function msToday(){const r=msRnd('fms'+dKey()),sh=a=>a.map(x=>[r(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
  const A=sh(MS_POOL.filter(x=>x.g==='a')),V=sh(MS_POOL.filter(x=>x.g==='v')),G=sh(MS_POOL.filter(x=>x.g==='l'));return [A[0],V[0],V[1],G[0]]}
@@ -18,6 +19,8 @@ const mwLS=()=>'vfms_mw_'+(S.me&&S.me.uid);
 function mwProg(){try{const o=JSON.parse(localStorage.getItem(mwLS())||'null');if(o&&o.k===wkKey())return o}catch(e){}return {k:wkKey(),p:{}}}
 const msLS=()=>'vfms_ms_'+(S.me&&S.me.uid);
 function msProg(){try{const o=JSON.parse(localStorage.getItem(msLS())||'null');if(o&&o.k===dKey())return o}catch(e){}return {k:dKey(),p:{}}}
+/* misiones de «llega a X»: se guarda el máximo alcanzado, no la suma */
+function msMax(ev,v){if(!S.me||!S.me.uid||!(v>0))return;try{const o=msProg();if((o.p[ev]||0)<v){o.p[ev]=v;localStorage.setItem(msLS(),JSON.stringify(o))}}catch(e){}try{const w=mwProg();if((w.p[ev]||0)<v){w.p[ev]=v;localStorage.setItem(mwLS(),JSON.stringify(w))}}catch(e){}}
 function msTick(ev,n){if(!S.me||!S.me.uid)return;try{const o=msProg();o.p[ev]=(o.p[ev]||0)+(n||1);localStorage.setItem(msLS(),JSON.stringify(o))}catch(e){}try{const w=mwProg();w.p[ev]=(w.p[ev]||0)+(n||1);localStorage.setItem(mwLS(),JSON.stringify(w))}catch(e){}}
 {const _go=go;go=function(v){const r=_go.apply(this,arguments);try{if(v!=='home'&&v!=='lg'&&v!=='vote')msTick('v_'+v)}catch(e){}return r};
  const _av=B.addVote;B.addVote=async function(v){const r=await _av.apply(this,arguments);try{if(!(v&&v.imp))msTick('vote')}catch(e){}return r};
@@ -37,12 +40,12 @@ function foldOf(k){try{return !!(JSON.parse(localStorage.getItem(FOLDK)||'{}')[k
 function foldTog(k){try{const o=JSON.parse(localStorage.getItem(FOLDK)||'{}');o[k]=o[k]?0:1;localStorage.setItem(FOLDK,JSON.stringify(o))}catch(e){}R()}
 function msBox(){if(!S.me)return '';const pg=msProg().p,cl=msDone(),L=msToday(),n=L.filter(m=>cl.includes(m.id)).length;
  const rows=L.map(m=>{const v=Math.min(m.n,pg[m.ev]||0),ok=v>=m.n,got=cl.includes(m.id);
-  return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="msClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
+  return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}${m.u||''}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="msClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
  const fo=foldOf('ms'),rdy=L.some(x=>(pg[x.ev]||0)>=x.n&&!cl.includes(x.id));
  return `<div class="msbox"><button class="mshd foldh" onclick="foldTog('ms')" aria-expanded="${!fo}"${fo?' style="margin-bottom:0"':''}><b>🎯 Misiones diarias</b><span>${n}/${L.length}${rdy?' · 🎁 ¡Reclama!':fo?'':' · cambian cada día'}</span><em class="fch${fo?'':' open'}">▾</em></button>${fo?'':rows}</div>`}
 function mwBox(){if(!S.me)return '';const pg=mwProg().p,cl=mwDone(),L=mwToday(),n=L.filter(m=>cl.includes(m.id)).length;
  const rows=L.map(m=>{const v=Math.min(m.n,pg[m.ev]||0),ok=v>=m.n,got=cl.includes(m.id);
-  return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="mwClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
+  return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}${m.u||''}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="mwClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
  const fo=foldOf('mw'),rdy=L.some(x=>(pg[x.ev]||0)>=x.n&&!cl.includes(x.id));
  return `<div class="msbox"><button class="mshd foldh" onclick="foldTog('mw')" aria-expanded="${!fo}"${fo?' style="margin-bottom:0"':''}><b>⭐ Misiones semanales de Mi Liga</b><span>${n}/${L.length}${rdy?' · 🎁 ¡Reclama!':fo?'':' · cambian cada lunes'}</span><em class="fch${fo?'':' open'}">▾</em></button>${fo?'':rows}</div>`}
 {const _h=VIEW.home;VIEW.home=function(){const h=_h();try{const b=msBox()+mwBox();if(!b)return h;let i=h.indexOf('<div class="sec"><span>Monedas y cartas</span>');if(i<0)i=h.indexOf('<div class="sec"><span>Ligas</span>');return i<0?h+b:h.slice(0,i)+b+h.slice(i)}catch(e){return h}}}

@@ -2,6 +2,22 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.23.9
+- Sandbox: temporada multiliga con las jornadas intercaladas entre las ligas listas (10 cartas cada una).
+- Con 4 ligas: 2 cortes internacionales (tras la J4 y la J9; 4 primeros de cada liga, 1º vs 4º y 2º vs 3º, nunca del mismo país, 2 de cada país por jornada). En el 2º corte, quien ya se clasificó cede su puesto al siguiente de la tabla.
+- FMS Inter: los 16 clasificados (8 + 8) juegan una eliminatoria directa (octavos, cuartos, semis y final). Con más de 4 ligas los cortes usan las 4 primeras.
+- Simulaciones más limpias: sin estrellas ni posiciones en los cruces; el corte internacional muestra solo la sede (una liga distinta en cada jornada) y tiene más viralidad (+15) por defecto.
+
+## 0.23.8
+- Viralidad de la liga (0–100) en Sandbox y Simulación rápida: nivel 40 %, fama por rareza 30 %, variedad de estilos 30 %; 4 o más cartas del mismo estilo restan 20.
+- Las visitas de cada batalla se revelan junto a los puntos; resumen de visitas por jornada y al final (total y batalla más vista).
+- Misiones nuevas (diarias y semanales): alcanza X de viralidad / obtén X K visitas en una batalla.
+
+## 0.23.7
+- Ligas nacionales: los 8 primeros huecos solo admiten cartas de esa nacionalidad y los 2 últimos (resaltados) son para extranjeros, aunque no es obligatorio.
+- Mi Liga con modos: Modo carrera (próximamente), Sandbox (ligas nacionales con cupo de 2 extranjeros, desbloqueo con monedas) y Simulación rápida.
+- En Sandbox no hay bots: la liga la forman tus 10 cartas (los bots serán del Modo carrera). La FMS Inter se abre con 4 ligas (próximamente).
+
 ## 0.23.6
 - Batalla libre compartida: se guardan en la base de datos (colecciones `libres` y `comps`), con competición (país, logo), año, ronda y link; cualquiera puede votarlas.
 - Planillas libres: 2 rounds + «+ Round»; planilla antigua con 6 casillas por round.

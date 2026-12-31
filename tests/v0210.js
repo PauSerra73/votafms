@@ -39,7 +39,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.alT='logros';R();await w(100);o.logros=document.querySelectorAll('.alg').length===6&&/coleccionista/.test(T());
  const bars=[...document.querySelectorAll('.alg')].map(x=>x.textContent);o.logCnt=bars[0].includes(String(ALB.filter(c=>albOwn()[c.id]).length));
  /* XI */
- S.v='liga';R();await w(100);o.xi=document.querySelectorAll('.xis').length===10;
+ S.v='liga';S.lgMode='rapida';R();await w(100);o.xi=document.querySelectorAll('.xis').length===10;
  xiSlot(0);await w(100);o.xiPick=!!document.querySelector('#xisheet .xipick button');
  const id=ALBP.find(c=>albOwn()[c.id]).id;await xiSet(0,id);await w(100);o.xiSet=shopS().xi[0]===id&&!document.getElementById('xisheet');
  await xiSet(3,id);await w(50);o.xiUniq=shopS().xi[0]==null&&shopS().xi[3]===id;
