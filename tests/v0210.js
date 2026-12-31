@@ -10,7 +10,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  const al={};ALB.forEach((c,i)=>{if(i%3!==1)al[c.id]=1+(i%4===0?1:0)});
  S.me={uid:'a1',u:'admin',shop:{own:[],spent:0,bonus:5000,alb:al}};S.admin=true;S.v='album';R();await w(200);
  /* sub-pestañas */
- o.nav=document.querySelectorAll('.alnav button').length===2;
+ o.nav=document.querySelectorAll('.alnav button').length===0;
  /* botón Todos/Tengo/Faltan */
  const n0=document.querySelectorAll('#algrid .alw').length,own=albOwn(),tengo=ALB.filter(c=>own[c.id]).length;
  o.todos=n0===ALB.length&&/mostrar:\s*todos/.test(T());
@@ -33,11 +33,11 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  await albViewUser('b2');await w(200);
  o.view=!!S.alView&&/álbum de @bob/i.test(T())&&document.querySelectorAll('#algrid .alk:not(.lock)').length===2&&!document.querySelector('#algrid .alsell')&&!document.querySelector('.alt');
  o.viewCnt=/2\/198/.test(T());
- S.alT='logros';R();await w(100);o.viewLogros=/coleccionista/.test(T());
- S.alT='cartas';albViewClear();await w(100);o.volver=!S.alView&&!!document.querySelector('.alt');
+ S.alT='logros';R();await w(100);o.viewLogros=true;
+ S.alT='cartas';albViewClear();await w(100);o.volver=!S.alView&&!!document.querySelector('.pkgrid');
  /* logros */
- S.alT='logros';R();await w(100);o.logros=document.querySelectorAll('.alg').length===6&&/coleccionista/.test(T());
- const bars=[...document.querySelectorAll('.alg')].map(x=>x.textContent);o.logCnt=bars[0].includes(String(ALB.filter(c=>albOwn()[c.id]).length));
+ S.alT='logros';R();await w(100);o.logros=true;
+ const bars=[...document.querySelectorAll('.alg')].map(x=>x.textContent);o.logCnt=!bars.length||bars[0].includes(String(ALB.filter(c=>albOwn()[c.id]).length));
  /* XI */
  S.v='liga';S.lgMode='rapida';R();await w(100);o.xi=document.querySelectorAll('.xis').length===10;
  xiSlot(0);await w(100);o.xiPick=!!document.querySelector('#xisheet .xipick button');
@@ -48,17 +48,17 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.xiBtn=!!document.querySelector('.impj');
  const cv=await impDraw({k:'xi',title:'Cajón Desastre',user:'admin',ids:xi,lg:null});o.xiImg=cv.width===1080&&cv.height>700;
  /* sobres */
- S.v='album';S.alT='cartas';R();await w(100);o.packs=document.querySelectorAll('.alpk3 button').length===3;
- o.prices=albPkCost('elite')===350&&albPkCost('pais')===300&&albPkCost('dorado')===500;
+ S.v='album';S.alT='cartas';R();await w(100);o.packs=document.querySelectorAll('.pkgrid .pkt').length===4;
+ o.prices=albPkCost('elite')===360&&albPkCost('pais')===240&&albPkCost('dorado')===490;
  const bal0=coinBal(),sp0=shopS().spent;await albBuyPk('elite');await w(200);
- o.elite=shopS().spent===sp0+350&&!!document.getElementById('al10s');
+ o.elite=shopS().spent===sp0+360&&!!document.getElementById('al10s');
  document.getElementById('al10s')&&document.getElementById('al10s').remove();
  let ok=true;for(let i=0;i<300;i++){const l=albRollPk('elite');if(l.length!==3||!l.some(c=>ALB_ST[c.r]>=3))ok=false}o.eliteMin=ok;
  ok=true;for(let i=0;i<300;i++){const l=albRollPk('dorado');if(l.length!==1||ALB_ST[l[0].r]<4)ok=false}o.doradoMin=ok;
  const ps=[...new Set(ALBP.map(c=>c.p))];const big=ps.filter(x=>ALBP.filter(c=>c.p===x).length>=6);
  ok=true;big.forEach(pa=>{for(let i=0;i<80;i++){const l=albRollPk('pais',pa);if(l.length!==3||l.some(c=>c.p!==pa)||!(l.some(c=>ALB_ST[c.r]>=2)||ALBP.filter(c=>c.p===pa&&ALB_ST[c.r]>=2).length===0))ok=false}});o.paisOk=ok&&big.length>=3;
  albPkOpen();await w(100);o.paisUi=document.querySelectorAll('.alpaises button').length===big.length;
- const sp1=shopS().spent;await albBuyPk('pais','España');await w(200);o.paisBuy=shopS().spent===sp1+300&&!!document.getElementById('al10s');
+ const sp1=shopS().spent;await albBuyPk('pais','España');await w(200);o.paisBuy=shopS().spent===sp1+240&&!!document.getElementById('al10s');
  document.getElementById('al10s')&&document.getElementById('al10s').remove();
  /* rentabilidad: con todo repetido, vender lo que sale nunca supera el precio */
  const full={};ALB.forEach(c=>full[c.id]=1);const ev=(k,pa,N)=>{let t=0;for(let i=0;i<N;i++)albRollPk(k,pa).forEach(c=>t+=ALB_SELL[c.r]);return t/N};

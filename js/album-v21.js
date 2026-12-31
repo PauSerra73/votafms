@@ -15,9 +15,9 @@
 
  /* ---------- Tipos de sobre ---------- */
  const PK={
-  elite:{n:'Sobre élite',m:3.5,cards:3,min:4,txt:'3 cartas · una épica o mejor garantizada'},
-  pais:{n:'Sobre de país',m:3,cards:3,min:2,pais:1,txt:'3 cartas de un país a tu elección · una rara o mejor'},
-  dorado:{n:'Sobre dorado',m:5,cards:1,min:5,only:5,txt:'1 carta legendaria o histórica'}};
+  elite:{n:'Sobre élite',m:3.6,cards:3,min:4,txt:'3 cartas · una épica o mejor garantizada'},
+  pais:{n:'Sobre de país',m:2.4,cards:3,min:2,pais:1,txt:'3 cartas de un país a tu elección · una rara o mejor'},
+  dorado:{n:'Sobre dorado',m:4.9,cards:1,min:5,only:5,txt:'1 carta legendaria o histórica'}};
  window.ALB_PK=PK;
  const pkCost=k=>Math.max(1,Math.round(ALB_P*PK[k].m));
  window.albPkCost=pkCost;
@@ -37,14 +37,20 @@
   S.albBusy=true;const ok=await shopSave({...s,alb:al,spent:(s.spent||0)+cost},'No se pudo abrir el sobre.');S.albBusy=false;
   if(ok){S.alPKo=false;try{coinCount(bal,coinBal())}catch(e){}albReveal10(got,al,['Carta','cartas'])}};
  window.albPkOpen=()=>{S.alPKo=!S.alPKo;R()};
- function packsH(){const bal=coinBal(),btn=(k,on)=>{const c=pkCost(k),ok=bal>=c;return `<button class="${ok?'':'no'}" ${ok?`onclick="${on}"`:'disabled'}><b>${PK[k].n}</b><span>${PK[k].txt}</span><em><i class="coin"></i> ${c}${ok?'':' · te faltan '+(c-bal)}</em></button>`};
-  const pc=pkCost('pais');
-  return `<div class="alpk3">${btn('elite',"albBuyPk('elite')")}${btn('dorado',"albBuyPk('dorado')")}<button class="${S.alPKo?'on':''}" onclick="albPkOpen()" style="grid-column:1/-1"><b>🌎 Sobre de país</b><span>${PK.pais.txt}</span><em><i class="coin"></i> ${pc}</em></button></div>${S.alPKo?`<div class="alpaises">${paisesPk().map(([p,n])=>`<button class="${bal>=pc?'':'no'}" ${bal>=pc?`onclick="albBuyPk('pais','${esc(p).replace(/'/g,"\\'")}')"`:'disabled'}>${albFlag(p)} ${esc(p)} <small style="opacity:.6">${n}</small></button>`).join('')}</div>`:''}`}
+ /* sobres: cuadrícula de 4 al estilo de Le Porré (dibujo del sobre con su nº de cartas, nombre, «⋯» con la info y botón con el precio) */
+ const PKT=[['x10','10','b','Pack de 10','10 cartas al azar · una épica o mejor garantizada'],['elite','3','e','Sobre élite',PK.elite.txt],['dorado','1','t','Sobre dorado',PK.dorado.txt],['pais','3','p','Sobre de país',PK.pais.txt]];
+ window.pkInfo=b=>{const t=b.closest('.pkt'),i=t.querySelector('.pkinfo'),was=!i.hidden;document.querySelectorAll('.pkinfo').forEach(x=>{x.hidden=true;x.closest('.pkt').classList.remove('op')});if(!was){i.hidden=false;t.classList.add('op')}};
+ document.addEventListener('click',e=>{if(!e.target.closest('.pkinfo,.pki'))document.querySelectorAll('.pkinfo').forEach(x=>{x.hidden=true;x.closest('.pkt').classList.remove('op')})},true);
+ function packsH(){const bal=coinBal(),pc=pkCost('pais');
+  const tile=([k,n,cl,nm,tx])=>{const c=k==='x10'?ALB_P10:pkCost(k),ok=bal>=c,on=k==='x10'?'albBuyN(10)':k==='pais'?'albPkOpen()':`albBuyPk('${k}')`;
+   return `<div class="pkt"><button class="pki" onclick="pkInfo(this)" aria-label="Información de ${nm}">⋯</button><div class="pkimg ${cl}">${n}</div><h3>${nm}</h3><div class="pkinfo" hidden><p>${tx}</p></div><button class="openb${ok?'':' no'}${k==='pais'&&S.alPKo?' on':''}" ${ok?`onclick="${on}"`:'disabled'}><i class="coin"></i> ${c}</button></div>`};
+  return `<div class="pkgrid">${PKT.map(tile).join('')}</div>${S.alPKo?`<div class="alpaises">${paisesPk().map(([p,n])=>`<button class="${bal>=pc?'':'no'}" ${bal>=pc?`onclick="albBuyPk('pais','${esc(p).replace(/'/g,"\\'")}')"`:'disabled'}>${albFlag(p)} ${esc(p)} <small style="opacity:.6">${n}</small></button>`).join('')}</div>`:''}`}
+ window.albTile=packsH;
 
  /* ---------- Rejilla (con modo Todos/Tengo/Faltan y álbum ajeno) ---------- */
  const mode=()=>MODES.some(m=>m[0]===S.alM)?S.alM:'todos';
  window.albCyc=()=>{const i=MODES.findIndex(m=>m[0]===mode());S.alM=MODES[(i+1)%MODES.length][0];R()};
- const SORTS={az:['A-Z',(a,b)=>a.n.localeCompare(b.n,'es')],pais:['País',(a,b)=>(PO(a.p)-PO(b.p))||a.n.localeCompare(b.n,'es')],rar:['Rareza',(a,b)=>(rank(b)-rank(a))||a.n.localeCompare(b.n,'es')]},PO=p=>{const k=Object.keys(ALB_PAIS),i=k.indexOf(p);return i<0?99:(p==='Internacional'?98:i)},sortM=()=>SORTS[S.alO]?S.alO:'az',colsN=()=>{let v=+S.alC;if(!v){try{v=+localStorage.getItem('vfms_alc')}catch(e){}}return [2,3,5].includes(v)?v:3};
+ const SORTS={az:['A-Z',albByName],pais:['País',(a,b)=>(PO(a.p)-PO(b.p))||albByName(a,b)],rar:['Rareza',(a,b)=>(rank(b)-rank(a))||albByName(a,b)]},PO=p=>{const k=Object.keys(ALB_PAIS),i=k.indexOf(p);return i<0?99:(p==='Internacional'?98:i)},sortM=()=>SORTS[S.alO]?S.alO:'az',colsN=()=>{let v=+S.alC;if(!v){try{v=+localStorage.getItem('vfms_alc')}catch(e){}}return [2,3,5].includes(v)?v:3};
  window.albSort=k=>{S.alO=k;R()};window.albCols=n=>{S.alC=n;try{localStorage.setItem('vfms_alc',n)}catch(e){}R()};
  window.albGrid=function(){const own=cur(),f=S.alF||'all',q=(S.alQ||'').trim().toLowerCase(),md=mode(),mine=!S.alView;
   const l=ALB.filter(c=>f==='all'||c.p===f).filter(c=>!q||(own[c.id]&&c.n.toLowerCase().includes(q))).filter(c=>!S.alR||c.r===S.alR).filter(c=>md==='todos'||(md==='tengo'?!!own[c.id]:!own[c.id]));
@@ -96,7 +102,7 @@
   if(oth){const cd=ALB.find(c=>c.id===id),od=nlgDef(oth);if(!confirm(`${cd?cd.n:'Este MC'} está en el line up de ${od?od.n:'otra liga'}. ¿Quieres traspasarlo a ${lg.n}?`)){R();return}
    const sh=shopS(),lx={...(sh.lgx||{})};lx[oth]=nlgLineup(oth).map(x=>x===id?null:x);lx[lg.i]=a;await shopSave({...sh,lgx:lx},'No se pudo traspasar el MC.')}
   else await xiSave(a);try{vlMissionTick(xiIds())}catch(_){}try{if(id){msTick('xiset');if(a.filter(Boolean).length>=10)msTick('xi10')}}catch(_){}R()};
- window.xiAuto=async()=>{const own=albOwn(),lg=xiLg(),srt=ALBP.filter(c=>own[c.id]).sort((a,b)=>rank(b)-rank(a)||a.n.localeCompare(b.n,'es')),best=lg?nlgBest(lg,srt.filter(c=>!nlgWhere(c.id,lg.i))):srt.slice(0,10).map(c=>c.id);while(best.length<10)best.push(null);await xiSave(best);try{vlMissionTick(xiIds())}catch(_){}R()};
+ window.xiAuto=async()=>{const own=albOwn(),lg=xiLg(),srt=ALBP.filter(c=>own[c.id]).sort((a,b)=>rank(b)-rank(a)||albByName(a,b)),best=lg?nlgBest(lg,srt.filter(c=>!nlgWhere(c.id,lg.i))):srt.slice(0,10).map(c=>c.id);while(best.length<10)best.push(null);await xiSave(best);try{vlMissionTick(xiIds())}catch(_){}R()};
  window.xiClear=async()=>{if(!confirm('¿Vaciar tu liga?'))return;await xiSave(Array(10).fill(null));R()};
  function xiV(own){const ids=xiHave(own),mine=!S.alView,n=ids.filter(Boolean).length;
   const sp={k:'xi',title:xiLg()?xiLg().n:'Cajón Desastre',user:S.alView?S.alView.u:(S.me&&S.me.u)||'',ids,lg:null,avg:(()=>{try{if(!statsVisible())return 0;const cs=ids.map(id=>id&&ALB.find(c=>c.id===id)).filter(Boolean);return cs.length?Math.round(cs.reduce((a,c)=>a+cardOvr(c),0)/cs.length):0}catch(e){return 0}})()};
@@ -105,7 +111,7 @@
   <div class="albb" style="flex-wrap:wrap">${mine?'<button class="btn s sm" style="flex:1" onclick="xiAuto()">✨ Mis mejores</button>':''}${mine&&n?'<button class="btn s sm" style="flex:1" onclick="xiClear()">Vaciar</button>':''}</div>
   ${n?`<div style="margin-top:10px">${impBtn(sp,'Exportar mi liga')}</div>`:''}`}
  const nq=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- function xiListH(q){const own=albOwn(),ids=xiIds(),i=S.xiPick;q=nq(q);let l=ALBP.filter(c=>own[c.id]&&(!q||nq(c.n).includes(q))).sort((a,b)=>rank(b)-rank(a)||a.n.localeCompare(b.n,'es'));
+ function xiListH(q){const own=albOwn(),ids=xiIds(),i=S.xiPick;q=nq(q);let l=ALBP.filter(c=>own[c.id]&&(!q||nq(c.n).includes(q))).sort((a,b)=>rank(b)-rank(a)||albByName(a,b));
   const lg=xiLg();if(lg&&i<NLG_NAT)l=l.filter(c=>nlgCan(lg,ids,i,c.id));return l.length?l.map(c=>{const bl=lg&&!nlgCan(lg,ids,i,c.id);return `<button class="${(ids.includes(c.id)&&ids[i]!==c.id)||(lg&&nlgWhere(c.id,lg.i))?'used':''}${bl?' blk':''}" ${bl?'disabled':`onclick="xiSet(${i},'${c.id}')"`}>${albCard(c,0)}</button>`}).join(''):'<div class="mu" style="grid-column:1/-1;margin:10px 0">'+(q?'Ninguna carta tuya coincide.':'Aún no tienes cartas.')+'</div>'}
  window.xiFind=v=>{S.xiQ=v;const e=document.getElementById('xipick');if(e)e.innerHTML=xiListH(v)};
  function xiSheetH(){if(S.xiPick==null||S.alView)return '';const ids=xiIds(),i=S.xiPick;
@@ -141,7 +147,7 @@
   const fl=[...new Set(ALB.map(c=>c.p))].sort((a,b)=>ALB.filter(c=>c.p===b).length-ALB.filter(c=>c.p===a).length),f=fl.includes(S.alF)?S.alF:'all',
    inS=ALB.filter(c=>f==='all'||c.p===f),have=inS.filter(c=>own[c.id]).length,chip=(k,v,t,on)=>`<button class="${on?'on':''}" onclick="albF('${k}','${v}')">${t}</button>`,md=mode(),
    miss=inS.length-have;
-  return `<h1 class="pg">${ALBIC(34)} Álbum</h1>${nav}${who}${other?'':albTile()+packsH()}
+  return `<h1 class="pg">${ALBIC(34)} Álbum</h1>${nav}${who}${other?'':packsH()}
   <div class="alcn"><b>${have}/${inS.length}</b> cartas${f==='all'?'':' · '+esc(f)}<span class="alpb"><i style="width:${inS.length?Math.round(have*100/inS.length):0}%"></i></span></div>
   <div class="alch">${chip('alF','all','Todos los países',f==='all')}${fl.map(p=>chip('alF',p,albFlag(p)+' '+esc(p),f===p)).join('')}</div>
   ${other?'':albSellBar()}
