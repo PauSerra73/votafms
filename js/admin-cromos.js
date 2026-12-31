@@ -20,7 +20,7 @@
    if(stOk(v.st))c.st=v.st.map(Number);if(v.tp==='Punchilner')v.tp='Punchliner';if(TIPOS_ALL.includes(v.tp))c.tp=v.tp;
    if(posOk(v.pos))c.pos=v.pos.map(Number)});
   CR.add.forEach(a=>{if(!a||!a.id||ALB.some(x=>x.id===a.id)||!ALB_RAR[a.r])return;const nc={id:a.id,n:String(a.n||'').slice(0,40),r:a.r,p:'Internacional',img:okImg(a.img||'')?a.img:'',...(posOk(a.pos)?{pos:a.pos.map(Number)}:{})};if(stOk(a.st))nc.st=a.st.map(Number);if(TIPOS_ALL.includes(a.tp))nc.tp=a.tp;setP(nc,ALB_PAISES.includes(a.p)?a.p:'Internacional');ALB.push(nc)});
-  ALBP.length=0;ALB.filter(c=>!c.x).forEach(c=>ALBP.push(c));
+  ALB.sort(albByName);ALBP.length=0;ALB.filter(c=>!c.x).forEach(c=>ALBP.push(c));
   try{_albFotoMap=null}catch(e){}}
  async function load(){try{const fm=FB.fm,d=await fm.getDoc(fm.doc(FB.db,'config','cards'));
    if(d.exists()){const x=d.data();CR.ov=JSON.parse(x.ov||'{}')||{};CR.add=JSON.parse(x.add||'[]')||[];CR.ts=+x.ts||0;try{CR.fd=JSON.parse(x.fd||'[]')||[]}catch(e){CR.fd=[]}try{CR.sv=x.sv&&x.sv!=='null'?JSON.parse(x.sv):null}catch(e){CR.sv=null}try{CR.tw=x.tw&&x.tw!=='null'?JSON.parse(x.tw):null}catch(e){CR.tw=null}}
