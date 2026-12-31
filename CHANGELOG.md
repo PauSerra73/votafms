@@ -2,6 +2,11 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.23.8
+- Viralidad de la liga (0–100) en Sandbox y Simulación rápida: nivel 40 %, fama por rareza 30 %, variedad de estilos 30 %; 4 o más cartas del mismo estilo restan 20.
+- Las visitas de cada batalla se revelan junto a los puntos; resumen de visitas por jornada y al final (total y batalla más vista).
+- Misiones nuevas (diarias y semanales): alcanza X de viralidad / obtén X K visitas en una batalla.
+
 ## 0.23.7
 - Ligas nacionales: los 8 primeros huecos solo admiten cartas de esa nacionalidad y los 2 últimos (resaltados) son para extranjeros, aunque no es obligatorio.
 - Mi Liga con modos: Modo carrera (próximamente), Sandbox (ligas nacionales con cupo de 2 extranjeros, desbloqueo con monedas) y Simulación rápida.

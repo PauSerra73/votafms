@@ -192,3 +192,15 @@ button.blk::after{content:'Cupo';position:absolute;left:50%;top:50%;transform:tr
 .xis.xf{border-color:#f59e0b;border-style:dashed;background:color-mix(in srgb,#f59e0b 12%,var(--bg2));box-shadow:0 0 0 2px color-mix(in srgb,#f59e0b 22%,transparent)}
 .xis.xf.on{border-style:solid}
 .xis.xf:not(.on)::after{content:'EXT';position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:10px;font-weight:900;letter-spacing:.06em;color:#b45309;opacity:.9}
+
+/* Viralidad y visitas */
+.vlb{background:var(--cd);border-radius:18px;padding:12px 14px;margin:14px 0 6px}
+.vlh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vln{font-size:30px;font-weight:900;line-height:1}.vln small{font-size:13px;opacity:.55;font-weight:700}
+.vlbar{height:10px;border-radius:99px;background:rgba(127,127,127,.22);margin:8px 0 6px;overflow:hidden}
+.vlbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#a855f7,#f43f5e)}
+.vlq{font-size:12.5px;margin-bottom:8px}
+.vlm{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:4px}.vlm span{width:58px;opacity:.75}.vlm i{flex:1;height:6px;border-radius:99px;background:rgba(127,127,127,.22);overflow:hidden}.vlm u{display:block;height:100%;background:var(--ac);border-radius:99px}.vlm b{width:26px;text-align:right}
+.smb>b small.vw{display:block;color:#f43f5e;font-weight:800;margin-top:1px}
+.vwt{margin:8px 2px 0;font-size:12.5px;opacity:.85}.vwt b{color:#f43f5e}
+.vlr{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.vlr>div{flex:1;min-width:110px;background:var(--cd);border-radius:14px;padding:8px 12px}.vlr small{display:block;font-size:11px;opacity:.65}.vlr b{font-size:20px;font-weight:900}.vlr b i{font-size:12px;opacity:.55;font-style:normal}.vlr .vlt{flex:2 1 100%}.vlr .vlt b{font-size:15px}.vlr em{font-style:normal;color:#f43f5e;font-weight:800;margin-left:6px;font-size:13px}

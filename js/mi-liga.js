@@ -27,12 +27,25 @@
  function leagueHead(d){const ids=nlgLineup(d.i),f=nlgFcount(d,ids),ext=ids.map(id=>id&&ALB.find(c=>c.id===id)).filter(c=>c&&nlgForeign(d,c));
   return `${back("S.lgSel=null;R();window.scrollTo(0,0)",'Ligas')}<div class="mlh">${logo(L.find(l=>l.i===d.i),44)}<div style="flex:1;min-width:0"><h1 class="pg" style="margin:0">${E(d.n)}</h1><div class="mu" style="font-size:12px">${rule(d)?E(rule(d)):'Máximo '+NLG_MAXF+' extranjeros.'}</div></div></div>
   <div class="mlf${f>=NLG_MAXF?' full':''}"><span>Extranjeros</span><b>${f}/${NLG_MAXF}</b>${ext.map(c=>`<em>${albFlag(c.p0||c.p)} ${E(c.n)}</em>`).join('')}</div>`}
+ /* viralidad: se calcula con tu line up y sube con medias altas, cartas de más rareza y variedad de estilos */
+ function vlBoxH(){const ids=S.lgSel?nlgLineup(S.lgSel):(shopS().xi||[]).slice(0,10),r=vlOfIds(ids),cs=ids.map(id=>id&&ALB.find(c=>c.id===id)).filter(Boolean),
+  avgOv=cs.length?cs.reduce((t,c)=>t+cardOvr(c),0)/cs.length:0,avgFm=cs.length?r.fam*10/cs.length:0,typ=cs.length?vlViews({ov:avgOv,fm:avgFm,tp:''},{ov:avgOv,fm:avgFm,tp:''},r.v,{},0):0,
+  m=(t,v)=>`<div class="vlm"><span>${t}</span><i><u style="width:${v}%"></u></i><b>${v}</b></div>`,tips=[];
+  if(r.n<10)tips.push(S.lgSel?`Completa los 10 huecos: los vacíos puntúan 0 (${r.n}/10).`:`Tienes ${r.n}/10 cartas: los huecos vacíos puntúan 0 y la simulación los rellena con cartas al azar.`);
+  if(r.rep.length)tips.push(`Tienes 4 o más cartas del mismo estilo (${esc(r.rep.join(', '))}): repetir tanto un estilo resta ${r.pen}.`);
+  else if(r.n>=5&&r.nst<6)tips.push(`Tienes ${r.nst} estilo${r.nst===1?'':'s'} distinto${r.nst===1?'':'s'}: con 7 la variedad es máxima.`);
+  if(r.n>=5&&r.niv<60)tips.push('Cartas con más media suben el nivel.');
+  const lvl=r.v>=75?'🔥 Liga viral':r.v>=50?'📈 Liga con tirón':r.v>=25?'🙂 Liga normal':'😴 Liga fría';
+  return `<div class="vlb"><div class="vlh"><b>📈 Viralidad de la liga</b><span class="vln">${r.v}<small>/100</small></span></div><div class="vlbar"><i style="width:${r.v}%"></i></div><div class="vlq">${lvl}${typ?` · visitas típicas por batalla ≈ <b>${fmtViews(typ)}</b>`:''}</div>
+  ${m('Nivel',r.niv)}${m('Fama',r.fam)}${m('Variedad',r.va)}
+  <div class="mu" style="font-size:12px;margin-top:8px">Más viralidad, más visitas: se revelan junto a los puntos de cada batalla.${tips.length?'<br>'+tips.join('<br>'):''}</div></div>`}
+ const withVl=h=>typeof h==='string'&&h.indexOf('<div class="smw">')>=0?h.replace('<div class="smw">',vlBoxH()+'<div class="smw">'):h;
  window.ligaV=function(){
   if(!S.me||S.alView||(S.simOn&&S.simR))return _lv.apply(this,arguments);
   const m=S.lgMode;
-  if(m==='sandbox'&&S.lgSel){const d=nlgDef(S.lgSel);if(d&&nlgHas(d.i)){const h=_lv.apply(this,arguments);return typeof h==='string'?h.replace(/<h1 class="pg">[^<]*<\/h1>/,leagueHead(d)):h}S.lgSel=null}
+  if(m==='sandbox'&&S.lgSel){const d=nlgDef(S.lgSel);if(d&&nlgHas(d.i)){const h=_lv.apply(this,arguments);return typeof h==='string'?withVl(h.replace(/<h1 class="pg">[^<]*<\/h1>/,leagueHead(d))):h}S.lgSel=null}
   if(m==='sandbox')return sandboxH();
-  if(m==='rapida'){S.lgSel=null;const h=_lv.apply(this,arguments);return typeof h==='string'?h.replace(/<h1 class="pg">[^<]*<\/h1>/,`${back("S.lgMode=null;R();window.scrollTo(0,0)",'Mi Liga')}<h1 class="pg">⚡ Simulación rápida</h1>`):h}
+  if(m==='rapida'){S.lgSel=null;const h=_lv.apply(this,arguments);return typeof h==='string'?withVl(h.replace(/<h1 class="pg">[^<]*<\/h1>/,`${back("S.lgMode=null;R();window.scrollTo(0,0)",'Mi Liga')}<h1 class="pg">⚡ Simulación rápida</h1>`)):h}
   S.lgSel=null;return homeH()};
  try{VIEW.liga=ligaV}catch(e){}
  /* tocar «Mi Liga» en la barra estando ya dentro vuelve al menú de modos */
