@@ -6,7 +6,7 @@ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR
 await p.goto('file://'+require('path').resolve(__dirname,'..','index.html'));await p.waitForTimeout(1200);
 await p.addStyleTag({content:'#lgov{display:none!important}'});
 const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,ms)),T=()=>document.body.innerText;
- await B.createUser('a1','gerard',{},true);const al={};ALB.forEach(c=>al[c.id]=1);const LG=['es','ar','mx'],lgx={};LG.forEach(id=>lgx[id]=nlgBest(nlgDef(id),ALBP.slice().sort((a,b)=>cardOvr(b)-cardOvr(a))));
+ await B.createUser('a1','gerard',{},true);const al={};ALB.forEach(c=>al[c.id]=1);const LG=['es','ar','mx'],lgx={},usedLx=new Set();LG.forEach(id=>{const ids=nlgBest(nlgDef(id),ALBP.filter(c=>!usedLx.has(c.id)).sort((a,b)=>cardOvr(b)-cardOvr(a)));ids.forEach(x=>usedLx.add(x));lgx[id]=ids});
  S.me={uid:'a1',u:'gerard',shop:{own:[],spent:0,bonus:0,alb:al,xi:[],lgu:LG,lgx}};
  o.curva=vrCoins(0)===0&&vrCoins(1e5)===25&&vrCoins(4e6)===158&&vrCoins(1e12)===800&&vrCoins(-5)===0;
  // liga única: cobra 1 vez al día

@@ -77,6 +77,13 @@
   h+=M.Ls.map(l=>`<div class="smt"><b>${logo(L.find(x=>x.i===l.id),22)} ${E(l.n)} · campeón: ${E(l.s.champ.n)}</b> <span class="mu" style="font-size:12px">viralidad ${l.s.vir?l.s.vir.v:'–'}</span>${(()=>{const q=Array.isArray(M.pay)&&M.pay.find(x=>x.k===l.id);return q&&q.coins>0?`<div class="vrp${q.paid?'':' off'}">${q.paid?`💰 <b>+${q.coins}</b> monedas por ${fmtViews(q.v)} visitas`:`💰 Ya cobrado hoy (${q.coins})`}</div>`:''})()}${l.s.po?`<div class="mu" style="font-size:12px">Play Off: ${E(l.s.po.a.n)} ${l.s.po.ok?'mantiene la categoría':'desciende'}.</div>`:''}</div>`).join('');
   h+=M.Ls.map(l=>U.tblH(l.s.T[0],true,'l10',E(l.n)+' · clasificación final')).join('');
   return h}
+ /* puestos que dan acceso a la FMS Inter en la tabla que se está viendo (j = jornada en curso, base 0):
+    antes del 1er corte, los 4 primeros; después, los 4 primeros que aún no se han clasificado (los ya clasificados se marcan con otro color) */
+ const qual=(M,l,T,j)=>{const li=M.Ls.indexOf(l);if(!M.inter||li<0||li>3||j>CUTS[1])return null;
+  const mk=new Map();if(j<=CUTS[0]){T.slice(0,4).forEach(x=>mk.set(x.p.id,'q'));return mk}
+  const won=new Set((M.tag[1]||[]).map(id=>M.byId[id]).filter(x=>x&&x.lg===l.id).map(x=>x.oid));
+  won.forEach(id=>mk.set(id,'ok'));T.filter(x=>!won.has(x.p.id)).slice(0,4).forEach(x=>mk.set(x.p.id,'q'));return mk};
+ window.mlQual=qual;
  function stepI(M){const U=UI(),ev=M.ev,st=Math.max(0,Math.min(S.mlE||0,ev.length));
   if(st>=ev.length)return summaryH(M);
   const e=ev[st],bats=evBat(M,e),K=Math.max(0,Math.min(S.mlK||0,bats.length)),done=K>=bats.length,isI=e.t==='int';
@@ -84,7 +91,9 @@
   if(e.t==='liga'){const l=lgOf(M,e.lg);title=`${lgTag(M,e)} · Jornada ${e.j+1} de ${NJ}${l.s.sedes&&l.s.sedes[e.j]?' · 📍 '+E(l.s.sedes[e.j]):''}`;
    const P=id=>l.s.players.find(p=>p.id===id);
    rows=bats.map((b,i)=>i<K?`<div class="smb"><span class="${b.qa>b.qb?'w':''}">${U.ne(P(b.a))}</span>${U.mid(b)}<span class="${b.qb>b.qa?'w':''}">${U.ne(P(b.b))}</span></div>`:`<div class="smb fx"><span>${U.ne(P(b.a))}</span><b>vs</b><span>${U.ne(P(b.b))}</span></div>`).join('');
-   if(done)after=U.tblH(window.SIM_TABLA(l.s.players,l.s.J.slice(0,e.j+1)),true,'l10',`${E(l.n)} · clasificación tras la jornada ${e.j+1}`)}
+   const live=K>0&&!done,comp=done?e.j+1:e.j;
+   if(comp>0||live){const T=window.SIM_TABLA(l.s.players,live?l.s.J.slice(0,e.j).concat([{bat:bats.slice(0,K)}]):l.s.J.slice(0,comp)),mk=qual(M,l,T,e.j);
+    after=U.tblH(T,true,'l10',live?`${E(l.n)} · clasificación en directo (${K}/${bats.length})`:`${E(l.n)} · clasificación tras la jornada ${comp}`,mk)+(mk?`<div class="mu smlg"><i class="qq"></i>Acceso a la FMS Inter${[...mk.values()].includes('ok')?'<i class="qo"></i>Ya clasificado':''}</div>`:'')}}
   else if(e.t==='po'){const l=lgOf(M,e.lg),po=l.s.po;title=`${lgTag(M,e)} · Play Off${l.s.sedes&&l.s.sedes[NJ]?' · 📍 '+E(l.s.sedes[NJ]):''}`;sub='El 8º contra un aspirante.';
    rows=K>0?`<div class="smb"><span class="${po.res.qa>po.res.qb?'w':''}">${U.ne(po.a)}</span>${U.mid(po.res)}<span class="${po.res.qb>po.res.qa?'w':''}">${U.ne(po.b)}</span></div>`:`<div class="smb fx"><span>${U.ne(po.a)}</span><b>vs</b><span>${U.ne(po.b)}</span></div>`;
    if(done)after=`<div class="mu" style="font-size:12.5px;margin-top:8px">${E(po.a.n)} ${po.ok?'mantiene la categoría.':'desciende.'}</div>`}

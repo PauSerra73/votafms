@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.27.1
+- Multiliga: la clasificación de cada liga se actualiza batalla a batalla, como en una liga suelta.
+- Se marcan los puestos con acceso a la FMS Inter (escudo) y los MCs ya clasificados (✓); los puestos se corren cuando alguien ya está clasificado.
+
 ## 0.27.0
 - Partida larga simplificada: simulas, cierras la temporada y sigues, con el campeón de cada liga guardado. Se quitan el público (hype, rechazo, cansancio) y los enfados.
 - «Reglas de liga» opcional al empezar: descensos (los 2 últimos, vetados una temporada) y «Vida o Muerte» del 8º contra un aspirante elegido por ti, antes de la liga. Sin ellas no hay descensos ni vetos.
