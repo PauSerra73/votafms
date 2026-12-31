@@ -111,7 +111,7 @@
   let aw,rep=false;if(na>=2||nb>=2)aw=na>=2;else{rep=true;aw=(ea-eb)+gauss(r)*A>0}
   const qw=rep?2:3,ql=rep?1:0;
   /* visitas de la batalla: se revelan junto a los puntos */
-  const W=aw?a:b,Lo=aw?b:a,vw=window.vlViews&&op.vir!=null?Math.round(vlViews(a,b,op.vir,{rep,up:W.ov<=Lo.ov-6},gauss(r))*(op.vmul||1)):0;
+  const W=aw?a:b,Lo=aw?b:a,vw=window.vlViews&&op.vir!=null?vlViews(a,b,op.vir,{rep,up:W.ov<=Lo.ov-6},gauss(r)):0;
   return {a:a.id,b:b.id,qa:aw?qw:ql,qb:aw?ql:qw,pa,pb,rep,jv,jp,m:mode,vw}}
  function robin(P,r,op){const n=P.length,arr=P.map((_,i)=>i),J=[];
   for(let j=0;j<n-1;j++){const md=0,bt=[];for(let i=0;i<n/2;i++){const x=P[arr[i]],y=P[arr[n-1-i]];bt.push(battle(x,y,md,r,op))}{const ov={};P.forEach(q=>ov[q.id]=q.ov);const av=b=>ov[b.a]+ov[b.b];bt.sort((u,v)=>av(u)-av(v)||(u.a<v.a?-1:1))}J.push({m:md,bat:bt});arr.splice(1,0,arr.pop())}
@@ -125,10 +125,9 @@
    o.push(...g);i=j}
   return o}
  /* ids: cartas de Cajón Desastre; devuelve la simulación completa (determinista con la misma semilla) */
- function fmsSim(fmt,op,seed,ids,lgid){const NL=lgid&&window.nlgDef?nlgDef(lgid):null;op={alea:ALEA[op&&op.alea]?op.alea:'media',estilo:!op||op.estilo!==false,nopo:!!(op&&op.nopo),vmul:op&&+op.vmul>0?+op.vmul:1,angry:op&&Array.isArray(op.angry)?op.angry:[]};if(!FORMS[fmt])fmt='l10';
+ function fmsSim(fmt,op,seed,ids,lgid){const NL=lgid&&window.nlgDef?nlgDef(lgid):null;op={alea:ALEA[op&&op.alea]?op.alea:'media',estilo:!op||op.estilo!==false,nopo:!!(op&&op.nopo)};if(!FORMS[fmt])fmt='l10';
   const r=mul(seed>>>0),N=FORMS[fmt][1],mine=(ids||[]).map(id=>ALB.find(c=>c.id===id)).filter(Boolean);
   let sel=mine.map(c=>mk(c,0));if(sel.length>N)sel=sel.sort((a,b)=>b.ov-a.ov).slice(0,N);
-  if(op.angry.length)sel.forEach(p=>{if(op.angry.includes(p.id)){p.ov=Math.round(p.ov*.93);p.st=p.st.map(x=>Math.round(x*.93))}});
   const used=new Set(sel.map(p=>p.id));let pool=shuf(ALBP.filter(c=>!used.has(c.id)),r);
   if(NL)pool=pool.filter(c=>!nlgForeign(NL,c))
   else while(sel.length<N&&pool.length){const c=pool.shift();sel.push(mk(c,1))}
@@ -145,7 +144,7 @@
   let cur=shuf(sel,r);const R=[],nm={16:['Octavos','Cuartos','Semifinales','Final'],8:['Cuartos','Semifinales','Final']}[N];
   nm.forEach(t=>{const md=Math.floor(r()*MODOS.length),bat=[],nx=[];for(let i=0;i<cur.length;i+=2){const b=battle(cur[i],cur[i+1],md,r,op);bat.push(b);nx.push(b.qa>b.qb?cur[i]:cur[i+1])}R.push({t,m:md,bat});cur=nx});
   return {...S0,R,champ:cur[0]}}
- window.simPlayoff=(ida,idb,seed)=>{const ca=ALB.find(c=>c.id===ida),cb=ALB.find(c=>c.id===idb);if(!ca||!cb)return null;const a=mk(ca,0),b=mk(cb,0),res=battle(a,b,0,mul(seed>>>0),{alea:S.simA||'media',estilo:S.simE!==false,vir:null,vmul:1,angry:[]});return {a,b,res,ok:res.qa>res.qb}};
+ window.simPlayoff=(ida,idb,seed)=>{const ca=ALB.find(c=>c.id===ida),cb=ALB.find(c=>c.id===idb);if(!ca||!cb)return null;const a=mk(ca,0),b=mk(cb,0),res=battle(a,b,0,mul(seed>>>0),{alea:S.simA||'media',estilo:S.simE!==false,vir:null});return {a,b,res,ok:res.qa>res.qb}};
  Object.assign(window,{fmsSim,SIM_FORMS:FORMS,setStyleRules,getStyleRules,SV_DEF:svDef,STYLE_BONUS:sBonus,SV_MAX,SV_FIX:svFix,SIM_TABLA:tabla});
 
  /* ---------- Interfaz en Cajón Desastre ---------- */

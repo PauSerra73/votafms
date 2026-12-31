@@ -9,7 +9,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  await B.createUser('a1','gerard',{},true);const al={};ALB.forEach(c=>al[c.id]=1);
  const LG=['es','ar'],lgx={};LG.forEach(id=>lgx[id]=nlgBest(nlgDef(id),ALBP.slice().sort((a,b)=>cardOvr(b)-cardOvr(a))));
  S.me={uid:'a1',u:'gerard',shop:{own:[],spent:0,bonus:0,alb:al,xi:[],lgu:LG,lgx}};
- const ids=MW_POOL.map(m=>m.id);o.pool=MW_POOL.length===8&&['wsim','wflip','wxi','wset'].every(x=>!ids.includes(x))&&['wtipos','wmed','wwin3','wwinvir','wcobro','wtot'].every(x=>ids.includes(x));
+ const ids=MW_POOL.map(m=>m.id);o.pool=MW_POOL.length===6&&['wsim','wflip','wxi','wset','wwin3','wwinvir'].every(x=>!ids.includes(x))&&['wtipos','wmed','wcobro','wtot'].every(x=>ids.includes(x));
  o.todasMasDificiles=MW_POOL.every(m=>m.r>=550);
  // line up con 7 tipos distintos y media alta
  const best={};ALBP.slice().sort((a,b)=>cardOvr(b)-cardOvr(a)).forEach(c=>{const t=cardTipo(c);if(!best[t])best[t]=[];if(best[t].length<3)best[t].push(c)});
