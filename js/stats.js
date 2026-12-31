@@ -129,7 +129,7 @@
   if(NL)pool=pool.filter(c=>!nlgForeign(NL,c))
   else while(sel.length<N&&pool.length){const c=pool.shift();sel.push(mk(c,1))}
   const vir=window.vlVir?vlVir(sel):null;op.vir=vir?vir.v:null;
-  const S0={fmt,op,seed,N,players:sel,vir,mine:mine.length,lg:NL?NL.i:null,lgn:NL?NL.n:null},byId={};sel.forEach(p=>byId[p.id]=p);
+  const S0={fmt,op,seed,N,players:sel,vir,mine:mine.length,lg:NL?NL.i:null,lgn:NL?NL.n:null,sedes:NL&&window.nlgSedes?nlgSedes(NL.i,seed,10):null},byId={};sel.forEach(p=>byId[p.id]=p);
   if(fmt==='l10'){const J=robin(shuf(sel,r),r,op),T=tabla(sel,J),asp=pool.shift(),po8=asp?mk(asp,1):null;
    let po=null;if(T[7]&&po8){const md=0,b=battle(T[7].p,po8,md,r,op);po={a:T[7].p,b:po8,res:b,ok:b.qa>b.qb}}
    return {...S0,J,T:[T],po,champ:T[0].p}}
@@ -184,7 +184,7 @@
   if(s.T)h+=s.T.map((T,gi)=>`<div class="smt">${s.g?`<b>${s.g[gi]}</b>`:''}<table><tr><th>#</th><th>MC</th><th>PJ</th><th>G</th><th>Pts</th><th>PTB</th></tr>${T.map((x,i)=>{const z=ZT(T.length,s.fmt,i);return `<tr class="z${z[0]}"><td>${i+1}</td><td>${ne(x.p)}</td><td>${x.pj}</td><td>${x.g}</td><td><b>${x.pts}</b></td><td>${x.pt}</td></tr>`}).join('')}</table></div>${s.fmt==='l10'?legH(false):''}`).join('');
   if(s.po)h+=`<div class="smt"><b>Play Off (8º contra un aspirante)</b>${line(s.po.a,s.po.b,s.po.res)}<div class="mu" style="font-size:12px">${s.po.ok?s.po.a.n+' mantiene la categoría.':s.po.a.n+' desciende.'}</div></div>`;
   if(s.fin)h+=`<div class="smt"><b>Play Off Campeonato</b>${line(s.fin.a,s.fin.b,s.fin.res)}<b style="display:block;margin-top:8px">Última oportunidad</b>${line(s.ult.a,s.ult.b,s.ult.res)}<div class="mu" style="font-size:12px">Pierde: ${(s.ult.res.qa>s.ult.res.qb?s.ult.b:s.ult.a).n} (descenso).</div></div>`;
-  if(s.J)h+=`<details class="smt"><summary><b>Jornadas</b></summary>${s.J.map((j,i)=>`<div class="smj"><em>Jornada ${i+1}</em>${j.bat.map(b=>line(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`;
+  if(s.J)h+=`<details class="smt"><summary><b>Jornadas</b></summary>${s.J.map((j,i)=>`<div class="smj"><em>Jornada ${i+1}${s.sedes&&s.sedes[i]?' · '+esc2(s.sedes[i]):''}</em>${j.bat.map(b=>line(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`;
   if(s.R)h+=s.R.map(x=>`<div class="smt"><b>${x.t} · ${MODOS[x.m][0]}</b>${x.bat.map(b=>line(pl(b.a),pl(b.b),b)).join('')}</div>`).join('');
   return h}
  const lineF=(a,b,rs)=>`<div class="smb"><span class="${rs.qa>rs.qb?'w':''}">${ne(a)}</span>${mid(rs)}<span class="${rs.qb>rs.qa?'w':''}">${ne(b)}</span></div>`;
@@ -195,7 +195,7 @@
   const pl=id=>s.players.find(p=>p.id===id)||s._x[id],nJ=s.J.length,tot=nJ+(s.po?1:0),st=Math.max(0,Math.min(S.simJ||0,tot));
   if(st>=tot)return resH(s);
   const isPo=st>=nJ,bats=isPo?[s.po.res]:s.J[st].bat,K=Math.max(0,Math.min(S.simK||0,bats.length)),done=K>=bats.length;
-  const title=isPo?'Play Off · el 8º contra un aspirante':`Jornada ${st+1} de ${nJ}`;
+  const sd=s.sedes&&s.sedes[st]?` · 📍 ${esc2(s.sedes[st])}`:'',title=isPo?'Play Off · el 8º contra un aspirante'+sd:`Jornada ${st+1} de ${nJ}`+sd;
   const rows=bats.map((b,i)=>i<K?lineF(pl(b.a),pl(b.b),b):`<div class="smb fx"><span>${ne(pl(b.a))}</span><b>vs</b><span>${ne(pl(b.b))}</span></div>`).join('');
   const nxt=st+1>=tot?'🏆 Ver clasificación final y campeón':(st+1===nJ&&s.po)?'Siguiente: Play Off ▶':`Jornada ${st+2} ▶`;
   const comp=isPo?nJ:(done?st+1:st),prev=Math.min(st,nJ);
@@ -204,7 +204,7 @@
    <div style="margin-top:10px">${done?`<button class="btn" style="margin:0" onclick="simNext()">${nxt}</button>`:`<div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="simRev(1)">Ver ${K?'siguiente ':''}resultado</button><button class="btn s" style="margin:0;width:auto" onclick="simRev(99)">Todos</button></div>`}</div>
    <div style="text-align:center;margin-top:10px"><button class="smskip" onclick="simEnd()">Saltar al final</button></div></div>
   ${comp>0||live?tblH(tabla(s.players,JL),true,'l10',live?`Clasificación en directo · jornada ${st+1} (${K}/${bats.length})`:`Clasificación tras la jornada ${comp}`)+legH(true):''}
-  ${prev>0?`<details class="smt"><summary><b>Jornadas anteriores</b></summary>${s.J.slice(0,prev).map((j,i)=>`<div class="smj"><em>Jornada ${i+1}</em>${j.bat.map(b=>lineF(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`:''}`}
+  ${prev>0?`<details class="smt"><summary><b>Jornadas anteriores</b></summary>${s.J.slice(0,prev).map((j,i)=>`<div class="smj"><em>Jornada ${i+1}${s.sedes&&s.sedes[i]?' · '+esc2(s.sedes[i]):''}</em>${j.bat.map(b=>lineF(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`:''}`}
  window.simSet=(k,v)=>{if(k==='simF'&&v!=='l10')return;S[k]=v;S.simR=null;R()};
  /* ---- guardar / continuar simulación (en este dispositivo) ---- */
  const SVK=()=>'vfms_simsave_'+(S.me&&S.me.uid||'');

@@ -78,11 +78,11 @@
   if(st>=ev.length)return summaryH(M);
   const e=ev[st],bats=evBat(M,e),K=Math.max(0,Math.min(S.mlK||0,bats.length)),done=K>=bats.length,isI=e.t==='int';
   let title,sub='',rows,after='';
-  if(e.t==='liga'){const l=lgOf(M,e.lg);title=`${lgTag(M,e)} · Jornada ${e.j+1} de ${NJ}`;
+  if(e.t==='liga'){const l=lgOf(M,e.lg);title=`${lgTag(M,e)} · Jornada ${e.j+1} de ${NJ}${l.s.sedes&&l.s.sedes[e.j]?' · 📍 '+E(l.s.sedes[e.j]):''}`;
    const P=id=>l.s.players.find(p=>p.id===id);
    rows=bats.map((b,i)=>i<K?`<div class="smb"><span class="${b.qa>b.qb?'w':''}">${U.ne(P(b.a))}</span>${U.mid(b)}<span class="${b.qb>b.qa?'w':''}">${U.ne(P(b.b))}</span></div>`:`<div class="smb fx"><span>${U.ne(P(b.a))}</span><b>vs</b><span>${U.ne(P(b.b))}</span></div>`).join('');
    if(done)after=U.tblH(window.SIM_TABLA(l.s.players,l.s.J.slice(0,e.j+1)),true,'l10',`${E(l.n)} · clasificación tras la jornada ${e.j+1}`)}
-  else if(e.t==='po'){const l=lgOf(M,e.lg),po=l.s.po;title=`${lgTag(M,e)} · Play Off`;sub='El 8º contra un aspirante.';
+  else if(e.t==='po'){const l=lgOf(M,e.lg),po=l.s.po;title=`${lgTag(M,e)} · Play Off${l.s.sedes&&l.s.sedes[NJ]?' · 📍 '+E(l.s.sedes[NJ]):''}`;sub='El 8º contra un aspirante.';
    rows=K>0?`<div class="smb"><span class="${po.res.qa>po.res.qb?'w':''}">${U.ne(po.a)}</span>${U.mid(po.res)}<span class="${po.res.qb>po.res.qa?'w':''}">${U.ne(po.b)}</span></div>`:`<div class="smb fx"><span>${U.ne(po.a)}</span><b>vs</b><span>${U.ne(po.b)}</span></div>`;
    if(done)after=`<div class="mu" style="font-size:12.5px;margin-top:8px">${E(po.a.n)} ${po.ok?'mantiene la categoría.':'desciende.'}</div>`}
   else if(isI){title=`🌎 Corte internacional · ${lgTag(M,{lg:e.host})}`;

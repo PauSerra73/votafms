@@ -41,4 +41,14 @@
  /* mejores cartas: 8 de la nacionalidad y, en los 2 últimos huecos, las 2 mejores que queden (de cualquier país). cards ya viene ordenado de mejor a peor */
  window.nlgBest=(lg,cards)=>{const nat=cards.filter(c=>!nlgForeign(lg,c)).slice(0,NAT),used=new Set(nat.map(c=>c.id)),ext=cards.filter(c=>!used.has(c.id)).slice(0,MAXF),o=Array(10).fill(null);
   nat.forEach((c,i)=>o[i]=c.id);ext.forEach((c,i)=>o[NAT+i]=c.id);return o};
+/* sedes: cada jornada de una liga nacional se disputa en una ciudad distinta (sorteo determinista por semilla) */
+ const SEDES={es:['Madrid','Barcelona','Valencia','Sevilla','Zaragoza','Bilbao','Málaga','A Coruña','Salamanca','Granada','Murcia','Valladolid','Palma','Alicante'],
+  ar:['Buenos Aires','Córdoba','Rosario','Mendoza','La Plata','Mar del Plata','Tucumán','Salta','Neuquén','Bahía Blanca','Santa Fe','Ushuaia'],
+  mx:['Ciudad de México','Guadalajara','Monterrey','Puebla','Tijuana','León','Mérida','Querétaro','Cancún','Oaxaca','Veracruz','Chihuahua'],
+  cl:['Santiago','Valparaíso','Concepción','Viña del Mar','Antofagasta','Temuco','La Serena','Iquique','Rancagua','Puerto Montt','Valdivia','Punta Arenas'],
+  pe:['Lima','Arequipa','Cusco','Trujillo','Chiclayo','Piura','Iquitos','Huancayo','Tacna','Callao','Cajamarca','Ayacucho'],
+  co:['Bogotá','Medellín','Cali','Barranquilla','Cartagena','Bucaramanga','Pereira','Manizales','Cúcuta','Santa Marta','Ibagué','Pasto'],
+  ca:['Santo Domingo','San Juan','La Habana','Caracas','Ciudad de Panamá','Quito','Guayaquil','La Paz','Maracaibo','Punta Cana','Santiago de los Caballeros','Santa Cruz']};
+ window.nlgSedes=(id,seed,n)=>{const a=(SEDES[id]||[]).slice();let x=((seed>>>0)^0x5bd1e995)>>>0;const r=()=>{x=(Math.imul(x^x>>>15,0x2c1b3c6d)+0x6D2B79F5)>>>0;return (x>>>8)/16777216};
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n||10)};
 })();
