@@ -95,19 +95,19 @@
  const gauss=r=>{let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
  const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const mk=(c,cpu)=>({id:c.id,n:c.n,p:c.p0||c.p,ov:cardOvr(c),tp:cardTipo(c),st:cardSt(c),cpu:!!cpu});
- /* Puntos de cada MC en una batalla: entre 11 y 36 (normal centrada según su nivel). Réplica solo si hay 1 punto de diferencia. */
- const PSD={baja:2,media:3,alta:5},PREP=.92;
+ /* Batalla con 3 jurados. Cada jurado da ptb a cada MC (los ptb de la batalla son la suma de los 3). Un jurado vota a un MC si le saca 2+ ptb;
+    con 1 ptb o menos de diferencia vota réplica. Si algún MC suma 2 de 3 votos gana directo (3-0); si no, réplica: sin reparto de ptb y el marcador es 2-1 para quien gana la réplica. */
+ const PSD={baja:2,media:3,alta:5},PRJ=.12;
  function battle(a,b,mode,r,op){const w=MODOS[mode][1],ef=x=>SK.reduce((s,k,i)=>s+(w[k]||0)*x.st[i],0);
-  const ea=ef(a)+(op.estilo?sBonus(a.tp,b.tp):0),eb=ef(b)+(op.estilo?sBonus(b.tp,a.tp):0),sd=PSD[op.alea]||3;
-  const pts=e=>Math.max(11,Math.min(36,Math.round(11+(e-45)*.5+gauss(r)*sd)));
-  let pa=pts(ea),pb=pts(eb),rep=false;
-  if(pa===pb){if(r()<.5){if(pa<36)pa++;else pb--}else{if(pb<36)pb++;else pa--}}
-  if(Math.abs(pa-pb)===1&&r()<PREP){rep=true;const d=(ea-eb)/25;let ra,rb,g=0;
-   do{ra=Math.max(0,Math.min(4,Math.round(2+gauss(r)*1.2+d)));rb=Math.max(0,Math.min(4,Math.round(2+gauss(r)*1.2-d)))}while(ra===rb&&++g<20);
-   if(ra===rb){if(r()<.5)ra++;else rb++}
-   pa=Math.min(36,pa+ra);pb=Math.min(36,pb+rb);if(pa===pb){if(ra>rb)pb=pa-1;else pa=pb-1}}
-  const df=Math.abs(pa-pb),big=rep?false:df>=5?r()<.8:df>=3?r()<.4:false,qw=big?3:2,ql=big?0:1;
-  return {a:a.id,b:b.id,qa:pa>pb?qw:ql,qb:pb>pa?qw:ql,pa,pb,rep,m:mode}}
+  const ea=ef(a)+(op.estilo?sBonus(a.tp,b.tp):0),eb=ef(b)+(op.estilo?sBonus(b.tp,a.tp):0),A=ALEA[op.alea||'media'][1],mu=e=>(24+(e-70)*.8)/3;
+  const F=gauss(r)*A*.45,pA=1/(1+Math.exp(-(ea-eb+F)/A)),c0=(mu(ea)+mu(eb))/2;
+  const jp=[0,1,2].map(()=>{const u=r(),v=u<PRJ?'r':(r()<pA?'a':'b');let d=v==='r'?Math.floor(r()*3)-1:2+Math.floor(Math.abs(gauss(r))*2.4);if(v==='b')d=-d;d=Math.max(-10,Math.min(10,d));
+   const base=Math.round(c0+gauss(r)*.9);let pa=base+Math.ceil(d/2),pb=base-Math.floor(d/2);const lo=Math.min(pa,pb),hi=Math.max(pa,pb);if(lo<2){pa+=2-lo;pb+=2-lo}else if(hi>14){pa-=hi-14;pb-=hi-14}return [pa,pb]});
+  const fit=k=>{let t=jp.reduce((u,x)=>u+x[k],0),g=0;while((t<11||t>36)&&g++<60){const i=t<11?jp.reduce((m,x,j)=>x[k]<jp[m][k]?j:m,0):jp.reduce((m,x,j)=>x[k]>jp[m][k]?j:m,0);jp[i][k]+=t<11?1:-1;t+=t<11?1:-1}};fit(0);fit(1);
+  const pa=jp.reduce((t,x)=>t+x[0],0),pb=jp.reduce((t,x)=>t+x[1],0),jv=jp.map(x=>x[0]-x[1]>=2?'a':x[1]-x[0]>=2?'b':'r'),na=jv.filter(v=>v==='a').length,nb=jv.filter(v=>v==='b').length;
+  let aw,rep=false;if(na>=2||nb>=2)aw=na>=2;else{rep=true;aw=(ea-eb)+gauss(r)*A>0}
+  const qw=rep?2:3,ql=rep?1:0;
+  return {a:a.id,b:b.id,qa:aw?qw:ql,qb:aw?ql:qw,pa,pb,rep,jv,jp,m:mode}}
  function robin(P,r,op){const n=P.length,arr=P.map((_,i)=>i),J=[];
   for(let j=0;j<n-1;j++){const md=0,bt=[];for(let i=0;i<n/2;i++){const x=P[arr[i]],y=P[arr[n-1-i]];bt.push(battle(x,y,md,r,op))}{const ov={};P.forEach(q=>ov[q.id]=q.ov);const av=b=>ov[b.a]+ov[b.b];bt.sort((u,v)=>av(u)-av(v)||(u.a<v.a?-1:1))}J.push({m:md,bat:bt});arr.splice(1,0,arr.pop())}
   return J}
@@ -144,10 +144,34 @@
  const ne=p=>`<span class="smn${p.cpu?' cpu':' mi'}">${albFlag(p.p)} <b>${esc2(p.n)}</b> <i>${p.ov}</i>${p.cpu?' 🤖':''}</span>`;
  const ZT=(n,f,i)=>f==='l10'?(i===0?['c','Campeón']:i===7?['p','Play Off']:i>=n-2?['d','Descenso']:['','']):(i===0?['c','Play Off Campeonato']:i===n-1?['d','Última oportunidad']:['','']);
  const mid=rs=>`<b>${rs.qa}-${rs.qb}<small>${rs.pa}-${rs.pb}${rs.rep?' · R':''}</small></b>`;
+ function simExpSp(s){const T=s.T[0];return {k:'simt',title:'Liga simulada',user:S.me&&S.me.u||'',champ:s.champ&&s.champ.n||'',po:s.po?{n:s.po.a.n,ok:!!s.po.ok}:null,
+   rows:T.map((x,i)=>({n:x.p.n,p:x.p.p,ov:x.p.ov,cpu:x.p.cpu,pj:x.pj,g:x.g,pts:x.pts,pt:x.pt,z:ZT(T.length,'l10',i)[0]}))}}
+ window.simExpSp=simExpSp;
+ const _impDraw=impDraw;
+ impDraw=async function(sp){if(!sp||sp.k!=='simt')return _impDraw.apply(this,arguments);
+  const W=1080,P=48,RH=84,n=sp.rows.length,top=330,H=top+n*RH+(sp.po?60:0)+200,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2a2208');g.addColorStop(.5,'#12131c');g.addColorStop(1,'#0a0b12');x.fillStyle=g;x.fillRect(0,0,W,H);
+  impTxt(x,'LIGA SIMULADA',W/2,112,W-P*2,84,900,'#FDE047','center',40);
+  impTxt(x,(sp.user?'@'+sp.user+'  ·  ':'')+(sp.champ?'Campeón: '+sp.champ:'VotaFMS'),W/2,176,W-P*2,34,700,'rgba(255,255,255,.7)','center',22);
+  const flgs=await Promise.all(sp.rows.map(r=>ALB_FLG[r.p]?impImg('img/flags/'+ALB_FLG[r.p]+'.svg'):null)),ZC={c:'#facc15',p:'#d946ef',d:'#ef4444'},CX={pj:620,g:700,pts:800,pt:930,ov:1030};
+  const hy=top-32;[['MC',150,'left'],['MED',CX.ov,'right'],['PJ',CX.pj,'right'],['G',CX.g,'right'],['PTS',CX.pts,'right'],['PTB',CX.pt,'right']].forEach(([t,X,al])=>impTxt(x,t,X,hy,200,22,800,'rgba(255,255,255,.5)',al,14));
+  sp.rows.forEach((r,i)=>{const Y=top+i*RH;impRR(x,P,Y,W-P*2,RH-8,16);x.fillStyle=i%2?'rgba(255,255,255,.04)':'rgba(255,255,255,.08)';x.fill();
+   if(ZC[r.z]){x.save();impRR(x,P,Y,W-P*2,RH-8,16);x.clip();x.fillStyle=ZC[r.z];x.fillRect(P,Y,10,RH-8);x.restore()}
+   impTxt(x,String(i+1),P+52,Y+RH/2+6,60,32,900,'#fff','center',18);
+   if(flgs[i]){const fw=46,fh=31,fx=P+86,fy=Y+(RH-8-fh)/2;x.save();impRR(x,fx,fy,fw,fh,5);x.clip();x.drawImage(flgs[i],fx,fy,fw,fh);x.restore()}
+   impTxt(x,(r.cpu?'🤖 ':'')+r.n,P+150,Y+RH/2+6,330,32,800,'#fff','left',18);
+   impTxt(x,String(r.ov),CX.ov,Y+RH/2+5,80,28,700,'rgba(255,255,255,.6)','right',16);impTxt(x,String(r.pj),CX.pj,Y+RH/2+5,80,28,600,'rgba(255,255,255,.8)','right',16);impTxt(x,String(r.g),CX.g,Y+RH/2+5,80,28,600,'rgba(255,255,255,.8)','right',16);
+   impTxt(x,String(r.pts),CX.pts,Y+RH/2+7,90,34,900,'#fff','right',18);impTxt(x,String(r.pt),CX.pt,Y+RH/2+5,110,28,600,'rgba(255,255,255,.8)','right',16)});
+  let y=top+n*RH+34;
+  if(sp.po){impTxt(x,'Play Off: '+sp.po.n+(sp.po.ok?' mantiene la categoría':' desciende'),W/2,y+12,W-P*2,28,700,'rgba(255,255,255,.7)','center',16);y+=50}
+  [['c','Campeón'],['p','Play Off'],['d','Descenso']].forEach(([k,t],i)=>{const X=P+80+i*300;x.fillStyle=ZC[k];impRR(x,X,y,22,22,5);x.fill();impTxt(x,t,X+34,y+19,220,26,700,'rgba(255,255,255,.75)','left',16)});
+  impTxt(x,'Desempate: puntos → enfrentamiento directo → PTB',W/2,y+66,W-P*2,24,600,'rgba(255,255,255,.45)','center',14);
+  impTxt(x,'VotaFMS',W/2,H-34,W-P*2,30,700,'rgba(255,255,255,.45)','center',18);return cv};
  const legH=prov=>`<div class="mu smlg">${prov?'Colores provisionales: ':'Colores: '}<i class="zc"></i>Campeón <i class="zp"></i>Play Off <i class="zd"></i>Descenso · Desempate: puntos → enfrentamiento directo → PTB</div>`;
  function resH(s){if(!s)return '';s._x={};[s.po&&s.po.b,s.fin&&s.fin.b].forEach(p=>{if(p)s._x[p.id]=p});
   const pl=id=>s.players.find(p=>p.id===id)||s._x[id],line=(a,b,rs)=>`<div class="smb"><span class="${rs.qa>rs.qb?'w':''}">${ne(a)}</span>${mid(rs)}<span class="${rs.qb>rs.qa?'w':''}">${ne(b)}</span></div>`;
   let h=`<div class="smc"><div class="smcm">🏆 Campeón</div>${ne(s.champ)}</div>`;
+  if(s.fmt==='l10'&&s.T&&s.T[0])h+=`<div style="margin:0 0 10px">${impBtn(simExpSp(s),'Exportar tabla','btn s')}</div>`;
   if(s.T)h+=s.T.map((T,gi)=>`<div class="smt">${s.g?`<b>${s.g[gi]}</b>`:''}<table><tr><th>#</th><th>MC</th><th>PJ</th><th>G</th><th>Pts</th><th>PTB</th></tr>${T.map((x,i)=>{const z=ZT(T.length,s.fmt,i);return `<tr class="z${z[0]}"><td>${i+1}</td><td>${ne(x.p)}</td><td>${x.pj}</td><td>${x.g}</td><td><b>${x.pts}</b></td><td>${x.pt}</td></tr>`}).join('')}</table></div>${s.fmt==='l10'?legH(false):''}`).join('');
   if(s.po)h+=`<div class="smt"><b>Play Off (8º contra un aspirante)</b>${line(s.po.a,s.po.b,s.po.res)}<div class="mu" style="font-size:12px">${s.po.ok?s.po.a.n+' mantiene la categoría.':s.po.a.n+' desciende.'}</div></div>`;
   if(s.fin)h+=`<div class="smt"><b>Play Off Campeonato</b>${line(s.fin.a,s.fin.b,s.fin.res)}<b style="display:block;margin-top:8px">Última oportunidad</b>${line(s.ult.a,s.ult.b,s.ult.res)}<div class="mu" style="font-size:12px">Pierde: ${(s.ult.res.qa>s.ult.res.qb?s.ult.b:s.ult.a).n} (descenso).</div></div>`;
