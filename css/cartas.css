@@ -84,8 +84,8 @@ html .alk .alk-ph.pos:after{z-index:1}
 /* sin diagonales sobre la foto */
 html .alk .alk-foil,html .alk .alk-shine{display:none!important}
 
-.albar{display:flex;align-items:center;gap:6px;margin:6px 0 10px;font-size:12px;opacity:.95}.albar span{opacity:.7;font-weight:700}
-.albar button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;border-radius:99px;padding:5px 11px;font:700 12px/1 inherit;cursor:pointer}
+.albar{display:flex;flex-wrap:wrap;row-gap:6px;white-space:nowrap;align-items:center;gap:6px;margin:6px 0 10px;font-size:12px;opacity:.95}.albar span{opacity:.7;font-weight:700}
+.albar button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;border-radius:99px;padding:5px 10px;font:700 12px/1 inherit;cursor:pointer}
 .albar button.on{background:var(--ac);color:#111;border-color:var(--ac)}
 html .algr.c2{grid-template-columns:repeat(2,1fr)!important}
 html .algr.c3{grid-template-columns:repeat(3,1fr)!important;gap:10px 8px!important}

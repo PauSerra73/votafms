@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.24.2
+- El álbum se puede ordenar por media. Al ordenar por país o por rareza, dentro de cada grupo las cartas van por media (de mayor a menor).
+
 ## 0.24.1
 - Sobres del álbum rediseñados al estilo de Le Porré: cuadrícula de 4 (Pack de 10, élite, dorado y de país) con «⋯» para la información. Se quita el sobre de una sola carta.
 - Las cartas se ordenan por nombre por defecto (los números primero: 99 antes que Acertijo), también en el editor de cartas.

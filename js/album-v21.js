@@ -50,7 +50,7 @@
  /* ---------- Rejilla (con modo Todos/Tengo/Faltan y álbum ajeno) ---------- */
  const mode=()=>MODES.some(m=>m[0]===S.alM)?S.alM:'todos';
  window.albCyc=()=>{const i=MODES.findIndex(m=>m[0]===mode());S.alM=MODES[(i+1)%MODES.length][0];R()};
- const SORTS={az:['A-Z',albByName],pais:['País',(a,b)=>(PO(a.p)-PO(b.p))||albByName(a,b)],rar:['Rareza',(a,b)=>(rank(b)-rank(a))||albByName(a,b)]},PO=p=>{const k=Object.keys(ALB_PAIS),i=k.indexOf(p);return i<0?99:(p==='Internacional'?98:i)},sortM=()=>SORTS[S.alO]?S.alO:'az',colsN=()=>{let v=+S.alC;if(!v){try{v=+localStorage.getItem('vfms_alc')}catch(e){}}return [2,3,5].includes(v)?v:3};
+ const ovr=c=>{try{return window.cardOvr?cardOvr(c):0}catch(e){return 0}},byMed=(a,b)=>(ovr(b)-ovr(a))||albByName(a,b),SORTS={az:['A-Z',albByName],med:['Media',byMed],pais:['País',(a,b)=>(PO(a.p)-PO(b.p))||byMed(a,b)],rar:['Rareza',(a,b)=>(rank(b)-rank(a))||byMed(a,b)]},PO=p=>{const k=Object.keys(ALB_PAIS),i=k.indexOf(p);return i<0?99:(p==='Internacional'?98:i)},sortM=()=>SORTS[S.alO]?S.alO:'az',colsN=()=>{let v=+S.alC;if(!v){try{v=+localStorage.getItem('vfms_alc')}catch(e){}}return [2,3,5].includes(v)?v:3};
  window.albSort=k=>{S.alO=k;R()};window.albCols=n=>{S.alC=n;try{localStorage.setItem('vfms_alc',n)}catch(e){}R()};
  window.albGrid=function(){const own=cur(),f=S.alF||'all',q=(S.alQ||'').trim().toLowerCase(),md=mode(),mine=!S.alView;
   const l=ALB.filter(c=>f==='all'||c.p===f).filter(c=>!q||(own[c.id]&&c.n.toLowerCase().includes(q))).filter(c=>!S.alR||c.r===S.alR).filter(c=>md==='todos'||(md==='tengo'?!!own[c.id]:!own[c.id]));
@@ -155,7 +155,7 @@
   <input class="alq" placeholder="Buscar freestyler…" value="${esc(S.alQ||'')}" oninput="S.alQ=this.value;document.getElementById('algrid').innerHTML=albGrid()">
   ${rarH(S.alR,S.alRo,'S.alRo=!S.alRo;R()',k=>`S.alR='${k}';S.alRo=false;R()`)}
   <button class="alcyc" onclick="albCyc()"><span>Mostrar: <b>${MODES.find(m=>m[0]===md)[1]}</b></span><span>${have} tengo · ${miss} faltan</span></button>
-  <div class="albar"><span>Orden</span>${Object.keys(SORTS).map(k=>`<button class="${sortM()===k?'on':''}" onclick="albSort('${k}')">${SORTS[k][0]}</button>`).join('')}<span style="margin-left:auto">Por fila</span>${[2,3,5].map(n=>`<button class="${colsN()===n?'on':''}" onclick="albCols(${n})">${n}</button>`).join('')}</div>
+  <div class="albar"><span>Orden</span>${Object.keys(SORTS).map(k=>`<button class="${sortM()===k?'on':''}" onclick="albSort('${k}')">${SORTS[k][0]}</button>`).join('')}<div style="margin-left:auto;display:flex;align-items:center;gap:6px"><span>Por fila</span>${[2,3,5].map(n=>`<button class="${colsN()===n?'on':''}" onclick="albCols(${n})">${n}</button>`).join('')}</div></div>
   <div class="algr c${colsN()}" id="algrid">${albGrid()}</div>`};
  window.ligaV=function(){if(!S.me)return _albumV.apply(this,arguments);albFix();const other=S.alView,who=other?`<div class="alwho"><span>👥</span><b>Liga de @${esc(other.u)}</b><button onclick="albWho()">Cambiar</button><button onclick="albViewClear()">Volver a la mía</button></div>`:'';return `<h1 class="pg">⭐ Cajón Desastre</h1>${who}${xiV(cur())}`};
  try{VIEW.album=albumV;VIEW.liga=ligaV}catch(e){}
