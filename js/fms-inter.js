@@ -78,8 +78,7 @@
   h+=M.Ls.map(l=>U.tblH(l.s.T[0],true,'l10',E(l.n)+' · clasificación final')).join('');
   return h}
  /* puestos que dan acceso a la FMS Inter en la tabla que se está viendo (j = jornada en curso, base 0):
-    antes del 1er corte, los 4 primeros; después, los 4 primeros que aún no se han clasificado (los ya clasificados se marcan aparte) */
- window.mlBadge=k=>k==='ok'?'<span title="Ya clasificado" style="margin-left:4px;color:#16a34a;font-weight:900">✓</span>':`<span title="Puesto de acceso a la FMS Inter" style="margin-left:5px;display:inline-block;vertical-align:-4px;line-height:0;zoom:.5">${ILG(24)}</span>`;
+    antes del 1er corte, los 4 primeros; después, los 4 primeros que aún no se han clasificado (los ya clasificados se marcan con otro color) */
  const qual=(M,l,T,j)=>{const li=M.Ls.indexOf(l);if(!M.inter||li<0||li>3||j>CUTS[1])return null;
   const mk=new Map();if(j<=CUTS[0]){T.slice(0,4).forEach(x=>mk.set(x.p.id,'q'));return mk}
   const won=new Set((M.tag[1]||[]).map(id=>M.byId[id]).filter(x=>x&&x.lg===l.id).map(x=>x.oid));
@@ -94,7 +93,7 @@
    rows=bats.map((b,i)=>i<K?`<div class="smb"><span class="${b.qa>b.qb?'w':''}">${U.ne(P(b.a))}</span>${U.mid(b)}<span class="${b.qb>b.qa?'w':''}">${U.ne(P(b.b))}</span></div>`:`<div class="smb fx"><span>${U.ne(P(b.a))}</span><b>vs</b><span>${U.ne(P(b.b))}</span></div>`).join('');
    const live=K>0&&!done,comp=done?e.j+1:e.j;
    if(comp>0||live){const T=window.SIM_TABLA(l.s.players,live?l.s.J.slice(0,e.j).concat([{bat:bats.slice(0,K)}]):l.s.J.slice(0,comp)),mk=qual(M,l,T,e.j);
-    after=U.tblH(T,true,'l10',live?`${E(l.n)} · clasificación en directo (${K}/${bats.length})`:`${E(l.n)} · clasificación tras la jornada ${comp}`,mk)+(mk?`<div class="mu smlg">${mlBadge('q')} Puesto de acceso a la FMS Inter${mk.size&&[...mk.values()].includes('ok')?` · ${mlBadge('ok')} ya clasificado`:''}</div>`:'')}}
+    after=U.tblH(T,true,'l10',live?`${E(l.n)} · clasificación en directo (${K}/${bats.length})`:`${E(l.n)} · clasificación tras la jornada ${comp}`,mk)+(mk?`<div class="mu smlg"><i class="qq"></i>Acceso a la FMS Inter${[...mk.values()].includes('ok')?'<i class="qo"></i>Ya clasificado':''}</div>`:'')}}
   else if(e.t==='po'){const l=lgOf(M,e.lg),po=l.s.po;title=`${lgTag(M,e)} · Play Off${l.s.sedes&&l.s.sedes[NJ]?' · 📍 '+E(l.s.sedes[NJ]):''}`;sub='El 8º contra un aspirante.';
    rows=K>0?`<div class="smb"><span class="${po.res.qa>po.res.qb?'w':''}">${U.ne(po.a)}</span>${U.mid(po.res)}<span class="${po.res.qb>po.res.qa?'w':''}">${U.ne(po.b)}</span></div>`:`<div class="smb fx"><span>${U.ne(po.a)}</span><b>vs</b><span>${U.ne(po.b)}</span></div>`;
    if(done)after=`<div class="mu" style="font-size:12.5px;margin-top:8px">${E(po.a.n)} ${po.ok?'mantiene la categoría.':'desciende.'}</div>`}

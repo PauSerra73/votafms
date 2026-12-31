@@ -240,3 +240,6 @@ html .alt .altp span{text-shadow:0 2px 8px rgba(250,204,21,.45)!important}
 .pkt .openb:active{transform:translateY(2px);box-shadow:0 1px 0 #92400E}
 .pkt .openb.no,.pkt .openb:disabled{background:rgba(127,127,127,.2);color:inherit;opacity:.6;box-shadow:none;cursor:default}
 .pkt .openb.on{outline:2px solid var(--ac)}
+
+/* multiliga: línea a la derecha de la fila. Ocre = puesto con acceso a la FMS Inter; azul = ya clasificado */
+.smt tr.qq td:last-child{box-shadow:inset -3px 0 #b9871f}.smt tr.qo td:last-child{box-shadow:inset -3px 0 #3b82f6}.smlg i.qq{background:#b9871f}.smlg i.qo{background:#3b82f6}
