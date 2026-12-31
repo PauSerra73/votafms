@@ -155,3 +155,19 @@ html .alz-card .alk{width:100%!important;min-width:0!important;max-width:100%!im
  html body .nav button.nmid.on .ni{width:46px!important}
  html body .nav button.nmid .nl{font-size:14px}
 }
+
+/* Batalla libre compartida */
+.lbchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.lbchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:2px solid transparent;background:var(--cd);color:var(--tx,inherit);border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.lbchip.on{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.lbchip small{opacity:.6;font-weight:700}
+.lbrow{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.lbmain{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:var(--cd);color:inherit;border-radius:16px;padding:10px 12px;cursor:pointer;text-align:left}
+.lbvs{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbmain small{display:block;font-size:12px;margin-top:2px}
+.lbok{flex:0 0 auto;font-size:11px;font-weight:900;color:#16a34a;background:rgba(22,163,74,.14);border-radius:999px;padding:3px 8px}
+.lbhit{display:flex;align-items:center;gap:8px;width:100%;border:0;background:var(--cd);color:inherit;border-radius:12px;padding:9px 12px;margin-top:6px;cursor:pointer;font-weight:800;text-align:left}
+.lbhit.add{color:var(--ac)}
+.lbsel{display:flex;align-items:center;gap:10px}
+.lbnew{display:block}
+.lbnew select{width:100%}

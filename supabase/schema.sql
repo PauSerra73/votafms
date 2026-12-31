@@ -17,6 +17,7 @@ create or replace function public.vfms_can_write(c text, i text, d jsonb) return
     when c='likes' then d->>'from'=auth.uid()::text
     when c='presence' then i=auth.uid()::text
     when c='mensajeVotos' then d->>'uid'=auth.uid()::text
+    when c in ('libres','comps') then d->>'uid'=auth.uid()::text
     when c='comments' then true
     when c like 'hx\_rooms%' then true
     when c in ('videos','config') then public.vfms_is_collab()
