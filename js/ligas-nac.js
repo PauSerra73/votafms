@@ -18,12 +18,18 @@
  window.nlgNative=(lg,c)=>!nlgForeign(lg,c);
  const cardOf=id=>id&&ALB.find(c=>c.id===id);
  window.nlgFcount=(lg,ids)=>ids.filter(Boolean).reduce((n,id)=>n+(nlgForeign(lg,cardOf(id))?1:0),0);
- /* ¿se puede poner esa carta en el hueco i sin pasar del cupo? */
- window.nlgCan=(lg,ids,i,id)=>{const a=ids.slice();const j=a.indexOf(id);if(j>=0&&j!==i)a[j]=null;a[i]=id;return nlgFcount(lg,a)<=MAXF};
+ /* Los 8 primeros huecos son de la nacionalidad de la liga; los 2 últimos (huecos de extranjeros) admiten cualquier carta */
+ const NAT=10-MAXF;window.NLG_NAT=NAT;
+ window.nlgCan=(lg,ids,i,id)=>{const c=cardOf(id);return !!c&&(i>=NAT||!nlgForeign(lg,c))};
+ /* alineaciones guardadas antes de esta regla: los extranjeros pasan a los últimos huecos */
+ window.nlgNorm=(lg,ids)=>{const a=ids.slice(0,10);while(a.length<10)a.push(null);
+  if(a.every((id,i)=>i>=NAT||!id||!nlgForeign(lg,cardOf(id))))return a;
+  const nat=a.filter(id=>id&&!nlgForeign(lg,cardOf(id))),ext=a.filter(id=>id&&nlgForeign(lg,cardOf(id))).slice(0,MAXF),o=Array(10).fill(null);
+  nat.slice(0,NAT).forEach((id,i)=>o[i]=id);ext.forEach((id,i)=>o[NAT+i]=id);nat.slice(NAT,NAT+MAXF-ext.length).forEach((id,i)=>o[NAT+ext.length+i]=id);return o};
  window.nlgUnlocked=()=>{const u=shopS().lgu;return Array.isArray(u)?u.filter(i=>DEF.some(d=>d.i===i)):[]};
  window.nlgHas=id=>nlgUnlocked().includes(id);
  window.nlgPrice=()=>{const n=nlgUnlocked().length;return PRECIOS[Math.min(n,PRECIOS.length-1)]};
- window.nlgLineup=id=>{const a=((shopS().lgx||{})[id]||[]).slice(0,10);while(a.length<10)a.push(null);return a};
+ window.nlgLineup=id=>nlgNorm(nlgDef(id),(shopS().lgx||{})[id]||[]);
  /* desbloquear: la primera es gratis, las demás cuestan monedas */
  window.nlgUnlock=async id=>{if(!S.me||S.alView||S.lgBusy)return;const d=nlgDef(id);if(!d||nlgHas(id))return;
   const price=nlgPrice(),bal=coinBal(),first=nlgUnlocked().length===0;
@@ -32,6 +38,7 @@
   S.lgBusy=true;const s=shopS(),nx={...s,lgu:[...nlgUnlocked(),id],spent:(s.spent||0)+(first?0:price)};let ok=false;
   try{ok=await shopSave(nx,'No se pudo desbloquear la liga.')}catch(e){console.error('nlgUnlock',e)}
   S.lgBusy=false;if(ok){try{coinCount(bal,coinBal())}catch(e){}}R()};
- /* mejores cartas respetando el cupo de extranjeros */
- window.nlgBest=(lg,cards,n)=>{const out=[];let f=0;for(const c of cards){if(out.length>=n)break;if(nlgForeign(lg,c)){if(f>=MAXF)continue;f++}out.push(c)}return out};
+ /* mejores cartas: 8 de la nacionalidad y, en los 2 últimos huecos, las 2 mejores que queden (de cualquier país). cards ya viene ordenado de mejor a peor */
+ window.nlgBest=(lg,cards)=>{const nat=cards.filter(c=>!nlgForeign(lg,c)).slice(0,NAT),used=new Set(nat.map(c=>c.id)),ext=cards.filter(c=>!used.has(c.id)).slice(0,MAXF),o=Array(10).fill(null);
+  nat.forEach((c,i)=>o[i]=c.id);ext.forEach((c,i)=>o[NAT+i]=c.id);return o};
 })();

@@ -15,7 +15,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.reglas=!nlgForeign(es,aES[0])&&nlgForeign(es,aAR[0])&&nlgForeign(es,aCu[0])&&!nlgForeign(ar,aAR[0])&&nlgForeign(ar,aES[0])&&!nlgForeign(co,aVE[0])&&nlgForeign(co,aAR[0])&&nlgForeign(cl,aVE[0]);
  o.caribe=!nlgForeign(ca,aCu[0])&&!nlgForeign(ca,aVE[0])&&nlgForeign(ca,aES[0])&&nlgForeign(ca,aMX[0])&&nlgForeign(ca,aCL[0]);
  const ids=Array(10).fill(null);ids[0]=aAR[0].id;ids[1]=aMX[0].id;
- o.cupoOk=nlgFcount(es,ids)===2&&!nlgCan(es,ids,2,aCL[0].id)&&nlgCan(es,ids,2,aES[0].id)&&nlgCan(es,ids,0,aCL[0].id)/* reemplaza un extranjero */;
+ o.cupoOk=nlgFcount(es,ids)===2&&!nlgCan(es,ids,2,aCL[0].id)&&nlgCan(es,ids,2,aES[0].id)&&nlgCan(es,ids,8,aCL[0].id)&&nlgCan(es,ids,9,aES[0].id);
  o.precios=nlgPrice()===0;
  // menú de modos
  S.v='liga';S.lgMode=null;R();await w(100);
@@ -36,15 +36,19 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.lgSel='es';R();await w(100);
  o.cabecera=/FMS España/i.test(T())&&/Extranjeros/i.test(T())&&/0\/2/.test(T());
  // poner cartas: 2 extranjeros ok, el tercero se bloquea
- await xiSet(0,aES[0].id);await xiSet(1,aAR[0].id);await xiSet(2,aMX[0].id);await xiSet(3,aCL[0].id);
- let lu=nlgLineup('es');o.cupo=lu[0]===aES[0].id&&lu[1]===aAR[0].id&&lu[2]===aMX[0].id&&lu[3]===null;
+ await xiSet(0,aES[0].id);await xiSet(1,aAR[0].id);await xiSet(8,aAR[0].id);await xiSet(9,aMX[0].id);await xiSet(7,aCL[0].id);
+ let lu=nlgLineup('es');o.cupo=lu[0]===aES[0].id&&lu[1]===null&&lu[8]===aAR[0].id&&lu[9]===aMX[0].id&&lu[7]===null;
  o.separada=(S.me.shop.xi||[]).length===0&&!!S.me.shop.lgx.es;
- xiSlot(3);R();await w(100);
- o.bloqueada=document.querySelectorAll('#xipick button.blk').length>0&&document.querySelectorAll('#xipick button:not(.blk)').length>0;
- xiClose();
+ xiSlot(3);R();await w(100);const nPick=document.querySelectorAll('#xipick button').length;
+ o.soloNac=nPick>0&&nPick<=ALBP.filter(c=>!nlgForeign(es,c)).length&&nPick===ALBP.filter(c=>!nlgForeign(es,c)).length;
+ xiClose();xiSlot(9);R();await w(100);o.extHueco=document.querySelectorAll('#xipick button').length>nPick&&/extranjero/i.test(document.body.innerText);xiClose();
+ o.resalte=document.querySelectorAll('.xis.xf').length===2&&[...document.querySelectorAll('.xis')].slice(8).every(e=>e.classList.contains('xf'))&&/resaltados/i.test(document.body.innerText);
  // mis mejores respeta cupo
- await xiAuto();lu=nlgLineup('es');o.auto=lu.filter(Boolean).length===10&&nlgFcount(es,lu)<=2;
- // simulación de liga con bots de la nacionalidad
+ await xiAuto();lu=nlgLineup('es');o.auto=lu.filter(Boolean).length===10&&nlgFcount(es,lu)<=2&&lu.slice(0,8).every(id=>!nlgForeign(es,ALB.find(c=>c.id===id)));
+
+ S.me.shop.lgx.es=[aAR[0].id,aES[0].id,aMX[0].id,aES[1].id];const mg=nlgLineup('es');o.migra=mg.slice(0,8).every(id=>!id||!nlgForeign(es,ALB.find(c=>c.id===id)))&&mg.filter(Boolean).length===4&&mg[8]&&mg[9];
+ S.me.shop.lgx.es=[];await xiAuto();
+ // simulación de liga de la nacionalidad
  simGo();await w(100);const r=S.simR;
  const pl=r.players,fo=pl.filter(x=>nlgForeign(es,ALB.find(c=>c.id===x.id)));
  o.sim=r.lg==='es'&&r.lgn==='FMS España'&&pl.length===10&&fo.length<=2;

@@ -3,6 +3,7 @@
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
 ## 0.23.7
+- Ligas nacionales: los 8 primeros huecos solo admiten cartas de esa nacionalidad y los 2 últimos (resaltados) son para extranjeros, aunque no es obligatorio.
 - Mi Liga con modos: Modo carrera (próximamente), Sandbox (ligas nacionales con cupo de 2 extranjeros, desbloqueo con monedas) y Simulación rápida.
 - En Sandbox no hay bots: la liga la forman tus 10 cartas (los bots serán del Modo carrera). La FMS Inter se abre con 4 ligas (próximamente).
 
