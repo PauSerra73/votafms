@@ -56,6 +56,9 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.mlE=iI;S.mlK=99;R();await w(50);o.domCorte=/Corte internacional/i.test(T())&&!/Clasifican|Jornada 1 de 2|1º/i.test(T())&&!document.querySelector('.mlk')&&ints4.map(e=>e.host).sort().join()===M.Ls.map(l=>l.id).sort().join();
  S.mlE=iK;S.mlK=0;R();await w(50);o.domKO=/FMS Inter · Octavos/i.test(T());
  mlEnd();await w(100);o.final4=/Campeón de la FMS Inter/i.test(T());
+ // sedes: una ciudad distinta por jornada en cada liga nacional
+ o.sedes=M.Ls.every(l=>l.s.sedes&&new Set(l.s.sedes.slice(0,10)).size===10)&&nlgSedes('es',5,10).every(c=>typeof c==='string')&&JSON.stringify(nlgSedes('es',5,10))===JSON.stringify(nlgSedes('es',5,10));
+ S.mlE=0;S.mlK=0;R();await w(50);o.sedeDom=new RegExp('📍 '+M.Ls[0].s.sedes[0]).test(T())||T().includes(M.Ls[0].s.sedes[0]);
  // misiones: visitas ticks
  o.tickVis=(msProg().p.maxview||0)>0;
  mlExit();

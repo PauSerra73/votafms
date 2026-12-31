@@ -2,11 +2,20 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.23.10
+- Simulaciones más limpias: sin estrellas ni posiciones en los cruces; el corte internacional muestra solo la sede (una liga distinta en cada jornada) y tiene más viralidad (+15) por defecto.
+- Sedes en las ligas nacionales: cada jornada (y el Play Off) se disputa en una ciudad distinta de ese país.
+- Cromos: el tipo de MC se ve más grande, entre el nombre y las estrellas.
+- Sandbox: la temporada multiliga va arriba y la FMS Inter usa su escudo.
+- Botón «i» junto a «Ventaja de estilo»: una ventana con una página por tipo (descripción, ventajas y desventajas).
+- Los PTB se escalan como si hubiera 3 jurados (totales entre 40 y 120); el azar sigue actuando sobre el resultado de la batalla y los puntos se derivan de él.
+- Regalo de bienvenida: las cuentas nuevas empiezan con 1.000 monedas.
+- Monedas por visitas: al terminar la simulación de una liga cobras según las visitas totales (25·√(visitas/100 K), tope 800), una vez al día por liga (Simulación rápida cuenta como una más).
+
 ## 0.23.9
 - Sandbox: temporada multiliga con las jornadas intercaladas entre las ligas listas (10 cartas cada una).
 - Con 4 ligas: 2 cortes internacionales (tras la J4 y la J9; 4 primeros de cada liga, 1º vs 4º y 2º vs 3º, nunca del mismo país, 2 de cada país por jornada). En el 2º corte, quien ya se clasificó cede su puesto al siguiente de la tabla.
 - FMS Inter: los 16 clasificados (8 + 8) juegan una eliminatoria directa (octavos, cuartos, semis y final). Con más de 4 ligas los cortes usan las 4 primeras.
-- Simulaciones más limpias: sin estrellas ni posiciones en los cruces; el corte internacional muestra solo la sede (una liga distinta en cada jornada) y tiene más viralidad (+15) por defecto.
 
 ## 0.23.8
 - Viralidad de la liga (0–100) en Sandbox y Simulación rápida: nivel 40 %, fama por rareza 30 %, variedad de estilos 30 %; 4 o más cartas del mismo estilo restan 20.

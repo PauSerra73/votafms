@@ -22,9 +22,9 @@
   return `${back("S.lgMode=null;R()",'Mi Liga')}<h1 class="pg">🧪 Sandbox</h1>
   <div class="mu" style="margin:-8px 2px 12px">${first?'<b>Elige tu liga gratuita.</b> Las demás se desbloquean con monedas, cada una más cara que la anterior.':'Cada liga tiene su propia alineación de 10. Máximo '+NLG_MAXF+' extranjeros por liga.'}</div>
   <div class="mlbal"><span>Tu saldo</span><b>${coinI()} ${bal}</b>${!first&&can?`<span style="margin-left:auto">Próxima liga: <b>${coinI()} ${price}</b></span>`:''}</div>
-  ${nlgList().map(row).join('')}
   ${window.mlCardH?mlCardH():''}
-  <div class="mls inter${inter?'':' lk'}"><div class="row" style="gap:10px;align-items:center"><div class="lbi" style="flex:0 0 auto">🌎</div><div style="flex:1;min-width:0;text-align:left"><b>FMS Inter</b><div class="mu" style="font-size:12px">${inter?'Con 4 ligas listas, la temporada multiliga incluye 2 cortes internacionales (tras la J4 y la J9) y la FMS Inter de 16.':`Desbloquea ${NLG_INTER_MIN} ligas nacionales (${Math.min(un.length,NLG_INTER_MIN)}/${NLG_INTER_MIN}).`}</div></div><span class="mlt${inter?'':' fu'}">${inter?'Activa':'🔒'}</span></div></div>`}
+  ${nlgList().map(row).join('')}
+  <div class="mls inter${inter?'':' lk'}"><div class="row" style="gap:10px;align-items:center"><div class="lbi" style="flex:0 0 auto">${logo(L.find(l=>l.i==='in'),34)}</div><div style="flex:1;min-width:0;text-align:left"><b>FMS Inter</b><div class="mu" style="font-size:12px">${inter?'Con 4 ligas listas, la temporada multiliga incluye 2 cortes internacionales (tras la J4 y la J9) y la FMS Inter de 16.':`Desbloquea ${NLG_INTER_MIN} ligas nacionales (${Math.min(un.length,NLG_INTER_MIN)}/${NLG_INTER_MIN}).`}</div></div><span class="mlt${inter?'':' fu'}">${inter?'Activa':'🔒'}</span></div></div>`}
  function leagueHead(d){const ids=nlgLineup(d.i),f=nlgFcount(d,ids),ext=ids.map(id=>id&&ALB.find(c=>c.id===id)).filter(c=>c&&nlgForeign(d,c));
   return `${back("S.lgSel=null;R();window.scrollTo(0,0)",'Ligas')}<div class="mlh">${logo(L.find(l=>l.i===d.i),44)}<div style="flex:1;min-width:0"><h1 class="pg" style="margin:0">${E(d.n)}</h1><div class="mu" style="font-size:12px">${rule(d)?E(rule(d)):'Máximo '+NLG_MAXF+' extranjeros.'}</div></div></div>
   <div class="mlf${f>=NLG_MAXF?' full':''}"><span>Extranjeros</span><b>${f}/${NLG_MAXF}</b>${ext.map(c=>`<em>${albFlag(c.p0||c.p)} ${E(c.n)}</em>`).join('')}</div>`}
@@ -39,7 +39,7 @@
   const lvl=r.v>=75?'🔥 Liga viral':r.v>=50?'📈 Liga con tirón':r.v>=25?'🙂 Liga normal':'😴 Liga fría';
   return `<div class="vlb"><div class="vlh"><b>📈 Viralidad de la liga</b><span class="vln">${r.v}<small>/100</small></span></div><div class="vlbar"><i style="width:${r.v}%"></i></div><div class="vlq">${lvl}${typ?` · visitas típicas por batalla ≈ <b>${fmtViews(typ)}</b>`:''}</div>
   ${m('Nivel',r.niv)}${m('Fama',r.fam)}${m('Variedad',r.va)}
-  <div class="mu" style="font-size:12px;margin-top:8px">Más viralidad, más visitas: se revelan junto a los puntos de cada batalla.${tips.length?'<br>'+tips.join('<br>'):''}</div></div>`}
+  <div class="mu" style="font-size:12px;margin-top:8px">Más viralidad, más visitas: se revelan junto a los puntos de cada batalla, y al acabar cada liga cobras monedas según las visitas totales (una vez al día por liga).${tips.length?'<br>'+tips.join('<br>'):''}</div></div>`}
  const withVl=h=>typeof h==='string'&&h.indexOf('<div class="smw">')>=0?h.replace('<div class="smw">',vlBoxH()+'<div class="smw">'):h;
  window.ligaV=function(){
   if(!S.me||S.alView||(S.simOn&&S.simR))return _lv.apply(this,arguments);
