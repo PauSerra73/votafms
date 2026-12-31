@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.25.0
+- Modo CEO: partida larga con una ranura de guardado y alineaciones propias (al empezar copia las de la corta; después son independientes). En la larga no se puede repetir la simulación de una temporada. Al cerrar la temporada descienden los 2 últimos de cada liga: salen de la alineación y quedan vetados en esa liga la temporada siguiente. Los huecos se rellenan a mano. La partida corta no cambia.
+- Pendiente de las siguientes fases: play-off al inicio de la temporada, ascensos, público (hype/rechazo/cansancio) y enfados.
+
 ## 0.24.2
 - El álbum se puede ordenar por media. Al ordenar por país o por rareza, dentro de cada grupo las cartas van por media (de mayor a menor).
 

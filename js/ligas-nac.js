@@ -31,7 +31,10 @@
  window.nlgPrice=()=>{const n=nlgUnlocked().length;return PRECIOS[Math.min(n,PRECIOS.length-1)]};
  /* un MC solo puede estar en la alineación de una liga: devuelve la otra liga que lo tiene (o null) */
  window.nlgWhere=(cid,except)=>{if(!cid)return null;for(const id of nlgUnlocked()){if(id!==except&&nlgLineup(id).includes(cid))return id}return null};
- window.nlgLineup=id=>nlgNorm(nlgDef(id),(shopS().lgx||{})[id]||[]);
+ /* alineaciones: las de la partida corta (shop.lgx) o, en la partida larga, las suyas propias (shop.pl.lx) */
+ window.nlgLx=()=>{const s=shopS();return window.plgOn&&plgOn()&&s.pl?(s.pl.lx||{}):(s.lgx||{})};
+ window.nlgLxPut=(sh,lx)=>window.plgOn&&plgOn()&&sh.pl?{...sh,pl:{...sh.pl,lx}}:{...sh,lgx:lx};
+ window.nlgLineup=id=>nlgNorm(nlgDef(id),nlgLx()[id]||[]);
  /* desbloquear: la primera es gratis, las demás cuestan monedas */
  window.nlgUnlock=async id=>{if(!S.me||S.alView||S.lgBusy)return;const d=nlgDef(id);if(!d||nlgHas(id))return;
   const price=nlgPrice(),bal=coinBal(),first=nlgUnlocked().length===0;
