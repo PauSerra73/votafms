@@ -86,7 +86,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.jugStats=!!document.querySelector('.alk-ov')&&!!document.querySelector('.alk-back');
  S.v='liga';R();await w(200);o.jugSim=!!document.querySelector('.smw');
  S.simR=null;simGo();o.jugGo=!!S.simR;
- S.v='album';S.alT='cartas';R();await w(150);const k2=document.querySelector('#algrid .alk');await w(150);const kk=document.querySelector('#algrid .alk:not(.lock)');kk.click();o.jugFlip=kk.classList.contains('flip');
+ S.v='album';S.alT='cartas';R();await w(150);const k2=document.querySelector('#algrid .alk');await w(150);const kk=document.querySelector('#algrid .alk:not(.lock)');kk.click();await w(150);o.jugZoom=!!document.querySelector('.alzoom .alz-card .alk')&&S.alZ===kk.dataset.id;albZoomFlip();await w(100);o.jugFlip=!!document.querySelector('.alz-card .alk.flip .alk-back');albZoomClose();await w(100);
  S.admin=true;
  return o});
 console.log(JSON.stringify(r));const bad=Object.entries(r).filter(([k,v])=>v!==true);

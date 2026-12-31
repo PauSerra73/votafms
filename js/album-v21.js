@@ -48,7 +48,7 @@
  window.albSort=k=>{S.alO=k;R()};window.albCols=n=>{S.alC=n;try{localStorage.setItem('vfms_alc',n)}catch(e){}R()};
  window.albGrid=function(){const own=cur(),f=S.alF||'all',q=(S.alQ||'').trim().toLowerCase(),md=mode(),mine=!S.alView;
   const l=ALB.filter(c=>f==='all'||c.p===f).filter(c=>!q||(own[c.id]&&c.n.toLowerCase().includes(q))).filter(c=>!S.alR||c.r===S.alR).filter(c=>md==='todos'||(md==='tengo'?!!own[c.id]:!own[c.id]));
-  const so=sortM();l.sort(SORTS[so][1]);
+  const so=sortM();l.sort(SORTS[so][1]);S._zl=l.filter(c=>own[c.id]).map(c=>c.id);
   return l.length?l.map(c=>own[c.id]?`<div class="alw">${albCard(c,own[c.id])}${mine&&own[c.id]>1?`<button class="alsell" onclick="albSell('${c.id}')">Vender ${own[c.id]>2?'repetidas ('+(own[c.id]-1)+')':'repetida'} · <i class="coin"></i>${penAmt(ALB_SELL[c.r])*(own[c.id]-1)}</button>`:''}</div>`:(q?'':`<div class="alw">${albCard(c,0,{locked:1})}</div>`)).join(''):'<div class="mu" style="grid-column:1/-1">No hay cartas con ese filtro.</div>'};
 
  /* ---------- Álbum de otro usuario ---------- */
