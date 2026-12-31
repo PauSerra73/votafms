@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.27.0
+- Partida larga simplificada: simulas, cierras la temporada y sigues, con el campeón de cada liga guardado. Se quitan el público (hype, rechazo, cansancio) y los enfados.
+- «Reglas de liga» opcional al empezar: descensos (los 2 últimos, vetados una temporada) y «Vida o Muerte» del 8º contra un aspirante elegido por ti, antes de la liga. Sin ellas no hay descensos ni vetos.
+
 ## 0.26.0
 - Partida larga: el play-off se juega al inicio de la temporada siguiente, antes de la primera batalla (8º contra un aspirante elegido por ti; el ganador se queda el puesto, el perdedor desciende y queda vetado). Los ascensos los eliges tú.
 - Público: hype, rechazo o cansancio según tus cambios de alineación (visitas entre −20% y +15%), y arrastre por un buen año anterior.

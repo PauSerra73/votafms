@@ -13,7 +13,7 @@ const o=await p.evaluate(async()=>{const o={};const w=ms=>new Promise(r=>setTime
  S.v='liga';S.lgMode='sandbox';S.lgSel=null;R();await w(100);
  o.tabs=/Partida corta/i.test(T())&&/Partida larga/i.test(T());
  plgSetT('larga');await w(50);o.empezar=/Empezar partida larga/i.test(T());
- await plgNew();await w(100);o.nuevo=shopS().pl&&shopS().pl.t===1&&/Temporada 1/i.test(T());
+ S.plRl=true;await plgNew();await w(100);o.nuevo=shopS().pl&&shopS().pl.t===1&&/Temporada 1/i.test(T());
  plgSetT('corta');await w(50);o.corta=!/Temporada 1/i.test(T());plgSetT('larga');
  // temporada 1: liga España
  S.lgSel='es';R();await w(100);o.strip=/Partida larga/i.test(T())&&/Temporada 1/i.test(T());
