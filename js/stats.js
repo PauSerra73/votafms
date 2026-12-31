@@ -241,5 +241,6 @@
   return h};
  const _lv=window.ligaV;
  window.ligaV=function(){if(S.simOn&&S.simR&&S.me&&!S.alView)return simPantalla();S.simOn=false;let h=_lv.apply(this,arguments);if(ADM()&&!S.alView&&S.me&&typeof h==='string'&&h.indexOf('class="pg"')>=0)h+=simH();return h};
+ Object.assign(window,{SIM_CORE:{battle,mul,shuf,MODOS,tabla},SIM_UI:{ne,lineF,tblH,vwLine,vwSum,legH,mid}});
  try{VIEW.album=albumV;VIEW.liga=ligaV}catch(e){}
 })();

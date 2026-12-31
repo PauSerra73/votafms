@@ -31,7 +31,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.me.shop.bonus=5000;await nlgUnlock('ar');o.compra=nlgHas('ar')&&S.me.shop.spent===500&&nlgPrice()===1000;
  await nlgUnlock('ar');o.noRepite=S.me.shop.spent===500&&nlgUnlocked().length===2;
  await nlgUnlock('mx');await nlgUnlock('cl');o.cuatro=nlgUnlocked().length===4&&S.me.shop.spent===500+1000+1500;
- R();await w(50);o.interAbre=/próximamente/i.test(T())&&!/desbloquea 4 ligas/i.test(T());
+ R();await w(50);o.interAbre=/FMS Inter/i.test(T())&&/activa/i.test(T())&&!/desbloquea 4 ligas/i.test(T());
  // dentro de una liga
  S.lgSel='es';R();await w(100);
  o.cabecera=/FMS España/i.test(T())&&/Extranjeros/i.test(T())&&/0\/2/.test(T());
