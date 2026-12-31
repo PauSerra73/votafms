@@ -18,17 +18,17 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.boton=!!document.querySelector('button.svi');
  document.querySelector('button.svi').click();await w(50);
  const ov=document.getElementById('svov');o.ventana=!!ov&&/Ventajas de estilo/i.test(ov.innerText)&&/ventaja/i.test(ov.innerText)&&/desventaja/i.test(ov.innerText);
- const n=TIPOS_ALL.filter(t=>t!=='Completo').length;o.paginas=new RegExp('1 / '+n).test(ov.innerText);
+ const n=TIPOS_ALL.slice().length;o.paginas=new RegExp('1 / '+n).test(ov.innerText);
  const seen=[];for(let i=0;i<n;i++){svInfo(i);seen.push(document.querySelector('.svt').innerText.toLowerCase())}
- o.todos=new Set(seen).size===n&&TIPOS_ALL.filter(t=>t!=='Completo').every(t=>seen.includes(t.toLowerCase()));
+ o.todos=new Set(seen).size===n&&TIPOS_ALL.slice().every(t=>seen.includes(t.toLowerCase()));
  svInfo(0);const t0=document.querySelector('.svt').innerText;svInfo(-1);o.ciclo=document.querySelector('.svt').innerText!==t0&&/ \/ /.test(ov.innerText);
  // Métrico: ventaja Showman y Teatral; desventaja Poético
  svInfo(0);o.reglas=/Métrico/i.test(T())&&/Showman/.test(document.querySelector('.svr.ok').innerText)&&/Poético/.test(document.querySelector('.svr.no').innerText);
  document.querySelector('.svx').click();o.cierra=!document.getElementById('svov');
  // tipos del panel: Genio y Coherente
  setTipoCfg({w:{...getTipoCfg().w,'Genio':{ing:60,pun:20,flow:20},'Coherente':{con:50,flow:25,ing:25}},comp:8});svInfo(0);
- const n2=TIPOS_ALL.filter(t=>t!=='Completo').length;let cog='';for(let i=0;i<n2;i++){svInfo(i);if(/Coherente/i.test(document.querySelector('.svt').innerText))cog=document.querySelector('.svd').innerText}
- o.nueve=n2===9&&/ni una barra de relleno/.test(cog);
+ const n2=TIPOS_ALL.slice().length;let cog='';for(let i=0;i<n2;i++){svInfo(i);if(/Coherente/i.test(document.querySelector('.svt').innerText))cog=document.querySelector('.svd').innerText}
+ o.nueve=n2===10&&/ni una barra de relleno/.test(cog);
  return o});
 console.log(JSON.stringify(o.dbg));const bad=Object.keys(o).filter(k=>!o[k]);
 console.log('FALLAN:',bad.length?bad.join(','):'ninguno');console.log('ERRORS:',errs.length?errs.join('|'):'none');await b.close()})();
