@@ -1,7 +1,8 @@
 /* VotaFMS · Modo CEO: partida larga.
    - Modo CEO tiene dos tipos de partida: corta (como siempre) y larga (temporadas encadenadas, una sola ranura de guardado, alineaciones propias).
    - Cada temporada se simula como siempre y se cierra: queda guardado el campeón de cada liga y se pasa a la siguiente.
-   - Opcional («Reglas de liga», se elige al empezar): descensos y Vida o Muerte.
+   - Vida o Muerte opcional (con o sin reglas de liga): una batalla antes de la liga por un cupo. Eliges quién defiende su plaza y el aspirante; el ganador se queda el cupo.
+   - Opcional («Reglas de liga», se elige al empezar): descensos y Vida o Muerte obligatorio del 8º.
        · Al cerrar, los 2 últimos de cada liga descienden: salen de su alineación y quedan vetados en esa liga la temporada siguiente. Los huecos los rellenas tú.
        · El 8º juega un Vida o Muerte al inicio de la siguiente temporada, antes de simular: contra un aspirante que eliges tú; el ganador se queda el cupo, el perdedor desciende (vetado).
    shop.pl = {t, lx (alineaciones), rl (reglas de liga), h (historial), vet:{liga:{carta:última temporada vetada}}, po:{liga:{a}} (pendientes), hp} */
@@ -25,30 +26,40 @@
  window.plgOpt=lg=>RL()?{nopo:true}:{};
  /* ---------- Vida o Muerte al inicio de la temporada ---------- */
  const pend=()=>{const p=P();return RL()&&p.po?Object.keys(p.po).filter(lg=>nlgHas(lg)&&p.po[lg]&&p.po[lg].a&&nlgLineup(lg).includes(p.po[lg].a)):[]};
- const rivales=lg=>{const p=P(),a=p.po[lg].a,ids=nlgLineup(lg),i=ids.indexOf(a),own=albOwn();
+ const rivales=(lg,a)=>{const ids=nlgLineup(lg),i=ids.indexOf(a),own=albOwn();
   return ALBP.filter(c=>own[c.id]&&c.id!==a&&!ids.includes(c.id)&&!nlgWhere(c.id,'__')&&!plgVet(lg,c.id)&&i>=0&&nlgCan(nlgDef(lg),ids,i,c.id)).sort((x,y)=>cardOvr(y)-cardOvr(x))};
+ /* quién defiende: el 8º obligatorio (reglas de liga) o el que elijas en un Vida o Muerte opcional */
+ const poA=lg=>{const p=P();if(RL()&&p.po&&p.po[lg]&&p.po[lg].a&&nlgLineup(lg).includes(p.po[lg].a))return {a:p.po[lg].a,f:true};const d=(S.plgDef||{})[lg];return d&&S.plgVo&&S.plgVo[lg]&&nlgLineup(lg).includes(d)?{a:d,f:false}:null};
+ window.plgVoOpen=(lg,v)=>{S.plgVo=S.plgVo||{};S.plgVo[lg]=!!v;if(!v){if(S.plgDef)delete S.plgDef[lg];if(S.plgRv)delete S.plgRv[lg]}R()};
+ window.plgPickDef=lg=>{S.plgPd=lg;R()};window.plgPickDefClose=()=>{S.plgPd=null;R()};
+ window.plgDef=(lg,id)=>{S.plgDef=S.plgDef||{};S.plgDef[lg]=id;if(S.plgRv)delete S.plgRv[lg];S.plgPd=null;R()};
  window.plgPick=lg=>{S.plgPk=lg;R()};window.plgPickClose=()=>{S.plgPk=null;R()};
  window.plgRival=(lg,id)=>{S.plgRv=S.plgRv||{};S.plgRv[lg]=id;S.plgPk=null;R()};
- window.plgPlay=async lg=>{const p=P();if(!p||!RL()||!p.po||!p.po[lg]||S.plBusy)return;const a=p.po[lg].a,b=(S.plgRv||{})[lg];
-  const cand=rivales(lg);if(b&&!cand.some(c=>c.id===b))return;
+ window.plgPlay=async lg=>{const p=P(),pa=p&&poA(lg);if(!p||!pa||S.plBusy)return;const a=pa.a,b=(S.plgRv||{})[lg];
+  const cand=rivales(lg,a);if(b&&!cand.some(c=>c.id===b))return;
   const sh=shopS();let w=a,res=null;const vet={...(p.vet||{})},lx={...nlgLx()};
   if(b){const o=simPlayoff(a,b,Math.floor(Math.random()*4294967295));res={qa:o.res.qa,qb:o.res.qb,pa:o.res.pa,pb:o.res.pb};if(!o.ok)w=b}
-  if(w===b&&b){lx[lg]=nlgLineup(lg).map(x=>x===a?b:x);vet[lg]={...(vet[lg]||{}),[a]:p.t}}
-  const po={...p.po};delete po[lg];
+  if(w===b&&b){lx[lg]=nlgLineup(lg).map(x=>x===a?b:x);if(RL())vet[lg]={...(vet[lg]||{}),[a]:p.t}}
+  const po={...(p.po||{})};if(pa.f)delete po[lg];
   const np={...p,lx,vet,po,hp:[...(p.hp||[]),{t:p.t,lg,a,b:b||null,w,r:res}].slice(-30)};
   S.plBusy=true;const ok=await shopSave({...sh,pl:np},'No se pudo guardar la batalla.');S.plBusy=false;
-  if(ok){S.plgRes=S.plgRes||{};S.plgRes[lg]={a,b:b||null,w,r:res};if(S.plgRv)delete S.plgRv[lg]}R()};
- const poH=lg=>{const p=P(),res=(S.plgRes||{})[lg];
-  if(res){return `<div class="mls on" style="margin-bottom:10px"><b>⚔️ Vida o Muerte · ${E(nm(lg))}</b><div class="mu" style="font-size:12.5px;margin-top:4px">${res.b?`${E(cn(res.a))} ${res.r?res.r.qa+'-'+res.r.qb:''} ${E(cn(res.b))}. `:''}${res.w===res.a?`${E(cn(res.a))} mantiene su cupo${res.b?'':' (sin rival)'}.`:`${E(cn(res.b))} se queda el cupo y ${E(cn(res.a))} desciende (vetado esta temporada).`}</div></div>`}
-  if(!RL()||!p.po||!p.po[lg]||!nlgLineup(lg).includes(p.po[lg].a))return '';
-  const a=p.po[lg].a,b=(S.plgRv||{})[lg],cand=rivales(lg),okb=b&&cand.some(c=>c.id===b);
-  return `<div class="mls" style="margin-bottom:10px"><b>⚔️ Vida o Muerte · ${E(nm(lg))}</b><div class="mu" style="font-size:12.5px;margin:4px 0 8px">Una batalla antes de la liga por un cupo: el 8º del año pasado contra un aspirante que eliges tú. El ganador se queda el cupo esta temporada.</div>
+  if(ok){S.plgRes=S.plgRes||{};S.plgRes[lg]={a,b:b||null,w,r:res};if(S.plgRv)delete S.plgRv[lg];if(S.plgVo)delete S.plgVo[lg];if(S.plgDef)delete S.plgDef[lg]}R()};
+ const poH=lg=>{const p=P(),res=(S.plgRes||{})[lg],pa=poA(lg);let h='';
+  if(res)h+=`<div class="mls on" style="margin-bottom:10px"><b>⚔️ Vida o Muerte · ${E(nm(lg))}</b><div class="mu" style="font-size:12.5px;margin-top:4px">${res.b?`${E(cn(res.a))} ${res.r?res.r.qa+'-'+res.r.qb:''} ${E(cn(res.b))}. `:''}${res.w===res.a?`${E(cn(res.a))} mantiene su cupo${res.b?'':' (sin rival)'}.`:`${E(cn(res.b))} se queda el cupo y ${E(cn(res.a))} sale de la liga${RL()?' (vetado esta temporada)':''}.`}</div></div>`;
+  if(!pa){if(!ids10(lg).length)return h;
+   if(S.plgVo&&S.plgVo[lg])return h+`<div class="mls" style="margin-bottom:10px"><b>⚔️ Vida o Muerte · ${E(nm(lg))}</b><div class="mu" style="font-size:12.5px;margin:4px 0 8px">Una batalla antes de la liga por un cupo. Elige quién defiende su plaza.</div><button class="btn" style="margin:0 0 6px" onclick="plgPickDef('${lg}')">Elegir MC que defiende</button><button class="btn s sm" style="margin:0" onclick="plgVoOpen('${lg}',false)">Cancelar</button></div>`;
+   return h+`<button class="btn s sm" style="margin:0 0 10px" onclick="plgVoOpen('${lg}',true)">⚔️ Vida o Muerte (opcional)</button>`}
+  const a=pa.a,b=(S.plgRv||{})[lg],cand=rivales(lg,a),okb=b&&cand.some(c=>c.id===b);
+  return h+`<div class="mls" style="margin-bottom:10px"><b>⚔️ Vida o Muerte · ${E(nm(lg))}</b><div class="mu" style="font-size:12.5px;margin:4px 0 8px">${pa.f?'Una batalla antes de la liga por un cupo: el 8º del año pasado contra un aspirante que eliges tú.':'Una batalla antes de la liga por un cupo: tu MC contra un aspirante que eliges tú.'} El ganador se queda el cupo esta temporada.</div>
    <div class="row" style="gap:10px;align-items:center;justify-content:center"><div style="width:30%">${albCard(ALB.find(c=>c.id===a),0)}</div><b>vs</b><div style="width:30%">${okb?albCard(ALB.find(c=>c.id===b),0):`<button class="xis" style="width:100%;aspect-ratio:3/4" onclick="plgPick('${lg}')" ${cand.length?'':'disabled'}>+</button>`}</div></div>
    ${okb?`<button class="btn s sm" style="margin:8px 0 0" onclick="plgPick('${lg}')">Cambiar aspirante</button>`:''}
-   ${cand.length?'':'<div class="mu" style="font-size:12px;margin-top:6px">No tienes ninguna carta libre que pueda ocupar ese cupo: se mantiene sin batalla.</div>'}
-   <button class="btn" style="margin:10px 0 0" ${S.plBusy||(cand.length&&!okb)?'disabled':''} onclick="plgPlay('${lg}')">${cand.length?'Jugar Vida o Muerte':'Mantener'}</button></div>`};
- const pickSheet=()=>{const lg=S.plgPk,p=P();if(!lg||!RL()||!p.po||!p.po[lg])return '';
-  return `<div class="ov" onclick="plgPickClose()"><div class="sh" onclick="event.stopPropagation()" role="dialog" aria-label="Elegir aspirante"><b style="font-size:18px">Aspirante · ${E(nm(lg))}</b><div class="mu" style="font-size:12px;margin:4px 0">Cartas tuyas que no están en ninguna alineación.</div><div class="xipick">${rivales(lg).map(c=>`<button onclick="plgRival('${lg}','${c.id}')">${albCard(c,0)}</button>`).join('')}</div><button class="btn s" style="margin-top:8px" onclick="plgPickClose()">Cerrar</button></div></div>`};
+   ${pa.f?'':`<button class="btn s sm" style="margin:8px 0 0" onclick="plgPickDef('${lg}')">Cambiar defensor</button>`}
+   ${cand.length?'':'<div class="mu" style="font-size:12px;margin-top:6px">No tienes ninguna carta libre que pueda ocupar ese cupo.</div>'}
+   <button class="btn" style="margin:10px 0 0" ${S.plBusy||!cand.length||!okb?'disabled':''} onclick="plgPlay('${lg}')">Jugar Vida o Muerte</button>${pa.f&&!cand.length?`<button class="btn s" style="margin:6px 0 0" onclick="plgPlay('${lg}')">Mantener sin batalla</button>`:''}${pa.f?'':`<button class="btn s sm" style="margin:6px 0 0" onclick="plgVoOpen('${lg}',false)">Cancelar</button>`}</div>`};
+ const pickSheet=()=>{const lg=S.plgPk||S.plgPd,p=P();if(!lg||!p)return '';
+  if(S.plgPd){return `<div class="ov" onclick="plgPickDefClose()"><div class="sh" onclick="event.stopPropagation()" role="dialog" aria-label="Elegir defensor"><b style="font-size:18px">Defensor · ${E(nm(lg))}</b><div class="mu" style="font-size:12px;margin:4px 0">MC de tu liga que defiende su plaza.</div><div class="xipick">${ids10(lg).map(id=>`<button onclick="plgDef('${lg}','${id}')">${albCard(ALB.find(c=>c.id===id),0)}</button>`).join('')}</div><button class="btn s" style="margin-top:8px" onclick="plgPickDefClose()">Cerrar</button></div></div>`}
+  const pa=poA(lg);if(!pa)return '';
+  return `<div class="ov" onclick="plgPickClose()"><div class="sh" onclick="event.stopPropagation()" role="dialog" aria-label="Elegir aspirante"><b style="font-size:18px">Aspirante · ${E(nm(lg))}</b><div class="mu" style="font-size:12px;margin:4px 0">Cartas tuyas que no están en ninguna alineación.</div><div class="xipick">${rivales(lg,pa.a).map(c=>`<button onclick="plgRival('${lg}','${c.id}')">${albCard(c,0)}</button>`).join('')}</div><button class="btn s" style="margin-top:8px" onclick="plgPickClose()">Cerrar</button></div></div>`};
  /* no se puede simular una liga con el Vida o Muerte sin jugar */
  const _sg=window.simGo,_mg=window.mlGo;
  const block=lgs=>{const pd=pend().filter(l=>lgs.includes(l));if(!pd.length)return false;try{achFail('Antes juega el Vida o Muerte de '+pd.map(nm).join(', ')+'.')}catch(e){}return true};
@@ -80,7 +91,7 @@
  const typeH=()=>{const p=P(),l=S.cmT==='larga';
   const tabs=`<div class="albar" style="margin-top:0"><button class="${l?'':'on'}" onclick="plgSetT('corta')">Partida corta</button><button class="${l?'on':''}" onclick="plgSetT('larga')">Partida larga</button></div>`;
   if(!l)return tabs+`<div class="mu" style="margin:-4px 2px 12px;font-size:12.5px">Una liga (o multiliga) y hasta el final.</div>`;
-  if(!p)return tabs+`<div class="mls"><b>Partida larga</b><div class="mu" style="font-size:12.5px;margin:4px 0 8px">Temporadas encadenadas con una ranura de guardado y alineaciones propias: simulas, cierras la temporada y sigues con la siguiente.</div>
+  if(!p)return tabs+`<div class="mls"><b>Partida larga</b><div class="mu" style="font-size:12.5px;margin:4px 0 8px">Temporadas encadenadas con una ranura de guardado y alineaciones propias: simulas, cierras la temporada y sigues con la siguiente. Antes de cada liga puedes jugar un Vida o Muerte por un cupo.</div>
    <label style="display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:12.5px;margin-bottom:10px"><input type="checkbox" ${S.plRl?'checked':''} onchange="plgRl(this.checked)" style="width:auto;flex:none;margin:2px 0 0"><span><b>Reglas de liga</b> (opcional): los 2 últimos descienden y quedan vetados una temporada; el 8º juega un Vida o Muerte contra un aspirante antes de la liga.</span></label>
    <button class="btn" style="margin:0" ${S.plBusy?'disabled':''} onclick="plgNew()">Empezar partida larga</button></div>`;
   const h=(p.h||[]).slice(-3).reverse().map(x=>`T${x.t}: ${Object.keys(x.r).map(lg=>`${E(nm(lg))} · ${E(x.r[lg].c?cn(x.r[lg].c):'–')}`).join(' · ')}`).join('<br>');

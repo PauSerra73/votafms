@@ -10,8 +10,8 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.me={uid:'u1',u:'jugador',shop:{own:[],spent:0,bonus:0,alb:al,xi:[]}};S.admin=false;S.v='home';R();await w(300);
  /* misiones: 4 diarias (1 de Cajón Desastre) y 3 semanales */
  const d=msToday();o.diarias=d.length===4&&d.filter(m=>m.g==='l').length===1&&d.filter(m=>m.g==='a').length===1&&d.filter(m=>m.g==='v').length===2;
- const wk=mwToday();o.semanales=wk.length===3&&new Set(wk.map(m=>m.id)).size===3;
- o.cajas=document.querySelectorAll('.msbox').length>=2&&/n\/4|\/4/.test(document.body.innerText)&&/Misiones semanales de Cajón Desastre/.test(document.body.innerText);
+ const wk=mwToday();o.semanales=wk.length===1;
+ o.cajas=document.querySelectorAll('.msbox').length>=2&&/n\/4|\/4/.test(document.body.innerText)&&/Misión semanal de Cajón Desastre/.test(document.body.innerText);
  /* progreso: simular, girar, rellenar liga */
  localStorage.removeItem('vfms_ms_u1');localStorage.removeItem('vfms_mw_u1');
  S.v='liga';S.lgMode='rapida';R();await w(200);o.vJugador=!!document.querySelector('.smw');

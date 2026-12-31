@@ -31,7 +31,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  window.simPlayoff=(a,b2)=>({a:{id:a},b:{id:b2},res:{qa:0,qb:1,pa:50,pb:60},ok:false});
  plgRival('es',rv);await plgPlay('es');await w(200);pl=shopS().pl;
  o.rivalGana=!pl.po.es&&nlgLineup('es').includes(rv)&&!nlgLineup('es').includes(ocho)&&pl.vet.es[ocho]===pl.t&&plgVet('es',ocho);
- o.hp=pl.hp.length===1&&pl.hp[0].w===rv;o.msg=/desciende/i.test(T());
+ o.hp=pl.hp.length===1&&pl.hp[0].w===rv;o.msg=/sale de la liga/i.test(T());
  // sin bloqueo ya
  simGo();await w(150);o.simOk=!!S.simR&&S.simR.po===null;
  S.simOn=false;S.simR=null;
@@ -49,6 +49,21 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.simOn=false;S.simR=null;S.lgSel='es';R();await w(100);o.sinPanel=!document.querySelector('[onclick^="plgPlay"]')&&!document.querySelector('[onclick^="plgPick"]');o.dbgT=(T().match(/.{0,60}Vida o Muerte.{0,60}/i)||[''])[0];
  simGo();await w(100);o.simLibre=!!S.simR;S.simOn=false;S.simR=null;
  o.optOff=Object.keys(plgOpt('es')).length===0&&!plgVet('es',desc[0]);
+ 
+ // Vida o Muerte opcional también sin reglas de liga
+ S.simOn=false;S.simR=null;S.lgSel='es';R();await w(100);
+ o.btnOpc=!!document.querySelector('[onclick^="plgVoOpen"]');
+ plgVoOpen('es',true);await w(50);o.pideDef=!!document.querySelector('[onclick^="plgPickDef"]');
+ const def=nlgLineup('es')[4];plgDef('es',def);await w(50);o.pickAsp=!!document.querySelector('[onclick^="plgPick("]');
+ const cand2=ALBP.filter(c=>!nlgLineup('es').includes(c.id)&&!nlgWhere(c.id,'__')&&nlgCan(nlgDef('es'),nlgLineup('es'),4,c.id));
+ const sp0=window.simPlayoff;window.simPlayoff=(a,b2)=>({a:{id:a},b:{id:b2},res:{qa:0,qb:1,pa:40,pb:70},ok:false});
+ plgRival('es',cand2[0].id);await plgPlay('es');await w(200);window.simPlayoff=sp0;
+ o.opcGana=nlgLineup('es')[4]===cand2[0].id&&!nlgLineup('es').includes(def)&&shopS().pl.hp.length===1&&!shopS().pl.vet.es;
+ o.sinBloqueo=!(S.plgVo&&S.plgVo.es)&&!(S.plgDef&&S.plgDef.es);
+ // defensor gana
+ plgVoOpen('es',true);const def2=nlgLineup('es')[2];plgDef('es',def2);const c3=ALBP.filter(c=>!nlgLineup('es').includes(c.id)&&!nlgWhere(c.id,'__')&&nlgCan(nlgDef('es'),nlgLineup('es'),2,c.id))[0];
+ window.simPlayoff=(a,b2)=>({a:{id:a},b:{id:b2},res:{qa:1,qb:0,pa:70,pb:40},ok:true});plgRival('es',c3.id);await plgPlay('es');await w(200);window.simPlayoff=sp0;
+ o.opcPierde=nlgLineup('es')[2]===def2&&!nlgLineup('es').includes(c3.id);
  // en corta nada aplica
  S.cmT='corta';o.cortaOpt=Object.keys(plgOpt('es')).length===0;
  }catch(e){o.EXC=String(e.stack).slice(0,400)}

@@ -9,20 +9,18 @@ const MS_POOL=[
  {id:'dliga',g:'l',ic:'⭐',t:'Abre Cajón Desastre',ev:'v_liga',n:1,r:150},{id:'dsim',g:'l',ic:'🏟️',t:'Simula una liga',ev:'sim',n:1,r:200},{id:'dsim2',g:'l',ic:'🏟️',t:'Simula 2 ligas',ev:'sim',n:2,r:260},
  {id:'dvir',g:'l',ic:'📈',t:'Alcanza 50 de viralidad en tu liga',ev:'maxvir',n:50,r:200},{id:'dview',g:'l',ic:'▶️',t:'Obtén 100 K visitas en una batalla',ev:'maxview',n:100,u:' K',r:220},
  {id:'dflip',g:'l',ic:'🔄',t:'Gira 3 cartas para ver su dorso',ev:'flip',n:3,r:180},{id:'dxi',g:'l',ic:'🧩',t:'Cambia una carta de tu Cajón Desastre',ev:'xiset',n:1,r:180}];
-/* semanales de Cajón Desastre: 3 por semana (lunes a domingo) */
+/* semanales de Cajón Desastre: 1 por semana (lunes a domingo) */
 const MW_POOL=[
  {id:'wvir',ic:'📈',t:'Alcanza 80 de viralidad en tu liga',ev:'maxvir',n:80,r:650},
  {id:'wview',ic:'▶️',t:'Consigue 1 M de visitas en una sola batalla',ev:'maxview',n:1000,u:' K',r:700},
  {id:'wtipos',ic:'🎭',t:'Monta un line up de 10 con 7 tipos de MC distintos',ev:'maxtipos',n:7,r:650},
  {id:'wmed',ic:'💪',t:'Monta un line up de 10 con media 85 o más',ev:'maxmedia',n:85,r:650},
- {id:'wwin3',ic:'🏆',t:'Gana 3 ligas simuladas',ev:'win',n:3,r:700},
- {id:'wwinvir',ic:'🔥',t:'Gana una liga con 60 o más de viralidad',ev:'winvir',n:1,r:800},
  {id:'wcobro',ic:'💰',t:'Cobra monedas por visitas en 2 ligas distintas',ev:'vrpaid',n:2,r:550},
  {id:'wtot',ic:'🌍',t:'Llega a 10 M de visitas totales en una liga',ev:'maxtot',n:10,u:' M',r:750}];
 function msRnd(seed){let a=0;for(const c of seed)a=(a*31+c.charCodeAt(0))>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function msToday(){const r=msRnd('fms'+dKey()),sh=a=>a.map(x=>[r(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
  const A=sh(MS_POOL.filter(x=>x.g==='a')),V=sh(MS_POOL.filter(x=>x.g==='v')),G=sh(MS_POOL.filter(x=>x.g==='l'));return [A[0],V[0],V[1],G[0]]}
-function mwToday(){const r=msRnd('mw'+wkKey());return MW_POOL.map(x=>[r(),x]).sort((p,q)=>p[0]-q[0]).slice(0,3).map(x=>x[1])}
+function mwToday(){const r=msRnd('mw'+wkKey());return MW_POOL.map(x=>[r(),x]).sort((p,q)=>p[0]-q[0]).slice(0,1).map(x=>x[1])}
 const mwLS=()=>'vfms_mw_'+(S.me&&S.me.uid);
 function mwProg(){try{const o=JSON.parse(localStorage.getItem(mwLS())||'null');if(o&&o.k===wkKey())return o}catch(e){}return {k:wkKey(),p:{}}}
 const msLS=()=>'vfms_ms_'+(S.me&&S.me.uid);
@@ -55,7 +53,7 @@ function mwBox(){if(!S.me)return '';const pg=mwProg().p,cl=mwDone(),L=mwToday(),
  const rows=L.map(m=>{const v=Math.min(m.n,pg[m.ev]||0),ok=v>=m.n,got=cl.includes(m.id);
   return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic==='{alb}'?ALBIC(22):m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}${m.u||''}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="mwClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
  const fo=foldOf('mw'),rdy=L.some(x=>(pg[x.ev]||0)>=x.n&&!cl.includes(x.id));
- return `<div class="msbox"><button class="mshd foldh" onclick="foldTog('mw')" aria-expanded="${!fo}"${fo?' style="margin-bottom:0"':''}><b>⭐ Misiones semanales de Cajón Desastre</b><span>${n}/${L.length}${rdy?' · 🎁 ¡Reclama!':fo?'':' · cambian cada lunes'}</span><em class="fch${fo?'':' open'}">▾</em></button>${fo?'':rows}</div>`}
+ return `<div class="msbox"><button class="mshd foldh" onclick="foldTog('mw')" aria-expanded="${!fo}"${fo?' style="margin-bottom:0"':''}><b>⭐ Misión semanal de Cajón Desastre</b><span>${n}/${L.length}${rdy?' · 🎁 ¡Reclama!':fo?'':' · cambian cada lunes'}</span><em class="fch${fo?'':' open'}">▾</em></button>${fo?'':rows}</div>`}
 {const _h=VIEW.home;VIEW.home=function(){const h=_h();try{const b=msBox()+mwBox();if(!b)return h;let i=h.indexOf('<div class="sec"><span>Monedas y cartas</span>');if(i<0)i=h.indexOf('<div class="sec"><span>Ligas</span>');return i<0?h+b:h.slice(0,i)+b+h.slice(i)}catch(e){return h}}}
 {const st=document.createElement('style');st.textContent=`.msbox{margin:12px 0;padding:12px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--ac,#22c55e) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--ac,#22c55e) 12%,var(--cd,#14110a)),var(--cd,#14110a))}
 .mshd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}.foldh{width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.foldh span{margin-left:auto}.fch{font-style:normal;font-size:14px;opacity:.7;transition:transform .2s;transform:rotate(-90deg)}.fch.open{transform:none}.msbox .foldh:has(+*){}.mshd b{font-size:15px}.mshd span{font-size:11px;opacity:.7}
