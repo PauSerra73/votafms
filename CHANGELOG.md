@@ -2,6 +2,16 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.24.0
+- Los logros pasan a Cajón Desastre (pestaña «Logros» del menú): los 6 de colección de siempre y 17 nuevos del Modo CEO y las simulaciones, todos con 3 niveles (bronce, plata, oro). El Álbum se queda solo con las cartas.
+- Nuevos logros: simulador, campeón, extranjero campeón, pasaporte (ligas nacionales distintas ganadas), campeón humilde, caída de un grande (legendaria o histórica que desciende), Play Offs, viralidad, visitas en una batalla y en una liga, monedas cobradas por visitas, temporadas multiliga, FMS Inter, ligas desbloqueadas y alineaciones completas. Los contadores se guardan al terminar cada liga (shop.st).
+- Icono nuevo del álbum (dos cartas doradas) en lugar del emoji de la carta roja, y sobre del álbum dorado y negro.
+- Incluye lo que quedó sin fusionar de la 0.23.11 y la 0.23.12: Mi Liga → Cajón Desastre, Modo Sandbox → Modo CEO, un MC solo puede estar en una liga (con aviso para traspasarlo) y misiones semanales más difíciles.
+
+## 0.23.11
+- Misiones semanales de Mi Liga rehechas (ya no piden girar 15 dorsos ni simular 5 ligas): viralidad 80, 1 M de visitas en una batalla, line up de 10 con 7 tipos distintos, line up con media 85, ganar 3 ligas, ganar una liga con 60 de viralidad, cobrar visitas en 2 ligas distintas y llegar a 10 M de visitas totales. Recompensas de 550 a 800 monedas.
+- Las diarias siguen siendo las sencillas (girar cartas, simular una liga, etc.).
+
 ## 0.23.10
 - Simulaciones más limpias: sin estrellas ni posiciones en los cruces; el corte internacional muestra solo la sede (una liga distinta en cada jornada) y tiene más viralidad (+15) por defecto.
 - Sedes en las ligas nacionales: cada jornada (y el Play Off) se disputa en una ciudad distinta de ese país.

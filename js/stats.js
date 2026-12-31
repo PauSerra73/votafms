@@ -228,22 +228,35 @@
   simClose();try{if(history.state&&history.state.vsim)history.back()}catch(_){}R();window.scrollTo(0,0)};
  window.simResume=()=>{const o=simLoad();if(!o)return;S.simR=o.r;S.simJ=o.j;S.simK=o.k;S.simSig=simSig();S.simFromSave=true;if(!S.simOn){S.simOn=true;try{history.pushState({vsim:1},'')}catch(_){}}R();window.scrollTo(0,0)};
  window.simDrop=()=>{try{localStorage.removeItem(SVK())}catch(e){}R()};
- window.simGo=()=>{if(!ADM())return;if(S.lgSel&&!S.alView&&lig().length<10){try{achFail('Completa las 10 cartas de la liga para simular.')}catch(e){}return}S.simSig=null;S.simFromSave=false;if(!S.simOn){S.simOn=true;try{history.pushState({vsim:1},'')}catch(_){}}S.simR=fmsSim('l10',{alea:S.simA||'media',estilo:S.simE!==false},Math.floor(Math.random()*4294967295),lig(),S.lgSel&&!S.alView?S.lgSel:null);try{msTick('sim');if(S.simR.champ&&!S.simR.champ.cpu)msTick('win')}catch(_){}S.simJ=0;S.simK=0;try{if(S.simR.vir)msMax('maxvir',S.simR.vir.v)}catch(_){}R();window.scrollTo(0,0)};
+ window.simGo=()=>{if(!ADM())return;if(S.lgSel&&!S.alView&&lig().length<10){try{achFail('Completa las 10 cartas de la liga para simular.')}catch(e){}return}S.simSig=null;S.simFromSave=false;if(!S.simOn){S.simOn=true;try{history.pushState({vsim:1},'')}catch(_){}}S.simR=fmsSim('l10',{alea:S.simA||'media',estilo:S.simE!==false},Math.floor(Math.random()*4294967295),lig(),S.lgSel&&!S.alView?S.lgSel:null);try{msTick('sim');if(S.simR.champ&&!S.simR.champ.cpu)msTick('win')}catch(_){}S.simJ=0;S.simK=0;try{if(S.simR.vir)msMax('maxvir',S.simR.vir.v);if(S.simR.mine>=10)vlMissionTick(lig());if(S.simR.champ&&!S.simR.champ.cpu&&S.simR.vir&&S.simR.vir.v>=60)msTick('winvir')}catch(_){}R();window.scrollTo(0,0)};
  /* misión «visitas en una batalla»: cuenta el máximo de las batallas ya reveladas (en K) */
  const simViewTick=()=>{try{const s=S.simR;if(!s||!s.J)return;const tot=simTot(s),st=S.simJ||0;let b=[];
    if(st>=tot)b=s.J.flatMap(j=>j.bat).concat(s.po?[s.po.res]:[]);else{const isPo=st>=s.J.length,bs=isPo?[s.po.res]:s.J[st].bat;b=bs.slice(0,Math.min(S.simK||0,bs.length))}
    const m=Math.max(0,...b.map(x=>x.vw||0));if(m>=1000)msMax('maxview',Math.floor(m/1000))}catch(_){}};
  /* monedas por visitas: cada liga paga una vez al día según las visitas totales de su simulación (sube con la raíz de las visitas, tope 800) */
  window.vrCoins=v=>Math.max(0,Math.min(800,Math.round(25*Math.sqrt(Math.max(0,v)/1e5))));
- window.vrPay=async list=>{const s=shopS(),d=typeof dKey==='function'?dKey():new Date().toISOString().slice(0,10),done=s.vr&&s.vr.d===d&&Array.isArray(s.vr.l)?s.vr.l:[],res=[],pay=[];
+ /* estadísticas para los logros de Cajón Desastre (se guardan en shop.st). Contadores: suman; máximos: se quedan con el mayor; winLgs: unión */
+ const ST_SUM=['sims','wins','winsExt','winCom','relegLeg','poSaved','poDesc','seasons','inter','interExt','vrCoins'],ST_MAX=['maxVir','maxView','maxTot'];
+ window.lgStMerge=(a,b)=>{a=a||{};b=b||{};const o={...a};ST_SUM.forEach(k=>{if(b[k])o[k]=(+a[k]||0)+(+b[k])});ST_MAX.forEach(k=>{if(b[k]>(+a[k]||0))o[k]=b[k]});
+  if(Array.isArray(b.winLgs)&&b.winLgs.length)o.winLgs=[...new Set([...(Array.isArray(a.winLgs)?a.winLgs:[]),...b.winLgs])];return o};
+ /* lo que cuenta una liga simulada para los logros */
+ window.lgRec=s=>{if(!s||!s.T||!s.T[0])return null;const T=s.T[0],card=p=>p&&ALB.find(c=>c.id===p.id),ch=s.champ,cc=ch&&!ch.cpu?card(ch):null,NL=s.lg&&window.nlgDef?nlgDef(s.lg):null;
+  const bats=(s.J||[]).flatMap(j=>j.bat).concat(s.po?[s.po.res]:[]),r={sims:1};
+  if(cc){r.wins=1;if(NL&&nlgForeign(NL,cc))r.winsExt=1;if(cc.r==='com')r.winCom=1;if(s.lg)r.winLgs=[s.lg]}
+  r.relegLeg=T.filter((x,i)=>i>=T.length-2&&!x.p.cpu&&(x.p.r==='leg'||x.p.r==='his')).length;
+  if(s.po&&!s.po.a.cpu){if(s.po.ok)r.poSaved=1;else r.poDesc=1}
+  r.maxVir=s.vir?s.vir.v:0;r.maxView=Math.max(0,...bats.map(b=>b.vw||0));r.maxTot=bats.reduce((t,b)=>t+(b.vw||0),0);return r};
+ window.vrPay=async(list,rec)=>{try{list.forEach(x=>msMax('maxtot',Math.floor(x.v/1e6)))}catch(_){}const s=shopS(),d=typeof dKey==='function'?dKey():new Date().toISOString().slice(0,10),done=s.vr&&s.vr.d===d&&Array.isArray(s.vr.l)?s.vr.l:[],res=[],pay=[];
   list.forEach(x=>{const c=vrCoins(x.v),al=done.includes(x.k)||pay.includes(x.k);res.push({k:x.k,v:x.v,coins:c,already:al,paid:false});if(!al&&c>0)pay.push(x.k)});
-  if(!pay.length||!S.me||S.alView)return res;
+  if((!pay.length&&!rec)||!S.me||S.alView)return res;
   const sum=res.filter(r=>pay.includes(r.k)).reduce((t,r)=>t+r.coins,0),bal=coinBal();
-  let ok=false;try{ok=await shopSave({...s,bonus:Math.max(0,+(s.bonus)||0)+sum,vr:{d,l:[...done,...pay]}},'No se pudieron cobrar las monedas por visitas.')}catch(e){console.error('vrPay',e)}
-  if(ok){res.forEach(r=>{if(pay.includes(r.k))r.paid=true});try{coinCount(bal,coinBal())}catch(e){}try{SFX.coin()}catch(e){}}
+  const nx={...s};if(pay.length){nx.bonus=Math.max(0,+(s.bonus)||0)+sum;nx.vr={d,l:[...done,...pay]}}
+  if(rec)nx.st=lgStMerge(s.st,{...rec,vrCoins:sum});
+  let ok=false;try{ok=await shopSave(nx,'No se pudieron guardar las monedas y los logros.')}catch(e){console.error('vrPay',e)}
+  if(ok&&pay.length){res.forEach(r=>{if(pay.includes(r.k))r.paid=true});try{msTick('vrpaid',pay.length)}catch(_){}try{coinCount(bal,coinBal())}catch(e){}try{SFX.coin()}catch(e){}}
   return res};
  const vwAll=s=>(s.J||[]).flatMap(j=>j.bat).concat(s.po?[s.po.res]:[]).reduce((t,b)=>t+(b.vw||0),0);
- const simPayCheck=()=>{const s=S.simR;if(!s||!s.J||s.pay||(S.simJ||0)<simTot(s))return;s.pay={busy:1};const k=s.lg||'rapida',v=vwAll(s);vrPay([{k,v}]).then(r=>{if(S.simR===s){s.pay=r[0];R()}})};
+ const simPayCheck=()=>{const s=S.simR;if(!s||!s.J||s.pay||(S.simJ||0)<simTot(s))return;s.pay={busy:1};const k=s.lg||'rapida',v=vwAll(s);vrPay([{k,v}],lgRec(s)).then(r=>{if(S.simR===s){s.pay=r[0];R()}})};
  window.simRev=n=>{S.simK=(S.simK||0)+n;simViewTick();R()};
  window.simNext=()=>{S.simJ=(S.simJ||0)+1;simPayCheck();if(S.simFromSave&&S.simR&&S.simJ>=simTot(S.simR)){try{localStorage.removeItem(SVK())}catch(e){}S.simFromSave=false}S.simK=0;R();setTimeout(()=>{const e=document.querySelector('.smw h3');if(e)e.scrollIntoView({block:'start'})},40)};
  window.simEnd=()=>{S.simJ=999;simViewTick();simPayCheck();if(S.simFromSave){try{localStorage.removeItem(SVK())}catch(e){}S.simFromSave=false}S.simK=0;R()};

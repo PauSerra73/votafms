@@ -282,7 +282,7 @@ function albF(k,v){S[k]=v;R()}
 function albumV(){albFix();if(!S.me)return `<div class="hero"><span class="kicker">Álbum</span><h1>Colecciona freestylers</h1><p>Crea una cuenta para abrir sobres y completar tu álbum.</p></div><div style="height:14px"></div><button class="btn" onclick="openAuth('create')">Crear cuenta</button>`;
  const own=albOwn(),fl=[...new Set(ALB.map(c=>c.p))].sort((a,b)=>ALB.filter(c=>c.p===b).length-ALB.filter(c=>c.p===a).length),f=fl.includes(S.alF)?S.alF:'all',
  inS=ALB.filter(c=>f==='all'||c.p===f),have=inS.filter(c=>own[c.id]).length,chip=(k,v,t,on)=>`<button class="${on?'on':''}" onclick="albF('${k}','${v}')">${t}</button>`;
- return `<h1 class="pg">🎴 Álbum</h1>${albTile()}
+ return `<h1 class="pg">${ALBIC(34)} Álbum</h1>${albTile()}
  <div class="alcn"><b>${have}/${inS.length}</b> cartas${f==='all'?'':' · '+esc(f)}<span class="alpb"><i style="width:${inS.length?Math.round(have*100/inS.length):0}%"></i></span></div>
  <div class="alch">${chip('alF','all','Todos los países',f==='all')}${fl.map(p=>chip('alF',p,albFlag(p)+' '+esc(p),f===p)).join('')}</div>
 

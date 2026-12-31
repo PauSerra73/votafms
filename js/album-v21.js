@@ -78,6 +78,7 @@
    {i:'🏛️',n:'Históricas',d:'Cartas históricas distintas',v:n(c=>c.r==='his'),t:[1,3,nr('his')]},
    {i:'🌍',n:'País completo',d:'Países con todas sus cartas (de 5 o más)',v:full,t:[1,2,4]}]}
  const tier=(v,t)=>t.filter(x=>v>=x).length;
+ window.albLogros=logros;window.albTier=tier;
  function logrosV(own){const L=logros(own);
   return `<div class="allg">${L.map(g=>{const k=tier(g.v,g.t),nx=g.t[k],pr=nx?Math.min(100,Math.round(g.v*100/nx)):100;
    return `<div class="alg"><div class="alh"><i>${g.i}</i><div><b>${g.n}</b><span>${g.d}</span></div><div class="alt3"><u class="${k>0?'b':''}"></u><u class="${k>1?'p':''}"></u><u class="${k>2?'o':''}"></u></div></div><div class="alcn" style="margin:8px 0 0!important"><span class="alpb"><i style="width:${pr}%"></i></span><span class="mu" style="font-size:12px">${g.v}${nx?' / '+nx:' · ¡completo!'}</span></div></div>`}).join('')}</div>`}
@@ -94,8 +95,8 @@
   const oth=lg&&id?nlgWhere(id,lg.i):null;
   if(oth){const cd=ALB.find(c=>c.id===id),od=nlgDef(oth);if(!confirm(`${cd?cd.n:'Este MC'} está en el line up de ${od?od.n:'otra liga'}. ¿Quieres traspasarlo a ${lg.n}?`)){R();return}
    const sh=shopS(),lx={...(sh.lgx||{})};lx[oth]=nlgLineup(oth).map(x=>x===id?null:x);lx[lg.i]=a;await shopSave({...sh,lgx:lx},'No se pudo traspasar el MC.')}
-  else await xiSave(a);try{msMax('maxvir',vlOfIds(xiIds()).v)}catch(_){}try{if(id){msTick('xiset');if(a.filter(Boolean).length>=10)msTick('xi10')}}catch(_){}R()};
- window.xiAuto=async()=>{const own=albOwn(),lg=xiLg(),srt=ALBP.filter(c=>own[c.id]).sort((a,b)=>rank(b)-rank(a)||a.n.localeCompare(b.n,'es')),best=lg?nlgBest(lg,srt.filter(c=>!nlgWhere(c.id,lg.i))):srt.slice(0,10).map(c=>c.id);while(best.length<10)best.push(null);await xiSave(best);try{msMax('maxvir',vlOfIds(xiIds()).v)}catch(_){}R()};
+  else await xiSave(a);try{vlMissionTick(xiIds())}catch(_){}try{if(id){msTick('xiset');if(a.filter(Boolean).length>=10)msTick('xi10')}}catch(_){}R()};
+ window.xiAuto=async()=>{const own=albOwn(),lg=xiLg(),srt=ALBP.filter(c=>own[c.id]).sort((a,b)=>rank(b)-rank(a)||a.n.localeCompare(b.n,'es')),best=lg?nlgBest(lg,srt.filter(c=>!nlgWhere(c.id,lg.i))):srt.slice(0,10).map(c=>c.id);while(best.length<10)best.push(null);await xiSave(best);try{vlMissionTick(xiIds())}catch(_){}R()};
  window.xiClear=async()=>{if(!confirm('¿Vaciar tu liga?'))return;await xiSave(Array(10).fill(null));R()};
  function xiV(own){const ids=xiHave(own),mine=!S.alView,n=ids.filter(Boolean).length;
   const sp={k:'xi',title:xiLg()?xiLg().n:'Cajón Desastre',user:S.alView?S.alView.u:(S.me&&S.me.u)||'',ids,lg:null,avg:(()=>{try{if(!statsVisible())return 0;const cs=ids.map(id=>id&&ALB.find(c=>c.id===id)).filter(Boolean);return cs.length?Math.round(cs.reduce((a,c)=>a+cardOvr(c),0)/cs.length):0}catch(e){return 0}})()};
@@ -133,14 +134,14 @@
 
  /* ---------- Pantalla ---------- */
  window.albumV=function(){if(!S.me)return _albumV.apply(this,arguments);albFix();
-  const T=S.alT||'cartas',own=cur(),other=S.alView,
-  nav=`<div class="alnav">${[['cartas','🎴 Cartas'],['logros','🏆 Logros']].map(x=>`<button class="${T===x[0]?'on':''}" onclick="S.alT='${x[0]}';R()">${x[1]}</button>`).join('')}</div>`,
+  const T='cartas',own=cur(),other=S.alView,
+  nav='',
   who=other?`<div class="alwho"><span>👥</span><b>Álbum de @${esc(other.u)}</b><button onclick="albWho()">Cambiar</button><button onclick="albViewClear()">Volver al mío</button></div>`:'';
-  if(T==='logros')return `<h1 class="pg">🎴 Álbum</h1>${nav}${who}${logrosV(own)}`;
+  if(T==='logros')return `<h1 class="pg">${ALBIC(34)} Álbum</h1>${nav}${who}${logrosV(own)}`;
   const fl=[...new Set(ALB.map(c=>c.p))].sort((a,b)=>ALB.filter(c=>c.p===b).length-ALB.filter(c=>c.p===a).length),f=fl.includes(S.alF)?S.alF:'all',
    inS=ALB.filter(c=>f==='all'||c.p===f),have=inS.filter(c=>own[c.id]).length,chip=(k,v,t,on)=>`<button class="${on?'on':''}" onclick="albF('${k}','${v}')">${t}</button>`,md=mode(),
    miss=inS.length-have;
-  return `<h1 class="pg">🎴 Álbum</h1>${nav}${who}${other?'':albTile()+packsH()}
+  return `<h1 class="pg">${ALBIC(34)} Álbum</h1>${nav}${who}${other?'':albTile()+packsH()}
   <div class="alcn"><b>${have}/${inS.length}</b> cartas${f==='all'?'':' · '+esc(f)}<span class="alpb"><i style="width:${inS.length?Math.round(have*100/inS.length):0}%"></i></span></div>
   <div class="alch">${chip('alF','all','Todos los países',f==='all')}${fl.map(p=>chip('alF',p,albFlag(p)+' '+esc(p),f===p)).join('')}</div>
   ${other?'':albSellBar()}
