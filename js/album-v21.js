@@ -94,13 +94,13 @@
  const xiLg=()=>S.lgSel&&!S.alView?nlgDef(S.lgSel):null;
  const xiIds=()=>{const lg=xiLg();if(lg)return nlgLineup(lg.i);const a=(shopS().xi||[]).slice(0,10);while(a.length<10)a.push(null);return a};
  const xiHave=(own)=>xiIds().map(id=>id&&own[id]?id:null);
- async function xiSave(ids){const lg=xiLg();await shopSave(lg?{...shopS(),lgx:{...(shopS().lgx||{}),[lg.i]:ids}}:{...shopS(),xi:ids},'No se pudo guardar tu XI.')}
+ async function xiSave(ids){const lg=xiLg();await shopSave(lg?nlgLxPut(shopS(),{...nlgLx(),[lg.i]:ids}):{...shopS(),xi:ids},'No se pudo guardar tu XI.')}
  window.xiSlot=i=>{if(S.alView)return;S.xiPick=i;S.xiQ='';R()};
  window.xiClose=()=>{S.xiPick=null;R()};
  window.xiSet=async(i,id)=>{const a=xiIds(),lg=xiLg();if(lg&&id&&window.plgVet&&plgVet(lg.i,id)){try{achFail((ALB.find(c=>c.id===id)||{n:'Este MC'}).n+' descendió y está vetado en '+lg.n+' esta temporada.')}catch(e){}return}if(lg&&id&&!nlgCan(lg,a,i,id)){try{achFail('En '+lg.n+' los extranjeros solo pueden ir en los '+NLG_MAXF+' últimos huecos.')}catch(e){}return}const j=a.indexOf(id);if(id&&j>=0&&j!==i)a[j]=null;a[i]=id||null;S.xiPick=null;
   const oth=lg&&id?nlgWhere(id,lg.i):null;
   if(oth){const cd=ALB.find(c=>c.id===id),od=nlgDef(oth);if(!confirm(`${cd?cd.n:'Este MC'} está en el line up de ${od?od.n:'otra liga'}. ¿Quieres traspasarlo a ${lg.n}?`)){R();return}
-   const sh=shopS(),lx={...(sh.lgx||{})};lx[oth]=nlgLineup(oth).map(x=>x===id?null:x);lx[lg.i]=a;await shopSave({...sh,lgx:lx},'No se pudo traspasar el MC.')}
+   const sh=shopS(),lx={...nlgLx()};lx[oth]=nlgLineup(oth).map(x=>x===id?null:x);lx[lg.i]=a;await shopSave(nlgLxPut(sh,lx),'No se pudo traspasar el MC.')}
   else await xiSave(a);try{vlMissionTick(xiIds())}catch(_){}try{if(id){msTick('xiset');if(a.filter(Boolean).length>=10)msTick('xi10')}}catch(_){}R()};
  window.xiAuto=async()=>{const own=albOwn(),lg=xiLg(),srt=ALBP.filter(c=>own[c.id]).sort((a,b)=>rank(b)-rank(a)||albByName(a,b)),best=lg?nlgBest(lg,srt.filter(c=>!nlgWhere(c.id,lg.i)&&!(window.plgVet&&plgVet(lg.i,c.id)))):srt.slice(0,10).map(c=>c.id);while(best.length<10)best.push(null);await xiSave(best);try{vlMissionTick(xiIds())}catch(_){}R()};
  window.xiClear=async()=>{if(!confirm('¿Vaciar tu liga?'))return;await xiSave(Array(10).fill(null));R()};

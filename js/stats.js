@@ -147,7 +147,7 @@
  Object.assign(window,{fmsSim,SIM_FORMS:FORMS,setStyleRules,getStyleRules,SV_DEF:svDef,STYLE_BONUS:sBonus,SV_MAX,SV_FIX:svFix,SIM_TABLA:tabla});
 
  /* ---------- Interfaz en Cajón Desastre ---------- */
- const lig=()=>{const own=albOwn(),d=S.lgSel&&!S.alView?nlgDef(S.lgSel):null;return ((d?((shopS().lgx||{})[d.i]||[]):(shopS().xi||[])).slice(0,10)).filter(id=>id&&own[id])};
+ const lig=()=>{const own=albOwn(),d=S.lgSel&&!S.alView?nlgDef(S.lgSel):null;return ((d?(nlgLx()[d.i]||[]):(shopS().xi||[])).slice(0,10)).filter(id=>id&&own[id])};
  const ne=p=>`<span class="smn${p.cpu?' cpu':' mi'}">${albFlag(p.p)} <b>${esc2(p.n)}</b> <i>${p.ov}</i>${p.cpu?' 🤖':''}</span>`;
  const ZT=(n,f,i)=>f==='l10'?(i===0?['c','Campeón']:i===7?['p','Play Off']:i>=n-2?['d','Descenso']:['','']):(i===0?['c','Play Off Campeonato']:i===n-1?['d','Última oportunidad']:['','']);
  const mid=rs=>`<b>${rs.qa}-${rs.qb}<small>${rs.pa}-${rs.pb}${rs.rep?' · R':''}</small>${rs.vw?`<small class="vw">▶ ${fmtViews(rs.vw)}</small>`:''}</b>`;

@@ -22,28 +22,28 @@ const o=await p.evaluate(async()=>{const o={};const w=ms=>new Promise(r=>setTime
  const T0=S.simR.T[0].map(x=>x.p.id),desc=T0.slice(-2),camp=S.simR.champ.id;
  o.dbgF=JSON.stringify([S.simOn,!!S.simR,S.simR&&S.simR.lg,S.simJ,S.plBusy,!!shopS().pl,S.mlOn,!!S.mlR]);const _cf=window.confirm;let cfm=null;window.confirm=m=>{cfm=m;return true};await plgClose();window.confirm=_cf;o.cfm=cfm;await w(300);const pl=shopS().pl;o.plt=pl.t;
  o.t2=pl.t===2;o.msg=/Temporada 1 cerrada/i.test(T());
- o.huecos=shopS().lgx.es.filter(x=>!x).length===2&&desc.every(id=>!shopS().lgx.es.includes(id));
- o.otraIntacta=JSON.stringify(shopS().lgx.ar)===JSON.stringify(lx.ar);
+ o.indep=JSON.stringify(shopS().lgx)===JSON.stringify(lx)&&JSON.stringify(shopS().pl.lx.ar)===JSON.stringify(lx.ar);o.huecos=shopS().pl.lx.es.filter(x=>!x).length===2&&desc.every(id=>!shopS().pl.lx.es.includes(id));
+ o.otraIntacta=JSON.stringify(shopS().pl.lx.ar)===JSON.stringify(lx.ar);
  o.vet=desc.every(id=>pl.vet.es[id]===2);o.hist=pl.h.length===1&&pl.h[0].r.es.c===camp&&JSON.stringify(pl.h[0].r.es.d)===JSON.stringify(desc);
  o.plgVet=desc.every(id=>plgVet('es',id))&&!plgVet('ar',desc[0]);
  // no se puede meter un vetado; Mis mejores tampoco
  S.simOn=false;S.simR=null;S.lgSel='es';R();await w(50);
- const before=JSON.stringify(shopS().lgx.es);const i=shopS().lgx.es.indexOf(null);await xiSet(i,desc[0]);o.xiBloq=JSON.stringify(shopS().lgx.es)===before;
+ const before=JSON.stringify(shopS().pl.lx.es);const i=shopS().pl.lx.es.indexOf(null);await xiSet(i,desc[0]);o.xiBloq=JSON.stringify(shopS().pl.lx.es)===before;
  o.strip2=/🚫/.test(T());
- await xiAuto();await w(100);o.autoSin=desc.every(id=>!shopS().lgx.es.includes(id))&&shopS().lgx.es.filter(Boolean).length>=9;
+ await xiAuto();await w(100);o.autoSin=desc.every(id=>!shopS().pl.lx.es.includes(id))&&shopS().pl.lx.es.filter(Boolean).length>=9;
  // en modo corto el veto no aplica
  plgSetT('corta');o.cortaLibre=!plgVet('es',desc[0]);plgSetT('larga');
  // rellenar y temporada 2 con multiliga
- const nl=shopS().lgx.es.slice();const usedA=new Set([...shopS().lgx.es.filter(Boolean),...shopS().lgx.ar]);
+ const nl=shopS().pl.lx.es.slice();const usedA=new Set([...shopS().pl.lx.es.filter(Boolean),...shopS().pl.lx.ar]);
  const fill=nat('es',usedA).filter(c=>!desc.includes(c.id));nl.forEach((x,k)=>{if(!x){const c=fill.shift();nl[k]=c.id}});
- await shopSave({...shopS(),lgx:{...shopS().lgx,es:nl}});
+ await shopSave({...shopS(),pl:{...shopS().pl,lx:{...shopS().pl.lx,es:nl}}});
  S.lgSel=null;R();await w(50);
  mlGo();await w(150);mlEnd();await w(500);o.mlBtn=/Cerrar temporada 2/i.test(T());
  await plgClose();await w(300);const p2=shopS().pl;
  o.t3=p2.t===3;o.vetCaduca=desc.every(id=>!(p2.vet.es&&p2.vet.es[id]));o.dosLigas=Object.keys(p2.h[1].r).sort().join()==='ar,es';
  o.vet2=Object.keys(p2.vet.es).length===2&&Object.keys(p2.vet.ar).length===2;
  // abandonar
- S.mlOn=false;S.mlR=null;S.lgSel=null;R();await w(50);await plgDrop();await w(100);o.drop=!shopS().pl&&!!shopS().lgx.es;
+ S.mlOn=false;S.mlR=null;S.lgSel=null;R();await w(50);await plgDrop();await w(100);o.drop=!shopS().pl&&JSON.stringify(shopS().lgx)===JSON.stringify(lx);
  }catch(e){o.EXC=String(e.stack).slice(0,400)}
  return o});
 if(o.dbg){console.log(JSON.stringify(o));await b.close();return}if(o.EXC)console.log('EXC',o.EXC);const bad=Object.keys(o).filter(k=>!o[k]);
