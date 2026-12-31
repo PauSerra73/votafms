@@ -43,7 +43,7 @@
   return tabs+`<div class="mls on"><div class="row" style="gap:10px;align-items:center"><div style="flex:1;min-width:0;text-align:left"><b>Temporada ${p.t}</b><div class="mu" style="font-size:12px">${h?'Campeones recientes:<br>'+h:'Aún no has cerrado ninguna temporada.'}</div></div><button class="btn s sm" style="margin:0;width:auto" onclick="plgDrop()">Abandonar</button></div></div>`};
  const _lv=window.ligaV;
  window.ligaV=function(){const h=_lv.apply(this,arguments);if(typeof h!=='string'||!S.me||S.alView)return h;
-  if(S.mlOn&&S.mlR||S.simOn&&S.simR){return isL()?h+closeH():h}
+  if(S.mlOn&&S.mlR||S.simOn&&S.simR){return isL()?h.replace(/<button class="btn s" style="margin-top:12px" onclick="simGo\(\)">[^<]*<\/button>/,'')+closeH():h}
   if(S.lgMode!=='sandbox')return h;
   if(S.lgSel)return isL()?h.replace('<div class="mlf',stripH(S.lgSel)+'<div class="mlf'):h;
   return h.replace(/(<h1 class="pg">🧪 Modo CEO<\/h1>)/,'$1'+typeH())};

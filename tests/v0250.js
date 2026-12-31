@@ -18,7 +18,7 @@ const o=await p.evaluate(async()=>{const o={};const w=ms=>new Promise(r=>setTime
  // temporada 1: liga España
  S.lgSel='es';R();await w(100);o.strip=/Partida larga/i.test(T())&&/Temporada 1/i.test(T());
  simGo();await w(100);o.sinCierre=!/Cerrar temporada/i.test(T());
- simEnd();await w(300);o.cierraBtn=/Cerrar temporada 1/i.test(T());if(!o.cierraBtn)return {dbg:1,lm:S.lgMode,cmT:S.cmT,pl:!!shopS().pl,o:JSON.stringify(o),simOn:S.simOn,hasR:!!S.simR,lg:S.simR&&S.simR.lg,j:S.simJ,tot:S.simR&&S.simR.J.length,po:S.simR&&!!S.simR.po,t:T().slice(0,300)};
+ simEnd();await w(300);o.cierraBtn=/Cerrar temporada 1/i.test(T());o.sinRepetir=!/Repetir simulación/i.test(T());if(!o.cierraBtn)return {dbg:1,lm:S.lgMode,cmT:S.cmT,pl:!!shopS().pl,o:JSON.stringify(o),simOn:S.simOn,hasR:!!S.simR,lg:S.simR&&S.simR.lg,j:S.simJ,tot:S.simR&&S.simR.J.length,po:S.simR&&!!S.simR.po,t:T().slice(0,300)};
  const T0=S.simR.T[0].map(x=>x.p.id),desc=T0.slice(-2),camp=S.simR.champ.id;
  o.dbgF=JSON.stringify([S.simOn,!!S.simR,S.simR&&S.simR.lg,S.simJ,S.plBusy,!!shopS().pl,S.mlOn,!!S.mlR]);const _cf=window.confirm;let cfm=null;window.confirm=m=>{cfm=m;return true};await plgClose();window.confirm=_cf;o.cfm=cfm;await w(300);const pl=shopS().pl;o.plt=pl.t;
  o.t2=pl.t===2;o.msg=/Temporada 1 cerrada/i.test(T());
@@ -32,7 +32,7 @@ const o=await p.evaluate(async()=>{const o={};const w=ms=>new Promise(r=>setTime
  o.strip2=/🚫/.test(T());
  await xiAuto();await w(100);o.autoSin=desc.every(id=>!shopS().pl.lx.es.includes(id))&&shopS().pl.lx.es.filter(Boolean).length>=9;
  // en modo corto el veto no aplica
- plgSetT('corta');o.cortaLibre=!plgVet('es',desc[0]);plgSetT('larga');
+ o.x=1;plgSetT('corta');o.cortaLibre=!plgVet('es',desc[0]);plgSetT('larga');
  // rellenar y temporada 2 con multiliga
  const nl=shopS().pl.lx.es.slice();const usedA=new Set([...shopS().pl.lx.es.filter(Boolean),...shopS().pl.lx.ar]);
  const fill=nat('es',usedA).filter(c=>!desc.includes(c.id));nl.forEach((x,k)=>{if(!x){const c=fill.shift();nl[k]=c.id}});
