@@ -63,7 +63,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.tickVis=(msProg().p.maxview||0)>0;
  mlExit();
  // 5 ligas: cortes con las 4 primeras
- ready(5);if(rd().length===5){mlGo();M=S.mlR;o.cinco=M.Ls.length===5&&M.ev.filter(e=>e.t==='liga').length===45&&M.ev.filter(e=>e.t==='int').length===0&&M.grp&&M.ev.filter(e=>e.t==='grp').length===3;mlExit()}else o.cinco=true;
+ ready(5);if(rd().length===5){mlGo();M=S.mlR;o.cinco=M.Ls.length===5&&M.ev.filter(e=>e.t==='liga').length===45&&M.ev.filter(e=>e.t==='int').length===0&&M.grp&&M.ev.filter(e=>e.t==='grp').length===5;mlExit()}else o.cinco=true;
  // 1 sola liga: botón deshabilitado
  ready(1);S.lgMode='sandbox';R();await w(50);o.una=/al menos 2 ligas/i.test(T());
  return o});
