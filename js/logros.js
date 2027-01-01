@@ -30,13 +30,13 @@
  /* logros de votaciones: se calculan con tus votos (no cuentan los importados) */
  const fmtN=n=>String(n);
  function votes(){const vs=(S.myVotes||[]).filter(v=>v&&!v.imp&&!v.noc),real=vs.filter(v=>!v.free&&v.l!=='wc'),num=(f)=>vs.filter(f).length;
-  const days=new Set(real.filter(v=>v.ts).map(v=>dKey(+v.ts))),lgs=new Set(real.map(v=>v.l).filter(Boolean)),rounds=vs.reduce((t,v)=>t+(Array.isArray(v.sc)?v.sc.length:0),0);
+  const days=new Set(real.filter(v=>v.ts).map(v=>dKey(+v.ts))),lgs=new Set(real.filter(v=>v.l).map(v=>v.l+'|'+(v.temp||'2026'))),rounds=vs.reduce((t,v)=>t+(Array.isArray(v.sc)?v.sc.length:0),0);
   let best=0;try{best=skCalc(vs).best}catch(e){}
   return [
    {i:'🗳️',n:'Jurado',d:'Batallas puntuadas',v:real.length,t:[10,100,500]},
    {i:'📅',n:'Constante',d:'Días distintos votando',v:days.size,t:[7,30,100]},
    {i:'🔥',n:'Racha',d:'Mejor racha de días seguidos votando',v:best,t:[3,14,30]},
-   {i:'🧭',n:'Viajero',d:'Ligas distintas en las que has votado',v:lgs.size,t:[3,8,15]},
+   {i:'🧭',n:'Viajero',d:'Ligas distintas votadas, contando cada temporada aparte',v:lgs.size,t:[5,15,40]},
    {i:'🎤',n:'Ronda a ronda',d:'Rondas puntuadas en total',v:rounds,t:[50,500,2000]},
    {i:'🔁',n:'Réplicas',d:'Réplicas puntuadas',v:num(v=>v.rep==='voted'),t:[3,15,50]},
    {i:'🎲',n:'Batallas libres',d:'Batallas libres puntuadas',v:num(v=>v.free&&!v.lb),t:[5,25,100]},
