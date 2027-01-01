@@ -3,6 +3,7 @@
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
 ## 0.27.2
+- Cada nivel de un logro da monedas (300 / 800 / 2000), que se cobran con un botón.
 - Nueva sección de logros: Votaciones.
 - Logros de Modo CEO y simulación rápida revisados (Palmarés variado, Vida o Muerte, Aspirante sorpresa, Partida larga).
 - Los Vida o Muerte de la partida larga cuentan para Salvado por los pelos y Play Off fatal.
