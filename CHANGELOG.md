@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.27.5
+- Con más de 4 ligas listas, eliges cuáles 4 alimentan los cortes internacionales y la FMS Inter.
+
 ## 0.27.4
 - Ventajas por formato sin tope de ✔ y ✘ por tipo.
 
