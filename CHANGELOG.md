@@ -3,7 +3,7 @@
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
 ## 0.27.3
-- Formatos: «Libre» y «Sangre» se unen en «Minutos» (formato base de las ligas); quedan Minutos, Temática, Personajes y Objetos.
+- Formatos: «Libre» y «Sangre» se unen en «Minutos»; quedan Minutos, Temática, Personajes y Objetos. Las ligas no usan formatos ni ventajas por formato: solo el Torneo Rápido.
 - Formatos totalmente editables (stats de todos los formatos y tipos con ✔/✘ por formato).
 - Portada más compacta: Tienda, Álbum, Calendario y Comunidad con el texto a la derecha del icono.
 - Un solo panel plegable «Retos y misiones»: Racha, Misiones diarias (3) y Misión semanal o Reto semanal (una semana cada uno).

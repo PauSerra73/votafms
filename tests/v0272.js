@@ -20,7 +20,8 @@ const o=await p.evaluate(async()=>{const torIdsTest=()=>(S.torSel||[]).length===
  S.lgMode=null;S.v='liga';R();await w(100);o.logrosArriba=T().search(/Logros/)<T().search(/Modo carrera/i);o.menuTor=/liga r[aá]pida/i.test(T())&&/torneo r[aá]pido/i.test(T())&&!/simulaci[oó]n r[aá]pida/i.test(T());
  S.lgMode='logros';R();await w(100);o.bloq=(T().match(/Pr[oó]ximamente/gi)||[]).length>=3;
  const c0=lgCobrable();o.cobrable=c0>0;const b0=+shopS().bonus||0;await lgCobrar(null);await w(100);o.cobrado=(+shopS().bonus||0)===b0+c0&&lgCobrable()===0;
- o.fmtDef=FMT_BONUS('Poético',1)===2&&FMT_BONUS('Métrico',1)===-2&&FMT_BONUS('Poético',0)===0;const ms=getFormatRules();ms.b['Rapero']=[0,0,0,9];setFormatRules(ms);o.fmtFix=FMT_BONUS('Rapero',3)===5;o.base4=SIM_MODOS().join()==='Minutos,Temática,Personajes,Objetos';setFormatRules(null);
+ o.fmtDef=FMT_BONUS('Poético',1)===2&&FMT_BONUS('Métrico',1)===-2&&FMT_BONUS('Poético',0)===-2&&FMT_BONUS('Rapero',0)===2;
+ const ids10=ALBP.slice(0,10).map(c=>c.id),L1=JSON.stringify(fmsSim('l10',{novis:true},99,ids10,null).T);{const z=getFormatRules();z.w={0:{flow:1}};z.b['Rapero']=[5,0,0,0];z.b['Poético']=[-5,0,0,0];setFormatRules(z)}o.ligaNeutra=JSON.stringify(fmsSim('l10',{novis:true},99,ids10,null).T)===L1;setFormatRules(null);const ms=getFormatRules();ms.b['Rapero']=[0,0,0,9];setFormatRules(ms);o.fmtFix=FMT_BONUS('Rapero',3)===5;o.base4=SIM_MODOS().join()==='Minutos,Temática,Personajes,Objetos';setFormatRules(null);
  const n0=SIM_MODOS().length;const cf=getFormatRules();cf.c=[{n:'Acapella',w:{flow:50,con:50}},{n:'Minutos',w:{flow:1}},{n:'Acapella',w:{flow:1}}];cf.b['Rapero']=[0,0,0,0,3];setFormatRules(cf);o.crea=SIM_MODOS().length===n0+1&&SIM_MODOS()[n0]==='Acapella'&&FMT_BONUS('Rapero',n0)===3;
  const sim=fmsSim('e8',{modes:[n0,n0,n0]},5,[], null);o.simCrea=sim.R.every(x=>x.m===n0);
  CR.mfd=getFormatRules();CR.mfDel(0);o.borra=SIM_MODOS().length===n0&&FMT_BONUS('Rapero',n0)===0;setFormatRules(null);CR.mfd=null;
@@ -44,7 +45,7 @@ svInfo(0);o.svInfo=/formatos/i.test(document.getElementById('svov').innerText);d
  simRev(99);await w(50);o.nxt=/Cuartos ▶/i.test(T());simNext();await w(50);simNext();await w(50);simNext();await w(50);simRev(99);await w(50);simNext();await w(100);o.fin=/Campe[oó]n/i.test(T())&&!!S.simR.champ;
  simExit();await w(250);
  simSet('torF','e8');simSet('torM','elegir');S.torMs=[1,2,3];R();await w(60);o.elegir=/Temática/.test(T());simGo();await w(60);o.modosEleg=S.simR.R.map(x=>x.m).join()==='1,2,3';simExit();await w(250);
- simSet('torM','sin');simGo();await w(60);o.modosSin=S.simR.R.every(x=>x.m===0);simExit();await w(250);
+ simSet('torM','sin');simGo();await w(60);o.modosSin=S.simR.R.every(x=>x.m===-1)&&!/ · Minutos/.test(T());simExit();await w(250);
  simSet('torM','azar');simGo();await w(60);o.r8=S.simR.fmt==='e8'&&S.simR.R.length===3&&S.simR.players.length===8;simSave();simExit();await w(250);o.guard=/torneo guardado/i.test(T());simResume();await w(50);o.resume=!!S.simR&&S.simR.fmt==='e8';simExit();await w(250);
  S.lgMode='rapida';S.simR=null;R();await w(60);simGo();await w(60);o.ligaSinVis=!S.simR.vir&&S.simR.J.every(j=>j.bat.every(b=>!b.vw))&&!/viralidad/i.test(T());simExit();await w(250);
 }catch(e){o.ERR=e.message+e.stack}return o});
