@@ -2,6 +2,18 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.27.2
+- Torneo Rápido: eliges a los participantes; ventajas por formato con formatos creables desde el panel de admin.
+- Torneo Rápido con modos de batalla al azar, sin modos o elegidos por ronda; Liga Rápida y Torneo Rápido sin visitas.
+- Ventajas por formato (tipo × modo de batalla), editables en el panel de admin y visibles en la ventana «i».
+- «Simulación rápida» pasa a «Liga Rápida» y nace el «Torneo Rápido» (eliminatoria de 8 o 16, ronda a ronda, con guardado).
+- Partida larga cerrada («Próximamente») y sus logros bloqueados.
+- Los logros pasan arriba del todo de Cajón Desastre.
+- Cada nivel de un logro da monedas (300 / 800 / 2000), que se cobran con un botón.
+- Nueva sección de logros: Votaciones.
+- Logros de Modo CEO y simulación rápida revisados (Palmarés variado, Vida o Muerte, Aspirante sorpresa, Partida larga).
+- Los Vida o Muerte de la partida larga cuentan para Salvado por los pelos y Play Off fatal.
+
 ## 0.27.1
 - Multiliga: la clasificación de cada liga se actualiza batalla a batalla, como en una liga suelta.
 - Se marcan los puestos con acceso a la FMS Inter (escudo) y los MCs ya clasificados (✓); los puestos se corren cuando alguien ya está clasificado.

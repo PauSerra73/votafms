@@ -92,6 +92,18 @@
  const setStyleRules=a=>{SVR=a===null||a===undefined?svDef():svFix(a);SVM=svBuild(SVR)};
  const getStyleRules=()=>SVR.map(r=>r.slice());
  const sBonus=(x,y)=>((SVM[x]||{})[y]||0)-((SVM[y]||{})[x]||0);
+ /* Ventajas por formato (modo de batalla): a cada tipo le suma o resta puntos según el modo. Se pueden crear formatos nuevos (nombre + pesos de stats).
+    Editable en el panel (config/cards → mf = {b:{tipo:[bonus por modo]}, c:[{n,w:{stat:%}}]}). Libre es el modo base de las ligas: neutro. */
+ const MF_MAX=5,MF_NEW=8,NBASE=MODOS.length;
+ const mfDef=()=>({b:{'Poético':[0,2,-2,0,-1],'Métrico':[0,-2,0,0,0],'Punchliner':[0,0,2,0,1],'Disónantico':[0,1,1,0,2],'Teatral':[0,0,0,2,0],'Showman':[0,0,0,1,0],'Rapero':[0,0,0,-2,0]},c:[]});
+ const mfCus=c=>{const o=[],seen=new Set(MODOS.slice(0,NBASE).map(m=>m[0].toLowerCase()));(Array.isArray(c)?c:[]).slice(0,MF_NEW).forEach(x=>{if(!x||typeof x!=='object')return;const n=String(x.n||'').replace(/[<>"'&\\]/g,'').trim().slice(0,20);if(!n||seen.has(n.toLowerCase()))return;seen.add(n.toLowerCase());
+   const w={};SK.forEach(k=>{const v=Math.max(0,Math.min(100,Math.round(+(x.w||{})[k])||0));if(v>0)w[k]=v});o.push({n,w:Object.keys(w).length?w:{flow:30,ski:25,sho:25,pun:20}})});return o};
+ const mfFix=o=>{const r={b:{},c:[]};if(!o||typeof o!=='object')return r;const src=o.b!==undefined||o.c!==undefined?o:{b:o,c:[]};r.c=mfCus(src.c);const nM=NBASE+r.c.length;
+  if(src.b&&typeof src.b==='object')Object.keys(src.b).slice(0,60).forEach(t=>{const a=src.b[t];if(!Array.isArray(a))return;const v=Array.from({length:nM},(_,i)=>{const x=Math.round(+a[i]*2)/2;return isFinite(x)?Math.max(-MF_MAX,Math.min(MF_MAX,x)):0});if(v.some(x=>x))r.b[String(t).slice(0,20)]=v});return r};
+ let MFR=mfDef();
+ const setFormatRules=o=>{MFR=o===null||o===undefined?mfDef():mfFix(o);MODOS.length=NBASE;MFR.c.forEach(x=>{const t=SK.reduce((u,k)=>u+(x.w[k]||0),0)||1,w={};SK.forEach(k=>{if(x.w[k])w[k]=x.w[k]/t});MODOS.push([x.n,w])})};
+ const getFormatRules=()=>JSON.parse(JSON.stringify(MFR));
+ const mfB=(t,m)=>((MFR.b[t]||[])[m])||0;
  const gauss=r=>{let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
  const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const mk=(c,cpu)=>({id:c.id,n:c.n,p:c.p0||c.p,ov:cardOvr(c),tp:cardTipo(c),st:cardSt(c),r:c.r,cpu:!!cpu});
@@ -100,7 +112,7 @@
  const PSD={baja:2,media:3,alta:5},PRJ=.12;
  const PTB_LO=40,PTB_HI=120,PTBS=(PTB_HI-PTB_LO)/3/12,PTBF=v=>Math.round(PTB_LO/3+(v-2)*PTBS),PTB_JV=Math.round(2*PTBS);
  function battle(a,b,mode,r,op){const w=MODOS[mode][1],ef=x=>SK.reduce((s,k,i)=>s+(w[k]||0)*x.st[i],0);
-  const ea=ef(a)+(op.estilo?sBonus(a.tp,b.tp):0),eb=ef(b)+(op.estilo?sBonus(b.tp,a.tp):0),A=ALEA[op.alea||'media'][1],mu=e=>(24+(e-70)*.8)/3;
+  const ea=ef(a)+(op.estilo?sBonus(a.tp,b.tp)+mfB(a.tp,mode):0),eb=ef(b)+(op.estilo?sBonus(b.tp,a.tp)+mfB(b.tp,mode):0),A=ALEA[op.alea||'media'][1],mu=e=>(24+(e-70)*.8)/3;
   const F=gauss(r)*A*.45,pA=1/(1+Math.exp(-(ea-eb+F)/A)),c0=(mu(ea)+mu(eb))/2;
   const jp=[0,1,2].map(()=>{const u=r(),v=u<PRJ?'r':(r()<pA?'a':'b');let d=v==='r'?Math.floor(r()*3)-1:2+Math.floor(Math.abs(gauss(r))*2.4);if(v==='b')d=-d;d=Math.max(-10,Math.min(10,d));
    const base=Math.round(c0+gauss(r)*.9);let pa=base+Math.ceil(d/2),pb=base-Math.floor(d/2);const lo=Math.min(pa,pb),hi=Math.max(pa,pb);if(lo<2){pa+=2-lo;pb+=2-lo}else if(hi>14){pa-=hi-14;pb-=hi-14}return [pa,pb]});
@@ -125,13 +137,13 @@
    o.push(...g);i=j}
   return o}
  /* ids: cartas de Cajón Desastre; devuelve la simulación completa (determinista con la misma semilla) */
- function fmsSim(fmt,op,seed,ids,lgid){const NL=lgid&&window.nlgDef?nlgDef(lgid):null;op={alea:ALEA[op&&op.alea]?op.alea:'media',estilo:!op||op.estilo!==false,nopo:!!(op&&op.nopo)};if(!FORMS[fmt])fmt='l10';
+ function fmsSim(fmt,op,seed,ids,lgid){const NL=lgid&&window.nlgDef?nlgDef(lgid):null;op={alea:ALEA[op&&op.alea]?op.alea:'media',estilo:!op||op.estilo!==false,nopo:!!(op&&op.nopo),novis:!!(op&&op.novis),modes:op&&Array.isArray(op.modes)?op.modes.slice(0,4).map(x=>Math.max(0,Math.min(MODOS.length-1,(+x)|0))):null};if(!FORMS[fmt])fmt='l10';
   const r=mul(seed>>>0),N=FORMS[fmt][1],mine=(ids||[]).map(id=>ALB.find(c=>c.id===id)).filter(Boolean);
   let sel=mine.map(c=>mk(c,0));if(sel.length>N)sel=sel.sort((a,b)=>b.ov-a.ov).slice(0,N);
   const used=new Set(sel.map(p=>p.id));let pool=shuf(ALBP.filter(c=>!used.has(c.id)),r);
   if(NL)pool=pool.filter(c=>!nlgForeign(NL,c))
   else while(sel.length<N&&pool.length){const c=pool.shift();sel.push(mk(c,1))}
-  const vir=window.vlVir?vlVir(sel):null;op.vir=vir?vir.v:null;
+  const vir=window.vlVir&&!op.novis?vlVir(sel):null;op.vir=vir?vir.v:null;
   const S0={fmt,op,seed,N,players:sel,vir,mine:mine.length,lg:NL?NL.i:null,lgn:NL?NL.n:null,sedes:NL&&window.nlgSedes?nlgSedes(NL.i,seed,10):null},byId={};sel.forEach(p=>byId[p.id]=p);
   if(fmt==='l10'){const J=robin(shuf(sel,r),r,op),T=tabla(sel,J),asp=pool.shift(),po8=asp?mk(asp,1):null;
    let po=null;if(T[7]&&po8&&!op.nopo){const md=0,b=battle(T[7].p,po8,md,r,op);po={a:T[7].p,b:po8,res:b,ok:b.qa>b.qb}}
@@ -142,10 +154,10 @@
    return {...S0,J:JA.map((j,i)=>({m:j.m,bat:j.bat.concat(JB[i].bat)})),T:[TA,TB],g:['Grupo A','Grupo B'],
     fin:{a:TA[0].p,b:TB[0].p,res:fin},ult:{a:TA[5].p,b:TB[5].p,res:ult},champ:fin.qa>fin.qb?TA[0].p:TB[0].p}}
   let cur=shuf(sel,r);const R=[],nm={16:['Octavos','Cuartos','Semifinales','Final'],8:['Cuartos','Semifinales','Final']}[N];
-  nm.forEach(t=>{const md=Math.floor(r()*MODOS.length),bat=[],nx=[];for(let i=0;i<cur.length;i+=2){const b=battle(cur[i],cur[i+1],md,r,op);bat.push(b);nx.push(b.qa>b.qb?cur[i]:cur[i+1])}R.push({t,m:md,bat});cur=nx});
+  nm.forEach((t,ri)=>{const md0=Math.floor(r()*MODOS.length),md=op.modes&&op.modes[ri]!=null?op.modes[ri]:md0,bat=[],nx=[];for(let i=0;i<cur.length;i+=2){const b=battle(cur[i],cur[i+1],md,r,op);bat.push(b);nx.push(b.qa>b.qb?cur[i]:cur[i+1])}R.push({t,m:md,bat});cur=nx});
   return {...S0,R,champ:cur[0]}}
  window.simPlayoff=(ida,idb,seed)=>{const ca=ALB.find(c=>c.id===ida),cb=ALB.find(c=>c.id===idb);if(!ca||!cb)return null;const a=mk(ca,0),b=mk(cb,0),res=battle(a,b,0,mul(seed>>>0),{alea:S.simA||'media',estilo:S.simE!==false,vir:null});return {a,b,res,ok:res.qa>res.qb}};
- Object.assign(window,{fmsSim,SIM_FORMS:FORMS,setStyleRules,getStyleRules,SV_DEF:svDef,STYLE_BONUS:sBonus,SV_MAX,SV_FIX:svFix,SIM_TABLA:tabla});
+ Object.assign(window,{fmsSim,SIM_FORMS:FORMS,setFormatRules,getFormatRules,MF_DEF:mfDef,MF_FIX:mfFix,MF_MAX,MF_NEW,FMT_BONUS:mfB,SIM_MODOS:()=>MODOS.map(m=>m[0]),MF_NBASE:NBASE,setStyleRules,getStyleRules,SV_DEF:svDef,STYLE_BONUS:sBonus,SV_MAX,SV_FIX:svFix,SIM_TABLA:tabla});
 
  /* ---------- Interfaz en Cajón Desastre ---------- */
  const lig=()=>{const own=albOwn(),d=S.lgSel&&!S.alView?nlgDef(S.lgSel):null;return ((d?(nlgLx()[d.i]||[]):(shopS().xi||[])).slice(0,10)).filter(id=>id&&own[id])};
@@ -190,12 +202,21 @@
   if(s.po)h+=`<div class="smt"><b>Play Off (8º contra un aspirante)</b>${line(s.po.a,s.po.b,s.po.res)}<div class="mu" style="font-size:12px">${s.po.ok?s.po.a.n+' mantiene la categoría.':s.po.a.n+' desciende.'}</div></div>`;
   if(s.fin)h+=`<div class="smt"><b>Play Off Campeonato</b>${line(s.fin.a,s.fin.b,s.fin.res)}<b style="display:block;margin-top:8px">Última oportunidad</b>${line(s.ult.a,s.ult.b,s.ult.res)}<div class="mu" style="font-size:12px">Pierde: ${(s.ult.res.qa>s.ult.res.qb?s.ult.b:s.ult.a).n} (descenso).</div></div>`;
   if(s.J)h+=`<details class="smt"><summary><b>Jornadas</b></summary>${s.J.map((j,i)=>`<div class="smj"><em>Jornada ${i+1}${s.sedes&&s.sedes[i]?' · '+esc2(s.sedes[i]):''}</em>${j.bat.map(b=>line(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`;
-  if(s.R)h+=s.R.map(x=>`<div class="smt"><b>${x.t} · ${MODOS[x.m][0]}</b>${x.bat.map(b=>line(pl(b.a),pl(b.b),b)).join('')}</div>`).join('');
+  if(s.R)h+=s.R.map(x=>`<div class="smt"><b>${x.t} · ${(MODOS[x.m]||MODOS[0])[0]}</b>${x.bat.map(b=>line(pl(b.a),pl(b.b),b)).join('')}</div>`).join('');
   return h}
  const lineF=(a,b,rs)=>`<div class="smb"><span class="${rs.qa>rs.qb?'w':''}">${ne(a)}</span>${mid(rs)}<span class="${rs.qb>rs.qa?'w':''}">${ne(b)}</span></div>`;
  const tblH=(T,zones,fmt,tit,mk)=>`<div class="smt">${tit?`<b>${tit}</b>`:''}<table><tr><th>#</th><th>MC</th><th>PJ</th><th>G</th><th>Pts</th><th>PTB</th></tr>${T.map((x,i)=>{const z=zones?ZT(T.length,fmt,i):['',''],q=mk&&mk.get?mk.get(x.p.id):null;return `<tr class="z${z[0]}${q?q==='ok'?' qo':' qq':''}"><td>${i+1}</td><td>${ne(x.p)}</td><td>${x.pj}</td><td>${x.g}</td><td><b>${x.pts}</b></td><td>${x.pt}</td></tr>`}).join('')}</table></div>`;
  /* Liga de 10 jornada a jornada: primero los cruces, luego los resultados (uno a uno o todos), y a la siguiente */
- function stepH(s){if(s.fmt!=='l10'||!s.J)return resH(s);
+ function torH(s){s._x={};const pl=id=>s.players.find(p=>p.id===id)||s._x[id],nR=s.R.length,st=Math.max(0,Math.min(S.simJ||0,nR));
+  if(st>=nR)return resH(s);
+  const rd=s.R[st],bats=rd.bat,K=Math.max(0,Math.min(S.simK||0,bats.length)),done=K>=bats.length,title=`${rd.t} · ${(MODOS[rd.m]||MODOS[0])[0]}`;
+  const rows=bats.map((b,i)=>i<K?lineF(pl(b.a),pl(b.b),b):`<div class="smb fx"><span>${ne(pl(b.a))}</span><b>vs</b><span>${ne(pl(b.b))}</span></div>`).join('');
+  const nxt=st+1>=nR?'🏆 Ver campeón y cuadro completo':`${s.R[st+1].t} ▶`;
+  return `<div class="smt smcur"><div class="smprog"><i style="width:${Math.round((st+(done?1:K/bats.length))*100/nR)}%"></i></div><b>${title}</b>${rows}${K>0?vwLine(bats.slice(0,K),done?'Visitas de la ronda:':'Visitas hasta ahora:'):''}
+   <div style="margin-top:10px">${done?`<button class="btn" style="margin:0" onclick="simNext()">${nxt}</button>`:`<div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="simRev(1)">Ver ${K?'siguiente ':''}resultado</button><button class="btn s" style="margin:0;width:auto" onclick="simRev(99)">Todos</button></div>`}</div>
+   <div style="text-align:center;margin-top:10px"><button class="smskip" onclick="simEnd()">Saltar al final</button></div></div>
+  ${st>0?`<details class="smt" open><summary><b>Rondas anteriores</b></summary>${s.R.slice(0,st).map(x=>`<div class="smj"><em>${x.t} · ${(MODOS[x.m]||MODOS[0])[0]}</em>${x.bat.map(b=>lineF(pl(b.a),pl(b.b),b)).join('')}</div>`).join('')}</details>`:''}`}
+ function stepH(s){if(s.R&&!s.J)return torH(s);if(s.fmt!=='l10'||!s.J)return resH(s);
   s._x={};if(s.po)s._x[s.po.b.id]=s.po.b;
   const pl=id=>s.players.find(p=>p.id===id)||s._x[id],nJ=s.J.length,tot=nJ+(s.po?1:0),st=Math.max(0,Math.min(S.simJ||0,tot));
   if(st>=tot)return resH(s);
@@ -215,12 +236,12 @@
  window.svInfo=i=>{const T=TIPOS_ALL.slice(),n=T.length;if(!n)return;i=((i%n)+n)%n;const t=T[i],R_=SVR||[],adv=R_.filter(r=>r[0]===t),dis=R_.filter(r=>r[1]===t),f=(a,k,sg)=>a.length?a.map(r=>`<b>${esc2(r[k])}</b> <i>${sg}${r[2]}</i>`).join(' · '):'<span class="mu">Ninguna</span>';
   const w=(CFG.w[t]||{}),ws=Object.keys(w).sort((a,b)=>w[b]-w[a]).slice(0,3).map(k=>(SL[SK.indexOf(k)]||k)).join(' · ');
   let o=document.getElementById('svov');if(!o){o=document.createElement('div');o.id='svov';o.className='svov';o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o)}
-  o.innerHTML=`<div class="svbox"><button class="svx" onclick="document.getElementById('svov').remove()" aria-label="Cerrar">✕</button><div class="svh">Ventajas de estilo</div><div class="svt">${esc2(t)}</div><div class="svd">${esc2(TP_DESC[t]||'Tipo personalizado.')}</div>${ws?`<div class="svw">Pesa sobre todo: ${esc2(ws)}</div>`:''}<div class="svr ok"><span>Ventaja</span><div>${f(adv,1,'+')}</div></div><div class="svr no"><span>Desventaja</span><div>${f(dis,0,'−')}</div></div><div class="svn"><button onclick="svInfo(${i-1})" aria-label="Anterior">‹</button><span>${i+1} / ${n}</span><button onclick="svInfo(${i+1})" aria-label="Siguiente">›</button></div></div>`};
+  o.innerHTML=`<div class="svbox"><button class="svx" onclick="document.getElementById('svov').remove()" aria-label="Cerrar">✕</button><div class="svh">Ventajas de estilo</div><div class="svt">${esc2(t)}</div><div class="svd">${esc2(TP_DESC[t]||'Tipo personalizado.')}</div>${ws?`<div class="svw">Pesa sobre todo: ${esc2(ws)}</div>`:''}<div class="svr ok"><span>Ventaja</span><div>${f(adv,1,'+')}</div></div><div class="svr no"><span>Desventaja</span><div>${f(dis,0,'−')}</div></div>${(()=>{const mf=(MFR.b[t]||[]),L=mf.map((v,k)=>v?`<b>${esc2(MODOS[k][0])}</b> <i>${v>0?'+':'−'}${Math.abs(v)}</i>`:'').filter(Boolean);return `<div class="svr"><span>Formatos</span><div>${L.length?L.join(' · '):'<span class="mu">Ninguno</span>'}</div></div>`})()}<div class="svn"><button onclick="svInfo(${i-1})" aria-label="Anterior">‹</button><span>${i+1} / ${n}</span><button onclick="svInfo(${i+1})" aria-label="Siguiente">›</button></div></div>`};
  window.simSet=(k,v)=>{if(k==='simF'&&v!=='l10')return;S[k]=v;S.simR=null;R()};
  /* ---- guardar / continuar simulación (en este dispositivo) ---- */
  const SVK=()=>'vfms_simsave_'+(S.me&&S.me.uid||'');
- const simTot=r=>r.J.length+(r.po?1:0);
- const simLoad=()=>{try{const o=JSON.parse(localStorage.getItem(SVK())||'null');return o&&o.r&&o.r.J&&o.j<simTot(o.r)?o:null}catch(e){return null}};
+ const simTot=r=>r.J?r.J.length+(r.po?1:0):r.R.length;
+ const simLoad=()=>{try{const o=JSON.parse(localStorage.getItem(SVK())||'null');return o&&o.r&&(o.r.J||o.r.R)&&o.j<simTot(o.r)&&!!o.r.J===(S.lgMode!=='torneo')?o:null}catch(e){return null}};
  const simSig=()=>(S.simJ||0)+'.'+(S.simK||0);
  window.simSave=()=>{if(!S.simR)return false;try{localStorage.setItem(SVK(),JSON.stringify({r:S.simR,j:S.simJ||0,k:S.simK||0,ts:Date.now()}));S.simSig=simSig();return true}catch(e){return false}};
  const simUnsaved=()=>!!S.simR&&(S.simJ||0)<simTot(S.simR)&&S.simSig!==simSig();
@@ -229,7 +250,7 @@
   simClose();try{if(history.state&&history.state.vsim)history.back()}catch(_){}R();window.scrollTo(0,0)};
  window.simResume=()=>{const o=simLoad();if(!o)return;S.simR=o.r;S.simJ=o.j;S.simK=o.k;S.simSig=simSig();S.simFromSave=true;if(!S.simOn){S.simOn=true;try{history.pushState({vsim:1},'')}catch(_){}}R();window.scrollTo(0,0)};
  window.simDrop=()=>{try{localStorage.removeItem(SVK())}catch(e){}R()};
- window.simGo=()=>{if(!ADM())return;if(S.lgSel&&!S.alView&&lig().length<10){try{achFail('Completa las 10 cartas de la liga para simular.')}catch(e){}return}S.simSig=null;S.simFromSave=false;if(!S.simOn){S.simOn=true;try{history.pushState({vsim:1},'')}catch(_){}}S.simR=fmsSim('l10',{alea:S.simA||'media',estilo:S.simE!==false,...(window.plgOpt&&S.lgSel&&!S.alView?plgOpt(S.lgSel):{})},Math.floor(Math.random()*4294967295),lig(),S.lgSel&&!S.alView?S.lgSel:null);try{msTick('sim');if(S.simR.champ&&!S.simR.champ.cpu)msTick('win')}catch(_){}S.simJ=0;S.simK=0;try{if(S.simR.vir)msMax('maxvir',S.simR.vir.v);if(S.simR.mine>=10)vlMissionTick(lig());if(S.simR.champ&&!S.simR.champ.cpu&&S.simR.vir&&S.simR.vir.v>=60)msTick('winvir')}catch(_){}R();window.scrollTo(0,0)};
+ window.simGo=()=>{if(!ADM())return;if(S.lgSel&&!S.alView&&lig().length<10){try{achFail('Completa las 10 cartas de la liga para simular.')}catch(e){}return}S.simSig=null;S.simFromSave=false;if(!S.simOn){S.simOn=true;try{history.pushState({vsim:1},'')}catch(_){}}const TOR=S.lgMode==='torneo'&&!S.lgSel;const QK=!S.lgSel||S.alView,NR=S.torF==='e16'?4:3,modes=TOR?(S.torM==='sin'?Array(NR).fill(0):S.torM==='elegir'?Array.from({length:NR},(_,i)=>(S.torMs&&S.torMs[i])||0):null):null;S.simR=fmsSim(TOR?(S.torF==='e16'?'e16':'e8'):'l10',{alea:S.simA||'media',estilo:S.simE!==false,novis:QK,modes,...(!TOR&&window.plgOpt&&S.lgSel&&!S.alView?plgOpt(S.lgSel):{})},Math.floor(Math.random()*4294967295),TOR?torIds():lig(),S.lgSel&&!S.alView?S.lgSel:null);if(!TOR)try{msTick('sim');if(S.simR.champ&&!S.simR.champ.cpu)msTick('win')}catch(_){}S.simJ=0;S.simK=0;if(!TOR)try{if(S.simR.vir)msMax('maxvir',S.simR.vir.v);if(S.simR.mine>=10)vlMissionTick(lig());if(S.simR.champ&&!S.simR.champ.cpu&&S.simR.vir&&S.simR.vir.v>=60)msTick('winvir')}catch(_){}R();window.scrollTo(0,0)};
  /* misión «visitas en una batalla»: cuenta el máximo de las batallas ya reveladas (en K) */
  const simViewTick=()=>{try{const s=S.simR;if(!s||!s.J)return;const tot=simTot(s),st=S.simJ||0;let b=[];
    if(st>=tot)b=s.J.flatMap(j=>j.bat).concat(s.po?[s.po.res]:[]);else{const isPo=st>=s.J.length,bs=isPo?[s.po.res]:s.J[st].bat;b=bs.slice(0,Math.min(S.simK||0,bs.length))}
@@ -237,13 +258,13 @@
  /* monedas por visitas: cada liga paga una vez al día según las visitas totales de su simulación (sube con la raíz de las visitas, tope 800) */
  window.vrCoins=v=>Math.max(0,Math.min(800,Math.round(25*Math.sqrt(Math.max(0,v)/1e5))));
  /* estadísticas para los logros de Cajón Desastre (se guardan en shop.st). Contadores: suman; máximos: se quedan con el mayor; winLgs: unión */
- const ST_SUM=['sims','wins','winsExt','winCom','relegLeg','poSaved','poDesc','seasons','inter','interExt','vrCoins'],ST_MAX=['maxVir','maxView','maxTot'];
+ const ST_SUM=['sims','wins','winsExt','winCom','relegLeg','poSaved','poDesc','vom','vomUp','lgSeasons','seasons','inter','interExt','vrCoins'],ST_MAX=['maxVir','maxView','maxTot'];
  window.lgStMerge=(a,b)=>{a=a||{};b=b||{};const o={...a};ST_SUM.forEach(k=>{if(b[k])o[k]=(+a[k]||0)+(+b[k])});ST_MAX.forEach(k=>{if(b[k]>(+a[k]||0))o[k]=b[k]});
-  if(Array.isArray(b.winLgs)&&b.winLgs.length)o.winLgs=[...new Set([...(Array.isArray(a.winLgs)?a.winLgs:[]),...b.winLgs])];return o};
+  ['winLgs','champs'].forEach(k=>{if(Array.isArray(b[k])&&b[k].length)o[k]=[...new Set([...(Array.isArray(a[k])?a[k]:[]),...b[k]])]});return o};
  /* lo que cuenta una liga simulada para los logros */
  window.lgRec=s=>{if(!s||!s.T||!s.T[0])return null;const T=s.T[0],card=p=>p&&ALB.find(c=>c.id===p.id),ch=s.champ,cc=ch&&!ch.cpu?card(ch):null,NL=s.lg&&window.nlgDef?nlgDef(s.lg):null;
   const bats=(s.J||[]).flatMap(j=>j.bat).concat(s.po?[s.po.res]:[]),r={sims:1};
-  if(cc){r.wins=1;if(NL&&nlgForeign(NL,cc))r.winsExt=1;if(cc.r==='com')r.winCom=1;if(s.lg)r.winLgs=[s.lg]}
+  if(cc){r.wins=1;r.champs=[cc.id];if(NL&&nlgForeign(NL,cc))r.winsExt=1;if(cc.r==='com')r.winCom=1;if(s.lg)r.winLgs=[s.lg]}
   r.relegLeg=T.filter((x,i)=>i>=T.length-2&&!x.p.cpu&&(x.p.r==='leg'||x.p.r==='his')).length;
   if(s.po&&!s.po.a.cpu){if(s.po.ok)r.poSaved=1;else r.poDesc=1}
   r.maxVir=s.vir?s.vir.v:0;r.maxView=Math.max(0,...bats.map(b=>b.vw||0));r.maxTot=bats.reduce((t,b)=>t+(b.vw||0),0);return r};
@@ -261,13 +282,36 @@
  window.simRev=n=>{S.simK=(S.simK||0)+n;simViewTick();R()};
  window.simNext=()=>{S.simJ=(S.simJ||0)+1;simPayCheck();if(S.simFromSave&&S.simR&&S.simJ>=simTot(S.simR)){try{localStorage.removeItem(SVK())}catch(e){}S.simFromSave=false}S.simK=0;R();setTimeout(()=>{const e=document.querySelector('.smw h3');if(e)e.scrollIntoView({block:'start'})},40)};
  window.simEnd=()=>{S.simJ=999;simViewTick();simPayCheck();if(S.simFromSave){try{localStorage.removeItem(SVK())}catch(e){}S.simFromSave=false}S.simK=0;R()};
+ /* Torneo Rápido: entra quien tú elijas (shop.tor = ids). Si faltan para 8 o 16, se completan con cartas al azar (🤖) */
+ const torN=()=>S.torF==='e16'?16:8;
+ const torSel=()=>{if(!S.torSel)S.torSel=(Array.isArray(shopS().tor)?shopS().tor:[]).slice(0,16);const own=albOwn();return S.torSel.filter(id=>own[id]>0&&ALB.some(c=>c.id===id))};
+ const torIds=()=>torSel().slice(0,torN());
+ window.torOpen=()=>{S.torSel=torSel();S.torPk=true;S.torQ='';R()};
+ window.torTog=id=>{const a=torSel(),i=a.indexOf(id);if(i>=0)a.splice(i,1);else if(a.length<torN())a.push(id);else return;S.torSel=a;S.simR=null;R();const e=document.getElementById('torq');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}};
+ window.torQ=v=>{S.torQ=v;const e=document.getElementById('torlist');if(e)e.innerHTML=torRows()};
+ window.torBest=()=>{const own=albOwn();S.torSel=ALBP.filter(c=>own[c.id]>0).sort((a,b)=>cardOvr(b)-cardOvr(a)).slice(0,torN()).map(c=>c.id);S.simR=null;R()};
+ window.torClear=()=>{S.torSel=[];S.simR=null;R()};
+ window.torClose=async()=>{S.torPk=false;const a=torSel().slice(0,16);R();const sh=shopS();if(JSON.stringify(sh.tor||[])!==JSON.stringify(a)){try{await shopSave({...sh,tor:a},'No se pudo guardar tu selección del torneo.')}catch(e){console.error('tor',e)}}};
+ const torRows=()=>{const own=albOwn(),sel=torSel(),q=(S.torQ||'').toLowerCase().trim();
+  return ALBP.filter(c=>own[c.id]>0&&(!q||c.n.toLowerCase().includes(q))).sort((a,b)=>cardOvr(b)-cardOvr(a)||a.n.localeCompare(b.n,'es')).slice(0,80).map(c=>{const on=sel.includes(c.id);return `<button class="xis${on?' on':''}" style="display:flex;width:100%;align-items:center;gap:8px;text-align:left;margin:0 0 6px" onclick="torTog('${c.id}')">${albFlag(c.p0||c.p)}<b style="flex:1;min-width:0">${esc2(c.n)}</b><i style="font-style:normal;opacity:.7">${cardOvr(c)}</i><span>${on?'✔':''}</span></button>`}).join('')||'<div class="mu">No hay cartas.</div>'};
+ const torPickH=()=>{const n=torN(),sel=torSel();return `<div class="ov" onclick="torClose()"><div class="sh" onclick="event.stopPropagation()" role="dialog" aria-label="Elegir participantes"><b style="font-size:18px">Participantes · ${Math.min(sel.length,n)}/${n}</b><div class="row" style="gap:8px;margin:8px 0"><button class="btn s sm" style="margin:0;flex:1" onclick="torBest()">Mis mejores ${n}</button><button class="btn s sm" style="margin:0;flex:1" onclick="torClear()">Vaciar</button></div><input class="alq" id="torq" placeholder="Buscar carta…" value="${esc2(S.torQ||'')}" oninput="torQ(this.value)"><div id="torlist" style="max-height:52vh;overflow:auto;margin-top:8px">${torRows()}</div><button class="btn" style="margin-top:10px" onclick="torClose()">Listo</button></div></div>`};
  function simH(){const ids=lig(),cs=ids.map(id=>ALB.find(c=>c.id===id)).filter(Boolean),av=cs.length?Math.round(cs.reduce((a,c)=>a+cardOvr(c),0)/cs.length):0,a=ALEA[S.simA]?S.simA:'media',ch=(k,v,t,on)=>`<button class="${on?'on':''}" onclick="simSet('${k}','${v}')">${t}</button>`;
+  const TO=S.lgMode==='torneo'&&!S.lgSel,tf=S.torF==='e16'?'e16':'e8',nT=tf==='e16'?16:8;const NM=nT===16?['Octavos','Cuartos','Semifinales','Final']:['Cuartos','Semifinales','Final'],tm=S.torM==='sin'||S.torM==='elegir'?S.torM:'azar';
+  const tcs=TO?torIds().map(id=>ALB.find(c=>c.id===id)).filter(Boolean):[],tav=tcs.length?Math.round(tcs.reduce((x,c)=>x+cardOvr(c),0)/tcs.length):0;
+  if(TO)return `<div class="smw"><h3>🏆 Simular un torneo</h3><div class="mu" style="font-size:12.5px">Entra quien tú elijas: <b>${tcs.length}/${nT}</b> participantes${tcs.length?` · media <b>${tav}</b>`:''}. Si faltan, se completan con cartas al azar (🤖). Eliminatoria directa: cada ronda tiene su modo de batalla y gana el que mejor encaja, con un punto de azar.</div>
+  <div class="smt" style="margin:8px 0">${tcs.length?tcs.map(c=>`<span class="smn mi" style="display:inline-block;margin:2px 6px 2px 0">${albFlag(c.p0||c.p)} <b>${esc2(c.n)}</b> <i>${cardOvr(c)}</i></span>`).join(''):'<div class="mu" style="font-size:12.5px">Aún no has elegido participantes.</div>'}<button class="btn s sm" style="margin:8px 0 0" onclick="torOpen()">🧑‍🎤 Elegir participantes</button></div>${S.torPk?torPickH():''}
+  <div class="albar" style="flex-wrap:wrap"><span>Formato</span>${ch('torF','e8','Cuartos (8)',tf==='e8')}${ch('torF','e16','Octavos (16)',tf==='e16')}</div>
+  <div class="albar" style="flex-wrap:wrap"><span>Modos de batalla</span>${ch('torM','azar','Al azar',tm==='azar')}${ch('torM','sin','Sin modos',tm==='sin')}${ch('torM','elegir','Elegir',tm==='elegir')}</div>
+  <div class="mu" style="font-size:12px;margin:-2px 2px 8px">${tm==='azar'?'Cada ronda sale con un modo distinto al azar.':tm==='sin'?'Todas las rondas en modo Libre (el modo base de las ligas).':'Elige el modo de cada ronda.'} Cada modo favorece a unos tipos de MC (con «Ventaja de estilo» activada).</div>
+  ${tm==='elegir'?NM.map((r,i)=>`<div class="albar" style="flex-wrap:wrap"><span>${r}</span>${SIM_MODOS().map((m,k)=>`<button class="${((S.torMs&&S.torMs[i])||0)===k?'on':''}" onclick="S.torMs=(S.torMs||[]).slice();S.torMs[${i}]=${k};S.simR=null;R()">${m}</button>`).join('')}</div>`).join(''):''}
+  <div class="albar"><span>Azar</span>${Object.keys(ALEA).map(k=>ch('simA',k,ALEA[k][0],a===k)).join('')}<button class="${S.simE===false?'':'on'}" style="margin-left:auto" onclick="S.simE=${S.simE===false};S.simR=null;R()">Ventaja de estilo</button><button class="svi" aria-label="Información sobre las ventajas de estilo" onclick="svInfo(0)">i</button></div>
+  ${(()=>{const o=simLoad();if(!o)return '';return `<div class="smt" style="margin-top:10px"><b>💾 Torneo guardado</b><div class="mu" style="font-size:12px;margin:2px 0 8px">${o.r.R[Math.min(o.j,o.r.R.length-1)].t} · ${new Date(o.ts).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div><div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="simResume()">▶️ Continuar</button><button class="btn s" style="margin:0;width:auto" onclick="simDrop()">Descartar</button></div></div>`})()}<button class="btn" style="margin-top:10px" onclick="simGo()">▶️ Simular torneo</button></div>`;
   return `<div class="smw"><h3>🏟️ Simular una FMS</h3><div class="mu" style="font-size:12.5px">${cs.length?`Tu liga: ${cs.length} cartas · media <b>${av}</b>.`:'Aún no has elegido cartas.'} ${S.lgSel&&!S.alView?(cs.length<10?`Necesitas las 10 cartas de la liga para simular (te faltan ${10-cs.length}).`:'La liga la formas tú con tus 10 cartas.'):'Si faltan para los 10, se completa con cartas al azar (🤖).'} Gana el que mejor encaja con el modo de cada batalla, con un punto de azar.</div>
-  <div class="albar" style="flex-wrap:wrap"><span>Formato</span><button class="on">Liga de 10</button>${['Formato 2023 (12)','Eliminatoria'].map(t=>`<button disabled class="fut" title="Próxima actualización">${t} · 🚧 próximamente</button>`).join('')}</div>
+  <div class="albar" style="flex-wrap:wrap"><span>Formato</span><button class="on">Liga de 10</button>${['Formato 2023 (12)'].map(t=>`<button disabled class="fut" title="Próxima actualización">${t} · 🚧 próximamente</button>`).join('')}</div>
   <div class="albar"><span>Azar</span>${Object.keys(ALEA).map(k=>ch('simA',k,ALEA[k][0],a===k)).join('')}<button class="${S.simE===false?'':'on'}" style="margin-left:auto" onclick="S.simE=${S.simE===false};S.simR=null;R()">Ventaja de estilo</button><button class="svi" aria-label="Información sobre las ventajas de estilo" onclick="svInfo(0)">i</button></div>
   ${(()=>{const o=simLoad();if(!o)return '';const t=simTot(o.r),jn=o.j>=o.r.J.length?'Play Off':`Jornada ${o.j+1} de ${o.r.J.length}`;return `<div class="smt" style="margin-top:10px"><b>💾 Simulación guardada</b><div class="mu" style="font-size:12px;margin:2px 0 8px">${jn} · ${new Date(o.ts).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div><div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="simResume()">▶️ Continuar</button><button class="btn s" style="margin:0;width:auto" onclick="simDrop()">Descartar</button></div></div>`})()}<button class="btn${S.lgSel&&!S.alView&&cs.length<10?' no':''}" style="margin-top:10px" onclick="simGo()">▶️ Simular</button></div>`}
  window.addEventListener('popstate',()=>{if(!S.simOn)return;if(simUnsaved()){try{history.pushState({vsim:1},'')}catch(_){}if(!confirm('¿Salir sin guardar? Se perderá la simulación en curso.'))return;simClose();R();return}simClose();R()});
- function simPantalla(){return `<div class="smw"><div class="row" style="gap:8px;margin-bottom:8px"><button class="btn s sm" style="margin:0" onclick="simExit()">← Volver a Cajón Desastre</button>${(S.simJ||0)<simTot(S.simR)?`<button class="btn sm" style="margin:0" onclick="simExit(true)">💾 Guardar y salir</button>`:''}</div><h3>🏟️ Simulación en curso${S.simR&&S.simR.lgn?' · '+esc2(S.simR.lgn):''}</h3><div class="mu" style="font-size:12px;margin-bottom:8px">Tu Line Up queda bloqueado hasta que vuelvas atrás.</div>${stepH(S.simR)}<button class="btn s" style="margin-top:12px" onclick="simGo()">🔁 Repetir simulación</button></div>`}
+ function simPantalla(){return `<div class="smw"><div class="row" style="gap:8px;margin-bottom:8px"><button class="btn s sm" style="margin:0" onclick="simExit()">← Volver a Cajón Desastre</button>${(S.simJ||0)<simTot(S.simR)?`<button class="btn sm" style="margin:0" onclick="simExit(true)">💾 Guardar y salir</button>`:''}</div><h3>${S.simR&&S.simR.R&&!S.simR.J?'🏆 Torneo en curso':'🏟️ Simulación en curso'}${S.simR&&S.simR.lgn?' · '+esc2(S.simR.lgn):''}</h3><div class="mu" style="font-size:12px;margin-bottom:8px">Tu Line Up queda bloqueado hasta que vuelvas atrás.</div>${stepH(S.simR)}<button class="btn s" style="margin-top:12px" onclick="simGo()">🔁 Repetir simulación</button></div>`}
  const _av=window.albumV;
  window.albumV=function(){let h=_av.apply(this,arguments);const T=S.alT||'cartas';
   if(!ADM())return h;
@@ -275,7 +319,7 @@
   if(T==='cartas'&&typeof h==='string')h+=zoomH();
   return h};
  const _lv=window.ligaV;
- window.ligaV=function(){if(S.simOn&&S.simR&&S.me&&!S.alView)return simPantalla();S.simOn=false;let h=_lv.apply(this,arguments);if(ADM()&&!S.alView&&S.me&&typeof h==='string'&&h.indexOf('class="pg"')>=0)h+=simH();return h};
+ window.ligaV=function(){if(S.simOn&&S.simR&&S.me&&!S.alView)return simPantalla();S.simOn=false;if(S.lgMode==='torneo'&&!S.lgSel&&ADM()&&S.me&&!S.alView)return '<h1 class="pg"></h1>'+simH();let h=_lv.apply(this,arguments);if(ADM()&&!S.alView&&S.me&&typeof h==='string'&&h.indexOf('class="pg"')>=0)h+=simH();return h};
  Object.assign(window,{SIM_VW:vwAll,SIM_CORE:{battle,mul,shuf,MODOS,tabla},SIM_UI:{ne,lineF,tblH,vwLine,vwSum,legH,mid}});
  try{VIEW.album=albumV;VIEW.liga=ligaV}catch(e){}
 })();

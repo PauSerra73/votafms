@@ -8,7 +8,9 @@
    shop.pl = {t, lx (alineaciones), rl (reglas de liga), h (historial), vet:{liga:{carta:última temporada vetada}}, po:{liga:{a}} (pendientes), hp} */
 (function(){
  const E=s=>esc(s),cn=id=>{const c=ALB.find(x=>x.id===id);return c?c.n:'?'};
- const P=()=>{const p=shopS().pl;return p&&typeof p==='object'&&p.t>0?p:null};
+ /* PARTIDA LARGA CERRADA hasta nuevo aviso («Próximamente»): sin window.LARGA_BETA no hay partida, ni reglas, ni vetos, ni Vida o Muerte. Lo guardado en shop.pl no se toca. */
+ const LARGA_ON=()=>window.LARGA_BETA===true; /* solo los tests lo activan */
+ const P=()=>{if(!LARGA_ON())return null;const p=shopS().pl;return p&&typeof p==='object'&&p.t>0?p:null};
  const isL=()=>S.lgMode==='sandbox'&&S.cmT==='larga'&&!!P();
  const RL=()=>{const p=P();return !!(isL()&&p&&p.rl)};
  window.plgOn=isL;
@@ -16,7 +18,7 @@
  /* ¿está vetada esa carta en esa liga en la temporada actual? (solo con reglas de liga) */
  window.plgVet=(lg,cid)=>{const p=P();return !!(RL()&&p.vet&&p.vet[lg]&&p.vet[lg][cid]>=p.t)};
  const vetList=lg=>{const p=P();return RL()&&p.vet&&p.vet[lg]?Object.keys(p.vet[lg]).filter(k=>p.vet[lg][k]>=p.t):[]};
- window.plgSetT=t=>{S.cmT=t==='larga'?'larga':'corta';R()};
+ window.plgSetT=t=>{S.cmT=(LARGA_ON()&&t==='larga')?'larga':'corta';R()};
  window.plgRl=v=>{S.plRl=!!v};
  window.plgNew=async()=>{if(!S.me||S.alView||S.plBusy||P())return;S.plBusy=true;await shopSave({...shopS(),pl:{t:1,rl:!!S.plRl,vet:{},h:[],lx:JSON.parse(JSON.stringify(shopS().lgx||{}))}},'No se pudo crear la partida.');S.plBusy=false;R()};
  window.plgDrop=async()=>{const p=P();if(!p||S.plBusy)return;if(!confirm(`¿Abandonar la partida larga? Pierdes el historial (vas por la temporada ${p.t}). Tus cartas y las alineaciones de la partida corta no se tocan.`))return;
@@ -42,7 +44,9 @@
   if(w===b&&b){lx[lg]=nlgLineup(lg).map(x=>x===a?b:x);if(RL())vet[lg]={...(vet[lg]||{}),[a]:p.t}}
   const po={...(p.po||{})};if(pa.f)delete po[lg];
   const np={...p,lx,vet,po,hp:[...(p.hp||[]),{t:p.t,lg,a,b:b||null,w,r:res}].slice(-30)};
-  S.plBusy=true;const ok=await shopSave({...sh,pl:np},'No se pudo guardar la batalla.');S.plBusy=false;
+  /* para los logros: batallas de Vida o Muerte jugadas, aspirantes que quitan el cupo y (las obligatorias) 8º salvados o descendidos */
+  const rc=b?{vom:1,...(w===b?{vomUp:1}:{}),...(pa.f?(w===a?{poSaved:1}:{poDesc:1}):{})}:{};
+  S.plBusy=true;const ok=await shopSave({...sh,pl:np,st:lgStMerge(sh.st,rc)},'No se pudo guardar la batalla.');S.plBusy=false;
   if(ok){S.plgRes=S.plgRes||{};S.plgRes[lg]={a,b:b||null,w,r:res};if(S.plgRv)delete S.plgRv[lg];if(S.plgVo)delete S.plgVo[lg];if(S.plgDef)delete S.plgDef[lg]}R()};
  const poH=lg=>{const p=P(),res=(S.plgRes||{})[lg],pa=poA(lg);let h='';
   if(res)h+=`<div class="mls on" style="margin-bottom:10px"><b>⚔️ Vida o Muerte · ${E(nm(lg))}</b><div class="mu" style="font-size:12.5px;margin-top:4px">${res.b?`${E(cn(res.a))} ${res.r?res.r.qa+'-'+res.r.qb:''} ${E(cn(res.b))}. `:''}${res.w===res.a?`${E(cn(res.a))} mantiene su cupo${res.b?'':' (sin rival)'}.`:`${E(cn(res.b))} se queda el cupo y ${E(cn(res.a))} sale de la liga${RL()?' (vetado esta temporada)':''}.`}</div></div>`;
@@ -80,7 +84,7 @@
    const e8=T[7]&&!T[7].p.cpu?T[7].p.id:null;if(e8)po[lg]={a:e8};else delete po[lg];
    rec[lg].d=desc;rec[lg].p=e8});
   const np={...p,lx,t:p.t+1,vet,po,h:[...(p.h||[]),{t:p.t,r:rec}].slice(-30)};
-  S.plBusy=true;const ok=await shopSave({...sh,pl:np},'No se pudo cerrar la temporada.');S.plBusy=false;
+  S.plBusy=true;const ok=await shopSave({...sh,pl:np,st:lgStMerge(sh.st,{lgSeasons:1})},'No se pudo cerrar la temporada.');S.plBusy=false;
   if(ok){S.plgRes=null;S.plgRv=null;r.src.plDone={t:p.t,rl,d:r.list.map(({lg})=>({lg,n:nm(lg),c:rec[lg].c,d:rec[lg].d,p:rec[lg].p}))}}R()};
  const closeH=()=>{const p=P(),r=fin();if(!p||!r)return '';
   if(r.src.plDone){const d=r.src.plDone;return `<div class="mls on" style="margin-top:12px"><b>✅ Temporada ${d.t} cerrada</b><div class="mu" style="font-size:12.5px;margin-top:4px">${d.d.map(x=>`${E(x.n)}: campeón ${E(x.c?cn(x.c):'–')}${d.rl?`; ${x.d.length?'descienden '+x.d.map(cn).map(E).join(' y '):'sin descensos'}${x.p?`; ${E(cn(x.p))} juega el Vida o Muerte`:''}`:''}`).join('<br>')}<br>Ya estás en la temporada ${d.t+1}.${d.rl?' Juega los Vida o Muerte y rellena los huecos de tus ligas.':''}</div></div>`}
@@ -88,8 +92,8 @@
  const stripH=lg=>{const p=P(),v=vetList(lg),vac=10-ids10(lg).length;
   return `${poH(lg)}<div class="mlf"><span>Partida larga</span><b>Temporada ${p.t}</b>${v.map(id=>`<em>🚫 ${E(cn(id))}</em>`).join('')}</div>${v.length?`<div class="mu" style="font-size:12px;margin:-4px 2px 10px">Vetados esta temporada por descender: no pueden jugar aquí (sí en otra liga). Vuelven la temporada siguiente.</div>`:''}
   ${RL()&&vac>0&&p.t>1?`<div class="mu" style="font-size:12.5px;margin:0 2px 10px">Ascensos: te faltan ${vac} ${vac===1?'plaza':'plazas'}. Elige quién sube.</div>`:''}`};
- const typeH=()=>{const p=P(),l=S.cmT==='larga';
-  const tabs=`<div class="albar" style="margin-top:0"><button class="${l?'':'on'}" onclick="plgSetT('corta')">Partida corta</button><button class="${l?'on':''}" onclick="plgSetT('larga')">Partida larga</button></div>`;
+ const typeH=()=>{const p=P(),l=LARGA_ON()&&S.cmT==='larga';
+  const tabs=`<div class="albar" style="margin-top:0"><button class="${l?'':'on'}" onclick="plgSetT('corta')">Partida corta</button>${LARGA_ON()?`<button class="${l?'on':''}" onclick="plgSetT('larga')">Partida larga</button>`:`<button disabled style="opacity:.55">🔒 Partida larga · Próximamente</button>`}</div>`;
   if(!l)return tabs+`<div class="mu" style="margin:-4px 2px 12px;font-size:12.5px">Una liga (o multiliga) y hasta el final.</div>`;
   if(!p)return tabs+`<div class="mls"><b>Partida larga</b><div class="mu" style="font-size:12.5px;margin:4px 0 8px">Temporadas encadenadas con una ranura de guardado y alineaciones propias: simulas, cierras la temporada y sigues con la siguiente. Antes de cada liga puedes jugar un Vida o Muerte por un cupo.</div>
    <label style="display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:12.5px;margin-bottom:10px"><input type="checkbox" ${S.plRl?'checked':''} onchange="plgRl(this.checked)" style="width:auto;flex:none;margin:2px 0 0"><span><b>Reglas de liga</b> (opcional): los 2 últimos descienden y quedan vetados una temporada; el 8º juega un Vida o Muerte contra un aspirante antes de la liga.</span></label>

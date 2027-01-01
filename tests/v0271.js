@@ -5,7 +5,7 @@ await ctx.route('**/supabase.min.js',r=>r.fulfill({contentType:'application/java
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));p.on('dialog',d=>d.accept());
 await p.goto('file://'+require('path').resolve(__dirname,'..','index.html'));await p.waitForTimeout(1200);
 await p.addStyleTag({content:'#lgov{display:none!important}'});
-const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,ms)),T=()=>document.body.innerText;try{
+const o=await p.evaluate(async()=>{window.LARGA_BETA=true;const o={},w=ms=>new Promise(r=>setTimeout(r,ms)),T=()=>document.body.innerText;try{
  await B.createUser('a1','gerard',{},true);const al={};ALB.forEach(c=>al[c.id]=1);
  const LG=['es','ar','mx','cl'],used=new Set(),lgx={};
  LG.forEach(id=>{const d=nlgDef(id),ids=nlgBest(d,ALBP.filter(c=>!used.has(c.id)).sort((a,b)=>cardOvr(b)-cardOvr(a)));ids.forEach(x=>used.add(x));lgx[id]=ids});
