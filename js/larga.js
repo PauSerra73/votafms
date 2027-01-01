@@ -42,7 +42,9 @@
   if(w===b&&b){lx[lg]=nlgLineup(lg).map(x=>x===a?b:x);if(RL())vet[lg]={...(vet[lg]||{}),[a]:p.t}}
   const po={...(p.po||{})};if(pa.f)delete po[lg];
   const np={...p,lx,vet,po,hp:[...(p.hp||[]),{t:p.t,lg,a,b:b||null,w,r:res}].slice(-30)};
-  S.plBusy=true;const ok=await shopSave({...sh,pl:np},'No se pudo guardar la batalla.');S.plBusy=false;
+  /* para los logros: batallas de Vida o Muerte jugadas, aspirantes que quitan el cupo y (las obligatorias) 8º salvados o descendidos */
+  const rc=b?{vom:1,...(w===b?{vomUp:1}:{}),...(pa.f?(w===a?{poSaved:1}:{poDesc:1}):{})}:{};
+  S.plBusy=true;const ok=await shopSave({...sh,pl:np,st:lgStMerge(sh.st,rc)},'No se pudo guardar la batalla.');S.plBusy=false;
   if(ok){S.plgRes=S.plgRes||{};S.plgRes[lg]={a,b:b||null,w,r:res};if(S.plgRv)delete S.plgRv[lg];if(S.plgVo)delete S.plgVo[lg];if(S.plgDef)delete S.plgDef[lg]}R()};
  const poH=lg=>{const p=P(),res=(S.plgRes||{})[lg],pa=poA(lg);let h='';
   if(res)h+=`<div class="mls on" style="margin-bottom:10px"><b>⚔️ Vida o Muerte · ${E(nm(lg))}</b><div class="mu" style="font-size:12.5px;margin-top:4px">${res.b?`${E(cn(res.a))} ${res.r?res.r.qa+'-'+res.r.qb:''} ${E(cn(res.b))}. `:''}${res.w===res.a?`${E(cn(res.a))} mantiene su cupo${res.b?'':' (sin rival)'}.`:`${E(cn(res.b))} se queda el cupo y ${E(cn(res.a))} sale de la liga${RL()?' (vetado esta temporada)':''}.`}</div></div>`;
@@ -80,7 +82,7 @@
    const e8=T[7]&&!T[7].p.cpu?T[7].p.id:null;if(e8)po[lg]={a:e8};else delete po[lg];
    rec[lg].d=desc;rec[lg].p=e8});
   const np={...p,lx,t:p.t+1,vet,po,h:[...(p.h||[]),{t:p.t,r:rec}].slice(-30)};
-  S.plBusy=true;const ok=await shopSave({...sh,pl:np},'No se pudo cerrar la temporada.');S.plBusy=false;
+  S.plBusy=true;const ok=await shopSave({...sh,pl:np,st:lgStMerge(sh.st,{lgSeasons:1})},'No se pudo cerrar la temporada.');S.plBusy=false;
   if(ok){S.plgRes=null;S.plgRv=null;r.src.plDone={t:p.t,rl,d:r.list.map(({lg})=>({lg,n:nm(lg),c:rec[lg].c,d:rec[lg].d,p:rec[lg].p}))}}R()};
  const closeH=()=>{const p=P(),r=fin();if(!p||!r)return '';
   if(r.src.plDone){const d=r.src.plDone;return `<div class="mls on" style="margin-top:12px"><b>✅ Temporada ${d.t} cerrada</b><div class="mu" style="font-size:12.5px;margin-top:4px">${d.d.map(x=>`${E(x.n)}: campeón ${E(x.c?cn(x.c):'–')}${d.rl?`; ${x.d.length?'descienden '+x.d.map(cn).map(E).join(' y '):'sin descensos'}${x.p?`; ${E(cn(x.p))} juega el Vida o Muerte`:''}`:''}`).join('<br>')}<br>Ya estás en la temporada ${d.t+1}.${d.rl?' Juega los Vida o Muerte y rellena los huecos de tus ligas.':''}</div></div>`}

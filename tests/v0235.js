@@ -33,5 +33,5 @@ ck('finMarcado',await p.evaluate(()=>!/start=30/.test(ytQ('abcdefghijk@10-32',0)
 await p.evaluate(()=>{S.cfgOpen=true;R()});await p.waitForTimeout(200);
 ck('btnCache',await p.evaluate(()=>/limpiar cach[eé]/i.test(document.body.innerText)));
 ck('fnCache',await p.evaluate(()=>typeof clearAppCache==='function'));
-ck('version',await p.evaluate(()=>APP_VERSION==='0.27.1'));
+ck('version',await p.evaluate(()=>APP_VERSION==='0.27.2'));
 console.log('FALLAN:',fail.length?fail.join(','):'ninguno');console.log('ERRORS:',errs.length?errs.join('|'):'none');await b.close()})();

@@ -2,6 +2,11 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.27.2
+- Nueva sección de logros: Votaciones.
+- Logros de Modo CEO y simulación rápida revisados (Palmarés variado, Vida o Muerte, Aspirante sorpresa, Partida larga).
+- Los Vida o Muerte de la partida larga cuentan para Salvado por los pelos y Play Off fatal.
+
 ## 0.27.1
 - Multiliga: la clasificación de cada liga se actualiza batalla a batalla, como en una liga suelta.
 - Se marcan los puestos con acceso a la FMS Inter (escudo) y los MCs ya clasificados (✓); los puestos se corren cuando alguien ya está clasificado.

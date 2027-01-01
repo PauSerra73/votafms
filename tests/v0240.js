@@ -15,7 +15,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.v='liga';S.lgMode=null;R();await w(80);
  o.tarjeta=/Logros/.test(T())&&/\d+\/\d+/.test(T());
  S.lgMode='logros';R();await w(80);
- o.pantalla=/Modo CEO y simulaciones/i.test(T())&&/Colección de cartas/i.test(T())&&document.querySelectorAll('.alg').length===17+6&&/Caída de un grande/i.test(T())&&/Intruso/i.test(T())&&/Pelotazo/i.test(T());
+ o.pantalla=/Modo CEO y simulaciones/i.test(T())&&/Colección de cartas/i.test(T())&&document.querySelectorAll('.alg').length===20+6+8&&/Caída de un grande/i.test(T())&&/Intruso/i.test(T())&&/Pelotazo/i.test(T());
  // contadores
  const a=lgStMerge({sims:2,maxVir:50,winLgs:['es']},{sims:3,maxVir:30,maxView:5,winLgs:['es','ar'],wins:1});
  o.merge=a.sims===5&&a.maxVir===50&&a.maxView===5&&a.winLgs.join()==='es,ar'&&a.wins===1;

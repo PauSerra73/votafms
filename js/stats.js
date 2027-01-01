@@ -237,13 +237,13 @@
  /* monedas por visitas: cada liga paga una vez al día según las visitas totales de su simulación (sube con la raíz de las visitas, tope 800) */
  window.vrCoins=v=>Math.max(0,Math.min(800,Math.round(25*Math.sqrt(Math.max(0,v)/1e5))));
  /* estadísticas para los logros de Cajón Desastre (se guardan en shop.st). Contadores: suman; máximos: se quedan con el mayor; winLgs: unión */
- const ST_SUM=['sims','wins','winsExt','winCom','relegLeg','poSaved','poDesc','seasons','inter','interExt','vrCoins'],ST_MAX=['maxVir','maxView','maxTot'];
+ const ST_SUM=['sims','wins','winsExt','winCom','relegLeg','poSaved','poDesc','vom','vomUp','lgSeasons','seasons','inter','interExt','vrCoins'],ST_MAX=['maxVir','maxView','maxTot'];
  window.lgStMerge=(a,b)=>{a=a||{};b=b||{};const o={...a};ST_SUM.forEach(k=>{if(b[k])o[k]=(+a[k]||0)+(+b[k])});ST_MAX.forEach(k=>{if(b[k]>(+a[k]||0))o[k]=b[k]});
-  if(Array.isArray(b.winLgs)&&b.winLgs.length)o.winLgs=[...new Set([...(Array.isArray(a.winLgs)?a.winLgs:[]),...b.winLgs])];return o};
+  ['winLgs','champs'].forEach(k=>{if(Array.isArray(b[k])&&b[k].length)o[k]=[...new Set([...(Array.isArray(a[k])?a[k]:[]),...b[k]])]});return o};
  /* lo que cuenta una liga simulada para los logros */
  window.lgRec=s=>{if(!s||!s.T||!s.T[0])return null;const T=s.T[0],card=p=>p&&ALB.find(c=>c.id===p.id),ch=s.champ,cc=ch&&!ch.cpu?card(ch):null,NL=s.lg&&window.nlgDef?nlgDef(s.lg):null;
   const bats=(s.J||[]).flatMap(j=>j.bat).concat(s.po?[s.po.res]:[]),r={sims:1};
-  if(cc){r.wins=1;if(NL&&nlgForeign(NL,cc))r.winsExt=1;if(cc.r==='com')r.winCom=1;if(s.lg)r.winLgs=[s.lg]}
+  if(cc){r.wins=1;r.champs=[cc.id];if(NL&&nlgForeign(NL,cc))r.winsExt=1;if(cc.r==='com')r.winCom=1;if(s.lg)r.winLgs=[s.lg]}
   r.relegLeg=T.filter((x,i)=>i>=T.length-2&&!x.p.cpu&&(x.p.r==='leg'||x.p.r==='his')).length;
   if(s.po&&!s.po.a.cpu){if(s.po.ok)r.poSaved=1;else r.poDesc=1}
   r.maxVir=s.vir?s.vir.v:0;r.maxView=Math.max(0,...bats.map(b=>b.vw||0));r.maxTot=bats.reduce((t,b)=>t+(b.vw||0),0);return r};
