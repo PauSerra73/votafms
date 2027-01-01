@@ -3,6 +3,7 @@
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
 ## 0.27.2
+- Torneo Rápido: eliges a los participantes; ventajas por formato con formatos creables desde el panel de admin.
 - Torneo Rápido con modos de batalla al azar, sin modos o elegidos por ronda; Liga Rápida y Torneo Rápido sin visitas.
 - Ventajas por formato (tipo × modo de batalla), editables en el panel de admin y visibles en la ventana «i».
 - «Simulación rápida» pasa a «Liga Rápida» y nace el «Torneo Rápido» (eliminatoria de 8 o 16, ronda a ronda, con guardado).
