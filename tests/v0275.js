@@ -11,9 +11,9 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  LG.forEach(id=>{const d=nlgDef(id),ids=nlgBest(d,ALBP.filter(c=>!used.has(c.id)).sort((a,b)=>cardOvr(b)-cardOvr(a)));ids.forEach(x=>used.add(x));lgx[id]=ids});
  S.me={uid:'a1',u:'gerard',shop:{own:[],spent:0,bonus:9000,alb:al,xi:[],lgu:LG,lgx}};
  S.v='liga';S.lgMode='sandbox';S.lgSel=null;R();await w(150);
- o.chips=/FMS Inter/.test(T())&&document.querySelectorAll('.mls .albar button').length===5&&document.querySelectorAll('.mls .albar button.on').length===5;
+ o.chips=/FMS Inter/.test(T())&&document.querySelectorAll('.mls .albar button[onclick*=mlInterTog]').length===5&&document.querySelectorAll('.mls .albar button.on[onclick*=mlInterTog]').length===5;
  // por defecto entran las 5 (fase de grupos, ver v0278); quitamos la 1ª y quedan las 4 de los cortes clásicos
- await mlInterTog('es');await w(60);o.quitar=document.querySelectorAll('.mls .albar button.on').length===4;
+ await mlInterTog('es');await w(60);o.quitar=document.querySelectorAll('.mls .albar button.on[onclick*=mlInterTog]').length===4;
  o.eleg=JSON.stringify(shopS().ix)===JSON.stringify(['ar','mx','cl','pe']);
  mlGo();await w(200);const M=S.mlR;
  o.inter=M.inter&&M.n===5&&JSON.stringify(M.Iid)===JSON.stringify(['ar','mx','cl','pe'])&&!!M.champ;

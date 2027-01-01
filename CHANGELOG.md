@@ -3,7 +3,7 @@
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
 ## 0.27.8
-- FMS Inter con fase de grupos para 5 o más ligas: los 5 primeros de cada liga en 5 grupos (un MC de cada liga, niveles mezclados), todos contra todos; pasan 3 por grupo + el mejor 4º = 16 a octavos. Con 4 ligas, los cortes de siempre.
+- FMS Inter con tres formatos elegibles: Cortes (solo 4 ligas), Clasificación directa (⌊16/N⌋ por liga + previas si faltan plazas) y Grupos (5 grupos de 5 con ⌊25/N⌋ por liga + previa si sobra gente; pasan 3 por grupo + el mejor 4º). Siempre 16 a octavos. Por defecto: 4 ligas → cortes, 5 o más → grupos.
 
 ## 0.27.7
 - Batallas libres, solo admin: editar competiciones (nombre, país, logo), fusionar duplicados, borrar competiciones vacías, y editar o borrar cualquier batalla.
