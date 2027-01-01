@@ -55,7 +55,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  simExit();
  // Simulación rápida también
  S.lgSel=null;S.lgMode='rapida';S.me.shop.xi=srt.slice(0,6).map(c=>c.id);R();await w(100);
- o.cajaRapida=!/viralidad de la liga/i.test(T())&&/6\/10 cartas/i.test(T());
+ o.cajaRapida=!/viralidad de la liga/i.test(T())&&/tu liga: 6 cartas/i.test(T());
  simGo();await w(100);o.simRap=!S.simR.vir&&S.simR.J[0].bat[0].vw===0&&S.simR.players.length===10;simExit();
  // misiones
  const ids2=['dvir','dview'].map(i=>MS_POOL.find(x=>x.id===i)),ws=['wvir','wview'].map(i=>MW_POOL.find(x=>x.id===i));
