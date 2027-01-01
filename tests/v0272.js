@@ -26,8 +26,8 @@ const o=await p.evaluate(async()=>{const torIdsTest=()=>(S.torSel||[]).length===
  const sim=fmsSim('e8',{modes:[n0,n0,n0]},5,[], null);o.simCrea=sim.R.every(x=>x.m===n0);
  CR.mfd=getFormatRules();CR.mfDel(0);o.borra=SIM_MODOS().length===n0&&FMT_BONUS('Rapero',n0)===0;setFormatRules(null);CR.mfd=null;
  // tipos por formato con ✔/✘ y límite de 2; stats editables también en los formatos de siempre
- CR.mfd=getFormatRules();CR.mfTog('Teatral',1);CR.mfTog('Teatral',3);o.mfTog=FMT_BONUS('Teatral',1)===2&&FMT_BONUS('Teatral',3)===0&&/ya tiene 2/.test(CR.mfMsg||'');
- CR.mfTog('Teatral',1);o.mfCiclo=FMT_BONUS('Teatral',1)===-2;CR.mfTog('Teatral',1);o.mfQuita=FMT_BONUS('Teatral',1)===0;
+ CR.mfd=getFormatRules();CR.mfTog('Teatral',1);CR.mfTog('Teatral',3);o.mfTog=FMT_BONUS('Teatral',1)===2&&FMT_BONUS('Teatral',3)===2&&!CR.mfMsg&&FMT_BONUS('Teatral',2)===2;
+ CR.mfTog('Teatral',1);o.mfCiclo=FMT_BONUS('Teatral',1)===-2;CR.mfTog('Teatral',1);o.mfQuita=FMT_BONUS('Teatral',1)===0;CR.mfTog('Teatral',3);CR.mfTog('Teatral',3);CR.mfTog('Teatral',3);
  const wl0=MF_WDEF();CR.mfd=getFormatRules();CR.mfW(1,'con',100);CR.mfW(1,'pun',0);o.mfWBase=SIM_CORE.MODOS[1][1].con>0.5&&!SIM_CORE.MODOS[1][1].pun;const fx=MF_FIX(getFormatRules());o.mfWGuarda=!!fx.w[1]&&fx.w[1].con===100&&!fx.w[0]&&wl0[1].pun===25;
  setFormatRules(null);CR.mfd=null;o.mfWReset=Math.abs(SIM_CORE.MODOS[1][1].pun-.25)<1e-9;
  S.adm=[];S.admin=true;S.v='admin';S.admTab='crm';R();await w(200);o.adminMf=/Formatos \(modos de batalla\)/.test(document.body.innerText);CR.mfOpen=true;document.getElementById('mfnn').value='Mi formato';CR.mfAdd();await w(100);o.adminAdd=SIM_MODOS().includes('Mi formato')&&/Mi formato/.test(document.body.innerHTML);setFormatRules(null);CR.mfd=null;S.v='liga';S.admin=false;R();await w(100);o.vuelve=SIM_MODOS().length===n0;
