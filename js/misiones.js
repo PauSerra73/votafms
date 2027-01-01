@@ -19,7 +19,7 @@ const MW_POOL=[
  {id:'wtot',ic:'🌍',t:'Llega a 10 M de visitas totales en una liga',ev:'maxtot',n:10,u:' M',r:750}];
 function msRnd(seed){let a=0;for(const c of seed)a=(a*31+c.charCodeAt(0))>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function msToday(){const r=msRnd('fms'+dKey()),sh=a=>a.map(x=>[r(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
- const A=sh(MS_POOL.filter(x=>x.g==='a')),V=sh(MS_POOL.filter(x=>x.g==='v')),G=sh(MS_POOL.filter(x=>x.g==='l'));return [A[0],V[0],V[1],G[0]]}
+ const A=sh(MS_POOL.filter(x=>x.g==='a')),V=sh(MS_POOL.filter(x=>x.g==='v')),G=sh(MS_POOL.filter(x=>x.g==='l'));return [A[0],V[0],G[0]]}
 function mwToday(){const r=msRnd('mw'+wkKey());return MW_POOL.map(x=>[r(),x]).sort((p,q)=>p[0]-q[0]).slice(0,1).map(x=>x[1])}
 const mwLS=()=>'vfms_mw_'+(S.me&&S.me.uid);
 function mwProg(){try{const o=JSON.parse(localStorage.getItem(mwLS())||'null');if(o&&o.k===wkKey())return o}catch(e){}return {k:wkKey(),p:{}}}
@@ -44,17 +44,15 @@ async function mwClaim(id){if(!S.me||S.msBusy)return;const m=mwToday().find(x=>x
 const FOLDK='vfms_fold';
 function foldOf(k){try{return !!(JSON.parse(localStorage.getItem(FOLDK)||'{}')[k])}catch(e){return false}}
 function foldTog(k){try{const o=JSON.parse(localStorage.getItem(FOLDK)||'{}');o[k]=o[k]?0:1;localStorage.setItem(FOLDK,JSON.stringify(o))}catch(e){}R()}
-function msBox(){if(!S.me)return '';const pg=msProg().p,cl=msDone(),L=msToday(),n=L.filter(m=>cl.includes(m.id)).length;
+/* filas y resumen de las misiones (diarias y semanal); lo usa el panel unificado de la portada y los avisos */
+function msInfo(w){const pg=(w?mwProg():msProg()).p,cl=w?mwDone():msDone(),L=w?mwToday():msToday(),n=L.filter(m=>cl.includes(m.id)).length,fn=w?'mwClaim':'msClaim';
  const rows=L.map(m=>{const v=Math.min(m.n,pg[m.ev]||0),ok=v>=m.n,got=cl.includes(m.id);
-  return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic==='{alb}'?ALBIC(22):m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}${m.u||''}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="msClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
- const fo=foldOf('ms'),rdy=L.some(x=>(pg[x.ev]||0)>=x.n&&!cl.includes(x.id));
- return `<div class="msbox"><button class="mshd foldh" onclick="foldTog('ms')" aria-expanded="${!fo}"${fo?' style="margin-bottom:0"':''}><b>🎯 Misiones diarias</b><span>${n}/${L.length}${rdy?' · 🎁 ¡Reclama!':fo?'':' · cambian cada día'}</span><em class="fch${fo?'':' open'}">▾</em></button>${fo?'':rows}</div>`}
-function mwBox(){if(!S.me)return '';const pg=mwProg().p,cl=mwDone(),L=mwToday(),n=L.filter(m=>cl.includes(m.id)).length;
- const rows=L.map(m=>{const v=Math.min(m.n,pg[m.ev]||0),ok=v>=m.n,got=cl.includes(m.id);
-  return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic==='{alb}'?ALBIC(22):m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}${m.u||''}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="mwClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
- const fo=foldOf('mw'),rdy=L.some(x=>(pg[x.ev]||0)>=x.n&&!cl.includes(x.id));
- return `<div class="msbox"><button class="mshd foldh" onclick="foldTog('mw')" aria-expanded="${!fo}"${fo?' style="margin-bottom:0"':''}><b>⭐ Misión semanal de Cajón Desastre</b><span>${n}/${L.length}${rdy?' · 🎁 ¡Reclama!':fo?'':' · cambian cada lunes'}</span><em class="fch${fo?'':' open'}">▾</em></button>${fo?'':rows}</div>`}
-{const _h=VIEW.home;VIEW.home=function(){const h=_h();try{const b=msBox()+mwBox();if(!b)return h;let i=h.indexOf('<div class="sec"><span>Monedas y cartas</span>');if(i<0)i=h.indexOf('<div class="sec"><span>Ligas</span>');return i<0?h+b:h.slice(0,i)+b+h.slice(i)}catch(e){return h}}}
+  return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic==='{alb}'?ALBIC(22):m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}${m.u||''}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="${fn}('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
+ return {rows,n,tot:L.length,rdy:L.some(x=>(pg[x.ev]||0)>=x.n&&!cl.includes(x.id))}}
+function msBox(){if(!S.me)return '';const I=msInfo(0),fo=foldOf('ms');
+ return `<div class="msbox"><button class="mshd foldh" onclick="foldTog('ms')" aria-expanded="${!fo}"${fo?' style="margin-bottom:0"':''}><b>🎯 Misiones diarias</b><span>${I.n}/${I.tot}${I.rdy?' · 🎁 ¡Reclama!':fo?'':' · cambian cada día'}</span><em class="fch${fo?'':' open'}">▾</em></button>${fo?'':I.rows}</div>`}
+function mwBox(){if(!S.me)return '';const I=msInfo(1),fo=foldOf('mw');
+ return `<div class="msbox"><button class="mshd foldh" onclick="foldTog('mw')" aria-expanded="${!fo}"${fo?' style="margin-bottom:0"':''}><b>⭐ Misión semanal de Cajón Desastre</b><span>${I.n}/${I.tot}${I.rdy?' · 🎁 ¡Reclama!':fo?'':' · cambian cada lunes'}</span><em class="fch${fo?'':' open'}">▾</em></button>${fo?'':I.rows}</div>`}
 {const st=document.createElement('style');st.textContent=`.msbox{margin:12px 0;padding:12px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--ac,#22c55e) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--ac,#22c55e) 12%,var(--cd,#14110a)),var(--cd,#14110a))}
 .mshd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}.foldh{width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.foldh span{margin-left:auto}.fch{font-style:normal;font-size:14px;opacity:.7;transition:transform .2s;transform:rotate(-90deg)}.fch.open{transform:none}.msbox .foldh:has(+*){}.mshd b{font-size:15px}.mshd span{font-size:11px;opacity:.7}
 .msr{display:flex;align-items:center;gap:10px;padding:8px 6px;border-top:1px solid rgba(127,127,127,.18)}.msi{font-size:22px;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(127,127,127,.14)}
