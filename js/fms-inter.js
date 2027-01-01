@@ -4,11 +4,13 @@
      (4 batallas cada una; 1º vs 4º y 2º vs 3º, nunca del mismo país, 2 MCs de cada país por jornada). El ganador de cada batalla se clasifica.
    - En el 2º corte, si un MC de los 4 primeros ya se clasificó en el 1º, su puesto pasa al siguiente de la tabla (5º, 6º…).
    - Los 16 clasificados (8 + 8) juegan la FMS Inter: eliminatoria directa (octavos, cuartos, semis y final).
-   - Con más de 4 ligas, los cortes usan las 4 primeras desbloqueadas (el resto de reglas: próximamente). */
+   - Con más de 4 ligas listas, tú eliges cuáles 4 alimentan los cortes (shop.ix; por defecto, las 4 primeras). El resto solo juegan su liga (otras fórmulas: próximamente). */
 (function(){
  const ILG=sz=>typeof logo==='function'?logo(L.find(l=>l.i==='in'),sz||22):'🌎',INTV=(a,b)=>Math.min(100,Math.round((a+b)/2+15)),CUTS=[3,8],NJ=9,SHORT=id=>{const l=L.find(x=>x.i===id);return l&&l.t?l.t:String(id).toUpperCase()},E=s=>esc(s);
  const C=()=>window.SIM_CORE,UI=()=>window.SIM_UI;
  const readyIds=()=>{const own=albOwn(),used=new Set(),o=[];nlgUnlocked().forEach(id=>{const l=nlgLineup(id).filter(x=>x&&own[x]);if(l.length===10&&!l.some(x=>used.has(x))){o.push(id);l.forEach(x=>used.add(x))}});return o};
+ /* ligas que alimentan la Inter: las que marcó el usuario (máx. 4); sin elección, las 4 primeras listas */
+ const interIds=rd=>{const ix=shopS().ix;return (Array.isArray(ix)?ix.filter(id=>rd.includes(id)):rd).slice(0,4)};
  const ids10=id=>{const own=albOwn();return nlgLineup(id).filter(x=>x&&own[x])};
  /* sorteo de un corte: E[c][k] = MC con puesto k+1 de la liga c (4x4). Devuelve 2 jornadas de 4 cruces [a,b] */
  function derange(n,r){for(;;){const a=C().shuf([...Array(n).keys()],r);if(a.every((x,i)=>x!==i))return a}}
@@ -26,7 +28,7 @@
  function build(opt){
   const ids=readyIds(),seed0=Math.floor(Math.random()*4294967295),r=C().mul(seed0^0x9e3779b9),ev=[],byId={},won=new Set();
   const Ls=ids.map((id,i)=>{const d=nlgDef(id),s=fmsSim('l10',{...opt,...(window.plgOpt?plgOpt(id):{})},(seed0+i*7919)>>>0,ids10(id),id);s.players.forEach(p=>byId[id+':'+p.id]=cl(p,id,i,0));return {id,n:d.n,s}});
-  const inter=Ls.length>=4,I=Ls.slice(0,4),virOf=lg=>{const l=Ls.find(x=>x.id===lg);return l&&l.s.vir?l.s.vir.v:null};
+  const Iid=interIds(ids),I=Iid.map(id=>Ls.find(l=>l.id===id)).filter(Boolean),inter=I.length===4,virOf=lg=>{const l=Ls.find(x=>x.id===lg);return l&&l.s.vir?l.s.vir.v:null};
   const fight=(a,b)=>{const va=virOf(a.lg),vb=virOf(b.lg),op={...opt,vir:va==null||vb==null?null:INTV(va,vb)};return C().battle(a,b,Math.floor(r()*C().MODOS.length),r,op)};
   const tag={},hosts=C().shuf(Ls.map(l=>l.id),r);let hi=0;
   const cut=n=>{
@@ -46,7 +48,7 @@
    ['Octavos','Cuartos','Semifinales','Final'].forEach(nm=>{const bat=[],nx=[],md=Math.floor(r()*C().MODOS.length);
     for(let i=0;i<cur.length;i+=2){const va=virOf(cur[i].lg),vb=virOf(cur[i+1].lg),b=C().battle(cur[i],cur[i+1],md,r,{...opt,vir:INTV(va,vb)});bat.push(b);nx.push(b.qa>b.qb?cur[i]:cur[i+1])}
     ev.push({t:'ko',nm,bat});cur=nx});champ=cur[0]}
-  return {Ls,ev,byId,inter,champ,opt,tag,n:Ls.length,seed:seed0}}
+  return {Ls,ev,byId,inter,Iid:inter?Iid:[],champ,opt,tag,n:Ls.length,seed:seed0}}
  const pl=(M,id)=>M.byId[id]||null;
  const lgOf=(M,id)=>M.Ls.find(l=>l.id===id);
  const allBat=M=>{const o=[];M.ev.forEach(e=>{if(e.t==='liga')o.push(...lgOf(M,e.lg).s.J[e.j].bat);else if(e.t==='po'){o.push(lgOf(M,e.lg).s.po.res)}else o.push(...e.bat)});return o};
@@ -79,7 +81,7 @@
   return h}
  /* puestos que dan acceso a la FMS Inter en la tabla que se está viendo (j = jornada en curso, base 0):
     antes del 1er corte, los 4 primeros; después, los 4 primeros que aún no se han clasificado (los ya clasificados se marcan con otro color) */
- const qual=(M,l,T,j)=>{const li=M.Ls.indexOf(l);if(!M.inter||li<0||li>3||j>CUTS[1])return null;
+ const qual=(M,l,T,j)=>{if(!M.inter||!(M.Iid||[]).includes(l.id)||j>CUTS[1])return null;
   const mk=new Map();if(j<=CUTS[0]){T.slice(0,4).forEach(x=>mk.set(x.p.id,'q'));return mk}
   const won=new Set((M.tag[1]||[]).map(id=>M.byId[id]).filter(x=>x&&x.lg===l.id).map(x=>x.oid));
   won.forEach(id=>mk.set(id,'ok'));T.filter(x=>!won.has(x.p.id)).slice(0,4).forEach(x=>mk.set(x.p.id,'q'));return mk};
@@ -107,11 +109,14 @@
    <div style="text-align:center;margin-top:10px"><button class="smskip" onclick="mlEnd()">Saltar al final</button></div></div>`}
  window.mlPantalla=()=>{const M=S.mlR;return `<div class="smw"><div class="row" style="gap:8px;margin-bottom:8px"><button class="btn s sm" style="margin:0" onclick="mlExit()">← Volver a Modo CEO</button></div><h3>🗓️ Temporada multiliga · ${M.n} ligas</h3><div class="mu" style="font-size:12px;margin-bottom:8px">Las jornadas van intercaladas entre ligas${M.inter?'; cortes internacionales tras la J4 y la J9 y FMS Inter con los 16 clasificados':''}. Tus line ups quedan bloqueados hasta que salgas.</div>${stepI(M)}</div>`};
  /* tarjeta en Modo CEO */
- window.mlCardH=()=>{const rd=readyIds(),un=nlgUnlocked(),n=rd.length,ok=n>=2;
+ window.mlInterTog=async id=>{if(S.mlBusy)return;const rd=readyIds();if(!rd.includes(id))return;const sh=shopS();let ix=interIds(rd);if(ix.includes(id))ix=ix.filter(x=>x!==id);else if(ix.length<4)ix=[...ix,id];else return;
+  S.mlBusy=true;try{await shopSave({...sh,ix},'No se pudo guardar las ligas de la FMS Inter.')}catch(e){console.error('ix',e)}S.mlBusy=false;try{R()}catch(e){}};
+ window.mlCardH=()=>{const rd=readyIds(),un=nlgUnlocked(),n=rd.length,ok=n>=2,ix=interIds(rd);
   const names=rd.map(id=>E(nlgDef(id).n)).join(', ');
-  const t=ok?`Ligas listas (10 cartas): ${names}.${n>=4?` Con ${n>4?'las 4 primeras':'las 4'} habrá cortes internacionales y FMS Inter.`:` Con 4 ligas listas se abren los cortes internacionales y la FMS Inter (${n}/4).`}${n>4?' Las ligas 5+ solo juegan su liga por ahora.':''}`:
+  const t=ok?`Ligas listas (10 cartas): ${names}.${n<4?` Con 4 ligas listas se abren los cortes internacionales y la FMS Inter (${n}/4).`:n===4?' Habrá cortes internacionales y FMS Inter con las 4.':ix.length===4?' Las 4 marcadas abajo alimentan los cortes internacionales y la FMS Inter; las demás solo juegan su liga.':` Marca 4 ligas para los cortes internacionales y la FMS Inter (${ix.length}/4); sin 4 no hay Inter.`}`:
    `Necesitas al menos 2 ligas con sus 10 cartas completas (${n} lista${n===1?'':'s'}${un.length<2?`; solo has desbloqueado ${un.length}`:''}).`;
-  return `<div class="mls${ok?' on':''}"><div class="row" style="gap:10px;align-items:center"><div class="lbi" style="flex:0 0 auto">🗓️</div><div style="flex:1;min-width:0;text-align:left"><b>Temporada multiliga</b><div class="mu" style="font-size:12px">${t}</div></div><button class="btn sm${ok?'':' no'}" style="margin:0;width:auto" ${ok?'onclick="mlGo()"':'disabled'}>▶️ Simular</button></div></div>`};
+  const pick=n>4?`<div class="albar" style="flex-wrap:wrap;margin:8px 0 0"><span>${ILG(16)} FMS Inter</span>${rd.map(id=>`<button class="${ix.includes(id)?'on':''}" ${S.mlBusy?'disabled':''} onclick="mlInterTog('${id}')">${E(nlgDef(id).n)}</button>`).join('')}</div>`:'';
+  return `<div class="mls${ok?' on':''}"><div class="row" style="gap:10px;align-items:center"><div class="lbi" style="flex:0 0 auto">🗓️</div><div style="flex:1;min-width:0;text-align:left"><b>Temporada multiliga</b><div class="mu" style="font-size:12px">${t}</div></div><button class="btn sm${ok?'':' no'}" style="margin:0;width:auto" ${ok?'onclick="mlGo()"':'disabled'}>▶️ Simular</button></div>${pick}</div>`};
  const _lv=window.ligaV;
  window.ligaV=function(){if(S.mlOn&&S.mlR&&S.me&&!S.alView)return mlPantalla();S.mlOn=false;return _lv.apply(this,arguments)};
  try{VIEW.liga=ligaV}catch(e){}
