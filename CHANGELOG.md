@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.27.8
+- FMS Inter con fase de grupos para 5 o más ligas: cupos por liga (⌊16/N⌋), batallas previas para las plazas que no cuadran, 4 grupos de 4 y cuartos-semis-final. Con 4 ligas, los cortes de siempre.
+
 ## 0.27.7
 - Batallas libres, solo admin: editar competiciones (nombre, país, logo), fusionar duplicados, borrar competiciones vacías, y editar o borrar cualquier batalla.
 - Las batallas libres compartidas dan 50 monedas (una vez por batalla; mismos límites de 20 al día y 5 min entre votos que las de liga).
