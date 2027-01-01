@@ -4,6 +4,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 
 ## 0.27.6
 - Batalla libre: al añadir una batalla se elige la fase clasificatoria (Regional, Nacional o Internacional).
+- Las batallas ya guardadas se pueden editar desde la lista para añadirles la fase (cualquiera si aún no tiene; el autor siempre).
 
 ## 0.27.5
 - Con más de 4 ligas listas, eliges cuáles 4 alimentan los cortes internacionales y la FMS Inter.

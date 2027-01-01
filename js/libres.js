@@ -38,7 +38,7 @@
   let bs=d.bats.filter(b=>(!B2.comp||b.comp===B2.comp)&&(!q||nrm(b.a+b.b+(b.cn||'')+(b.fs||'')+(b.r||'')+(b.y||'')).includes(q))).sort((x,y)=>(y.ts||0)-(x.ts||0));
   const vs=votedSet(),me=S.me.uid;
   const chips=cs.length?`<div class="lbchips">${cs.map(c=>`<button class="lbchip${B2.comp===c.id?' on':''}" onclick="lbComp('${c.id}')">${cLogo(c,22)}<span>${esc(c.n)}</span><small>${cnt[c.id]||0}</small></button>`).join('')}</div>`:'';
-  const rows=bs.slice(0,60).map(b=>{const c=compOf(b.comp)||{n:b.cn};return `<div class="lbrow"><button class="lbmain" onclick="lbVote('${b.id}')">${cLogo(c,30)}<span style="flex:1;min-width:0;text-align:left"><b class="lbvs">${esc(b.a)} vs ${esc(b.b)}</b><small class="mu">${flag(c.c)}${esc(b.cn||c.n||'')}${meta(b)?' · '+esc(meta(b)):''}</small></span>${vs[b.id]?'<span class="lbok">Votada</span>':''}</button>${b.uid===me?`<button class="ib" aria-label="Borrar" title="Borrar" onclick="lbDel('${b.id}')">🗑</button>`:''}</div>`}).join('');
+  const rows=bs.slice(0,60).map(b=>{const c=compOf(b.comp)||{n:b.cn};return `<div class="lbrow"><button class="lbmain" onclick="lbVote('${b.id}')">${cLogo(c,30)}<span style="flex:1;min-width:0;text-align:left"><b class="lbvs">${esc(b.a)} vs ${esc(b.b)}</b><small class="mu">${flag(c.c)}${esc(b.cn||c.n||'')}${meta(b)?' · '+esc(meta(b)):''}</small></span>${vs[b.id]?'<span class="lbok">Votada</span>':''}</button>${(!b.fs||b.uid===me)?`<select class="lbfs" aria-label="Fase clasificatoria" title="Fase clasificatoria" style="flex:0 0 auto;width:auto;max-width:96px;margin:0 4px;padding:4px 2px;font-size:12px" onchange="lbFase('${b.id}',this.value)"><option value="">${b.fs?'Quitar':'+ Fase'}</option>${FASES.map(x=>`<option value="${x}"${b.fs===x?' selected':''}>${x}</option>`).join('')}</select>`:''}${b.uid===me?`<button class="ib" aria-label="Borrar" title="Borrar" onclick="lbDel('${b.id}')">🗑</button>`:''}</div>`}).join('');
   return `<input placeholder="Buscar competición, MC o año" value="${esc(B2.q)}" oninput="S.lb.q=this.value;R()" style="margin-bottom:10px">${chips}
   <button class="btn" style="margin:10px 0 12px" onclick="lbNew()">+ Añadir batalla</button>
   ${rows||`<div class="mu" style="text-align:center;padding:18px">${d.bats.length?'No hay batallas con ese filtro.':'Todavía no hay batallas. ¡Añade la primera!'}</div>`}
@@ -95,6 +95,10 @@
     S.lb.f.nc.img=u;S.lb.f.nc.lg='';S.lb.f.err='';R()};im.onerror=()=>{S.lb.f.err='No se pudo leer esa imagen.';R()};im.src=rd.result};rd.readAsDataURL(file)};
  window.lbVote=id=>{const b=((S.lb.data||{}).bats||[]).find(x=>x.id===id);if(!b)return;if(!S.me)return openAuth('in');
   S.lg=b.lg&&L.find(x=>x.i===b.lg)?b.lg:'es';start({a:b.a,b:b.b,j:(b.cn||'Batalla libre')+(meta(b)?' · '+meta(b):''),y:b.yt||null,libre:true,lb:b.id})};
+ /* añadir/corregir la fase de una batalla ya guardada (cualquiera si aún no tiene; el autor siempre) */
+ window.lbFase=async(id,v)=>{const b=((S.lb.data||{}).bats||[]).find(x=>x.id===id);if(!b||!S.me)return;if(b.fs&&b.uid!==S.me.uid)return;if(v&&!FASES.includes(v))return;
+  const old=b.fs||'';if(v===old)return;b.fs=v;
+  try{const fm=FB.fm;await fm.setDoc(fm.doc(FB.db,'libres',id),{fs:v},{merge:true})}catch(e){b.fs=old;S.lb.errL='No se pudo guardar la fase.'}R()};
  window.lbDel=async id=>{if(!confirm('¿Borrar esta batalla para todos? Los votos que ya tenga se quedan guardados en el perfil de quien votó.'))return;
   try{const fm=FB.fm;await fm.deleteDoc(fm.doc(FB.db,'libres',id));S.lb.data.bats=S.lb.data.bats.filter(x=>x.id!==id)}catch(e){S.lb.errL='No se pudo borrar.'}R()};
  const key=(c,y,r,a,b)=>[nrm(c),y,nrm(r),nrm(a),nrm(b)].join('|'),keyS=(c,y,r,a,b)=>[nrm(c),y,nrm(r),...[nrm(a),nrm(b)].sort()].join('|');
