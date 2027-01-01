@@ -23,7 +23,13 @@ const o=await p.evaluate(async()=>{const torIdsTest=()=>(S.torSel||[]).length===
  o.fmtDef=FMT_BONUS('Poético',1)===2&&FMT_BONUS('Métrico',1)===-2&&FMT_BONUS('Poético',0)===0;const ms=getFormatRules();ms.b['Rapero']=[0,0,0,0,9];setFormatRules(ms);o.fmtFix=FMT_BONUS('Rapero',4)===5;setFormatRules(null);
  const n0=SIM_MODOS().length;const cf=getFormatRules();cf.c=[{n:'Acapella',w:{flow:50,con:50}},{n:'Libre',w:{flow:1}},{n:'Acapella',w:{flow:1}}];cf.b['Rapero']=[0,0,0,0,0,3];setFormatRules(cf);o.crea=SIM_MODOS().length===n0+1&&SIM_MODOS()[n0]==='Acapella'&&FMT_BONUS('Rapero',n0)===3;
  const sim=fmsSim('e8',{modes:[n0,n0,n0]},5,[], null);o.simCrea=sim.R.every(x=>x.m===n0);
- CR.mfd=getFormatRules();CR.mfDel(0);o.borra=SIM_MODOS().length===n0&&FMT_BONUS('Rapero',n0)===0;setFormatRules(null);CR.mfd=null;S.adm=[];S.admin=true;S.v='admin';S.admTab='crm';R();await w(200);o.adminMf=/Ventajas por formato/.test(document.body.innerText);CR.mfOpen=true;document.getElementById('mfnn').value='Mi formato';CR.mfAdd();await w(100);o.adminAdd=SIM_MODOS().includes('Mi formato')&&/Formatos creados \(1\//.test(document.body.innerText);setFormatRules(null);CR.mfd=null;S.v='liga';S.admin=false;R();await w(100);o.vuelve=SIM_MODOS().length===n0;
+ CR.mfd=getFormatRules();CR.mfDel(0);o.borra=SIM_MODOS().length===n0&&FMT_BONUS('Rapero',n0)===0;setFormatRules(null);CR.mfd=null;
+ // tipos por formato con ✔/✘ y límite de 2; stats editables también en los formatos de siempre
+ CR.mfd=getFormatRules();CR.mfTog('Teatral',1);CR.mfTog('Teatral',2);CR.mfTog('Teatral',4);o.mfTog=FMT_BONUS('Teatral',1)===2&&FMT_BONUS('Teatral',2)===0&&FMT_BONUS('Teatral',4)===0&&/ya tiene 2/.test(CR.mfMsg||'');
+ CR.mfTog('Teatral',1);o.mfCiclo=FMT_BONUS('Teatral',1)===-2;CR.mfTog('Teatral',1);o.mfQuita=FMT_BONUS('Teatral',1)===0;
+ const wl0=MF_WDEF();CR.mfd=getFormatRules();CR.mfW(2,'con',100);CR.mfW(2,'pun',0);o.mfWBase=SIM_CORE.MODOS[2][1].con>0.5&&!SIM_CORE.MODOS[2][1].pun;const fx=MF_FIX(getFormatRules());o.mfWGuarda=!!fx.w[2]&&fx.w[2].con===100&&!fx.w[0]&&wl0[2].pun===40;
+ setFormatRules(null);CR.mfd=null;o.mfWReset=Math.abs(SIM_CORE.MODOS[2][1].pun-.4)<1e-9;
+ S.adm=[];S.admin=true;S.v='admin';S.admTab='crm';R();await w(200);o.adminMf=/Formatos \(modos de batalla\)/.test(document.body.innerText);CR.mfOpen=true;document.getElementById('mfnn').value='Mi formato';CR.mfAdd();await w(100);o.adminAdd=SIM_MODOS().includes('Mi formato')&&/Mi formato/.test(document.body.innerHTML);setFormatRules(null);CR.mfd=null;S.v='liga';S.admin=false;R();await w(100);o.vuelve=SIM_MODOS().length===n0;
 svInfo(0);o.svInfo=/formatos/i.test(document.getElementById('svov').innerText);document.getElementById('svov').remove();
  S.lgMode='torneo';S.lgSel=null;S.simOn=false;R();await w(100);
  o.torH=/simular un torneo/i.test(T())&&/cuartos \(8\)/i.test(T())&&!/Hueco 1/.test(T())&&/Elegir participantes/i.test(T())&&/0\/8/.test(T());

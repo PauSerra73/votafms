@@ -95,13 +95,17 @@
  /* Ventajas por formato (modo de batalla): a cada tipo le suma o resta puntos según el modo. Se pueden crear formatos nuevos (nombre + pesos de stats).
     Editable en el panel (config/cards → mf = {b:{tipo:[bonus por modo]}, c:[{n,w:{stat:%}}]}). Libre es el modo base de las ligas: neutro. */
  const MF_MAX=5,MF_NEW=8,NBASE=MODOS.length;
- const mfDef=()=>({b:{'Poético':[0,2,-2,0,-1],'Métrico':[0,-2,0,0,0],'Punchliner':[0,0,2,0,1],'Disónantico':[0,1,1,0,2],'Teatral':[0,0,0,2,0],'Showman':[0,0,0,1,0],'Rapero':[0,0,0,-2,0]},c:[]});
+ const MW_DEF=MODOS.slice(0,NBASE).map(m=>{const o={};Object.keys(m[1]).forEach(k=>o[k]=Math.round(m[1][k]*100));return o});
+ const mfDef=()=>({b:{'Poético':[0,2,-2,0,-2],'Métrico':[0,-2,0,0,0],'Punchliner':[0,0,2,0,2],'Disónantico':[0,0,2,0,2],'Teatral':[0,0,0,2,0],'Showman':[0,0,0,2,0],'Rapero':[0,0,0,-2,0]},c:[],w:{}});
+ const mfPct=x=>{const w={};SK.forEach(k=>{const v=Math.max(0,Math.min(100,Math.round(+(x||{})[k])||0));if(v>0)w[k]=v});return Object.keys(w).length?w:null};
  const mfCus=c=>{const o=[],seen=new Set(MODOS.slice(0,NBASE).map(m=>m[0].toLowerCase()));(Array.isArray(c)?c:[]).slice(0,MF_NEW).forEach(x=>{if(!x||typeof x!=='object')return;const n=String(x.n||'').replace(/[<>"'&\\]/g,'').trim().slice(0,20);if(!n||seen.has(n.toLowerCase()))return;seen.add(n.toLowerCase());
-   const w={};SK.forEach(k=>{const v=Math.max(0,Math.min(100,Math.round(+(x.w||{})[k])||0));if(v>0)w[k]=v});o.push({n,w:Object.keys(w).length?w:{flow:30,ski:25,sho:25,pun:20}})});return o};
- const mfFix=o=>{const r={b:{},c:[]};if(!o||typeof o!=='object')return r;const src=o.b!==undefined||o.c!==undefined?o:{b:o,c:[]};r.c=mfCus(src.c);const nM=NBASE+r.c.length;
+   o.push({n,w:mfPct(x.w)||{flow:30,ski:25,sho:25,pun:20}})});return o};
+ const mfFix=o=>{const r={b:{},c:[],w:{}};if(!o||typeof o!=='object')return r;const src=o.b!==undefined||o.c!==undefined||o.w!==undefined?o:{b:o,c:[]};r.c=mfCus(src.c);const nM=NBASE+r.c.length;
+  if(src.w&&typeof src.w==='object')for(let i=0;i<NBASE;i++){const w=mfPct(src.w[i]);if(w&&JSON.stringify(w)!==JSON.stringify(MW_DEF[i]))r.w[i]=w}
   if(src.b&&typeof src.b==='object')Object.keys(src.b).slice(0,60).forEach(t=>{const a=src.b[t];if(!Array.isArray(a))return;const v=Array.from({length:nM},(_,i)=>{const x=Math.round(+a[i]*2)/2;return isFinite(x)?Math.max(-MF_MAX,Math.min(MF_MAX,x)):0});if(v.some(x=>x))r.b[String(t).slice(0,20)]=v});return r};
  let MFR=mfDef();
- const setFormatRules=o=>{MFR=o===null||o===undefined?mfDef():mfFix(o);MODOS.length=NBASE;MFR.c.forEach(x=>{const t=SK.reduce((u,k)=>u+(x.w[k]||0),0)||1,w={};SK.forEach(k=>{if(x.w[k])w[k]=x.w[k]/t});MODOS.push([x.n,w])})};
+ const mfNorm=x=>{const t=SK.reduce((u,k)=>u+(x[k]||0),0)||1,w={};SK.forEach(k=>{if(x[k])w[k]=x[k]/t});return w};
+ const setFormatRules=o=>{MFR=o===null||o===undefined?mfDef():mfFix(o);MODOS.length=NBASE;for(let i=0;i<NBASE;i++)MODOS[i][1]=mfNorm(MFR.w[i]||MW_DEF[i]);MFR.c.forEach(x=>MODOS.push([x.n,mfNorm(x.w)]))};
  const getFormatRules=()=>JSON.parse(JSON.stringify(MFR));
  const mfB=(t,m)=>((MFR.b[t]||[])[m])||0;
  const gauss=r=>{let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
@@ -157,7 +161,7 @@
   nm.forEach((t,ri)=>{const md0=Math.floor(r()*MODOS.length),md=op.modes&&op.modes[ri]!=null?op.modes[ri]:md0,bat=[],nx=[];for(let i=0;i<cur.length;i+=2){const b=battle(cur[i],cur[i+1],md,r,op);bat.push(b);nx.push(b.qa>b.qb?cur[i]:cur[i+1])}R.push({t,m:md,bat});cur=nx});
   return {...S0,R,champ:cur[0]}}
  window.simPlayoff=(ida,idb,seed)=>{const ca=ALB.find(c=>c.id===ida),cb=ALB.find(c=>c.id===idb);if(!ca||!cb)return null;const a=mk(ca,0),b=mk(cb,0),res=battle(a,b,0,mul(seed>>>0),{alea:S.simA||'media',estilo:S.simE!==false,vir:null});return {a,b,res,ok:res.qa>res.qb}};
- Object.assign(window,{fmsSim,SIM_FORMS:FORMS,setFormatRules,getFormatRules,MF_DEF:mfDef,MF_FIX:mfFix,MF_MAX,MF_NEW,FMT_BONUS:mfB,SIM_MODOS:()=>MODOS.map(m=>m[0]),MF_NBASE:NBASE,setStyleRules,getStyleRules,SV_DEF:svDef,STYLE_BONUS:sBonus,SV_MAX,SV_FIX:svFix,SIM_TABLA:tabla});
+ Object.assign(window,{fmsSim,SIM_FORMS:FORMS,setFormatRules,getFormatRules,MF_DEF:mfDef,MF_FIX:mfFix,MF_MAX,MF_NEW,FMT_BONUS:mfB,SIM_MODOS:()=>MODOS.map(m=>m[0]),MF_NBASE:NBASE,MF_WDEF:()=>MW_DEF.map(x=>({...x})),setStyleRules,getStyleRules,SV_DEF:svDef,STYLE_BONUS:sBonus,SV_MAX,SV_FIX:svFix,SIM_TABLA:tabla});
 
  /* ---------- Interfaz en Cajón Desastre ---------- */
  const lig=()=>{const own=albOwn(),d=S.lgSel&&!S.alView?nlgDef(S.lgSel):null;return ((d?(nlgLx()[d.i]||[]):(shopS().xi||[])).slice(0,10)).filter(id=>id&&own[id])};
