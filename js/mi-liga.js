@@ -9,9 +9,9 @@
  const modeCard=(ic,t,d,tag,on,dis)=>`<button class="card libre sm mlc${dis?' dis':''}" ${dis?'disabled':`onclick="${on}"`}><div class="row"><div class="lbi">${ic}</div><div style="flex:1;min-width:0;text-align:left"><b style="font-size:16px">${t}</b><div class="mu">${d}</div></div>${tag?`<span class="mlt${dis?' fu':''}">${tag}</span>`:''}</div></button>`;
  function homeH(){const n=nlgUnlocked().length;
   return `<h1 class="pg">⭐ Cajón Desastre</h1><div class="mu" style="margin:-8px 2px 14px">Elige cómo quieres jugar.</div>
+  ${window.lgLogrosCard?lgLogrosCard():''}
   ${modeCard('🏁','Modo carrera','Empiezas con una sola carta y el resto de la liga son bots. Escala hasta lo más alto.','Próximamente','',true)}
   ${modeCard('🧪','Modo CEO','Monta tu liga nacional con todas las cartas que quieras. Máximo 2 extranjeros por liga.',`${n}/${nlgList().length} ligas`,"S.lgMode='sandbox';S.lgSel=null;R();window.scrollTo(0,0)")}
-  ${window.lgLogrosCard?lgLogrosCard():''}
   ${modeCard('⚡','Simulación rápida','Tu liga de 10 con cualquier carta, sin cupos ni ligas. Simula una FMS al momento.','',"S.lgMode='rapida';S.lgSel=null;R();window.scrollTo(0,0)")}`}
  const rule=d=>d.i==='ca'?'Caribe: caben sin límite todos los MCs de países sin liga propia; los limitados son los de las otras 6 ligas.':d.i==='ar'?'Los uruguayos no cuentan como extranjeros.':d.i==='co'?'Los venezolanos no cuentan como extranjeros.':'';
  function sandboxH(){const un=nlgUnlocked(),first=un.length===0,price=nlgPrice(),bal=coinBal(),can=nlgList().length>un.length;

@@ -13,11 +13,11 @@
    {i:'🌐',n:'Pasaporte',d:'Ligas nacionales distintas con campeón',v:(Array.isArray(st.winLgs)?st.winLgs:[]).length,t:[1,3,7]},
    {i:'🥉',n:'Campeón humilde',d:'Ligas que acaban con un campeón de rareza común',v:num('winCom'),t:[1,3,10]},
    {i:'📉',n:'Caída de un grande',d:'Cartas legendarias o históricas que descienden',v:num('relegLeg'),t:[1,5,15]},
-   {i:'😮‍💨',n:'Salvado por los pelos',d:'Play Offs o Vida o Muerte que salva el 8º',v:num('poSaved'),t:[1,5,15]},
-   {i:'⬇️',n:'Play Off fatal',d:'Descensos en el Play Off o en un Vida o Muerte',v:num('poDesc'),t:[1,5,15]},
-   {i:'⚔️',n:'Vida o Muerte',d:'Batallas de Vida o Muerte jugadas',v:num('vom'),t:[1,5,15]},
-   {i:'🌱',n:'Aspirante sorpresa',d:'Aspirantes que le quitan el cupo a un titular',v:num('vomUp'),t:[1,3,10]},
-   {i:'📆',n:'Partida larga',d:'Temporadas cerradas en partidas largas',v:num('lgSeasons'),t:[1,5,20]},
+   {i:'😮‍💨',n:'Salvado por los pelos',d:'Play Offs que salva el 8º',v:num('poSaved'),t:[1,5,15]},
+   {i:'⬇️',n:'Play Off fatal',d:'Descensos en el Play Off',v:num('poDesc'),t:[1,5,15]},
+   {i:'⚔️',lock:1,n:'Vida o Muerte',d:'Batallas de Vida o Muerte jugadas',v:num('vom'),t:[1,5,15]},
+   {i:'🌱',lock:1,n:'Aspirante sorpresa',d:'Aspirantes que le quitan el cupo a un titular',v:num('vomUp'),t:[1,3,10]},
+   {i:'📆',lock:1,n:'Partida larga',d:'Temporadas cerradas en partidas largas',v:num('lgSeasons'),t:[1,5,20]},
    {i:'📈',n:'Viral',d:'Máxima viralidad de una liga',v:num('maxVir'),t:[50,80,95]},
    {i:'▶️',n:'Pelotazo',d:'Visitas en una sola batalla',v:num('maxView'),t:[100000,1000000,5000000],f:fv},
    {i:'🌍',n:'Fenómeno',d:'Visitas totales de una sola liga',v:num('maxTot'),t:[1e6,1e7,5e7],f:fv},
@@ -43,21 +43,23 @@
    {i:'🌍',n:'Mundialista',d:'Batallas del Mundial puntuadas',v:num(v=>!v.free&&v.l==='wc'),t:[5,25,100]}]}
  window.lgLogrosVotes=votes;
  const all=()=>({sims:sims(),col:albLogros(albOwn()),vot:S.myVotes?votes():[]});
- const stats=L=>{let g=0,t=0;L.forEach(x=>{g+=albTier(x.v,x.t);t+=x.t.length});return [g,t]};
+ const stats=L=>{let g=0,t=0;L.filter(x=>!x.lock).forEach(x=>{g+=albTier(x.v,x.t);t+=x.t.length});return [g,t]};
  window.lgLogrosStats=()=>{const a=all(),x=stats(a.sims),y=stats(a.col),z=stats(a.vot);return [x[0]+y[0]+z[0],x[1]+y[1]+z[1]]};
  /* los votos se cargan una vez para poder contar los logros de votaciones */
  const loadV=async()=>{if(!S.me||S.alView||S.myVotes||S.lgVL)return;S.lgVL=1;try{S.myVotes=await cleanMine()}catch(e){S.lgVL=0;return}try{R()}catch(e){}};
  /* monedas por nivel: bronce, plata y oro. Lo cobrado se guarda en shop.lgc = {nombre: niveles cobrados} */
  const LG_COIN=[300,800,2000];
  const lgHechos=g=>{const c=(shopS().lgc||{})[g.n];return Math.min(+c||0,g.t.length)};
- const cobrable=g=>{let m=0;for(let i=lgHechos(g);i<albTier(g.v,g.t);i++)m+=LG_COIN[i]||0;return m};
+ const cobrable=g=>{let m=0;if(g.lock)return 0;for(let i=lgHechos(g);i<albTier(g.v,g.t);i++)m+=LG_COIN[i]||0;return m};
  const lgTodos=()=>{const a=all();return [...a.sims,...a.col,...a.vot]};
  window.lgCobrar=async n=>{if(!S.me||S.alView||S.lgBusy)return;const L=n===null?lgTodos():lgTodos().filter(g=>g.n===n);const sh=shopS(),lgc={...(sh.lgc||{})};let m=0;
   L.forEach(g=>{const c=cobrable(g);if(c>0){m+=c;lgc[g.n]=albTier(g.v,g.t)}});if(m<=0)return;
   S.lgBusy=true;try{await shopSave({...sh,bonus:(+sh.bonus||0)+m,lgc},'No se pudieron guardar las monedas de los logros.')}catch(e){console.error('lgCobrar',e)}S.lgBusy=false;try{R()}catch(e){}};
  window.lgCobrable=()=>lgTodos().reduce((t,g)=>t+cobrable(g),0);
- const card=g=>{const k=albTier(g.v,g.t),nx=g.t[k],f=g.f||(x=>x),pr=nx?Math.min(100,Math.round(g.v*100/nx)):100;
+ const cardLock=g=>`<div class="alg" style="opacity:.55"><div class="alh"><i>🔒</i><div><b>${E(g.n)}</b><span>${E(g.d)}</span></div></div><div class="alcn" style="margin:8px 0 0!important"><span class="mu" style="font-size:12px">Próximamente</span></div></div>`;
+ const card0=g=>{const k=albTier(g.v,g.t),nx=g.t[k],f=g.f||(x=>x),pr=nx?Math.min(100,Math.round(g.v*100/nx)):100;
   return `<div class="alg"><div class="alh"><i>${g.i}</i><div><b>${E(g.n)}</b><span>${E(g.d)}</span></div><div class="alt3"><u class="${k>0?'b':''}"></u><u class="${k>1?'p':''}"></u><u class="${k>2?'o':''}"></u></div></div><div class="alcn" style="margin:8px 0 0!important"><span class="alpb"><i style="width:${pr}%"></i></span><span class="mu" style="font-size:12px">${f(g.v)}${nx?' / '+f(nx):' · ¡completo!'}</span></div>${cobrable(g)?`<button class="btn s" style="margin-top:8px;width:100%" onclick="lgCobrar(${JSON.stringify(g.n).replace(/"/g,'&quot;')})">🪙 Cobrar ${cobrable(g).toLocaleString('es-ES')} monedas</button>`:''}</div>`};
+ const card=g=>g.lock?cardLock(g):card0(g);
  function screen(){const a=all(),[g,t]=lgLogrosStats();
   return `<button class="back" onclick="S.lgMode=null;R();window.scrollTo(0,0)">${ico('back',18)} Cajón Desastre</button><h1 class="pg">🏆 Logros</h1>
   <div class="mu" style="margin:-8px 2px 12px">Tres niveles por logro (bronce, plata y oro). Llevas <b>${g}/${t}</b> niveles. Cada nivel da monedas: ${LG_COIN.join(' / ')}.</div>${lgCobrable()>0?`<button class="btn" style="margin:0 0 12px;width:100%" onclick="lgCobrar(null)">🪙 Cobrar todo (${lgCobrable().toLocaleString('es-ES')} monedas)</button>`:''}
