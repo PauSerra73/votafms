@@ -22,7 +22,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.otra=S.simR.pay.paid&&coinBal()===b2+S.simR.pay.coins&&shopS().vr.l.join()==='es,ar';simExit();
  // rápida
  S.lgSel=null;S.lgMode='rapida';S.me.shop.xi=ALBP.slice(0,10).map(c=>c.id);R();await w(50);const b3=coinBal();simGo();simEnd();await w(150);
- o.rapida=S.simR.pay.paid&&coinBal()===b3+S.simR.pay.coins&&shopS().vr.l.includes('rapida');simExit();
+ o.rapida=(S.simR.pay?S.simR.pay.coins===0:true)&&coinBal()===b3&&!(shopS().vr.l||[]).includes('rapida');simExit();
  // al día siguiente vuelve a cobrar
  S.me.shop={...S.me.shop,vr:{d:'2000-01-01',l:['es','ar','rapida']}};S.lgMode='sandbox';S.lgSel='es';R();await w(50);const b4=coinBal();simGo();simEnd();await w(150);
  o.dia=S.simR.pay.paid&&coinBal()===b4+S.simR.pay.coins&&shopS().vr.d!=='2000-01-01'&&shopS().vr.l.join()==='es';simExit();
