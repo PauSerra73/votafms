@@ -4,7 +4,7 @@
 (function(){
  const ROUNDS=['Fase de grupos','Octavos','Cuartos','Semifinal','Final'];
  /* fase clasificatoria de la competición (obligatoria al añadir una batalla) */
- const FASES=['Regional','Nacional','Internacional'];
+ const FASES=['Regional','Nacional','Internacional','Repesca','Otro'];
  const thisYear=()=>new Date().getFullYear();
  const blank=()=>({cq:'',cid:null,nc:null,y:String(thisYear()),fs:'',r:'',a:'',b:'',yt:'',lg:'es',err:'',busy:false});
  S.lb=Object.assign({q:'',comp:null,mode:'list',f:blank(),data:null,load:0},S.lb||{});
@@ -106,7 +106,7 @@
   const a=f.a.trim(),b=f.b.trim(),y=parseInt(f.y,10),r=f.r.trim();
   const cn=f.cid?(compOf(f.cid)||{}).n:(f.nc?f.nc.n.trim():'');
   if(!cn){f.err='Elige la competición o añade una nueva.';return R()}
-  if(!FASES.includes(f.fs)){f.err='Elige la fase clasificatoria: Regional, Nacional o Internacional.';return R()}
+  if(!FASES.includes(f.fs)){f.err='Elige la fase: Regional, Nacional, Internacional, Repesca u Otro.';return R()}
   if(!a||!b){f.err='Escribe el nombre de los dos MCs.';return R()}
   if(!(y>=1990&&y<=thisYear()+1)){f.err='Escribe un año válido (de 4 cifras).';return R()}
   let yt='';if(f.yt.trim()){const m=f.yt.trim().match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)||f.yt.trim().match(/^([\w-]{11})$/);if(!m){f.err='Ese link no parece de YouTube. Déjalo vacío o revisa el link.';return R()}yt=m[1]}
