@@ -20,15 +20,15 @@ const o=await p.evaluate(async()=>{const torIdsTest=()=>(S.torSel||[]).length===
  S.lgMode=null;S.v='liga';R();await w(100);o.logrosArriba=T().search(/Logros/)<T().search(/Modo carrera/i);o.menuTor=/liga r[aá]pida/i.test(T())&&/torneo r[aá]pido/i.test(T())&&!/simulaci[oó]n r[aá]pida/i.test(T());
  S.lgMode='logros';R();await w(100);o.bloq=(T().match(/Pr[oó]ximamente/gi)||[]).length>=3;
  const c0=lgCobrable();o.cobrable=c0>0;const b0=+shopS().bonus||0;await lgCobrar(null);await w(100);o.cobrado=(+shopS().bonus||0)===b0+c0&&lgCobrable()===0;
- o.fmtDef=FMT_BONUS('Poético',1)===2&&FMT_BONUS('Métrico',1)===-2&&FMT_BONUS('Poético',0)===0;const ms=getFormatRules();ms.b['Rapero']=[0,0,0,0,9];setFormatRules(ms);o.fmtFix=FMT_BONUS('Rapero',4)===5;setFormatRules(null);
- const n0=SIM_MODOS().length;const cf=getFormatRules();cf.c=[{n:'Acapella',w:{flow:50,con:50}},{n:'Libre',w:{flow:1}},{n:'Acapella',w:{flow:1}}];cf.b['Rapero']=[0,0,0,0,0,3];setFormatRules(cf);o.crea=SIM_MODOS().length===n0+1&&SIM_MODOS()[n0]==='Acapella'&&FMT_BONUS('Rapero',n0)===3;
+ o.fmtDef=FMT_BONUS('Poético',1)===2&&FMT_BONUS('Métrico',1)===-2&&FMT_BONUS('Poético',0)===0;const ms=getFormatRules();ms.b['Rapero']=[0,0,0,9];setFormatRules(ms);o.fmtFix=FMT_BONUS('Rapero',3)===5;o.base4=SIM_MODOS().join()==='Minutos,Temática,Personajes,Objetos';setFormatRules(null);
+ const n0=SIM_MODOS().length;const cf=getFormatRules();cf.c=[{n:'Acapella',w:{flow:50,con:50}},{n:'Minutos',w:{flow:1}},{n:'Acapella',w:{flow:1}}];cf.b['Rapero']=[0,0,0,0,3];setFormatRules(cf);o.crea=SIM_MODOS().length===n0+1&&SIM_MODOS()[n0]==='Acapella'&&FMT_BONUS('Rapero',n0)===3;
  const sim=fmsSim('e8',{modes:[n0,n0,n0]},5,[], null);o.simCrea=sim.R.every(x=>x.m===n0);
  CR.mfd=getFormatRules();CR.mfDel(0);o.borra=SIM_MODOS().length===n0&&FMT_BONUS('Rapero',n0)===0;setFormatRules(null);CR.mfd=null;
  // tipos por formato con ✔/✘ y límite de 2; stats editables también en los formatos de siempre
- CR.mfd=getFormatRules();CR.mfTog('Teatral',1);CR.mfTog('Teatral',2);CR.mfTog('Teatral',4);o.mfTog=FMT_BONUS('Teatral',1)===2&&FMT_BONUS('Teatral',2)===0&&FMT_BONUS('Teatral',4)===0&&/ya tiene 2/.test(CR.mfMsg||'');
+ CR.mfd=getFormatRules();CR.mfTog('Teatral',1);CR.mfTog('Teatral',3);o.mfTog=FMT_BONUS('Teatral',1)===2&&FMT_BONUS('Teatral',3)===0&&/ya tiene 2/.test(CR.mfMsg||'');
  CR.mfTog('Teatral',1);o.mfCiclo=FMT_BONUS('Teatral',1)===-2;CR.mfTog('Teatral',1);o.mfQuita=FMT_BONUS('Teatral',1)===0;
- const wl0=MF_WDEF();CR.mfd=getFormatRules();CR.mfW(2,'con',100);CR.mfW(2,'pun',0);o.mfWBase=SIM_CORE.MODOS[2][1].con>0.5&&!SIM_CORE.MODOS[2][1].pun;const fx=MF_FIX(getFormatRules());o.mfWGuarda=!!fx.w[2]&&fx.w[2].con===100&&!fx.w[0]&&wl0[2].pun===40;
- setFormatRules(null);CR.mfd=null;o.mfWReset=Math.abs(SIM_CORE.MODOS[2][1].pun-.4)<1e-9;
+ const wl0=MF_WDEF();CR.mfd=getFormatRules();CR.mfW(1,'con',100);CR.mfW(1,'pun',0);o.mfWBase=SIM_CORE.MODOS[1][1].con>0.5&&!SIM_CORE.MODOS[1][1].pun;const fx=MF_FIX(getFormatRules());o.mfWGuarda=!!fx.w[1]&&fx.w[1].con===100&&!fx.w[0]&&wl0[1].pun===25;
+ setFormatRules(null);CR.mfd=null;o.mfWReset=Math.abs(SIM_CORE.MODOS[1][1].pun-.25)<1e-9;
  S.adm=[];S.admin=true;S.v='admin';S.admTab='crm';R();await w(200);o.adminMf=/Formatos \(modos de batalla\)/.test(document.body.innerText);CR.mfOpen=true;document.getElementById('mfnn').value='Mi formato';CR.mfAdd();await w(100);o.adminAdd=SIM_MODOS().includes('Mi formato')&&/Mi formato/.test(document.body.innerHTML);setFormatRules(null);CR.mfd=null;S.v='liga';S.admin=false;R();await w(100);o.vuelve=SIM_MODOS().length===n0;
 svInfo(0);o.svInfo=/formatos/i.test(document.getElementById('svov').innerText);document.getElementById('svov').remove();
  S.lgMode='torneo';S.lgSel=null;S.simOn=false;R();await w(100);

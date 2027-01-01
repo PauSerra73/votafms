@@ -76,7 +76,8 @@
 
  /* ---------- Simulador ---------- */
  const FORMS={l10:['Liga de 10',10],l12:['Formato 2023 (2 grupos de 6)',12],e8:['Eliminatoria de 8',8],e16:['Eliminatoria de 16',16]};
- const MODOS=[['Libre',{flow:.3,ski:.25,sho:.25,pun:.2}],['Temática',{con:.35,ing:.3,pun:.25,flow:.1}],['Sangre',{pun:.4,ing:.3,sho:.2,flow:.1}],
+ /* «Minutos» agrupa el minuto libre y el minuto a sangre (son lo mismo). Es el formato base de las ligas: en una batalla real se mezclan varios formatos y se cancelan entre sí, así que no lleva ventajas de tipo. */
+ const MODOS=[['Minutos',{flow:.3,ski:.25,sho:.25,pun:.2}],['Temática',{con:.35,ing:.3,pun:.25,flow:.1}],
   ['Personajes',{sho:.35,ing:.3,con:.2,pun:.15}],['Objetos',{ing:.4,ski:.2,pun:.2,flow:.2}]];
  const ALEA={baja:['Baja',5],media:['Media',9],alta:['Alta',16]};
  /* Ventajas de estilo: reglas «A gana a B por n puntos» (editables en el panel, config/cards → sv). A cobra +n y B −n. */
@@ -93,10 +94,10 @@
  const getStyleRules=()=>SVR.map(r=>r.slice());
  const sBonus=(x,y)=>((SVM[x]||{})[y]||0)-((SVM[y]||{})[x]||0);
  /* Ventajas por formato (modo de batalla): a cada tipo le suma o resta puntos según el modo. Se pueden crear formatos nuevos (nombre + pesos de stats).
-    Editable en el panel (config/cards → mf = {b:{tipo:[bonus por modo]}, c:[{n,w:{stat:%}}]}). Libre es el modo base de las ligas: neutro. */
+    Editable en el panel (config/cards → mf = {b:{tipo:[bonus por modo]}, c:[{n,w:{stat:%}}]}). Minutos es el modo base de las ligas: neutro. */
  const MF_MAX=5,MF_NEW=8,NBASE=MODOS.length;
  const MW_DEF=MODOS.slice(0,NBASE).map(m=>{const o={};Object.keys(m[1]).forEach(k=>o[k]=Math.round(m[1][k]*100));return o});
- const mfDef=()=>({b:{'Poético':[0,2,-2,0,-2],'Métrico':[0,-2,0,0,0],'Punchliner':[0,0,2,0,2],'Disónantico':[0,0,2,0,2],'Teatral':[0,0,0,2,0],'Showman':[0,0,0,2,0],'Rapero':[0,0,0,-2,0]},c:[],w:{}});
+ const mfDef=()=>({b:{'Poético':[0,2,0,-2],'Métrico':[0,-2,0,0],'Punchliner':[0,0,0,2],'Disónantico':[0,0,0,2],'Teatral':[0,0,2,0],'Showman':[0,0,2,0],'Rapero':[0,0,-2,0]},c:[],w:{}});
  const mfPct=x=>{const w={};SK.forEach(k=>{const v=Math.max(0,Math.min(100,Math.round(+(x||{})[k])||0));if(v>0)w[k]=v});return Object.keys(w).length?w:null};
  const mfCus=c=>{const o=[],seen=new Set(MODOS.slice(0,NBASE).map(m=>m[0].toLowerCase()));(Array.isArray(c)?c:[]).slice(0,MF_NEW).forEach(x=>{if(!x||typeof x!=='object')return;const n=String(x.n||'').replace(/[<>"'&\\]/g,'').trim().slice(0,20);if(!n||seen.has(n.toLowerCase()))return;seen.add(n.toLowerCase());
    o.push({n,w:mfPct(x.w)||{flow:30,ski:25,sho:25,pun:20}})});return o};
@@ -306,7 +307,7 @@
   <div class="smt" style="margin:8px 0">${tcs.length?tcs.map(c=>`<span class="smn mi" style="display:inline-block;margin:2px 6px 2px 0">${albFlag(c.p0||c.p)} <b>${esc2(c.n)}</b> <i>${cardOvr(c)}</i></span>`).join(''):'<div class="mu" style="font-size:12.5px">Aún no has elegido participantes.</div>'}<button class="btn s sm" style="margin:8px 0 0" onclick="torOpen()">🧑‍🎤 Elegir participantes</button></div>${S.torPk?torPickH():''}
   <div class="albar" style="flex-wrap:wrap"><span>Formato</span>${ch('torF','e8','Cuartos (8)',tf==='e8')}${ch('torF','e16','Octavos (16)',tf==='e16')}</div>
   <div class="albar" style="flex-wrap:wrap"><span>Modos de batalla</span>${ch('torM','azar','Al azar',tm==='azar')}${ch('torM','sin','Sin modos',tm==='sin')}${ch('torM','elegir','Elegir',tm==='elegir')}</div>
-  <div class="mu" style="font-size:12px;margin:-2px 2px 8px">${tm==='azar'?'Cada ronda sale con un modo distinto al azar.':tm==='sin'?'Todas las rondas en modo Libre (el modo base de las ligas).':'Elige el modo de cada ronda.'} Cada modo favorece a unos tipos de MC (con «Ventaja de estilo» activada).</div>
+  <div class="mu" style="font-size:12px;margin:-2px 2px 8px">${tm==='azar'?'Cada ronda sale con un modo distinto al azar.':tm==='sin'?'Todas las rondas en Minutos (el formato base de las ligas).':'Elige el modo de cada ronda.'} Cada modo favorece a unos tipos de MC (con «Ventaja de estilo» activada).</div>
   ${tm==='elegir'?NM.map((r,i)=>`<div class="albar" style="flex-wrap:wrap"><span>${r}</span>${SIM_MODOS().map((m,k)=>`<button class="${((S.torMs&&S.torMs[i])||0)===k?'on':''}" onclick="S.torMs=(S.torMs||[]).slice();S.torMs[${i}]=${k};S.simR=null;R()">${m}</button>`).join('')}</div>`).join(''):''}
   <div class="albar"><span>Azar</span>${Object.keys(ALEA).map(k=>ch('simA',k,ALEA[k][0],a===k)).join('')}<button class="${S.simE===false?'':'on'}" style="margin-left:auto" onclick="S.simE=${S.simE===false};S.simR=null;R()">Ventaja de estilo</button><button class="svi" aria-label="Información sobre las ventajas de estilo" onclick="svInfo(0)">i</button></div>
   ${(()=>{const o=simLoad();if(!o)return '';return `<div class="smt" style="margin-top:10px"><b>💾 Torneo guardado</b><div class="mu" style="font-size:12px;margin:2px 0 8px">${o.r.R[Math.min(o.j,o.r.R.length-1)].t} · ${new Date(o.ts).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div><div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="simResume()">▶️ Continuar</button><button class="btn s" style="margin:0;width:auto" onclick="simDrop()">Descartar</button></div></div>`})()}<button class="btn" style="margin-top:10px" onclick="simGo()">▶️ Simular torneo</button></div>`;
