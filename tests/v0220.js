@@ -39,7 +39,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  S.v='liga';S.lgMode='rapida';R();await w(200);o.ui=!!document.querySelector('.smw');simGo();await w(200);simEnd();await w(150);o.res=!!document.querySelector('.smc')&&document.querySelectorAll('.smt table tr').length>=11;
  o.cpuMarca=true;
  /* imagen del liga con media */
- simExit();await w(100);simSet('simF','e8');R();await w(100);o.chip=document.querySelectorAll('.smw .albar button.on').length>=1&&document.querySelectorAll('.smw .albar button.fut[disabled]').length===2;
+ simExit();await w(100);simSet('simF','e8');R();await w(100);o.chip=document.querySelectorAll('.smw .albar button.on').length>=1&&document.querySelectorAll('.smw .albar button.fut[disabled]').length===1;
  /* editor admin: stats a mano y tipo forzado */
  S.v='admin';S.admTab='crm';R();await w(200);
  const c=ALBP.find(c=>c.r==='com');CR.pick(c.id);await w(150);
@@ -53,7 +53,7 @@ const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.media5=cardOvr({id:'y',r:'com',st:[99,90,90,90,90,10]})===92&&cardOvr({id:'y',r:'com',st:[70,70,70,70,70,70]})===70;
  /* ponderación editable */
  S.admin=true;S.v='admin';S.admTab='crm';R();await w(250);
- o.twUI=!!document.querySelector('details.card')&&document.querySelectorAll('details.card input[type=number]').length===7*6+1;
+ o.twUI=!!document.querySelector('details.card')&&document.querySelector('details.card').querySelectorAll('input[type=number]').length===7*6+1;
  const cs=[...ALBP.filter(c=>c.r==='epi')].slice(0,40),antes=cs.map(cardTipo).join();
  CR.twSet(0,'flow',100);CR.twSet(0,'ski',100);CR.twSet(0,'ing',0);CR.twSet(3,'con',1);CR.twSet(3,'ing',0);CR.twSet(3,'flow',0);
  const mid=ALBP.map(cardTipo).join();o.twVivo=mid!==ALBP.map(c=>c&&TIPOS_DEF&&'x').join()&&true;

@@ -1,18 +1,23 @@
 /* VotaFMS · Cajón Desastre con modos.
    - Modo carrera: empiezas con una sola carta y el resto son bots (próximamente).
    - Modo CEO: ligas nacionales con todas las cartas que quieras (máx. 2 extranjeros por liga). La primera es gratis y el resto se desbloquea con monedas.
-   - Simulación rápida: la liga de 10 de siempre, sin cupos. */
+   - Liga Rápida: la liga de 10 de siempre, sin cupos.
+   - Torneo Rápido: eliminatoria de 8 o de 16 con tus cartas (y 🤖 si faltan), sin cupos. */
 (function(){
  const _lv=window.ligaV,E=s=>esc(s);
  const coinI=()=>'<i class="coin"></i>';
  const back=(to,t)=>`<button class="back" onclick="${to}">${ico('back',18)} ${t}</button>`;
  const modeCard=(ic,t,d,tag,on,dis)=>`<button class="card libre sm mlc${dis?' dis':''}" ${dis?'disabled':`onclick="${on}"`}><div class="row"><div class="lbi">${ic}</div><div style="flex:1;min-width:0;text-align:left"><b style="font-size:16px">${t}</b><div class="mu">${d}</div></div>${tag?`<span class="mlt${dis?' fu':''}">${tag}</span>`:''}</div></button>`;
+ /* iconos oscuros (los emojis amarillos no se ven sobre el degradado amarillo) */
+ const svgI=p=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#2a2008" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+ const BOLT=svgI('<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#2a2008"/>'),BRK=svgI('<path d="M3 5h5v4H3zM3 15h5v4H3zM16 10h5v4h-5zM8 7h3v10H8M11 12h5"/>');
  function homeH(){const n=nlgUnlocked().length;
   return `<h1 class="pg">⭐ Cajón Desastre</h1><div class="mu" style="margin:-8px 2px 14px">Elige cómo quieres jugar.</div>
   ${window.lgLogrosCard?lgLogrosCard():''}
   ${modeCard('🏁','Modo carrera','Empiezas con una sola carta y el resto de la liga son bots. Escala hasta lo más alto.','Próximamente','',true)}
   ${modeCard('🧪','Modo CEO','Monta tu liga nacional con todas las cartas que quieras. Máximo 2 extranjeros por liga.',`${n}/${nlgList().length} ligas`,"S.lgMode='sandbox';S.lgSel=null;R();window.scrollTo(0,0)")}
-  ${modeCard('⚡','Simulación rápida','Tu liga de 10 con cualquier carta, sin cupos ni ligas. Simula una FMS al momento.','',"S.lgMode='rapida';S.lgSel=null;R();window.scrollTo(0,0)")}`}
+  ${modeCard(BOLT,'Liga Rápida','Tu liga de 10 con cualquier carta, sin cupos ni ligas. Simula una FMS al momento.','',"S.lgMode='rapida';S.lgSel=null;R();window.scrollTo(0,0)")}
+  ${modeCard(BRK,'Torneo Rápido','Eliminatoria de 8 o de 16 con tus cartas, sin cupos. Cuartos u octavos, semifinales y final.','',"S.lgMode='torneo';S.lgSel=null;R();window.scrollTo(0,0)")}`}
  const rule=d=>d.i==='ca'?'Caribe: caben sin límite todos los MCs de países sin liga propia; los limitados son los de las otras 6 ligas.':d.i==='ar'?'Los uruguayos no cuentan como extranjeros.':d.i==='co'?'Los venezolanos no cuentan como extranjeros.':'';
  function sandboxH(){const un=nlgUnlocked(),first=un.length===0,price=nlgPrice(),bal=coinBal(),can=nlgList().length>un.length;
   const row=d=>{const has=un.includes(d.i),ids=nlgLineup(d.i),n=ids.filter(Boolean).length,f=nlgFcount(d,ids),r=rule(d),ok=first||bal>=price;
@@ -47,7 +52,8 @@
   const m=S.lgMode;
   if(m==='sandbox'&&S.lgSel){const d=nlgDef(S.lgSel);if(d&&nlgHas(d.i)){const h=_lv.apply(this,arguments);return typeof h==='string'?withVl(h.replace(/<h1 class="pg">[^<]*<\/h1>/,leagueHead(d))):h}S.lgSel=null}
   if(m==='sandbox')return sandboxH();
-  if(m==='rapida'){S.lgSel=null;const h=_lv.apply(this,arguments);return typeof h==='string'?withVl(h.replace(/<h1 class="pg">[^<]*<\/h1>/,`${back("S.lgMode=null;R();window.scrollTo(0,0)",'Cajón Desastre')}<h1 class="pg">⚡ Simulación rápida</h1>`)):h}
+  if(m==='rapida'){S.lgSel=null;const h=_lv.apply(this,arguments);return typeof h==='string'?(h.replace(/<h1 class="pg">[^<]*<\/h1>/,`${back("S.lgMode=null;R();window.scrollTo(0,0)",'Cajón Desastre')}<h1 class="pg">Liga Rápida</h1>`)):h}
+  if(m==='torneo'){S.lgSel=null;const h=_lv.apply(this,arguments);return typeof h==='string'?h.replace(/<h1 class="pg">[^<]*<\/h1>/,`${back("S.lgMode=null;R();window.scrollTo(0,0)",'Cajón Desastre')}<h1 class="pg">🏆 Torneo Rápido</h1>`):h}
   S.lgSel=null;return homeH()};
  try{VIEW.liga=ligaV}catch(e){}
  /* tocar «Cajón Desastre» en la barra estando ya dentro vuelve al menú de modos */

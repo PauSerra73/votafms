@@ -19,7 +19,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.precios=nlgPrice()===0;
  // menú de modos
  S.v='liga';S.lgMode=null;R();await w(100);
- o.menu=/modo carrera/i.test(T())&&/próximamente/i.test(T())&&/modo ceo/i.test(T())&&/simulación rápida/i.test(T())&&!/simular una fms/i.test(T());
+ o.menu=/modo carrera/i.test(T())&&/próximamente/i.test(T())&&/modo ceo/i.test(T())&&/liga rápida/i.test(T())&&!/simular una fms/i.test(T());
  // Modo CEO: elegir liga gratis
  S.lgMode='sandbox';R();await w(100);
  o.sbLista=/elige tu liga gratuita/i.test(T())&&/FMS Caribe/i.test(T())&&/FMS Inter/i.test(T())&&/Elegir gratis/i.test(T())&&/Desbloquea 4 ligas/i.test(T());
@@ -63,9 +63,9 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  // Caribe con 10 cartas: 8 caribeñas + 2 de otras ligas
  const nat=ALB.filter(c=>!nlgForeign(ca,c)).slice(0,8),ext=[aES[0],aMX[0]];S.me.shop.lgx.ca=nat.concat(ext).map(c=>c.id);S.me.shop.lgu=[...S.me.shop.lgu,'ca'];S.lgSel='ca';R();await w(100);
  simGo();await w(100);const rc=S.simR;o.caribe10=!!rc&&rc.lg==='ca'&&rc.players.length===10&&rc.players.every(x=>!x.cpu)&&rc.po.b.cpu;simExit();
- // simulación rápida: sin cupos
+ // liga rápida: sin cupos
  S.lgSel=null;S.lgMode='rapida';S.me.shop.xi=[aES[0].id,aAR[0].id,aMX[0].id,aCL[0].id,aCO[0].id];R();await w(100);
- o.rapida=/simulación rápida/i.test(T())&&/simular una fms/i.test(T())&&document.querySelectorAll('.xis.on').length===5;
+ o.rapida=/liga rápida/i.test(T())&&/simular una fms/i.test(T())&&document.querySelectorAll('.xis.on').length===5;
  simGo();await w(100);o.rapSim=!S.simR.lg&&S.simR.players.filter(x=>!x.cpu).length===5;simExit();
  // volver al menú tocando la pestaña
  S.simOn=false;S.simR=null;go('liga');await w(100);o.alMenu=S.lgMode===null&&/modo carrera/i.test(T());
