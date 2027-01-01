@@ -2,6 +2,10 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.27.3
+- Portada más compacta: Tienda, Álbum, Calendario y Comunidad con el texto a la derecha del icono.
+- Un solo panel plegable «Retos y misiones»: Racha, Misiones diarias (3) y Misión semanal o Reto semanal (una semana cada uno).
+
 ## 0.27.2
 - Torneo Rápido: eliges a los participantes; ventajas por formato con formatos creables desde el panel de admin.
 - Torneo Rápido con modos de batalla al azar, sin modos o elegidos por ronda; Liga Rápida y Torneo Rápido sin visitas.
