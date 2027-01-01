@@ -48,6 +48,15 @@ lbEdC(rb.id);await w(50);o.edcVista=S.lb.mode==='edc'&&/fusionar con otra compet
  lbEdC(ref.id);await lbEdCDel();await w(100);o.borraVacia=(await docs('comps')).length===1&&S.lb.mode==='list';
  // no admin no borra ajena
  S.admin=false;S.me={uid:'zz',u:'z',shop:{own:[],spent:0,alb:{}}};const id2=ls[0].id;await lbDel(id2);o.noBorraAjena=(await docs('libres')).length===2;
+ // monedas por batallas libres compartidas: 50 (una vez por batalla, mismos límites)
+ {S.me={uid:'a1',u:'gerard',shop:{own:[],spent:0,bonus:0}};const T=1e12,m=400000;
+  const mk=(id,ex)=>Object.assign({id,uid:'a1',a:'A'+id,b:'B'+id,temp:'2026',ts:T,free:true,lb:'L'+id},ex||{});
+  S.myVotes=[mk('1',{ts:T}),mk('2',{ts:T+m}),mk('2b',{ts:T+2*m,lb:'L2'}),mk('3',{ts:T+3*m,lb:''}),{id:'l1',uid:'a1',l:'es',a:'Z',b:'Y',temp:'2026',ts:T+4*m,free:false}];
+  o.coinLibre=coinOf(mk('9'))===50&&coinOf(mk('9',{lb:''}))===0&&coinOf(mk('9',{imp:1}))===0;
+  S._cev=null;o.coinTotal=coinsEarned()===50+50+85;   // L1 + L2 (la repetida no) + liga; la libre sin lb no
+  o.coinBoost=(()=>{const _b=window.boostAt;window.boostAt=()=>true;const r=coinOf(mk('9'));window.boostAt=_b;return r===100})();
+  const many=[];for(let i=0;i<25;i++)many.push(mk('d'+i,{ts:T+i*m}));S.myVotes=many;S._cev=null;o.coinTope=coinsEarned()===20*50;
+  S.shopHow=true;go('tienda');await w(200);o.coinTexto=/Batalla libre/i.test(document.body.innerText)&&/\+50/.test(document.body.innerText)}
  window.__o=o;return o});
 console.log('KEYS',JSON.stringify(o));
 const bad=Object.keys(o).filter(k=>!o[k]);

@@ -1,15 +1,17 @@
 /* ===== Monedas, tienda y álbum (recuperado del historial; sin moneda voladora ni pase) =====
    Las monedas se calculan con tus votos de liga: World Series 100, Internacional 90, España 85 y las demás 80.
    Cada batalla cuenta una vez, hay un máximo de 20 al día y hay que dejar 5 minutos entre una votación y la siguiente.
-   No cuentan Batalla libre, votaciones importadas ni los puntos del ranking común (son cosas distintas).
+   Las batallas libres compartidas dan 50 (una vez por batalla y con los mismos límites). No cuentan las votaciones importadas ni los puntos del ranking común (son cosas distintas).
    Lo gastado y lo comprado se guarda en tu perfil (campo «shop»). */
-const COIN_L={ws:100,in:90,es:85},COIN_DEF=80,COIN_GAP=300,COIN_DAY=20;
+const COIN_L={ws:100,in:90,es:85},COIN_DEF=80,COIN_FREE=50,COIN_GAP=300,COIN_DAY=20;
 const penAmt=n=>+n||0;
 function shopS(){const s=S.me&&S.me.shop;return s&&typeof s==='object'?s:{own:[],spent:0}}
 function shopOwns(id){const s=shopS();return Array.isArray(s.own)&&s.own.includes(id)}
-function coinOf(v){if(!v||v.free||v.imp||v.noc)return 0;const b=COIN_L[v.l]||COIN_DEF;return (typeof boostAt==='function'&&boostAt(v.ts))?b*2:b}
+function coinOf(v){if(!v||v.imp||v.noc||(v.free&&!v.lb))return 0;const b=v.free?COIN_FREE:(COIN_L[v.l]||COIN_DEF);return (typeof boostAt==='function'&&boostAt(v.ts))?b*2:b}
 function coinPass(list){const out=new Map();let prev=-1e15,day='',cnt=0;
- [...(list||[])].filter(v=>v&&!v.free).sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(v=>{
+ const lbs=new Set();
+ [...(list||[])].filter(v=>v&&(!v.free||v.lb)).sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(v=>{
+  if(v.free){if(lbs.has(v.lb)){out.set(v,{c:0});return}lbs.add(v.lb)}
   const base=coinOf(v);if(!base){out.set(v,{c:0});return}
   const t=+v.ts||0,d=new Date(t).toDateString();if(d!==day){day=d;cnt=0}
   let ok=true;if(t-prev<COIN_GAP*1000)ok=false;else if(cnt>=COIN_DAY)ok=false;else cnt++;
@@ -79,7 +81,7 @@ function shopSheetH(){const it=SHOP.find(x=>x.id===S.shopSheet);if(!it)return ''
   :`<button class="shbuy big${ok?'':' no'}" ${ok?'onclick="shopBuy()"':'disabled'}>${ok?`Comprar por ${coinI}${it.p}`:`Te faltan ${it.p-bal} monedas`}</button><button class="btn s" style="margin:8px 0 0" onclick="shopClose()">Cancelar</button>`;
  return `<div class="ov" onclick="shopClose()"><div class="sh shsh" onclick="event.stopPropagation()">${shopPv(it)}<div class="shsc"><h3>${done?(isBst(it)?(it.k==='pboost'?'¡Boost de puntos activado! 🏆':'¡Boost activado! ⚡'):'¡Es tuyo! 🎉'):esc(it.n)}</h3><p>${done?(isBst(it)?(it.k==='pboost'?'Tus puntos del ranking van al doble. Te quedan '+pbLeft()+'.':'Todo va al doble. Te quedan '+boostLeft()+'.'):esc(it.n)+' ya está en tu cuenta.'):esc(it.d)}</p>${done?'':`<div class="shcalc"><span>Saldo</span><b>${coinI}${bal}</b><span>→</span><b class="${ok?'':'neg'}">${coinI}${bal-it.p}</b></div>`}${act}</div></div></div>`}
 function shopHowH(){const r=[['ws','World Series',COIN_L.ws],['in','Internacional',COIN_L.in],['es','España',COIN_L.es]],lg=i=>L.find(x=>x.i===i);
- return `<div class="shhow">${r.map(([i,n,c])=>`<div class="shr">${lg(i)?logo(lg(i),26):''}<span>${n}</span><b>+${c}</b></div>`).join('')}<div class="shr"><span class="shall">🌎</span><span>Las demás ligas</span><b>+${COIN_DEF}</b></div><div class="shnote" style="grid-column:1/-1;text-align:left">Con el Boost x2 (en la tienda) todo se duplica durante 1 o 3 horas. Cada batalla de liga cuenta una sola vez, con un máximo de ${COIN_DAY} batallas con monedas al día y al menos ${COIN_GAP/60} minutos entre una votación y la siguiente. No suman Batalla libre ni las votaciones importadas. Las monedas son independientes de los puntos del ranking común.</div></div>`}
+ return `<div class="shhow">${r.map(([i,n,c])=>`<div class="shr">${lg(i)?logo(lg(i),26):''}<span>${n}</span><b>+${c}</b></div>`).join('')}<div class="shr"><span class="shall">🌎</span><span>Las demás ligas</span><b>+${COIN_DEF}</b></div><div class="shr"><span class="shall">🎲</span><span>Batalla libre</span><b>+${COIN_FREE}</b></div><div class="shnote" style="grid-column:1/-1;text-align:left">Con el Boost x2 (en la tienda) todo se duplica durante 1 o 3 horas. Cada batalla de liga cuenta una sola vez, con un máximo de ${COIN_DAY} batallas con monedas al día y al menos ${COIN_GAP/60} minutos entre una votación y la siguiente. Las batallas libres compartidas suman +${COIN_FREE} (una vez por batalla y con los mismos límites); las votaciones importadas no suman. Las monedas son independientes de los puntos del ranking común.</div></div>`}
 const SHOP_TABS=['boost','album','color','pack','frame','title'];
 function shopTab(d){const n=SHOP_TABS.length;S.shTab=(((S.shTab||0)+d)%n+n)%n;R()}
 function shopGrid(k){const l=SHOP.filter(x=>x.k===k&&!x.off).sort((a,b)=>a.p-b.p);return `<div class="shg">${l.map((it,i)=>shopCard(it,Math.min(i,8))).join('')}</div>`}

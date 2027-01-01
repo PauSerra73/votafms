@@ -4,6 +4,7 @@ La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al s
 
 ## 0.27.7
 - Batallas libres, solo admin: editar competiciones (nombre, país, logo), fusionar duplicados, borrar competiciones vacías, y editar o borrar cualquier batalla.
+- Las batallas libres compartidas dan 50 monedas (una vez por batalla; mismos límites de 20 al día y 5 min entre votos que las de liga).
 
 ## 0.27.6
 - Batalla libre: al añadir una batalla se elige la fase clasificatoria (Regional, Nacional, Internacional, Repesca u Otro).
