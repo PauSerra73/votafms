@@ -1,5 +1,5 @@
 /* VotaFMS · Cajón Desastre con modos.
-   - Modo carrera: empiezas con una sola carta y el resto son bots (próximamente).
+   - Modo carrera (beta, solo admin): empiezas con una carta común y compites en torneos por fases (js/carrera.js).
    - Modo CEO: ligas nacionales con todas las cartas que quieras (máx. 2 extranjeros por liga). La primera es gratis y el resto se desbloquea con monedas.
    - Liga Rápida: la liga de 10 de siempre, sin cupos.
    - Torneo Rápido: eliminatoria de 8 o de 16 con tus cartas (y 🤖 si faltan), sin cupos. */
@@ -14,7 +14,7 @@
  function homeH(){const n=nlgUnlocked().length;
   return `<h1 class="pg">⭐ Cajón Desastre</h1><div class="mu" style="margin:-8px 2px 14px">Elige cómo quieres jugar.</div>
   ${window.lgLogrosCard?lgLogrosCard():''}
-  ${modeCard('🏁','Modo carrera','Empiezas con una sola carta y el resto de la liga son bots. Escala hasta lo más alto.','Próximamente','',true)}
+  ${modeCard('🏁','Modo carrera','Empiezas con una carta común y creces como freestyler: torneos regionales, nacionales e internacionales.',isAdmin()?'Beta':'Próximamente',isAdmin()?"S.lgMode='carrera';R();window.scrollTo(0,0)":'',!isAdmin())}
   ${modeCard('🧪','Modo CEO','Monta tu liga nacional con todas las cartas que quieras. Máximo 2 extranjeros por liga.',`${n}/${nlgList().length} ligas`,"S.lgMode='sandbox';S.lgSel=null;R();window.scrollTo(0,0)")}
   ${modeCard(BOLT,'Liga Rápida','Tu liga de 10 con cualquier carta, sin cupos ni ligas. Simula una FMS al momento.','',"S.lgMode='rapida';S.lgSel=null;R();window.scrollTo(0,0)")}
   ${modeCard(BRK,'Torneo Rápido','Eliminatoria de 8 o de 16 con tus cartas, sin cupos. Cuartos u octavos, semifinales y final.','',"S.lgMode='torneo';S.lgSel=null;R();window.scrollTo(0,0)")}`}
@@ -54,6 +54,7 @@
   if(m==='sandbox')return sandboxH();
   if(m==='rapida'){S.lgSel=null;const h=_lv.apply(this,arguments);return typeof h==='string'?(h.replace(/<h1 class="pg">[^<]*<\/h1>/,`${back("S.lgMode=null;R();window.scrollTo(0,0)",'Cajón Desastre')}<h1 class="pg">Liga Rápida</h1>`)):h}
   if(m==='torneo'){S.lgSel=null;const h=_lv.apply(this,arguments);return typeof h==='string'?h.replace(/<h1 class="pg">[^<]*<\/h1>/,`${back("S.lgMode=null;R();window.scrollTo(0,0)",'Cajón Desastre')}<h1 class="pg">🏆 Torneo Rápido</h1>`):h}
+  if(m==='carrera'&&window.carreraH&&isAdmin()){S.lgSel=null;return carreraH()}
   S.lgSel=null;return homeH()};
  try{VIEW.liga=ligaV}catch(e){}
  /* tocar «Cajón Desastre» en la barra estando ya dentro vuelve al menú de modos */
