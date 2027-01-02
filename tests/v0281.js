@@ -58,7 +58,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  const r2=await play(sw);o.sw8=!!r2&&!r2.seen.includes('Octavos')&&r2.seen[0]==='Cuartos';
  // descansar con una fase clasificada = renunciar
  await shopSave({...shopS(),car:{...shopS().car,per:5,done:{gold:{ph:0,ok:true,pl:1}},cur:null,fame:30}});await w(40);
- o.forzada=/Gold Battle · Nacional/.test(T())&&/Renunciar a la fase/i.test(T());
+ o.forzada=/Gold Battle · Nacional/.test(T())&&/la pierdes \(−8 Fama\)/.test(T());
  const pe2=shopS().car.pe;await carRest();await w(60);c=shopS().car;o.renuncia=c.fame===22&&c.pe===pe2+1&&c.done.gold&&c.done.gold.skip===1&&c.per===6;
  // nacional: primer nivel absoluto y reinicio
  await carReset();await w(60);o.reinicia=!shopS().car;
