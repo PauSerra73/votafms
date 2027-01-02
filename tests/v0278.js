@@ -45,7 +45,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  // franjas a la izquierda: azul (directo) y azul pastel (previa / mejor 4º)
  {setup(6);S.me.shop.im='g';R();await w(100);mlGo();await w(250);const M=S.mlR;
   let i=0;while(!(M.ev[i].t==='liga'&&M.ev[i].j===2))i++;S.mlE=i;S.mlK=99;R();await w(60);
-  o.ligaFranjas=document.querySelectorAll('.smcur tr.qd').length===M.base&&document.querySelectorAll('.smcur tr.qp').length===1&&!document.querySelector('.smcur tr.qq');
+  o.campSoloAmarillo=(()=>{const r=document.querySelector('.smcur tr.zc');return !r||getComputedStyle(r.querySelector('td')).boxShadow.indexOf('37, 99, 235')<0})();o.ligaFranjas=document.querySelectorAll('.smcur tr.qd').length===M.base&&document.querySelectorAll('.smcur tr.qp').length===1&&!document.querySelector('.smcur tr.qq');
   o.ligaLeyenda=!!document.querySelector('.smcur .smlg i.qd')&&!!document.querySelector('.smcur .smlg i.qp');
   const st=getComputedStyle(document.querySelector('.smcur tr.qd td:first-child')).boxShadow;o.izquierda=/inset/.test(st)&&!/-\d/.test(st.replace(/rgb[^)]*\)/g,''));
   let g=0;while(M.ev[g].t!=='grp')g++;S.mlE=g;S.mlK=99;R();await w(60);

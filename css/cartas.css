@@ -253,6 +253,7 @@ html .alt .altp span{text-shadow:0 2px 8px rgba(250,204,21,.45)!important}
 
 /* FMS Inter (directa / grupos): franjas a la izquierda · azul = acceso directo, azul pastel = previa / mejor 4º */
 .smt tr.qd td:first-child{box-shadow:inset 4px 0 #2563eb}.smt tr.qp td:first-child{box-shadow:inset 4px 0 #93c5fd}
-.smt tr.qd.zc td:first-child{box-shadow:inset 4px 0 #2563eb,inset 7px 0 #facc15}.smt tr.qd.zp td:first-child{box-shadow:inset 4px 0 #2563eb,inset 7px 0 #d946ef}.smt tr.qd.zd td:first-child{box-shadow:inset 4px 0 #2563eb,inset 7px 0 #ef4444}
+/* el campeón de la liga solo lleva la franja amarilla: ya es implícito que está clasificado */
+.smt tr.qd.zc td:first-child{box-shadow:inset 4px 0 #facc15}.smt tr.qd.zp td:first-child{box-shadow:inset 4px 0 #2563eb,inset 7px 0 #d946ef}.smt tr.qd.zd td:first-child{box-shadow:inset 4px 0 #2563eb,inset 7px 0 #ef4444}
 .smt tr.qp.zc td:first-child{box-shadow:inset 4px 0 #93c5fd,inset 7px 0 #facc15}.smt tr.qp.zp td:first-child{box-shadow:inset 4px 0 #93c5fd,inset 7px 0 #d946ef}.smt tr.qp.zd td:first-child{box-shadow:inset 4px 0 #93c5fd,inset 7px 0 #ef4444}
 .smlg i.qd{background:#2563eb}.smlg i.qp{background:#93c5fd}
