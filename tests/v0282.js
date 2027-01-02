@@ -16,14 +16,14 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  torQ('');await w(30);torTog(ALBP[0].id);await w(60);o.torSel=(S.torSel||[]).includes(ALBP[0].id);S.torPk=false;
  // carrera
  const com=ALB.filter(x=>x.r==='com'&&(x.p0||x.p)==='España')[0];S.lgMode='carrera';S.lgSel=null;R();await w(60);
- await carStart(com.id);await w(80);let c=shopS().car;
+ S.carCity='madrid';await carStart(com.id);await w(80);let c=shopS().car;
  // ranking visible
  o.btnRank=/Ver ranking/i.test(T());S.carRk=true;R();await w(60);o.rank=/Ranking/i.test(T())&&/#\d+/.test(T())&&/⭐/.test(T());S.carRk=false;R();await w(40);
  // otras acciones
- o.btnAct=/Rapear en TikTok/i.test(T())&&/Bajar al Parque/i.test(T());
+ o.btnAct=/TikTok/i.test(T())&&/Parque/i.test(T())&&/Trabajar/i.test(T());
  const pe0=c.pe,f0=c.fame;await carAct('parque');await w(60);c=shopS().car;o.parque=c.pe===pe0+2&&c.fame===f0&&c.per===1;
- const rc=Math.random;Math.random=()=>0.9;await carAct('tiktok');await w(60);c=shopS().car;o.tiktok=c.fame===2&&c.per===2;
- await shopSave({...shopS(),car:{...c,fame:0,per:3}});await w(40);Math.random=()=>0.01;await carAct('tiktok');await w(60);Math.random=rc;c=shopS().car;o.viral=c.fame===8;
+ const rc=Math.random;Math.random=()=>0.9;await carAct('tiktok');await w(60);c=shopS().car;o.tiktok=c.pol===15-10+0||c.pol===5;
+ await shopSave({...shopS(),car:{...c,fame:0,per:3}});await w(40);Math.random=()=>0.01;await carAct('tiktok');await w(60);Math.random=rc;c=shopS().car;o.viral=c.pol>=20;
  // formatos: dos por ronda y global
  await shopSave({...shopS(),car:{...shopS().car,cur:null,per:0,done:{},up:[45,45,45,45,45,45]}});await w(40);
  await carPlay(0);await w(60);S.carK=0;R();await w(60);

@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.28.3
+- Mejoras internas.
+
 ## 0.28.2
 - Torneo rápido: al elegir participantes ahora se ven los cromos en cuadrícula, con buscador.
 
