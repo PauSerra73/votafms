@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.27.9
+- FMS Inter (directa y grupos): franjas de las tablas a la izquierda; azul = acceso directo, azul pastel = previa o mejor 4º.
+
 ## 0.27.8
 - FMS Inter con tres formatos elegibles: Cortes (solo 4 ligas), Clasificación directa (⌊16/N⌋ por liga + previas si faltan plazas) y Grupos (5 grupos de 5 con ⌊25/N⌋ por liga + previa si sobra gente; pasan 3 por grupo + el mejor 4º). Siempre 16 a octavos. Por defecto: 4 ligas → cortes, 5 o más → grupos.
 
