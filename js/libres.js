@@ -20,7 +20,12 @@
 
  /* ---- logos de competición ---- */
  const ini=n=>esc((String(n||'?').trim()[0]||'?').toUpperCase());
+ /* logos de las competiciones del circuito (img/comp): se usan solos si la competición no tiene logo propio */
+ const CLG=[['bdm','bdm','batalla de maestros'],['dra','dragones del freestyle','dragones'],['fu','fu monster','fu'],['gold','gold battle','goldbattle'],['mbr','miraelbuenrap','mira el buen rap','mbr'],['rb','red bull batalla','red bull','redbull'],['sw','street warriors','streetwarriors'],['sup','supremacia mc','supremacia','supremacia mc']];
+ const nrmC=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+ window.compLogo=n=>{const q=nrmC(n);if(!q)return '';const f=CLG.find(x=>x.slice(1).some(k=>q===k||(k.length>3&&q.startsWith(k+' '))));return f?'img/comp/'+f[0]+'.png':''};
  window.cLogo=function(c,w){w=w||36;const h=Math.round(w*1.15);
+  if(c&&!c.img&&!(c.lg&&LOGO[c.lg])){const u=compLogo(c.n);if(u)c=Object.assign({},c,{img:u})}
   if(c&&c.lg&&LOGO[c.lg])return logo({i:c.lg,n:c.n||''},w);
   if(c&&c.img)return `<span style="display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:${w+10}px;height:${h+10}px;background:#fff;border-radius:14px;box-shadow:0 6px 14px rgba(0,0,0,.28)"><img src="${esc(c.img)}" style="max-width:${w}px;max-height:${h}px;object-fit:contain" alt="${esc(c&&c.n||'')}"></span>`;
   return `<div style="flex:0 0 auto;width:${w+10}px;height:${h+10}px;border-radius:14px;background:linear-gradient(135deg,#475569,#1e293b);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:${Math.round(w*.55)}px">${ini(c&&c.n)}</div>`};

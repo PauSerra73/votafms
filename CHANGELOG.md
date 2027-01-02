@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.28.5
+- Batallas libres: las competiciones conocidas (Red Bull Batalla, Gold Battle, BDM, Street Warriors, Supremacía MC, Dragones del Freestyle, Miraelbuenrap y FU Monster) muestran su logo automáticamente.
+
 ## 0.28.4
 - Mejoras internas.
 

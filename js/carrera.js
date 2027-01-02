@@ -20,21 +20,22 @@
  const PHM=[1,1.5,2.2],baseOf=pl=>pl===1?12:pl===2?7:pl===3?5:pl===4?4:pl<=8?2:1,OP={alea:'media',estilo:true,novis:true,fb:false};
  /* competiciones de España (luego se editarán desde el panel de admin). b = nivel medio de los rivales en la regional, s = subida por fase,
     adv = qué hace falta en la regional para pasar a la nacional ('sem' = llegar a semifinales, 'win' = ganar), pm = prestigio, sc = periodo (0-11) de cada fase */
- /* jerarquía (h): 1 Gold Battle y BDM · 2 Supremacía · 3 Street Warriors · 4 Dragones; por encima Red Bull (élite) */
+ /* jerarquía (h): 1 Gold Battle y BDM · 2 Supremacía y Miraelbuenrap · 3 Street Warriors · 4 Dragones; por encima Red Bull (élite) */
  const COMPS=[
-  {id:'gold',n:'Gold Battle',t:'t',h:1,b:64,s:5,adv:'pod',pm:1.3,sc:[1,5,9]},
-  {id:'bdm',n:'BDM',t:'t',h:1,b:64,s:5,adv:'pod',pm:1.3,sc:[2,6,10]},
-  {id:'sup',n:'Supremacía MC',t:'t',h:2,b:62,s:5,adv:'pod',pm:1.1,sc:[0,4,8]},
-  {id:'sw',n:'Street Warriors',t:'t',h:3,b:60,s:5,adv:'win',pm:1,n0:8,sc:[3,7,11]},
-  {id:'dra',n:'Dragones del Freestyle',t:'t',h:4,b:58,s:5,adv:'pod',pm:.9,sc:[1,6,11]},
-  {id:'rb',n:'Red Bull Batalla',t:'e',b:68,s:7,adv:'pod',pm:2.5,sc:[3,7,10]},
-  {id:'fu',n:'FU Monster',t:'x',pers:[2,6,10],pm:1}];
+  {id:'gold',lg:'img/comp/gold.png',n:'Gold Battle',t:'t',h:1,b:64,s:5,adv:'pod',pm:1.3,sc:[1,5,9]},
+  {id:'bdm',lg:'img/comp/bdm.png',n:'BDM',t:'t',h:1,b:64,s:5,adv:'pod',pm:1.3,sc:[2,6,10]},
+  {id:'sup',lg:'img/comp/sup.png',n:'Supremacía MC',t:'t',h:2,b:62,s:5,adv:'pod',pm:1.1,sc:[0,4,8]},
+  {id:'mbr',lg:'img/comp/mbr.png',n:'Miraelbuenrap',t:'t',h:2,b:62,s:5,adv:'pod',pm:1.1,sc:[4,8,11]},
+  {id:'sw',lg:'img/comp/sw.png',n:'Street Warriors',t:'t',h:3,b:60,s:5,adv:'win',pm:1,n0:8,sc:[3,7,11]},
+  {id:'dra',lg:'img/comp/dra.png',n:'Dragones del Freestyle',t:'t',h:4,b:58,s:5,adv:'pod',pm:.9,sc:[1,6,11]},
+  {id:'rb',lg:'img/comp/rb.png',n:'Red Bull Batalla',t:'e',b:68,s:7,adv:'pod',pm:2.5,sc:[3,7,10]},
+  {id:'fu',lg:'img/comp/fu.png',n:'FU Monster',t:'x',pers:[2,6,10],pm:1}];
  const BILL={r:'Rookie',p:'Batalla preliminar',m:'Cartelera principal'},FU_PER=COMPS.find(c=>c.id==='fu').pers;
  /* FU Monster: en cada una de sus fechas puede que te inviten (según tu Fama) y en qué cartelera (según tu Fama, con algo de azar) */
  const fuRoll=c=>{c.fu=0;if(!FU_PER.includes(c.per)||hasSp(c,'rb'))return c;if(hasSp(c,'mo')){c.fu='m';return c}if(Math.random()>=Math.min(.85,.05+c.fame/60))return c;const v=c.fame+Math.random()*30-15;c.fu=v<25?'r':v<55?'p':'m';return c};
  const rbP=f=>Math.max(.08,Math.min(.95,.08+f*.009)); /* probabilidad de entrar en la regional de Red Bull */
  /* Históricos y MCs que ya están en FMS no compiten ni puntúan en el ranking: solo aparecen en FMS o en FU. FMS_IDS = ids del álbum que están ahora en FMS (lo rellena el admin) */
- const FMS_IDS=[];
+ const FMS_IDS=['chuty','bnet','gazir','skone','sarasocas','arkano','zasko','sweetpain','mnak','invert'];
  const fuera=c=>c.r==='his'||FMS_IDS.includes(c.id);
  const cmp=id=>COMPS.find(c=>c.id===id);
  /* ciudades (nivel 0 fácil, 1 medio, 2 difícil): el coste de ir a una regional (entrada + viaje) */
@@ -95,6 +96,7 @@
  /* sedes: la regional es cerca de tu ciudad; la nacional rota cada año por una ciudad distinta */
  const hs=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h};
  const sedeOf=(c,co,ph)=>ph===0?cityOf(c).n:ph===1?CITIES[hs(co.id+c.y)%CITIES.length].n:'';
+ const lgo=(co,w)=>co&&co.lg?`<img src="${co.lg}" alt="" style="width:${w}px;height:${w}px;object-fit:contain;background:#fff;border-radius:${Math.round(w/4)}px;flex:0 0 auto">`:'';
  const nOf=(co,ph)=>(ph===0&&co.n0)||16;
  const stCost=v=>v>=90?4:v>=80?3:2;
  const mkP=(a)=>`<span class="smn mi">${a}</span>`;
@@ -125,8 +127,8 @@
  /* ---------- menú de la carrera ---------- */
  function hubH(c){const b=base(c),me=mine(c),on=S.carMsg;S.carMsg='';
   const rows=SK.map((k,i)=>{const v=me.st[i],cost=stCost(v),can=c.pe>=cost&&v<99;return `<div class="row" style="gap:8px;align-items:center;margin:6px 0"><span style="width:78px;font-size:13px">${SL[i]}</span><div style="flex:1">${bar(v,99,'#b9871f')}</div><b style="width:28px;text-align:right">${v}</b><button class="btn s sm${can?'':' no'}" style="margin:0;width:auto;padding:2px 10px" ${can?`onclick="carUp(${i})"`:'disabled'}>+1 · ${cost} PE</button></div>`}).join('');
-  const ofs=offers(c),forced=ofs.some(o=>o.k==='t'&&o.ph>0),cal=COMPS.map(co=>{if(co.t==='x')return `<div class="row" style="gap:8px;margin:4px 0"><span style="flex:1"><b>${E(co.n)}</b> <span class="mu">exhibición · ${FU_PER.map(p=>MES[p]).join(', ')}</span></span><span class="mu">${FU_PER.includes(c.per)?(c.done['fu'+c.per]?'✔ jugada':c.fu?'Invitado ('+BILL[c.fu]+')':'Sin invitación'):FU_PER.filter(p=>p<c.per&&c.done['fu'+p]).length+'/3 jugadas'}</span></div>`;
-   const d=c.done[co.id];return `<div class="row" style="gap:8px;margin:4px 0"><span style="flex:1;min-width:0"><b>${E(co.n)}</b> <span class="mu">${co.t==='e'?'élite':'nivel '+co.h}</span></span>${PH.map((p,ph)=>{const st=d&&d.ph>ph?'✔':d&&d.ph===ph?(ph===2||d.ok?'✔':'✘'):d&&d.ph===ph-1&&d.ok?'▶':'·';return `<span class="mu" style="font-size:11.5px;min-width:74px;text-align:center">${st} ${p.slice(0,3)} ${MES[co.sc[ph]]}</span>`}).join('')}</div>`}).join('');
+  const ofs=offers(c),forced=ofs.some(o=>o.k==='t'&&o.ph>0),cal=COMPS.map(co=>{if(co.t==='x')return `<div class="row" style="gap:8px;margin:4px 0"><span style="flex:1;display:flex;gap:6px;align-items:center">${lgo(co,22)}<span><b>${E(co.n)}</b> <span class="mu">exhibición · ${FU_PER.map(p=>MES[p]).join(', ')}</span></span></span><span class="mu">${FU_PER.includes(c.per)?(c.done['fu'+c.per]?'✔ jugada':c.fu?'Invitado ('+BILL[c.fu]+')':'Sin invitación'):FU_PER.filter(p=>p<c.per&&c.done['fu'+p]).length+'/3 jugadas'}</span></div>`;
+   const d=c.done[co.id];return `<div class="row" style="gap:8px;margin:4px 0"><span style="flex:1;min-width:0;display:flex;gap:6px;align-items:center">${lgo(co,22)}<span><b>${E(co.n)}</b> <span class="mu">${co.t==='e'?'élite':'nivel '+co.h}</span></span></span>${PH.map((p,ph)=>{const st=d&&d.ph>ph?'✔':d&&d.ph===ph?(ph===2||d.ok?'✔':'✘'):d&&d.ph===ph-1&&d.ok?'▶':'·';return `<span class="mu" style="font-size:11.5px;min-width:74px;text-align:center">${st} ${p.slice(0,3)} ${MES[co.sc[ph]]}</span>`}).join('')}</div>`}).join('');
   return `${head()}
   <div class="card" style="position:sticky;top:env(safe-area-inset-top,0px);z-index:6;text-align:left;padding:8px 12px;box-shadow:0 4px 12px #0003"><div class="row" style="gap:10px;align-items:center"><b style="flex:1;min-width:0;font-size:14px">${albFlag(me.p)} ${E(me.n)}</b><span style="font-size:13px">Media <b>${me.ov}</b> · PE <b>${c.pe}</b> · 💶 <b>${c.money}</b> · Fama <b>${Math.round(c.fame)}</b></span></div></div>
   <div class="card" style="text-align:left"><div class="row" style="gap:10px;align-items:center"><div style="flex:1;min-width:0"><b style="font-size:17px">${albFlag(me.p)} ${E(me.n)}</b><div class="mu">${E(me.tp)} · media <b>${me.ov}</b> · ${E(base(c).r==='com'?'Común':'')}</div></div><div style="text-align:right"><div class="mu">Año ${c.y} · <b>${MES[c.per]}</b></div><div class="mu">PE <b>${c.pe}</b> · ranking <b>${c.rk}</b></div><div class="mu">💶 <b>${c.money}</b> € · ${E(cityOf(c).n)}</div></div></div>
@@ -134,7 +136,7 @@
     <div class="row" style="gap:8px;align-items:center;margin-top:4px"><span style="width:78px;font-size:13px">Polémica</span><div style="flex:1">${bar(c.pol,100,'#dc2626')}</div><b style="width:28px;text-align:right">${Math.round(c.pol)}</b></div>${handicap(c.pol)?`<div class="mu" style="font-size:12px">🔥 Polémica alta: −${handicap(c.pol)*100}% de probabilidad de ganar.</div>`:''}</div></div>
   ${spH(c)}
   ${on?`<div class="card mu" style="text-align:left">${E(on)}</div>`:''}
-  <div class="card" style="text-align:left"><b>Este periodo (${MES[c.per]})</b>${ofs.length?ofs.map((o,i)=>{const co=cmp(o.c);return `<div class="row" style="gap:8px;align-items:center;margin:8px 0"><div style="flex:1;min-width:0"><b>${E(co.n)}${o.k==='t'?' · '+PH[o.ph]:' · exhibición'}</b><div class="mu" style="font-size:12px">${o.k==='t'&&o.ph<2?`📍 ${o.ph===0?'cerca de ':'sede: '}${E(sedeOf(c,co,o.ph))} · `:''}${co.h?`nivel ${co.h} · `:''}${o.k==='t'?`Eliminatoria de ${nOf(co,o.ph)} · rivales de media ~${co.b+co.s*o.ph}${o.ph>0?' · clasificado':co.adv==='win'?' · solo pasa el campeón':' · pasa el podio'}${o.cost?` · cuesta ${o.cost} € (entrada + viaje)`:o.ph>0?' · viaje pagado':''}${o.prueba?` · hay que pasar una prueba (${o.prueba}%)`:''}`:'Una batalla sin ganador · da Fama'}</div></div><button class="btn sm${o.cost>c.money?' no':''}" style="margin:0;width:auto" ${o.cost>c.money?'disabled':`onclick="${o.prueba?`carTry(${i})`:`carPlay(${i})`}"`}>${o.prueba?'Tirar prueba':o.k==='t'?'Competir':'Ir'}</button></div>`}).join(''):'<div class="mu" style="margin:6px 0">No hay nada que jugar este periodo.</div>'}
+  <div class="card" style="text-align:left"><b>Este periodo (${MES[c.per]})</b>${ofs.length?ofs.map((o,i)=>{const co=cmp(o.c);return `<div class="row" style="gap:8px;align-items:center;margin:8px 0">${lgo(co,40)}<div style="flex:1;min-width:0"><b>${E(co.n)}${o.k==='t'?' · '+PH[o.ph]:' · exhibición'}</b><div class="mu" style="font-size:12px">${o.k==='t'&&o.ph<2?`📍 ${o.ph===0?'cerca de ':'sede: '}${E(sedeOf(c,co,o.ph))} · `:''}${co.h?`nivel ${co.h} · `:''}${o.k==='t'?`Eliminatoria de ${nOf(co,o.ph)} · rivales de media ~${co.b+co.s*o.ph}${o.ph>0?' · clasificado':co.adv==='win'?' · solo pasa el campeón':' · pasa el podio'}${o.cost?` · cuesta ${o.cost} € (entrada + viaje)`:o.ph>0?' · viaje pagado':''}${o.prueba?` · hay que pasar una prueba (${o.prueba}%)`:''}`:'Una batalla sin ganador · da Fama'}</div></div><button class="btn sm${o.cost>c.money?' no':''}" style="margin:0;width:auto" ${o.cost>c.money?'disabled':`onclick="${o.prueba?`carTry(${i})`:`carPlay(${i})`}"`}>${o.prueba?'Tirar prueba':o.k==='t'?'Competir':'Ir'}</button></div>`}).join(''):'<div class="mu" style="margin:6px 0">No hay nada que jugar este periodo.</div>'}
    ${forced?'<div class="mu" style="font-size:12px;margin-top:8px">⚠️ Si no juegas la fase a la que te has clasificado, la pierdes (−8 Fama).</div>':''}
    <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn s${forced?' no':''}" style="margin:0;flex:1 1 100%" onclick="carAct('rest')">😴 Descansar y entrenar (+5 PE, −1 Fama)</button><button class="btn s${forced?' no':''}" style="margin:0;flex:1 1 30%" onclick="carAct('tiktok')">📱 TikTok<br><small>+Polémica · 10-30 €</small></button><button class="btn s${forced?' no':''}" style="margin:0;flex:1 1 30%" onclick="carAct('parque')">🌳 Parque<br><small>+2 PE</small></button><button class="btn s${forced?' no':''}" style="margin:0;flex:1 1 30%" onclick="carAct('work')">💼 Trabajar<br><small>+80 €</small></button></div>
    <button class="btn s" style="margin-top:8px" onclick="S.carRk=true;R();window.scrollTo(0,0)">🏅 Ver ranking</button></div>
@@ -153,7 +155,7 @@
    <div style="margin:10px 0">+<b>${rw.pe}</b> PE · +<b>${rw.fame}</b> Fama · +<b>${rw.rk}</b> puntos de ranking${rw.eur?` · +<b>${rw.eur}</b> € ${cur.ph===0&&cur.cost?'(devolución y premio)':'(premio)'}`:''}</div>
    ${cur.ph<2?`<div class="mu">${rw.ok?`✔ Te clasificas para la ${PH[cur.ph+1].toLowerCase()}.`:`✘ No te clasificas para la ${PH[cur.ph+1].toLowerCase()} (${cur.ph===0&&co.adv==='pod'?'hacía falta quedar en el podio':'hacía falta ganar'}).`}</div>`:''}
    <button class="btn" style="margin-top:12px" onclick="carFinish()">Continuar</button></div>`;
-  return `${head()}<div class="card" style="text-align:left"><b>${E(co.n)} · ${PH[cur.ph]}</b>${cur.ph<2?`<div class="mu">📍 ${cur.ph===0?'Regional cerca de ':'Sede: '}${E(sedeOf(c,co,cur.ph))}</div>`:''}<div class="mu">Tu MC: ${E(T.me.n)} (${T.me.ov}) · rivales de media ${Math.round(T.avg)}</div></div>
+  return `${head()}<div class="card" style="text-align:left"><div class="row" style="gap:10px;align-items:center">${lgo(co,44)}<b>${E(co.n)} · ${PH[cur.ph]}</b></div>${cur.ph<2?`<div class="mu">📍 ${cur.ph===0?'Regional cerca de ':'Sede: '}${E(sedeOf(c,co,cur.ph))}</div>`:''}<div class="mu">Tu MC: ${E(T.me.n)} (${T.me.ov}) · rivales de media ${Math.round(T.avg)}</div></div>
   <div class="smw"><h3>${ro.t}</h3><div class="mu" style="font-size:12px;margin:-4px 0 6px">Dos formatos: ${ro.fm.map(i=>E(C().MODOS[i][0])).join(' + ')}</div>${list}${alive?`<button class="btn" style="margin-top:10px" onclick="S.carK=${k+1};R()">Siguiente: ${T.R[k+1].t} ▶</button>`:`<button class="btn" style="margin-top:10px" onclick="S.carEnd=true;R()">Ver resultado ▶</button>`}</div>`}
  const FU_B={r:{o:-4,f:1.5,pe:2},p:{o:0,f:2.5,pe:3},m:{o:6,f:4,pe:4}};
  const fuSim=(c,cur)=>{const me=mine(c),r=C().mul(cur.seed>>>0),bl=FU_B[cur.bill]||FU_B.r,riv=rivals(me.ov+bl.o,me,r,1,false,true).map(x=>plOf(x,0))[0],b=C().battle(me,riv,Math.floor(r()*C().MODOS.length),r,OP),f=Math.max(.3,Math.min(1.3,1-(me.ov-riv.ov)/25)),win=b.qa>b.qb;
