@@ -250,3 +250,9 @@ html .alt .altp span{text-shadow:0 2px 8px rgba(250,204,21,.45)!important}
 
 /* multiliga: línea a la derecha de la fila. Ocre = puesto con acceso a la FMS Inter; azul = ya clasificado */
 .smt tr.qq td:last-child{box-shadow:inset -3px 0 #b9871f}.smt tr.qo td:last-child{box-shadow:inset -3px 0 #3b82f6}.smlg i.qq{background:#b9871f}.smlg i.qo{background:#3b82f6}
+
+/* FMS Inter (directa / grupos): franjas a la izquierda · azul = acceso directo, azul pastel = previa / mejor 4º */
+.smt tr.qd td:first-child{box-shadow:inset 4px 0 #2563eb}.smt tr.qp td:first-child{box-shadow:inset 4px 0 #93c5fd}
+.smt tr.qd.zc td:first-child{box-shadow:inset 4px 0 #2563eb,inset 7px 0 #facc15}.smt tr.qd.zp td:first-child{box-shadow:inset 4px 0 #2563eb,inset 7px 0 #d946ef}.smt tr.qd.zd td:first-child{box-shadow:inset 4px 0 #2563eb,inset 7px 0 #ef4444}
+.smt tr.qp.zc td:first-child{box-shadow:inset 4px 0 #93c5fd,inset 7px 0 #facc15}.smt tr.qp.zp td:first-child{box-shadow:inset 4px 0 #93c5fd,inset 7px 0 #d946ef}.smt tr.qp.zd td:first-child{box-shadow:inset 4px 0 #93c5fd,inset 7px 0 #ef4444}
+.smlg i.qd{background:#2563eb}.smlg i.qp{background:#93c5fd}
