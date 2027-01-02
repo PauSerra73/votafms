@@ -2,8 +2,11 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.28.1
+- Logros: ahora dan menos monedas, avisan con una notificación al conseguir un nivel y el admin puede editarlos.
+
 ## 0.28.0
-- Modo carrera (beta, solo admin): carta común inicial, calendario anual de 12 periodos, torneos por fases con rivales reales del álbum, puntos de estilo, Fama, ranking y palmarés.
+- Mejoras internas.
 
 ## 0.27.10
 - FMS Inter: el campeón de cada liga solo lleva la franja amarilla; el azul queda para el resto de clasificados.
