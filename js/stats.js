@@ -212,7 +212,7 @@
   if(s.R)h+=s.R.map(x=>`<div class="smt"><b>${x.t}${x.m>=0?' · '+(MODOS[x.m]||MODOS[0])[0]:''}</b>${x.bat.map(b=>line(pl(b.a),pl(b.b),b)).join('')}</div>`).join('');
   return h}
  const lineF=(a,b,rs)=>`<div class="smb"><span class="${rs.qa>rs.qb?'w':''}">${ne(a)}</span>${mid(rs)}<span class="${rs.qb>rs.qa?'w':''}">${ne(b)}</span></div>`;
- const tblH=(T,zones,fmt,tit,mk)=>`<div class="smt">${tit?`<b>${tit}</b>`:''}<table><tr><th>#</th><th>MC</th><th>PJ</th><th>G</th><th>Pts</th><th>PTB</th></tr>${T.map((x,i)=>{const z=zones?ZT(T.length,fmt,i):['',''],q=mk&&mk.get?mk.get(x.p.id):null;return `<tr class="z${z[0]}${q?q==='ok'?' qo':' qq':''}"><td>${i+1}</td><td>${ne(x.p)}</td><td>${x.pj}</td><td>${x.g}</td><td><b>${x.pts}</b></td><td>${x.pt}</td></tr>`}).join('')}</table></div>`;
+ const tblH=(T,zones,fmt,tit,mk)=>`<div class="smt">${tit?`<b>${tit}</b>`:''}<table><tr><th>#</th><th>MC</th><th>PJ</th><th>G</th><th>Pts</th><th>PTB</th></tr>${T.map((x,i)=>{const z=zones?ZT(T.length,fmt,i):['',''],q=mk&&mk.get?mk.get(x.p.id):null;return `<tr class="z${z[0]}${q?q==='ok'?' qo':q==='d'?' qd':q==='p'?' qp':' qq':''}"><td>${i+1}</td><td>${ne(x.p)}</td><td>${x.pj}</td><td>${x.g}</td><td><b>${x.pts}</b></td><td>${x.pt}</td></tr>`}).join('')}</table></div>`;
  /* Liga de 10 jornada a jornada: primero los cruces, luego los resultados (uno a uno o todos), y a la siguiente */
  function torH(s){s._x={};const pl=id=>s.players.find(p=>p.id===id)||s._x[id],nR=s.R.length,st=Math.max(0,Math.min(S.simJ||0,nR));
   if(st>=nR)return resH(s);

@@ -117,7 +117,7 @@
  const lgTag=(M,e)=>{const l=lgOf(M,e.lg);return `${logo(L.find(x=>x.i===e.lg),22)} ${E(l.n)}`};
  const grpTs=(M,upto,live)=>{if(!M.grupos)return '';const U=UI(),gev=M.ev.filter((x,i)=>x.t==='grp'&&i<upto),fin=gev.length===M.gJ&&!live;
   return M.grupos.map((g,gx)=>{const J=gev.map(e=>({bat:e.bat.filter((_,i)=>e.gi[i]===gx)}));if(live&&live.bat.length)J.push({bat:live.bat.filter((_,i)=>live.gi[i]===gx)});if(!J.some(x=>x.bat.length))return '';
-   const T=window.SIM_TABLA(g,J),mk=new Map();T.slice(0,3).forEach(x=>mk.set(x.p.id,'q'));if(fin&&M.b4&&T[3]&&T[3].p.id===M.b4)mk.set(T[3].p.id,'ok');return U.tblH(T,false,'l10','Grupo '+GN[gx]+' · clasificación',mk)}).join('')+'<div class="mu smlg"><i class="qq"></i>Pasan a octavos'+(M.b4?'<i class="qo"></i>Mejor 4º (también pasa)':'')+'</div>'};
+   const T=window.SIM_TABLA(g,J),mk=new Map();T.slice(0,3).forEach(x=>mk.set(x.p.id,'d'));if(T[3]&&(!fin||!M.b4||T[3].p.id===M.b4))mk.set(T[3].p.id,'p');return U.tblH(T,false,'l10','Grupo '+GN[gx]+' · clasificación',mk)}).join('')+'<div class="mu smlg"><i class="qd"></i>Pasan a octavos<i class="qp"></i>'+(fin?'Mejor 4º (también pasa)':'4º: solo pasa el mejor')+'</div>'};
  function summaryH(M){const U=UI(),bs=allBat(M).filter(b=>b.vw),top=bs.reduce((m,b)=>b.vw>m.vw?b:m,bs[0]||{vw:0});
   const nm=id=>{const p=M.byId[id]||(M.Ls.flatMap(l=>l.s.players).find(x=>x.id===id));return p?p.n:''};
   let h=`<div class="smc"><div class="smcm">${ILG()} ${M.champ?'Campeón de la FMS Inter':'Temporada terminada'}</div>${M.champ?U.ne(M.champ)+` <small class="mlk">${E(nlgDef(M.champ.lg).n)}</small>`:'<div class="mu">Con 4 o más ligas listas se juega la FMS Inter.</div>'}</div>`;
@@ -128,7 +128,7 @@
   return h}
  /* puestos que dan acceso a la FMS Inter en la tabla que se está viendo (j = jornada en curso, base 0):
     antes del 1er corte, los 4 primeros; después, los 4 primeros que aún no se han clasificado (los ya clasificados se marcan con otro color) */
- const qual=(M,l,T,j)=>{if(M.grp||M.dir){if(!(M.Iid||[]).includes(l.id)||j>NJ-1||!M.base)return null;const mk=new Map();T.slice(0,M.base).forEach(x=>mk.set(x.p.id,'q'));return mk}
+ const qual=(M,l,T,j)=>{if(M.grp||M.dir){if(!(M.Iid||[]).includes(l.id)||j>NJ-1||!M.base)return null;const mk=new Map();T.slice(0,M.base).forEach(x=>mk.set(x.p.id,'d'));if(M.ex&&T[M.base])mk.set(T[M.base].p.id,'p');return mk}
   if(!M.inter||!(M.Iid||[]).includes(l.id)||j>CUTS[1])return null;
   const mk=new Map();if(j<=CUTS[0]){T.slice(0,4).forEach(x=>mk.set(x.p.id,'q'));return mk}
   const won=new Set((M.tag[1]||[]).map(id=>M.byId[id]).filter(x=>x&&x.lg===l.id).map(x=>x.oid));
@@ -143,7 +143,7 @@
    rows=bats.map((b,i)=>i<K?`<div class="smb"><span class="${b.qa>b.qb?'w':''}">${U.ne(P(b.a))}</span>${U.mid(b)}<span class="${b.qb>b.qa?'w':''}">${U.ne(P(b.b))}</span></div>`:`<div class="smb fx"><span>${U.ne(P(b.a))}</span><b>vs</b><span>${U.ne(P(b.b))}</span></div>`).join('');
    const live=K>0&&!done,comp=done?e.j+1:e.j;
    if(comp>0||live){const T=window.SIM_TABLA(l.s.players,live?l.s.J.slice(0,e.j).concat([{bat:bats.slice(0,K)}]):l.s.J.slice(0,comp)),mk=qual(M,l,T,e.j);
-    after=U.tblH(T,true,'l10',live?`${E(l.n)} · clasificación en directo (${K}/${bats.length})`:`${E(l.n)} · clasificación tras la jornada ${comp}`,mk)+(mk?`<div class="mu smlg"><i class="qq"></i>Acceso a la FMS Inter${[...mk.values()].includes('ok')?'<i class="qo"></i>Ya clasificado':''}</div>`:'')}}
+    after=U.tblH(T,true,'l10',live?`${E(l.n)} · clasificación en directo (${K}/${bats.length})`:`${E(l.n)} · clasificación tras la jornada ${comp}`,mk)+(mk&&(M.grp||M.dir)?`<div class="mu smlg"><i class="qd"></i>Acceso directo${M.ex?'<i class="qp"></i>Previa':''}</div>`:mk?`<div class="mu smlg"><i class="qq"></i>Acceso a la FMS Inter${[...mk.values()].includes('ok')?'<i class="qo"></i>Ya clasificado':''}</div>`:'')}}
   else if(e.t==='po'){const l=lgOf(M,e.lg),po=l.s.po;title=`${lgTag(M,e)} · Play Off${l.s.sedes&&l.s.sedes[NJ]?' · 📍 '+E(l.s.sedes[NJ]):''}`;sub='El 8º contra un aspirante.';
    rows=K>0?`<div class="smb"><span class="${po.res.qa>po.res.qb?'w':''}">${U.ne(po.a)}</span>${U.mid(po.res)}<span class="${po.res.qb>po.res.qa?'w':''}">${U.ne(po.b)}</span></div>`:`<div class="smb fx"><span>${U.ne(po.a)}</span><b>vs</b><span>${U.ne(po.b)}</span></div>`;
    if(done)after=`<div class="mu" style="font-size:12.5px;margin-top:8px">${E(po.a.n)} ${po.ok?'mantiene la categoría.':'desciende.'}</div>`}
