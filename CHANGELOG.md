@@ -2,6 +2,9 @@
 
 La versión actual y las novedades se ven en Ajustes (engranaje de arriba). Al subir versión, actualiza también `CHANGELOG` en `js/app.js`. Cada PR fusionado sube el número y se etiqueta en GitHub como `v0.N`.
 
+## 0.27.10
+- FMS Inter: el campeón de cada liga solo lleva la franja amarilla; el azul queda para el resto de clasificados.
+
 ## 0.27.9
 - FMS Inter (directa y grupos): franjas de las tablas a la izquierda; azul = acceso directo, azul pastel = previa o mejor 4º.
 
