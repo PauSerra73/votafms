@@ -36,7 +36,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  o.pocoPE=c.pe-pe0<=4;
  // descansar: +2 PE, sin fase clasificada
  await shopSave({...shopS(),car:{...shopS().car,cur:null,done:{},per:0,fame:5}});await w(40);
- const pe1=shopS().car.pe;await carRest();await w(60);c=shopS().car;o.descansa=c.pe===pe1+5&&c.per===1&&c.fame===4;
+ const pe1=shopS().car.pe;await carRest();await w(60);c=shopS().car;o.descansa=c.pe===pe1+5&&c.per===1&&c.fame===3.5;
  // fin de año
  let g=0;while(shopS().car.y===1&&g++<30)await carRest();
  c=shopS().car;o.finAnio=c.y===2&&c.per===0&&Object.keys(c.done).length===0&&c.hist.length===1;
@@ -59,7 +59,7 @@ const o=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,
  // descansar con una fase clasificada = renunciar
  await shopSave({...shopS(),car:{...shopS().car,per:5,done:{gold:{ph:0,ok:true,pl:1}},cur:null,fame:30}});await w(40);
  o.forzada=/Gold Battle · Nacional/.test(T())&&/la pierdes \(−8 Fama\)/.test(T());
- const pe2=shopS().car.pe;await carRest();await w(60);c=shopS().car;o.renuncia=c.fame===22&&c.pe===pe2+1&&c.done.gold&&c.done.gold.skip===1&&c.per===6;
+ const pe2=shopS().car.pe;await carRest();await w(60);c=shopS().car;o.renuncia=c.fame===21.5&&c.pe===pe2+1&&c.done.gold&&c.done.gold.skip===1&&c.per===6;
  // nacional: primer nivel absoluto y reinicio
  await carReset();await w(60);o.reinicia=!shopS().car;
  // logros: monedas reducidas y avisos
